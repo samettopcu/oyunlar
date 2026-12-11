@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08080a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Oyunlar">
+  <title>Oyunlar</title>
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ============================================================
+   OYUNLAR — mobil öncelikli tema (siyah / kırmızı / beyaz)
+   ============================================================ */
+:root {
+  --bg: #08080a;
+  --bg2: #0d0d11;
+  --card: #141419;
+  --card-hi: #1a1a21;
+  --line: #24242d;
+  --line-hi: #30303b;
+  --text: #f5f5f7;
+  --muted: #8a8a97;
+  --red: #ff1f2d;
+  --red-2: #c8101b;
+  --red-soft: #ff5a64;
+  --red-glow: rgba(255, 31, 45, 0.38);
+  --win: #35d07f;
+  --loss: #ff3b47;
+  --draw: #f2b441;
+  --r: 18px;
+  --font-h: "Chakra Petch", "Inter", system-ui, sans-serif;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --pad: 18px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+body { min-height: 100dvh; overflow-x: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input { font: inherit; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.c-win { color: var(--win); }
+.c-loss { color: var(--loss); }
+.c-draw { color: var(--draw); }
+
+/* Arka plan: kırmızı parıltı + ince açılı çizgiler */
+.bg-fx {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(110% 55% at 105% -8%, rgba(255, 31, 45, 0.20), transparent 60%),
+    radial-gradient(80% 45% at -25% 105%, rgba(255, 31, 45, 0.09), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 22px);
+}
+
+.shell { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100dvh; }
+@media (min-width: 520px) {
+  .shell { border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: rgba(8, 8, 10, 0.6); }
+}
+
+/* ---------- Marka ---------- */
+.brand {
+  display: inline-flex; align-items: center;
+  font-family: var(--font-h); font-weight: 700; font-size: 21px; letter-spacing: 0.1em;
+}
+.brand::before {
+  content: ""; width: 7px; height: 0.95em; margin-right: 10px; background: var(--red);
+  transform: skewX(-18deg); box-shadow: 0 0 14px var(--red-glow);
+}
+.brand span { color: var(--red); }
+.brand-lg { font-size: 26px; }
+.brand-xl { font-size: 40px; }
+.brand-xl::before { width: 10px; margin-right: 14px; }
+
+/* ---------- Kartlar ---------- */
+.card {
+  background: linear-gradient(180deg, var(--card-hi), var(--card));
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+/* ---------- Avatar ---------- */
+.av {
+  position: relative; display: block; flex: none;
+  border-radius: 50%; background: #000; overflow: hidden;
+}
+.av img { width: 100%; height: 100%; object-fit: cover; }
+.av-sm { width: 38px; height: 38px; }
+.av-md { width: 66px; height: 66px; }
+.av-xl { width: 116px; height: 116px; overflow: visible; }
+.av-xl img { border-radius: 50%; }
+.ring { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--red), 0 0 26px var(--red-glow); }
+.ring-thin { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--red); }
+
+/* ---------- Butonlar ---------- */
+.btn {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; height: 52px; border-radius: 14px; font-weight: 600; font-size: 15px;
+  transition: transform 0.12s ease, filter 0.2s ease, opacity 0.2s;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.55; pointer-events: none; }
+.btn svg { width: 20px; height: 20px; }
+.btn-primary {
+  color: #fff; font-family: var(--font-h); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  background: linear-gradient(180deg, #ff2f3c, #d50f1b);
+  box-shadow: 0 10px 26px -10px var(--red-glow), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.btn-google { background: #fff; color: #1d1d1f; }
+.btn-ghost-red {
+  margin-top: 22px; color: var(--red-soft);
+  background: rgba(255, 31, 45, 0.06); border: 1px solid rgba(255, 31, 45, 0.35);
+}
+.btn.busy { color: transparent !important; }
+.btn.busy::after {
+  content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; animation: spin 0.7s linear infinite;
+}
+.btn-google.busy::after { border-color: rgba(0, 0, 0, 0.2); border-top-color: #1d1d1f; }
+
+.link { display: block; margin: 12px auto 0; padding: 8px 10px; color: var(--red-soft); font-size: 14px; font-weight: 500; }
+.link-sm { margin: 0; padding: 6px 2px; font-size: 13px; }
+
+.icon-btn {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  color: var(--muted); background: var(--card-hi); border: 1px solid var(--line);
+}
+.icon-btn svg { width: 16px; height: 16px; }
+
+/* ---------- Çipler ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chips.center { justify-content: center; }
+.chip {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px;
+  font-family: var(--font-h); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  background: #20202a; color: #c9c9d3; border: 1px solid var(--line-hi);
+}
+.chip-red { background: rgba(255, 31, 45, 0.14); color: var(--red-soft); border-color: rgba(255, 31, 45, 0.4); }
+
+/* ============================================================
+   YÜKLENİYOR
+   ============================================================ */
+.splash {
+  min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  padding: 24px;
+}
+.splash-logo {
+  width: 112px; height: 112px; border-radius: 50%; overflow: hidden; background: #000;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--red), 0 0 40px var(--red-glow);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.splash-logo img { width: 100%; height: 100%; object-fit: cover; }
+.loader { width: 120px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.loader i { display: block; width: 40%; height: 100%; background: var(--red); animation: slide 1.1s ease-in-out infinite; }
+.splash-hata { max-width: 300px; text-align: center; color: var(--red-soft); font-size: 14px; }
+
+/* ============================================================
+   GİRİŞ
+   ============================================================ */
+.auth {
+  min-height: 100dvh; display: flex; flex-direction: column;
+  padding: calc(var(--safe-t) + 20px) 16px calc(var(--safe-b) + 24px);
+}
+.auth-hero { text-align: center; padding: 34px 8px 28px; }
+.avatar-stack { display: flex; justify-content: center; align-items: center; margin-bottom: 24px; }
+.avatar-stack .av { width: 70px; height: 70px; border: 3px solid var(--bg); opacity: 0.85; }
+.avatar-stack .av:first-child { transform: translateX(14px) rotate(-6deg); }
+.avatar-stack .av:last-child { transform: translateX(-14px) rotate(6deg); }
+.avatar-stack .ring { width: 96px; height: 96px; z-index: 1; opacity: 1; border: 0; }
+.tagline { margin-top: 10px; color: var(--muted); font-size: 15px; letter-spacing: 0.02em; }
+
+.auth-card { padding: 20px; }
+.divider { display: flex; align-items: center; gap: 12px; margin: 18px 0 16px; color: var(--muted); font-size: 12px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.seg {
+  display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 13px;
+}
+.seg-btn { height: 40px; border-radius: 9px; color: var(--muted); font-weight: 600; font-size: 14px; transition: background 0.2s, color 0.2s; }
+.seg-btn.active { background: #23232c; color: var(--text); box-shadow: inset 0 -2px 0 var(--red); }
+
+.field { display: block; margin-top: 14px; }
+.field > span { display: block; margin: 0 0 6px 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.field input {
+  width: 100%; height: 50px; padding: 0 14px; border-radius: 12px;
+  font-size: 16px; /* iOS'ta yakınlaştırmayı engeller */
+  color: var(--text); background: var(--bg2); border: 1px solid var(--line); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field input::placeholder { color: #565663; }
+.field input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255, 31, 45, 0.18); }
+#form-auth .btn-primary { margin-top: 20px; }
+
+/* ============================================================
+   UYGULAMA İSKELETİ
+   ============================================================ */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(var(--safe-t) + 12px) var(--pad) 12px;
+  background: linear-gradient(180deg, rgba(8, 8, 10, 0.94), rgba(8, 8, 10, 0.78));
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+
+.page { padding: 6px var(--pad) calc(var(--safe-b) + 104px); animation: page-in 0.35s ease both; }
+.page-head { padding: 10px 2px 18px; }
+.page-head h1 { font-family: var(--font-h); font-size: 30px; font-weight: 700; letter-spacing: 0.02em; }
+.page-head p { margin-top: 4px; font-size: 14px; }
+
+.sec-title {
+  display: flex; align-items: center; gap: 8px; margin: 26px 2px 12px;
+  font-family: var(--font-h); font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #b4b4c0;
+}
+.sec-title::before { content: ""; width: 4px; height: 12px; background: var(--red); transform: skewX(-18deg); }
+.sec-head { display: flex; align-items: center; justify-content: space-between; }
+.sec-head .sec-title { margin-right: auto; }
+
+/* ---------- Alt menü ---------- */
+.tabbar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 30;
+  width: 100%; max-width: 480px;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  padding: 8px 10px calc(var(--safe-b) + 8px);
+  background: rgba(10, 10, 13, 0.88); border-top: 1px solid var(--line);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.tab {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  height: 54px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.02em; transition: color 0.2s;
+}
+.tab svg { width: 24px; height: 24px; transition: transform 0.2s; }
+.tab.active { color: var(--text); }
+.tab.active svg { stroke: var(--red); transform: translateY(-1px); filter: drop-shadow(0 0 8px var(--red-glow)); }
+.tab.active::before {
+  content: ""; position: absolute; top: -9px; width: 28px; height: 3px; border-radius: 0 0 3px 3px;
+  background: var(--red); box-shadow: 0 0 12px var(--red);
+}
+
+/* ============================================================
+   ANA SAYFA
+   ============================================================ */
+.hero { position: relative; overflow: hidden; padding: 18px; }
+.hero::after {
+  content: ""; position: absolute; top: -20px; right: -30px; width: 170px; height: 140%;
+  background: repeating-linear-gradient(115deg, var(--red) 0 9px, transparent 9px 22px);
+  opacity: 0.13; transform: skewX(-18deg);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); mask-image: linear-gradient(90deg, transparent, #000 70%);
+  pointer-events: none;
+}
+.hero-row { position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; }
+.hero-info { min-width: 0; flex: 1; }
+.hero-info h2 { font-family: var(--font-h); font-size: 24px; font-weight: 700; line-height: 1.15; margin-top: 1px; }
+.xp { position: relative; z-index: 1; margin-top: 18px; }
+.xp-top { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 12px; color: var(--muted); }
+.xp-top span:last-child { font-family: var(--font-h); font-weight: 600; color: var(--text); }
+.bar { height: 8px; border-radius: 8px; background: #24242d; overflow: hidden; }
+.bar i {
+  display: block; height: 100%; width: 0; border-radius: inherit;
+  background: linear-gradient(90deg, var(--red-2), var(--red)); box-shadow: 0 0 12px var(--red-glow);
+  transition: width 0.7s cubic-bezier(.2, .8, .2, 1);
+}
+
+.perf { display: grid; grid-template-columns: 118px 1fr; gap: 18px; align-items: center; padding: 18px; }
+.ring-wrap { position: relative; width: 118px; height: 118px; }
+.ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-svg circle { stroke-width: 11; fill: none; }
+.ring-bg { stroke: #24242d; }
+.ring-fg {
+  stroke: var(--red); stroke-linecap: round; filter: drop-shadow(0 0 6px var(--red-glow));
+  transition: stroke-dashoffset 0.9s cubic-bezier(.2, .8, .2, 1);
+}
+.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-center b { font-family: var(--font-h); font-size: 27px; font-weight: 700; line-height: 1; }
+.ring-center span { margin-top: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.perf-list { list-style: none; }
+.perf-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 14px; color: #c9c9d3; border-bottom: 1px solid var(--line); }
+.perf-list li:last-child { border-bottom: 0; }
+.perf-list b { margin-left: auto; font-family: var(--font-h); font-size: 19px; color: var(--text); }
+.dot { width: 9px; height: 9px; border-radius: 3px; transform: rotate(45deg); flex: none; }
+.dot.win { background: var(--win); }
+.dot.loss { background: var(--loss); }
+.dot.draw { background: var(--draw); }
+
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.tile { padding: 14px 8px; text-align: center; }
+.tile b { display: block; font-family: var(--font-h); font-size: 24px; font-weight: 700; line-height: 1.1; }
+.tile span { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
+
+/* Yatay oyun şeridi */
+.hscroll {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+  margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) 4px; scrollbar-width: none;
+}
+.hscroll::-webkit-scrollbar { display: none; }
+.hscroll > * { scroll-snap-align: start; flex: none; width: 148px; }
+.hscroll .game-card { min-height: 164px; }
+.hscroll .game-card p { display: none; }
+
+/* ---------- Liste satırları ---------- */
+.list { overflow: hidden; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.row:last-child { border-bottom: 0; }
+.row > span { color: var(--muted); flex: none; }
+.row > b { font-weight: 600; text-align: right; }
+
+.match { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.match:last-child { border-bottom: 0; }
+.g-ikon {
+  display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px;
+  background: #20202a; border: 1px solid var(--line-hi); font-size: 21px; overflow: hidden;
+}
+.g-ikon img { width: 100%; height: 100%; object-fit: cover; }
+.match-info { flex: 1; min-width: 0; }
+.match-info b { display: block; font-size: 15px; font-weight: 600; }
+.match-info span { font-size: 12px; color: var(--muted); }
+.pill {
+  flex: none; padding: 5px 9px; border-radius: 8px;
+  font-family: var(--font-h); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.pill.win { color: var(--win); background: rgba(53, 208, 127, 0.12); }
+.pill.loss { color: var(--loss); background: rgba(255, 59, 71, 0.12); }
+.pill.draw { color: var(--draw); background: rgba(242, 180, 65, 0.12); }
+.pct { flex: none; font-family: var(--font-h); font-size: 17px; font-weight: 700; }
+
+.empty { padding: 28px 20px; text-align: center; }
+.empty-ikon {
+  display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto 12px; border-radius: 16px;
+  color: var(--red); background: rgba(255, 31, 45, 0.1); border: 1px solid rgba(255, 31, 45, 0.3);
+}
+.empty-ikon svg { width: 26px; height: 26px; }
+.empty b { display: block; font-size: 15px; }
+.empty p { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.empty .btn { margin: 16px auto 0; width: auto; height: 42px; padding: 0 18px; font-size: 13px; }
+
+/* ============================================================
+   OYUN KARTLARI
+   ============================================================ */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.game-card {
+  --c: var(--red);
+  position: relative; display: flex; flex-direction: column; min-height: 188px; padding: 14px; overflow: hidden;
+  border-radius: var(--r); border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--c) 28%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--card-hi), var(--card));
+  transition: transform 0.15s ease, border-color 0.2s;
+}
+.game-card:active { transform: scale(0.97); }
+.game-card .g-ikon { width: 52px; height: 52px; font-size: 28px; border-radius: 15px; border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+.game-card h4 { margin-top: auto; font-family: var(--font-h); font-size: 18px; font-weight: 700; line-height: 1.15; }
+.game-card p { margin-top: 3px; font-size: 12px; color: var(--muted); }
+.game-card .g-alt { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.game-card .g-stat { font-size: 11px; color: var(--muted); }
+.game-card .g-oyna {
+  height: 28px; padding: 0 12px; border-radius: 8px; display: grid; place-items: center;
+  font-family: var(--font-h); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #fff; background: var(--c);
+}
+.game-card .g-etiket { position: absolute; top: 12px; right: 12px; }
+
+.game-card.yakinda {
+  border-style: dashed; border-color: var(--line-hi);
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 8px, transparent 8px 18px),
+    linear-gradient(180deg, var(--card-hi), var(--card));
+}
+.game-card.yakinda .g-ikon { color: #5d5d6a; border-color: var(--line-hi); background: #18181f; }
+.game-card.yakinda .g-ikon svg { width: 22px; height: 22px; }
+.game-card.yakinda h4 { color: #5d5d6a; letter-spacing: 0.2em; }
+
+.banner {
+  grid-column: 1 / -1; position: relative; overflow: hidden; padding: 18px 18px 18px 20px;
+}
+.banner::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--red); box-shadow: 0 0 16px var(--red); }
+.banner b { font-family: var(--font-h); font-size: 18px; }
+.banner p { margin-top: 4px; font-size: 13px; color: var(--muted); }
+
+/* ============================================================
+   PROFİL
+   ============================================================ */
+.profile-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cover {
+  align-self: stretch; height: 118px; margin: -6px calc(var(--pad) * -1) 0;
+  background:
+    linear-gradient(180deg, transparent 40%, var(--bg)),
+    repeating-linear-gradient(115deg, rgba(255, 31, 45, 0.55) 0 10px, transparent 10px 26px),
+    linear-gradient(120deg, #2a070b, #0b0b0e 70%);
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 0 100%);
+}
+.av-edit { margin-top: -66px; }
+.edit-badge {
+  position: absolute; right: 2px; bottom: 2px; display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: #fff;
+  border: 3px solid var(--bg); box-shadow: 0 4px 14px var(--red-glow);
+}
+.edit-badge svg { width: 15px; height: 15px; stroke-width: 2.4; }
+.pr-name-row { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; margin-top: 16px; }
+.pr-name-row h2 { font-family: var(--font-h); font-size: 26px; font-weight: 700; }
+.profile-head > .muted { margin-top: 10px; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+/* ============================================================
+   ALT PANEL (sheet)
+   ============================================================ */
+.sheet { position: fixed; inset: 0; z-index: 60; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.65); opacity: 0; transition: opacity 0.3s; }
+.sheet-panel {
+  position: absolute; left: 50%; bottom: 0; width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto;
+  transform: translate(-50%, 100%); transition: transform 0.34s cubic-bezier(.2, .8, .2, 1);
+  padding: 10px 20px calc(var(--safe-b) + 20px);
+  background: #111116; border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0;
+}
+.sheet.open .sheet-backdrop { opacity: 1; }
+.sheet.open .sheet-panel { transform: translate(-50%, 0); }
+.sheet-grip { width: 42px; height: 4px; margin: 0 auto 16px; border-radius: 4px; background: #34343f; }
+.sheet-panel h3 { font-family: var(--font-h); font-size: 21px; font-weight: 700; }
+.sheet-panel > .muted { margin-top: 4px; }
+#form-ad .btn { margin-top: 18px; }
+
+.avatar-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 10px; margin: 20px 0 22px; }
+.av-opt { width: calc((100% - 20px) / 3); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.av-opt .av {
+  width: 86px; height: 86px; overflow: visible;
+  box-shadow: 0 0 0 2px var(--line-hi); transition: box-shadow 0.2s, transform 0.2s;
+}
+.av-opt .av img { border-radius: 50%; }
+.av-opt:active .av { transform: scale(0.95); }
+.av-opt.sel { color: var(--text); }
+.av-opt.sel .av { box-shadow: 0 0 0 3px #111116, 0 0 0 5px var(--red), 0 0 22px var(--red-glow); }
+.av-opt .check {
+  position: absolute; right: -2px; bottom: -2px; display: none; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; border: 3px solid #111116;
+}
+.av-opt .check svg { width: 13px; height: 13px; stroke-width: 3; }
+.av-opt.sel .check { display: grid; }
+
+/* ---------- Bildirim ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--safe-b) + 92px); z-index: 80;
+  max-width: min(92vw, 420px); padding: 12px 16px; border-radius: 13px;
+  font-size: 14px; font-weight: 500; text-align: center;
+  background: #1d1d25; border: 1px solid var(--line-hi); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.hata { border-color: rgba(255, 31, 45, 0.55); color: #ffd0d3; }
+#auth:not([hidden]) ~ .toast, .toast.ust { bottom: calc(var(--safe-b) + 24px); }
+
+/* ---------- Animasyonlar ---------- */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { transform: scale(1.05); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--red), 0 0 60px var(--red-glow); } }
+@keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Çok dar ekranlar */
+@media (max-width: 350px) {
+  :root { --pad: 14px; }
+  .perf { grid-template-columns: 100px 1fr; gap: 14px; }
+  .ring-wrap { width: 100px; height: 100px; }
+  .av-opt .av { width: 74px; height: 74px; }
+}
+
+  </style>
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"></div>
+
+<div class="shell">
+
+  <!-- ================= YÜKLENİYOR ================= -->
+  <section id="splash" class="splash">
+    <div class="splash-logo"><img src="kurt.webp" alt=""></div>
+    <div class="brand brand-lg">OYUN<span>LAR</span></div>
+    <div class="loader"><i></i></div>
+    <p id="splash-hata" class="splash-hata" hidden></p>
+  </section>
+
+  <!-- ================= GİRİŞ ================= -->
+  <section id="auth" class="auth" hidden>
+    <div class="auth-hero">
+      <div class="avatar-stack" aria-hidden="true">
+        <span class="av"><img src="kartal.webp" alt=""></span>
+        <span class="av ring"><img src="kurt.webp" alt=""></span>
+        <span class="av"><img src="aslan.webp" alt=""></span>
+      </div>
+      <h1 class="brand brand-xl">OYUN<span>LAR</span></h1>
+      <p class="tagline">Oyna. Kazan. Zirveye çık.</p>
+    </div>
+
+    <div class="auth-card card">
+      <button id="btn-google" class="btn btn-google" type="button">
+        <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Google ile devam et
+      </button>
+
+      <div class="divider"><span>veya e-posta ile</span></div>
+
+      <div class="seg" role="tablist">
+        <button class="seg-btn active" type="button" data-mode="giris" role="tab">Giriş Yap</button>
+        <button class="seg-btn" type="button" data-mode="kayit" role="tab">Kayıt Ol</button>
+      </div>
+
+      <form id="form-auth" novalidate>
+        <label class="field only-kayit" hidden>
+          <span>Kullanıcı adı</span>
+          <input id="in-ad" type="text" maxlength="24" autocomplete="nickname" placeholder="Oyunlarda görünecek ismin">
+        </label>
+        <label class="field">
+          <span>E-posta</span>
+          <input id="in-email" type="email" autocomplete="email" inputmode="email" placeholder="ornek@mail.com" required>
+        </label>
+        <label class="field">
+          <span>Şifre</span>
+          <input id="in-sifre" type="password" minlength="6" autocomplete="current-password" placeholder="En az 6 karakter" required>
+        </label>
+        <button id="btn-submit" class="btn btn-primary" type="submit">Giriş Yap</button>
+        <button id="btn-sifremi-unuttum" class="link" type="button">Şifremi unuttum</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= UYGULAMA ================= -->
+  <div id="main" hidden>
+    <header class="topbar">
+      <div class="brand">OYUN<span>LAR</span></div>
+      <button class="av av-sm ring-thin" data-git="profil" aria-label="Profilim"><img id="top-avatar" alt=""></button>
+    </header>
+
+    <main>
+      <!-- ---------- ANA SAYFA ---------- -->
+      <section class="page" id="page-ana">
+        <div class="hero card">
+          <div class="hero-row">
+            <button class="av av-md ring" data-git="profil" aria-label="Profilim"><img id="hero-avatar" alt=""></button>
+            <div class="hero-info">
+              <p class="muted small" id="hero-selam">Merhaba,</p>
+              <h2 id="hero-ad" class="ellipsis">Oyuncu</h2>
+              <div class="chips">
+                <span class="chip chip-red" id="hero-seviye">SV 1</span>
+                <span class="chip" id="hero-unvan">Çaylak</span>
+              </div>
+            </div>
+          </div>
+          <div class="xp">
+            <div class="xp-top"><span>Seviye ilerlemesi</span><span id="hero-xp">0 / 100 XP</span></div>
+            <div class="bar"><i id="hero-xpbar"></i></div>
+          </div>
+        </div>
+
+        <h3 class="sec-title">Performans</h3>
+        <div class="card perf">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120" class="ring-svg" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="50"/>
+              <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="50"/>
+            </svg>
+            <div class="ring-center"><b id="perf-oran">0%</b><span>Kazanma</span></div>
+          </div>
+          <ul class="perf-list">
+            <li><i class="dot win"></i>Galibiyet<b id="perf-g">0</b></li>
+            <li><i class="dot loss"></i>Mağlubiyet<b id="perf-m">0</b></li>
+            <li><i class="dot draw"></i>Beraberlik<b id="perf-b">0</b></li>
+          </ul>
+        </div>
+        <div class="tiles">
+          <div class="tile card"><b id="t-oynanan">0</b><span>Oynanan</span></div>
+          <div class="tile card"><b id="t-seri">0</b><span>Galibiyet serisi</span></div>
+          <div class="tile card"><b id="t-enseri">0</b><span>En iyi seri</span></div>
+        </div>
+
+        <div class="sec-head">
+          <h3 class="sec-title">Oyunlar</h3>
+          <button class="link link-sm" data-git="oyunlar">Tümü →</button>
+        </div>
+        <div class="hscroll" id="ana-oyunlar"></div>
+
+        <h3 class="sec-title">Son Maçlar</h3>
+        <div class="card list" id="son-maclar"></div>
+      </section>
+
+      <!-- ---------- OYUNLAR ---------- -->
+      <section class="page" id="page-oyunlar" hidden>
+        <div class="page-head">
+          <h1>Oyunlar</h1>
+          <p class="muted">Bir oyun seç, maçını oyna; istatistiklerin otomatik güncellenir.</p>
+        </div>
+        <div class="grid" id="oyun-grid"></div>
+      </section>
+
+      <!-- ---------- PROFİL ---------- -->
+      <section class="page" id="page-profil" hidden>
+        <div class="profile-head">
+          <div class="cover" aria-hidden="true"></div>
+          <button class="av av-xl ring av-edit" id="btn-avatar-degistir" aria-label="Profil resmini değiştir">
+            <img id="pr-avatar" alt="">
+            <span class="edit-badge"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span>
+          </button>
+          <div class="pr-name-row">
+            <h2 id="pr-ad" class="ellipsis">Oyuncu</h2>
+            <button class="icon-btn" id="btn-ad-degistir" aria-label="İsmini değiştir">
+              <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+            </button>
+          </div>
+          <div class="chips center">
+            <span class="chip chip-red" id="pr-seviye">Seviye 1</span>
+            <span class="chip" id="pr-unvan">Çaylak</span>
+          </div>
+          <p class="muted small" id="pr-uye">—</p>
+        </div>
+
+        <h3 class="sec-title">İstatistikler</h3>
+        <div class="stat-grid">
+          <div class="tile card"><b id="ps-oynanan">0</b><span>Oynanan</span></div>
+          <div class="tile card"><b id="ps-g" class="c-win">0</b><span>Galibiyet</span></div>
+          <div class="tile card"><b id="ps-m" class="c-loss">0</b><span>Mağlubiyet</span></div>
+          <div class="tile card"><b id="ps-b" class="c-draw">0</b><span>Beraberlik</span></div>
+          <div class="tile card"><b id="ps-oran">0%</b><span>Kazanma</span></div>
+          <div class="tile card"><b id="ps-enseri">0</b><span>En iyi seri</span></div>
+        </div>
+
+        <h3 class="sec-title">Oyun Bazında</h3>
+        <div class="card list" id="pr-oyunlar"></div>
+
+        <h3 class="sec-title">Hesap</h3>
+        <div class="card list">
+          <div class="row"><span>E-posta</span><b id="pr-email" class="ellipsis">—</b></div>
+          <div class="row"><span>Giriş yöntemi</span><b id="pr-yontem">—</b></div>
+        </div>
+        <button class="btn btn-ghost-red" id="btn-cikis" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg>
+          Çıkış Yap
+        </button>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Ana menü">
+      <button class="tab active" data-git="ana">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Ana Sayfa</span>
+      </button>
+      <button class="tab" data-git="oyunlar">
+        <svg viewBox="0 0 24 24"><path d="M6.5 7h11A4.5 4.5 0 0 1 22 11.5v2a3.5 3.5 0 0 1-6.2 2.2L14.6 14H9.4l-1.2 1.7A3.5 3.5 0 0 1 2 13.5v-2A4.5 4.5 0 0 1 6.5 7z"/><path d="M7.5 9.5v4M5.5 11.5h4"/><path d="M15.5 10.5h.01M18 12.5h.01"/></svg>
+        <span>Oyunlar</span>
+      </button>
+      <button class="tab" data-git="profil">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span>Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= AVATAR SEÇİCİ ================= -->
+  <div class="sheet" id="sheet-avatar" hidden>
+    <div class="sheet-backdrop" data-kapat></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sa-baslik">
+      <div class="sheet-grip"></div>
+      <h3 id="sa-baslik">Profil resmini seç</h3>
+      <p class="muted small" id="sa-alt">İstediğin zaman değiştirebilirsin.</p>
+      <div class="avatar-grid" id="avatar-grid"></div>
+      <button class="btn btn-primary" id="btn-avatar-kaydet" type="button">Kaydet</button>
+    </div>
+  </div>
+
+  <!-- ================= İSİM DEĞİŞTİR ================= -->
+  <div class="sheet" id="sheet-ad" hidden>
+    <div class="sheet-backdrop" data-kapat></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sn-baslik">
+      <div class="sheet-grip"></div>
+      <h3 id="sn-baslik">Kullanıcı adını değiştir</h3>
+      <form id="form-ad">
+        <label class="field">
+          <span>Kullanıcı adı (2–24 karakter)</span>
+          <input id="in-yeni-ad" type="text" maxlength="24" autocomplete="nickname" required>
+        </label>
+        <button class="btn btn-primary" type="submit">Kaydet</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+  // Sayfa çift tıklanarak (file://) açılırsa ya da Firebase yüklenemezse kullanıcıyı bilgilendir
+  (function () {
+    function hata(m) { var e = document.getElementById("splash-hata"); e.textContent = m; e.hidden = false; }
+    if (location.protocol === "file:") {
+      hata("Bu sayfa dosyadan açılamaz. Bir sunucu üzerinden aç (ör. firebase serve, npx serve veya VS Code Live Server).");
+    } else {
+      setTimeout(function () { if (!window.__oyunlarHazir) hata("Yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile."); }, 12000);
+    }
+  })();
+</script>
+<script type="module">
+// ============================================================
+//  Firebase bağlantısı + ortak yardımcılar
+//  Oyun bitince: await macKaydet('xox', 'win');  (sonuç: win / loss / draw)
+// ============================================================
+
+const SURUM = "13.4.0"; // Firebase JS SDK sürümü (tek yerden değişir)
+const CDN = `https://www.gstatic.com/firebasejs/${SURUM}`;
+
+const { initializeApp } = await import(`${CDN}/firebase-app.js`);
+const { getAnalytics, isSupported } = await import(`${CDN}/firebase-analytics.js`);
+const authMod = await import(`${CDN}/firebase-auth.js`);
+const fs = await import(`${CDN}/firebase-firestore.js`);
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDvWRtTfb1Zla4qdvWA6e7EjY-gVj_slJM",
+  authDomain: "oyunlar-ed3e7.firebaseapp.com",
+  projectId: "oyunlar-ed3e7",
+  storageBucket: "oyunlar-ed3e7.firebasestorage.app",
+  messagingSenderId: "997102682523",
+  appId: "1:997102682523:web:c42f1a8dfac72d0912213e",
+  measurementId: "G-XKM46P7DYW",
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = authMod.getAuth(app);
+auth.languageCode = "tr";
+const db = fs.getFirestore(app);
+
+// Analytics bazı tarayıcılarda (gizli sekme vb.) desteklenmez, sessizce geç
+isSupported().then((ok) => ok && getAnalytics(app)).catch(() => {});
+
+// Uygulamanın geri kalanı Firebase fonksiyonlarını buradan alır
+const A = authMod; // Auth fonksiyonları
+const F = fs;      // Firestore fonksiyonları
+
+// ------------------------------------------------------------
+//  Oyun sistemi sabitleri
+// ------------------------------------------------------------
+const XP_KAZANC = { win: 25, draw: 10, loss: 5 };
+const BOS_ISTATISTIK = { played: 0, wins: 0, losses: 0, draws: 0, streak: 0, bestStreak: 0 };
+
+/** XP'den seviye bilgisi: her seviye 100 XP */
+function seviyeHesapla(xp = 0) {
+  const seviye = Math.floor(xp / 100) + 1;
+  const ilerleme = xp % 100;
+  let unvan = "Çaylak";
+  if (seviye >= 10) unvan = "Efsane";
+  else if (seviye >= 6) unvan = "Usta";
+  else if (seviye >= 3) unvan = "Savaşçı";
+  return { seviye, ilerleme, unvan, xp };
+}
+
+/**
+ * Bir maç sonucunu kaydeder (oyunlar bunu çağıracak).
+ * @param {string} oyunId  games.js içindeki oyun id'si (küçük harf, rakam, - _)
+ * @param {'win'|'loss'|'draw'} sonuc
+ * @param {number|object|null} skor  isteğe bağlı skor bilgisi
+ */
+async function macKaydet(oyunId, sonuc, skor = null) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Maç kaydı için giriş yapılmalı.");
+  if (!/^[a-z0-9_-]{1,40}$/.test(oyunId)) throw new Error("Geçersiz oyun id: " + oyunId);
+  if (!["win", "loss", "draw"].includes(sonuc)) throw new Error("Sonuç win/loss/draw olmalı.");
+
+  const kullaniciRef = fs.doc(db, "users", user.uid);
+  const macRef = fs.doc(fs.collection(db, "users", user.uid, "matches"));
+
+  await fs.runTransaction(db, async (tx) => {
+    const snap = await tx.get(kullaniciRef);
+    const veri = snap.exists() ? snap.data() : {};
+    const s = { ...BOS_ISTATISTIK, ...(veri.stats || {}) };
+    const g = { played: 0, wins: 0, losses: 0, draws: 0, ...((veri.games || {})[oyunId] || {}) };
+
+    s.played++; g.played++;
+    if (sonuc === "win") {
+      s.wins++; g.wins++;
+      s.streak++;
+      s.bestStreak = Math.max(s.bestStreak, s.streak);
+    } else if (sonuc === "loss") {
+      s.losses++; g.losses++; s.streak = 0;
+    } else {
+      s.draws++; g.draws++; s.streak = 0;
+    }
+    g.lastPlayed = fs.serverTimestamp();
+
+    tx.update(kullaniciRef, {
+      stats: s,
+      xp: (veri.xp || 0) + XP_KAZANC[sonuc],
+      [`games.${oyunId}`]: g,
+    });
+    tx.set(macRef, { gameId: oyunId, result: sonuc, score: skor, playedAt: fs.serverTimestamp() });
+  });
+}
+
+// Profil resimleri. Yeni avatar eklersen firestore.rules içindeki
+// AVATARLAR listesine de aynı id'yi eklemeyi unutma.
+const AVATARLAR = [
+  { id: "kurt",   ad: "Kurt",      src: "kurt.webp" },
+  { id: "kartal", ad: "Kartal",    src: "kartal.webp" },
+  { id: "aslan",  ad: "Aslan",     src: "aslan.webp" },
+  { id: "asi",    ad: "Asi",       src: "asi.webp" },
+  { id: "cesur",  ad: "Cesur",     src: "cesur.webp" },
+  { id: "reis",   ad: "Reis",      src: "reis.webp" },
+  { id: "90dk",   ad: "90 Dakika", src: "90dk.webp" },
+];
+
+const VARSAYILAN_AVATAR = "kurt";
+
+const avatarBul = (id) =>
+  AVATARLAR.find((a) => a.id === id) || AVATARLAR.find((a) => a.id === VARSAYILAN_AVATAR);
+
+// ============================================================
+//  Oyun listesi — yeni oyun yaptıkça buraya ekle.
+//  Liste boşken Oyunlar sayfasında "Yakında" kartları görünür.
+//
+//  Örnek:
+//  {
+//    id: "xox",                    // macKaydet('xox', ...) ile aynı olmalı
+//    ad: "XOX",
+//    aciklama: "Klasik üçlü dizme",
+//    ikon: "❌",                    // emoji ya da "img/oyunlar/xox.webp"
+//    renk: "#ff1f2d",              // kart vurgusu
+//    url: "oyunlar/xox/",          // oyunun sayfası
+//    etiket: "Yeni",               // isteğe bağlı rozet
+//  },
+// ============================================================
+
+const OYUNLAR = [];
+
+const oyunBul = (id) => OYUNLAR.find((o) => o.id === id);
+
+// ============================================================
+//  Uygulama: giriş, ana sayfa, oyunlar, profil
+// ============================================================
+
+window.__oyunlarHazir = true;
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+const durum = {
+  user: null,
+  profil: null,
+  maclar: [],
+  dinleyiciler: [],
+  bekleyenIsim: null,   // e-posta ile kayıtta girilen isim
+  secilenAvatar: null,
+};
+
+// ------------------------------------------------------------
+//  Yardımcılar
+// ------------------------------------------------------------
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const IKON = {
+  kilit: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  kupa: '<svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
+  gamepad: '<svg viewBox="0 0 24 24"><path d="M6.5 7h11A4.5 4.5 0 0 1 22 11.5v2a3.5 3.5 0 0 1-6.2 2.2L14.6 14H9.4l-1.2 1.7A3.5 3.5 0 0 1 2 13.5v-2A4.5 4.5 0 0 1 6.5 7z"/><path d="M7.5 9.5v4M5.5 11.5h4"/></svg>',
+  tik: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+};
+
+const HATALAR = {
+  "auth/invalid-credential": "E-posta veya şifre hatalı.",
+  "auth/invalid-login-credentials": "E-posta veya şifre hatalı.",
+  "auth/wrong-password": "Şifre hatalı.",
+  "auth/user-not-found": "Bu e-postayla kayıtlı hesap yok.",
+  "auth/invalid-email": "Geçerli bir e-posta adresi gir.",
+  "auth/missing-email": "E-posta adresini gir.",
+  "auth/missing-password": "Şifreni gir.",
+  "auth/email-already-in-use": "Bu e-posta zaten kayıtlı. Giriş yapmayı dene.",
+  "auth/weak-password": "Şifre en az 6 karakter olmalı.",
+  "auth/too-many-requests": "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.",
+  "auth/network-request-failed": "İnternet bağlantını kontrol et.",
+  "auth/popup-blocked": "Açılır pencere engellendi.",
+  "auth/unauthorized-domain": "Bu alan adı Firebase'de yetkili değil (Authentication → Settings → Authorized domains).",
+  "auth/operation-not-allowed": "Bu giriş yöntemi Firebase'de kapalı.",
+  "auth/account-exists-with-different-credential": "Bu e-posta başka bir giriş yöntemiyle kayıtlı.",
+  "permission-denied": "Veritabanı izni yok. firestore.rules dosyasını Firebase'de yayınladın mı?",
+  "unavailable": "Sunucuya ulaşılamıyor, bağlantını kontrol et.",
+};
+const hataMesaji = (e) => HATALAR[e?.code] || e?.message || "Bir şeyler ters gitti.";
+
+let toastZaman;
+function toast(mesaj, tur = "") {
+  const t = $("#toast");
+  t.textContent = mesaj;
+  t.className = "toast show " + tur;
+  clearTimeout(toastZaman);
+  toastZaman = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+async function mesgul(btn, is) {
+  btn.disabled = true;
+  btn.classList.add("busy");
+  try { return await is(); }
+  finally { btn.disabled = false; btn.classList.remove("busy"); }
+}
+
+function selamla() {
+  const h = new Date().getHours();
+  if (h < 6) return "İyi geceler";
+  if (h < 12) return "Günaydın";
+  if (h < 18) return "İyi günler";
+  return "İyi akşamlar";
+}
+
+const rtf = new Intl.RelativeTimeFormat("tr", { numeric: "auto" });
+function neZaman(tarih) {
+  if (!tarih) return "";
+  const sn = Math.round((tarih.getTime() - Date.now()) / 1000);
+  const a = Math.abs(sn);
+  if (a < 45) return "az önce";
+  if (a < 3600) return rtf.format(Math.round(sn / 60), "minute");
+  if (a < 86400) return rtf.format(Math.round(sn / 3600), "hour");
+  if (a < 604800) return rtf.format(Math.round(sn / 86400), "day");
+  return new Intl.DateTimeFormat("tr", { day: "numeric", month: "short" }).format(tarih);
+}
+const tarihNesnesi = (t) => (t?.toDate ? t.toDate() : t instanceof Date ? t : null);
+const sayi = (n) => new Intl.NumberFormat("tr").format(n || 0);
+const oran = (w, p) => (p ? Math.round((w / p) * 100) : 0);
+
+function ikonHTML(ikon) {
+  if (!ikon) return IKON.gamepad;
+  if (/[./]/.test(ikon)) return `<img src="${esc(ikon)}" alt="">`;
+  return esc(ikon);
+}
+
+// ------------------------------------------------------------
+//  Ekranlar ve sayfa geçişleri
+// ------------------------------------------------------------
+function ekranGoster(ad) {
+  $("#splash").hidden = ad !== "splash";
+  $("#auth").hidden = ad !== "auth";
+  $("#main").hidden = ad !== "main";
+}
+
+const SAYFALAR = ["ana", "oyunlar", "profil"];
+function sayfaGoster() {
+  const h = location.hash.slice(1);
+  const ad = SAYFALAR.includes(h) ? h : "ana";
+  SAYFALAR.forEach((s) => ($("#page-" + s).hidden = s !== ad));
+  $$(".tab").forEach((t) => t.classList.toggle("active", t.dataset.git === ad));
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", sayfaGoster);
+document.addEventListener("click", (e) => {
+  const git = e.target.closest("[data-git]");
+  if (git) location.hash = git.dataset.git;
+  const kapat = e.target.closest("[data-kapat]");
+  if (kapat) sheetKapat(kapat.closest(".sheet"));
+});
+
+function sheetAc(sheet) {
+  sheet.hidden = false;
+  document.body.style.overflow = "hidden";
+  requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add("open")));
+}
+function sheetKapat(sheet) {
+  if (!sheet || sheet.hidden) return;
+  sheet.classList.remove("open");
+  document.body.style.overflow = "";
+  setTimeout(() => (sheet.hidden = true), 340);
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $$(".sheet.open").forEach(sheetKapat);
+});
+
+// ------------------------------------------------------------
+//  Giriş / Kayıt
+// ------------------------------------------------------------
+let mod = "giris";
+function modAyarla(m) {
+  mod = m;
+  $$(".seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.mode === m);
+    b.setAttribute("aria-selected", b.dataset.mode === m);
+  });
+  $$(".only-kayit").forEach((el) => (el.hidden = m !== "kayit"));
+  $("#btn-submit").textContent = m === "kayit" ? "Hesap Oluştur" : "Giriş Yap";
+  $("#in-sifre").setAttribute("autocomplete", m === "kayit" ? "new-password" : "current-password");
+  $("#btn-sifremi-unuttum").hidden = m === "kayit";
+}
+$$(".seg-btn").forEach((b) => b.addEventListener("click", () => modAyarla(b.dataset.mode)));
+
+$("#form-auth").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = $("#in-email").value.trim();
+  const sifre = $("#in-sifre").value;
+  const btn = $("#btn-submit");
+
+  mesgul(btn, async () => {
+    try {
+      if (mod === "kayit") {
+        const ad = $("#in-ad").value.trim().replace(/\s+/g, " ");
+        if (ad.length < 2) { toast("Kullanıcı adı en az 2 karakter olmalı.", "hata"); return; }
+        durum.bekleyenIsim = ad;
+        const k = await A.createUserWithEmailAndPassword(auth, email, sifre);
+        await A.updateProfile(k.user, { displayName: ad }).catch(() => {});
+      } else {
+        await A.signInWithEmailAndPassword(auth, email, sifre);
+      }
+    } catch (err) {
+      durum.bekleyenIsim = null;
+      toast(hataMesaji(err), "hata");
+    }
+  });
+});
+
+$("#btn-google").addEventListener("click", (e) => {
+  const saglayici = new A.GoogleAuthProvider();
+  saglayici.setCustomParameters({ prompt: "select_account" });
+  mesgul(e.currentTarget, async () => {
+    try {
+      await A.signInWithPopup(auth, saglayici);
+    } catch (err) {
+      if (err.code === "auth/popup-blocked") return A.signInWithRedirect(auth, saglayici);
+      if (["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(err.code)) return;
+      toast(hataMesaji(err), "hata");
+    }
+  });
+});
+A.getRedirectResult(auth).catch((err) => toast(hataMesaji(err), "hata"));
+
+$("#btn-sifremi-unuttum").addEventListener("click", async () => {
+  const email = $("#in-email").value.trim();
+  if (!email) { toast("Önce e-posta adresini yaz.", "hata"); $("#in-email").focus(); return; }
+  try {
+    await A.sendPasswordResetEmail(auth, email);
+    toast("Şifre sıfırlama bağlantısı e-postana gönderildi.");
+  } catch (err) { toast(hataMesaji(err), "hata"); }
+});
+
+$("#btn-cikis").addEventListener("click", async () => {
+  await A.signOut(auth);
+  history.replaceState(null, "", location.pathname + location.search);
+});
+
+// ------------------------------------------------------------
+//  Oturum değişince
+// ------------------------------------------------------------
+A.onAuthStateChanged(auth, async (user) => {
+  durum.dinleyiciler.forEach((kapat) => kapat());
+  durum.dinleyiciler = [];
+  durum.user = user;
+  durum.profil = null;
+  durum.maclar = [];
+
+  if (!user) { ekranGoster("auth"); return; }
+
+  ekranGoster("splash");
+  let yeniKullanici = false;
+  try {
+    yeniKullanici = await profilHazirla(user);
+    profilDinle(user.uid);
+    maclariDinle(user.uid);
+  } catch (err) {
+    console.error(err);
+    toast(hataMesaji(err), "hata");
+  }
+  profilCiz();
+  maclariCiz();
+  ekranGoster("main");
+  sayfaGoster();
+  if (yeniKullanici) setTimeout(() => avatarSeciciAc(true), 450);
+});
+
+/** Kullanıcı dokümanı yoksa oluşturur. Yeni kullanıcıysa true döner. */
+async function profilHazirla(user) {
+  const ref = F.doc(db, "users", user.uid);
+  const snap = await F.getDoc(ref);
+  if (snap.exists()) {
+    durum.profil = snap.data();
+    F.updateDoc(ref, { lastLogin: F.serverTimestamp() }).catch(() => {});
+    return false;
+  }
+  const ad = (durum.bekleyenIsim || user.displayName || (user.email || "").split("@")[0] || "Oyuncu")
+    .trim().slice(0, 24) || "Oyuncu";
+  const veri = {
+    displayName: ad,
+    avatar: VARSAYILAN_AVATAR,
+    xp: 0,
+    stats: { ...BOS_ISTATISTIK },
+    games: {},
+    createdAt: F.serverTimestamp(),
+    lastLogin: F.serverTimestamp(),
+  };
+  await F.setDoc(ref, veri);
+  durum.profil = veri;
+  durum.bekleyenIsim = null;
+  return true;
+}
+
+function profilDinle(uid) {
+  const kapat = F.onSnapshot(
+    F.doc(db, "users", uid),
+    (snap) => {
+      if (!snap.exists()) return;
+      durum.profil = snap.data({ serverTimestamps: "estimate" });
+      profilCiz();
+    },
+    (err) => toast(hataMesaji(err), "hata")
+  );
+  durum.dinleyiciler.push(kapat);
+}
+
+function maclariDinle(uid) {
+  const q = F.query(F.collection(db, "users", uid, "matches"), F.orderBy("playedAt", "desc"), F.limit(10));
+  const kapat = F.onSnapshot(
+    q,
+    (snap) => {
+      durum.maclar = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+      maclariCiz();
+    },
+    (err) => console.warn("Maçlar okunamadı:", err)
+  );
+  durum.dinleyiciler.push(kapat);
+}
+
+// ------------------------------------------------------------
+//  Çizim
+// ------------------------------------------------------------
+function profilVerisi() {
+  const u = durum.user;
+  const p = durum.profil || {};
+  return {
+    ad: p.displayName || u?.displayName || "Oyuncu",
+    avatar: avatarBul(p.avatar),
+    xp: p.xp || 0,
+    s: { ...BOS_ISTATISTIK, ...(p.stats || {}) },
+    games: p.games || {},
+    createdAt: tarihNesnesi(p.createdAt),
+  };
+}
+
+function profilCiz() {
+  const v = profilVerisi();
+  const lv = seviyeHesapla(v.xp);
+  const kazan = oran(v.s.wins, v.s.played);
+
+  ["#top-avatar", "#hero-avatar", "#pr-avatar"].forEach((s) => {
+    const img = $(s);
+    if (img.getAttribute("src") !== v.avatar.src) img.src = v.avatar.src;
+    img.alt = v.avatar.ad;
+  });
+
+  // Ana sayfa
+  $("#hero-selam").textContent = selamla() + ",";
+  $("#hero-ad").textContent = v.ad;
+  $("#hero-seviye").textContent = "SV " + lv.seviye;
+  $("#hero-unvan").textContent = lv.unvan;
+  $("#hero-xp").textContent = `${lv.ilerleme} / 100 XP`;
+  $("#hero-xpbar").style.width = lv.ilerleme + "%";
+
+  const cevre = 2 * Math.PI * 50;
+  const halka = $("#ring-fg");
+  halka.style.strokeDasharray = cevre;
+  halka.style.strokeDashoffset = cevre * (1 - kazan / 100);
+  halka.style.opacity = kazan ? 1 : 0;
+  $("#perf-oran").textContent = kazan + "%";
+  $("#perf-g").textContent = sayi(v.s.wins);
+  $("#perf-m").textContent = sayi(v.s.losses);
+  $("#perf-b").textContent = sayi(v.s.draws);
+  $("#t-oynanan").textContent = sayi(v.s.played);
+  $("#t-seri").textContent = sayi(v.s.streak);
+  $("#t-enseri").textContent = sayi(v.s.bestStreak);
+
+  // Profil
+  $("#pr-ad").textContent = v.ad;
+  $("#pr-seviye").textContent = "Seviye " + lv.seviye;
+  $("#pr-unvan").textContent = lv.unvan;
+  const uyelik = v.createdAt
+    ? new Intl.DateTimeFormat("tr", { month: "long", year: "numeric" }).format(v.createdAt) + "'den beri üye"
+    : "Yeni üye";
+  $("#pr-uye").textContent = `${sayi(v.xp)} XP · ${uyelik}`;
+  $("#ps-oynanan").textContent = sayi(v.s.played);
+  $("#ps-g").textContent = sayi(v.s.wins);
+  $("#ps-m").textContent = sayi(v.s.losses);
+  $("#ps-b").textContent = sayi(v.s.draws);
+  $("#ps-oran").textContent = kazan + "%";
+  $("#ps-enseri").textContent = sayi(v.s.bestStreak);
+  $("#pr-email").textContent = durum.user?.email || "—";
+  const yontemler = (durum.user?.providerData || []).map((p) =>
+    p.providerId === "google.com" ? "Google" : p.providerId === "password" ? "E-posta" : p.providerId);
+  $("#pr-yontem").textContent = yontemler.join(", ") || "—";
+
+  oyunBazindaCiz(v.games);
+  oyunlariCiz(v.games);
+}
+
+function bosDurum(baslik, metin, butonMetni, hedef, ikon = IKON.kupa) {
+  return `<div class="empty">
+    <div class="empty-ikon">${ikon}</div>
+    <b>${baslik}</b><p>${metin}</p>
+    ${butonMetni ? `<button class="btn btn-primary" data-git="${hedef}">${butonMetni}</button>` : ""}
+  </div>`;
+}
+
+function oyunBazindaCiz(games) {
+  const liste = Object.entries(games).sort((a, b) => (b[1].played || 0) - (a[1].played || 0));
+  $("#pr-oyunlar").innerHTML = liste.length
+    ? liste.map(([id, g]) => {
+        const o = oyunBul(id);
+        return `<div class="match">
+          <span class="g-ikon">${ikonHTML(o?.ikon)}</span>
+          <span class="match-info"><b class="ellipsis">${esc(o?.ad || id)}</b>
+            <span>${sayi(g.played)} maç · ${sayi(g.wins)}G ${sayi(g.losses)}M ${sayi(g.draws)}B</span></span>
+          <span class="pct">${oran(g.wins, g.played)}%</span>
+        </div>`;
+      }).join("")
+    : bosDurum("Henüz oyun oynamadın", "Oynadığın her oyunun istatistiği burada listelenecek.", "", "", IKON.gamepad);
+}
+
+function maclariCiz() {
+  const SONUC = { win: "Galibiyet", loss: "Mağlubiyet", draw: "Beraberlik" };
+  $("#son-maclar").innerHTML = durum.maclar.length
+    ? durum.maclar.map((m) => {
+        const o = oyunBul(m.gameId);
+        return `<div class="match">
+          <span class="g-ikon">${ikonHTML(o?.ikon)}</span>
+          <span class="match-info"><b class="ellipsis">${esc(o?.ad || m.gameId)}</b>
+            <span>${neZaman(tarihNesnesi(m.playedAt))}</span></span>
+          <span class="pill ${esc(m.result)}">${SONUC[m.result] || esc(m.result)}</span>
+        </div>`;
+      }).join("")
+    : bosDurum("Henüz maç yok", "İlk maçını oyna, sonuçların burada görünsün.", "Oyunlara göz at", "oyunlar");
+}
+
+function yakindaKart() {
+  return `<div class="game-card yakinda" aria-label="Yakında">
+    <span class="g-ikon">${IKON.kilit}</span>
+    <h4>???</h4><p>Yakında</p>
+  </div>`;
+}
+
+function oyunKarti(o, g) {
+  const ist = g?.played ? `${sayi(g.wins)}G · ${sayi(g.played)} maç` : "Yeni";
+  return `<a class="game-card" href="${esc(o.url)}" style="--c:${esc(o.renk || "#ff1f2d")}">
+    ${o.etiket ? `<span class="chip chip-red g-etiket">${esc(o.etiket)}</span>` : ""}
+    <span class="g-ikon">${ikonHTML(o.ikon)}</span>
+    <h4>${esc(o.ad)}</h4>
+    <p>${esc(o.aciklama || "")}</p>
+    <div class="g-alt"><span class="g-stat">${ist}</span><span class="g-oyna">Oyna</span></div>
+  </a>`;
+}
+
+function oyunlariCiz(games = {}) {
+  if (!OYUNLAR.length) {
+    $("#oyun-grid").innerHTML =
+      `<div class="banner card"><b>Oyunlar hazırlanıyor</b>
+        <p>İlk oyunlar çok yakında burada. Oynadığın her maç profiline otomatik işlenecek.</p></div>` +
+      yakindaKart().repeat(4);
+    $("#ana-oyunlar").innerHTML = yakindaKart().repeat(3);
+    return;
+  }
+  const kartlar = OYUNLAR.map((o) => oyunKarti(o, games[o.id]));
+  $("#oyun-grid").innerHTML = kartlar.join("");
+  $("#ana-oyunlar").innerHTML = kartlar.slice(0, 6).join("");
+}
+
+// ------------------------------------------------------------
+//  Avatar seçici
+// ------------------------------------------------------------
+function avatarSeciciAc(hosgeldin = false) {
+  durum.secilenAvatar = profilVerisi().avatar.id;
+  $("#sa-baslik").textContent = hosgeldin ? "Hoş geldin! Avatarını seç" : "Profil resmini seç";
+  $("#sa-alt").textContent = hosgeldin
+    ? "Oyunlarda seni bu temsil edecek. İstediğin zaman değiştirebilirsin."
+    : "İstediğin zaman değiştirebilirsin.";
+  $("#avatar-grid").innerHTML = AVATARLAR.map((a) => `
+    <button class="av-opt ${a.id === durum.secilenAvatar ? "sel" : ""}" data-id="${a.id}" type="button"
+            aria-pressed="${a.id === durum.secilenAvatar}">
+      <span class="av"><img src="${a.src}" alt="" loading="lazy"><span class="check">${IKON.tik}</span></span>
+      <span>${esc(a.ad)}</span>
+    </button>`).join("");
+  sheetAc($("#sheet-avatar"));
+}
+
+$("#avatar-grid").addEventListener("click", (e) => {
+  const secim = e.target.closest(".av-opt");
+  if (!secim) return;
+  durum.secilenAvatar = secim.dataset.id;
+  $$(".av-opt").forEach((b) => {
+    b.classList.toggle("sel", b === secim);
+    b.setAttribute("aria-pressed", b === secim);
+  });
+});
+
+$("#btn-avatar-kaydet").addEventListener("click", (e) => {
+  const id = durum.secilenAvatar;
+  if (!durum.user) return;
+  if (id === (durum.profil?.avatar || VARSAYILAN_AVATAR) && durum.profil) {
+    sheetKapat($("#sheet-avatar"));
+    return;
+  }
+  mesgul(e.currentTarget, async () => {
+    try {
+      await F.updateDoc(F.doc(db, "users", durum.user.uid), { avatar: id });
+      sheetKapat($("#sheet-avatar"));
+      toast("Profil resmin güncellendi.");
+    } catch (err) { toast(hataMesaji(err), "hata"); }
+  });
+});
+
+$("#btn-avatar-degistir").addEventListener("click", () => avatarSeciciAc(false));
+
+// ------------------------------------------------------------
+//  İsim değiştirme
+// ------------------------------------------------------------
+$("#btn-ad-degistir").addEventListener("click", () => {
+  $("#in-yeni-ad").value = profilVerisi().ad;
+  sheetAc($("#sheet-ad"));
+  setTimeout(() => $("#in-yeni-ad").focus(), 350);
+});
+
+$("#form-ad").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const ad = $("#in-yeni-ad").value.trim().replace(/\s+/g, " ");
+  if (ad.length < 2 || ad.length > 24) { toast("Kullanıcı adı 2–24 karakter olmalı.", "hata"); return; }
+  mesgul(e.submitter || $("#form-ad .btn"), async () => {
+    try {
+      await F.updateDoc(F.doc(db, "users", durum.user.uid), { displayName: ad });
+      sheetKapat($("#sheet-ad"));
+      toast("Kullanıcı adın güncellendi.");
+    } catch (err) { toast(hataMesaji(err), "hata"); }
+  });
+});
+
+oyunlariCiz();
+
+window.macKaydet = macKaydet; // ileride oyunlardan çağırmak için
+
+</script>
+</body>
+</html>
+
+<!--
+============================================================
+ FIRESTORE KURALLARI
+ Firebase Console → Firestore Database → Rules sekmesine
+ aşağıdakini yapıştırıp Publish'e bas.
+============================================================
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Yardımcı fonksiyonlar ----------
+    function girisYapti() {
+      return request.auth != null;
+    }
+
+    function kendisi(uid) {
+      return girisYapti() && request.auth.uid == uid;
+    }
+
+    // js/avatars.js içindeki id'lerle aynı olmalı
+    function gecerliAvatar(a) {
+      return a in ['kurt', 'kartal', 'aslan', 'asi', 'cesur', 'reis', '90dk'];
+    }
+
+    function gecerliIstatistik(s) {
+      return s is map
+        && s.played is int && s.played >= 0
+        && s.wins is int && s.wins >= 0
+        && s.losses is int && s.losses >= 0
+        && s.draws is int && s.draws >= 0
+        && s.streak is int && s.streak >= 0
+        && s.bestStreak is int && s.bestStreak >= 0
+        && s.wins + s.losses + s.draws == s.played;
+    }
+
+    function gecerliProfil(d) {
+      return d.keys().hasOnly(['displayName', 'avatar', 'xp', 'stats', 'games', 'createdAt', 'lastLogin'])
+        && d.displayName is string
+        && d.displayName.size() >= 1 && d.displayName.size() <= 24
+        && gecerliAvatar(d.avatar)
+        && d.xp is int && d.xp >= 0
+        && gecerliIstatistik(d.stats)
+        && d.games is map;
+    }
+
+    // ---------- Kullanıcı profilleri ----------
+    match /users/{uid} {
+      // Giriş yapmış herkes profilleri okuyabilir (ileride liderlik tablosu için).
+      // E-posta bu dokümanda tutulmaz.
+      allow read: if girisYapti();
+
+      allow create: if kendisi(uid)
+        && gecerliProfil(request.resource.data)
+        && request.resource.data.xp == 0
+        && request.resource.data.stats.played == 0
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if kendisi(uid)
+        && gecerliProfil(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        // istatistik ve XP geriye gidemez
+        && request.resource.data.xp >= resource.data.xp
+        && request.resource.data.stats.played >= resource.data.stats.played;
+
+      allow delete: if false;
+
+      // ---------- Maç geçmişi ----------
+      match /matches/{macId} {
+        allow read: if kendisi(uid);
+
+        allow create: if kendisi(uid)
+          && request.resource.data.keys().hasOnly(['gameId', 'result', 'score', 'playedAt'])
+          && request.resource.data.gameId is string
+          && request.resource.data.gameId.matches('^[a-z0-9_-]{1,40}$')
+          && request.resource.data.result in ['win', 'loss', 'draw']
+          && request.resource.data.playedAt == request.time;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // Diğer her şey kapalı
+  }
+}
+
+-->
