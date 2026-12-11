@@ -315,6 +315,22 @@ dl, dd { margin: 0; }
 .av-opt.sel .av { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--kirmizi); }
 .av-opt .check { display: none; }
 
+/* ---------- Oyun daveti (üstten düşen) ---------- */
+.davet {
+  position: fixed; left: 50%; top: calc(var(--safe-t) + 10px); z-index: 90; width: calc(100% - 20px); max-width: 460px;
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 14px 14px 16px; border-radius: 14px; overflow: hidden;
+  background: #1b1b1b; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--cizgi-2);
+  transform: translate(-50%, calc(-100% - 30px)); transition: transform 0.38s cubic-bezier(.2, .9, .3, 1.15);
+}
+.davet.acik { transform: translate(-50%, 0); }
+.davet .av { width: 46px; height: 46px; }
+.davet-yazi { flex: 1; min-width: 0; }
+.davet-yazi b { display: block; font-weight: 700; font-size: 14px; line-height: 1.25; }
+.davet-yazi span { display: block; font-size: 13px; color: var(--gri); }
+.davet-btn { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.davet-btn .mini { height: 40px; font-size: 14px; }
+.davet-sure { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--kirmizi); transform-origin: left; }
+
 /* ---------- Bildirim ---------- */
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--safe-b) + 82px); z-index: 80;
@@ -581,6 +597,17 @@ dl, dd { margin: 0; }
     </div>
   </div>
 
+  <!-- ================= OYUN DAVETİ BİLDİRİMİ ================= -->
+  <div class="davet" id="davet" hidden role="alertdialog" aria-labelledby="davet-baslik">
+    <span class="av"><img id="davet-av" alt=""></span>
+    <div class="davet-yazi"><b id="davet-baslik">Davet</b><span id="davet-oyun">Sosisli Yeme Yarışması</span></div>
+    <div class="davet-btn">
+      <button class="mini cizgili" id="davet-reddet" type="button">Reddet</button>
+      <button class="mini" id="davet-kabul" type="button">Kabul et</button>
+    </div>
+    <i class="davet-sure" id="davet-sure"></i>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -723,7 +750,15 @@ const avatarBul = (id) =>
 //  },
 // ============================================================
 
-const OYUNLAR = [];
+const OYUNLAR = [
+  {
+    id: "sosisli",
+    ad: "Sosisli Yeme Yarışması",
+    aciklama: "30 saniyede rakibinden çok ye",
+    ikon: "sosisli-kapak.webp",
+    url: "sosisli.html",
+  },
+];
 
 const oyunBul = (id) => OYUNLAR.find((o) => o.id === id);
 
@@ -978,6 +1013,7 @@ A.onAuthStateChanged(auth, async (user) => {
     maclariDinle(user.uid);
     arkadaslariDinle(user.uid);
     istekleriDinle(user.uid);
+    davetleriDinle(user.uid);
   } catch (err) {
     console.error(err);
     toast(hataMesaji(err), "hata");
@@ -1604,6 +1640,75 @@ function davetLinkiniIsle() {
   oyuncuAra(kod).catch((err) => toast(hataMesaji(err), "hata"));
 }
 
+// ============================================================
+//  OYUN DAVETLERİ (üstten düşen bildirim)
+//  invites/{id}: from, fromName, fromAvatar, to, roomId, game, status
+// ============================================================
+const DAVET_GECERLILIK = 45; // saniye
+let gosterilenDavet = null, davetZaman = null;
+const msOf = (t) => (t?.toMillis ? t.toMillis() : t instanceof Date ? t.getTime() : 0);
+
+function davetleriDinle(uid) {
+  const q = F.query(F.collection(db, "invites"), F.where("to", "==", uid), F.where("status", "==", "pending"));
+  const kapat = F.onSnapshot(q, (snap) => {
+    const simdi = Date.now();
+    const liste = snap.docs
+      .map((x) => ({ id: x.id, ...x.data({ serverTimestamps: "estimate" }) }))
+      .filter((x) => simdi - msOf(x.createdAt) < DAVET_GECERLILIK * 1000)
+      .sort((a, b) => msOf(b.createdAt) - msOf(a.createdAt));
+    davetGoster(liste[0] || null);
+  }, (err) => console.warn("Davetler okunamadı:", err));
+  durum.dinleyiciler.push(() => { kapat(); davetKapat(); });
+}
+
+function davetGoster(dv) {
+  if (!dv) { davetKapat(); return; }
+  if (gosterilenDavet?.id === dv.id) return;
+  gosterilenDavet = dv;
+  const kutu = $("#davet");
+  $("#davet-av").src = avatarBul(dv.fromAvatar).src;
+  $("#davet-baslik").textContent = `${dv.fromName} seni oyuna çağırıyor`;
+  $("#davet-oyun").textContent = oyunBul(dv.game)?.ad || "Oyun daveti";
+  const kalan = Math.max(1, DAVET_GECERLILIK - (Date.now() - msOf(dv.createdAt)) / 1000);
+  const cubuk = $("#davet-sure");
+  cubuk.getAnimations().forEach((a) => a.cancel());
+  cubuk.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: kalan * 1000, fill: "forwards" });
+  clearTimeout(davetZaman);
+  davetZaman = setTimeout(davetKapat, kalan * 1000);
+  kutu.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => kutu.classList.add("acik")));
+  if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+}
+
+function davetKapat() {
+  gosterilenDavet = null;
+  clearTimeout(davetZaman);
+  const kutu = $("#davet");
+  kutu.classList.remove("acik");
+  setTimeout(() => { if (!kutu.classList.contains("acik")) kutu.hidden = true; }, 400);
+}
+
+$("#davet-kabul").addEventListener("click", (e) => {
+  const dv = gosterilenDavet;
+  if (!dv) return;
+  mesgul(e.currentTarget, async () => {
+    try {
+      await F.updateDoc(F.doc(db, "invites", dv.id), { status: "accepted" });
+      const url = oyunBul(dv.game)?.url || "sosisli.html";
+      location.href = `${url}?oda=${encodeURIComponent(dv.roomId)}`;
+    } catch (err) {
+      davetKapat();
+      toast("Bu davetin süresi dolmuş.", "hata");
+    }
+  });
+});
+
+$("#davet-reddet").addEventListener("click", () => {
+  const dv = gosterilenDavet;
+  davetKapat();
+  if (dv) F.updateDoc(F.doc(db, "invites", dv.id), { status: "declined" }).catch(() => {});
+});
+
 oyunlariCiz();
 
 window.macKaydet = macKaydet; // ileride oyunlardan çağırmak için
@@ -1664,6 +1769,87 @@ service cloud.firestore {
         || (d.playerId is string
             && d.playerId.matches('^[2-9A-HJ-NP-Z]{8}$')
             && getAfter(/databases/$(database)/documents/playerIds/$(d.playerId)).data.uid == uid);
+    }
+
+    function kuyrukGecerli(d) {
+      return d.keys().hasOnly(['name', 'avatar', 'createdAt', 'roomId'])
+        && d.name is string && d.name.size() <= 24
+        && d.avatar is string
+        && d.roomId == null
+        && d.createdAt == request.time;
+    }
+
+    // ---------- Rastgele eşleşme sırası ----------
+    match /queue/{uid} {
+      allow read: if girisYapti();
+      allow create: if kendisi(uid) && kuyrukGecerli(request.resource.data);
+      // Sahibi kaydını yenileyebilir; eşleştiren kişi yalnızca boş roomId'yi bir kez doldurabilir
+      allow update: if (kendisi(uid) && kuyrukGecerli(request.resource.data))
+        || (girisYapti()
+            && resource.data.roomId == null
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['roomId'])
+            && request.resource.data.roomId is string
+            && uid in getAfter(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)).data.players
+            && request.auth.uid in getAfter(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)).data.players);
+      allow delete: if kendisi(uid);
+    }
+
+    // ---------- Oyun odaları ----------
+    match /rooms/{odaId} {
+      allow read: if girisYapti();
+      allow create: if girisYapti()
+        && request.resource.data.keys().hasOnly(['players', 'host', 'state', 'mode', 'game', 'createdAt', 'startedAt'])
+        && request.resource.data.players is list
+        && request.resource.data.players.size() == 2
+        && request.resource.data.players[0] != request.resource.data.players[1]
+        && request.auth.uid in request.resource.data.players
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.state == 'waiting'
+        && request.resource.data.mode in ['random', 'friend']
+        && request.resource.data.game is string
+        && request.resource.data.createdAt == request.time;
+      allow update: if girisYapti()
+        && request.auth.uid in resource.data.players
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'startedAt'])
+        && request.resource.data.state in ['playing', 'done', 'cancelled'];
+      allow delete: if false;
+
+      // Her oyuncu yalnızca kendi skorunu yazar
+      match /players/{uid} {
+        allow read: if girisYapti();
+        allow create, update: if kendisi(uid)
+          && uid in get(/databases/$(database)/documents/rooms/$(odaId)).data.players
+          && request.resource.data.keys().hasOnly(['name', 'avatar', 'score', 'done'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 24
+          && request.resource.data.avatar is string
+          && request.resource.data.score is int
+          && request.resource.data.score >= 0 && request.resource.data.score <= 600
+          && request.resource.data.done is bool
+          && (resource == null || request.resource.data.score >= resource.data.score);
+        allow delete: if false;
+      }
+    }
+
+    // ---------- Oyun davetleri ----------
+    match /invites/{davetId} {
+      allow get: if girisYapti()
+        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow list: if girisYapti() && resource.data.to == request.auth.uid;
+      allow create: if girisYapti()
+        && request.resource.data.keys().hasOnly(['from', 'fromName', 'fromAvatar', 'to', 'roomId', 'game', 'status', 'createdAt'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(request.resource.data.to))
+        && request.auth.uid in get(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)).data.players;
+      // Davet edilen kabul/ret eder, davet eden geri çeker
+      allow update: if girisYapti()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && resource.data.status == 'pending'
+        && ((resource.data.to == request.auth.uid && request.resource.data.status in ['accepted', 'declined'])
+            || (resource.data.from == request.auth.uid && request.resource.data.status == 'cancelled'));
+      allow delete: if false;
     }
 
     // ---------- Oyun kimlikleri (kimlik → uid) ----------
