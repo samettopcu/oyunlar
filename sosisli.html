@@ -344,7 +344,7 @@
 <!-- Davet bildirimi -->
 <div class="davet" id="davet" hidden role="alertdialog" aria-labelledby="davet-baslik">
   <span class="av"><img id="davet-av" alt=""></span>
-  <div class="davet-yazi"><b id="davet-baslik">Davet</b><span>Sosisli Yeme Yarışması</span></div>
+  <div class="davet-yazi"><b id="davet-baslik">Davet</b><span id="davet-oyun">Oyun daveti</span></div>
   <div class="davet-btn">
     <button class="mini cizgili" id="davet-reddet" type="button">Reddet</button>
     <button class="mini" id="davet-kabul" type="button">Kabul et</button>
@@ -396,6 +396,8 @@ const BAGLANTI_SURESI = 12;  // eşleşince rakibin odaya girmesini bekleme
 const DAVET_GECERLILIK = 45; // bildirimde gösterilme süresi
 const XP_KAZANC = { win: 25, draw: 10, loss: 5 };
 const BOS_ISTATISTIK = { played: 0, wins: 0, losses: 0, draws: 0, streak: 0, bestStreak: 0 };
+const OYUN_SAYFALARI = { sosisli: "sosisli.html", bilardo: "bilardo.html" };
+const OYUN_ADLARI = { sosisli: "Sosisli Yeme Yarışması", bilardo: "Bilardo" };
 const AVATARLAR = { kurt: "kurt.webp", kartal: "kartal.webp", aslan: "aslan.webp", asi: "asi.webp", cesur: "cesur.webp", reis: "reis.webp", "90dk": "90dk.webp" };
 const avatarSrc = (id) => AVATARLAR[id] || AVATARLAR.kurt;
 
@@ -541,7 +543,7 @@ async function rastgeleBasla() {
     await F.deleteDoc(kuyrukRef()).catch(() => {}); // önceki maçtan kalan kayıt varsa temizle
     if (await eslesmeDene()) return;
     if (!d.aramaAktif) return;
-    await F.setDoc(kuyrukRef(), { name: benimAd(), avatar: benimAvatar(), createdAt: F.serverTimestamp(), roomId: null });
+    await F.setDoc(kuyrukRef(), { name: benimAd(), avatar: benimAvatar(), game: OYUN_ID, createdAt: F.serverTimestamp(), roomId: null });
     dinle(F.onSnapshot(kuyrukRef(), (s) => {
       const oda = s.exists() && s.data().roomId;
       if (oda && d.aramaAktif) { d.aramaAktif = false; F.deleteDoc(kuyrukRef()).catch(() => {}); odayaGir(oda); }
@@ -561,7 +563,7 @@ async function eslesmeDene() {
     const snap = await F.getDocs(F.query(F.collection(db, "queue"), F.orderBy("createdAt", "desc"), F.limit(15)));
     const simdi = Date.now();
     const adaylar = snap.docs
-      .filter((x) => x.id !== benimId() && !x.data().roomId && simdi - ms(x.data().createdAt) < 30000)
+      .filter((x) => x.id !== benimId() && !x.data().roomId && (x.data().game || "sosisli") === OYUN_ID && simdi - ms(x.data().createdAt) < 30000)
       .reverse(); // en uzun bekleyen önce
     for (const aday of adaylar) {
       if (!d.aramaAktif) return false;
@@ -634,7 +636,7 @@ async function arkadaslariGoster() {
           <button class="mini" type="button" data-davet="${esc(uid)}" data-ad="${esc(p?.displayName || "Oyuncu")}" data-avatar="${esc(p?.avatar || "kurt")}">Davet et</button>
         </div>`).join("")
       : `<div class="bos"><b>Henüz arkadaşın yok</b><p>Ana sayfadaki Arkadaşlar sekmesinden oyun kimliğiyle arkadaş ekleyebilirsin.</p>
-          <a class="btn btn-ikincil" href="index.html#arkadaslar">Arkadaş ekle</a></div>`;
+          <a class="btn btn-ikincil" href="h.html#arkadaslar">Arkadaş ekle</a></div>`;
   } catch (e) {
     liste.innerHTML = `<div class="bos"><b>Arkadaşlar yüklenemedi</b><p>${esc(hataMesaji(e))}</p></div>`;
   }
@@ -1027,6 +1029,7 @@ function davetGoster(dv) {
   gosterilenDavet = dv;
   $("#davet-av").src = avatarSrc(dv.fromAvatar);
   $("#davet-baslik").textContent = `${dv.fromName} seni oyuna çağırıyor`;
+  $("#davet-oyun").textContent = OYUN_ADLARI[dv.game] || "Oyun daveti";
   const kalan = Math.max(1, DAVET_GECERLILIK - (Date.now() - ms(dv.createdAt)) / 1000);
   const cubuk = $("#davet-sure");
   cubuk.getAnimations().forEach((a) => a.cancel());
@@ -1057,6 +1060,7 @@ $("#davet-kabul").addEventListener("click", (e) => {
     try {
       await F.updateDoc(F.doc(db, "invites", dv.id), { status: "accepted" });
       davetKapat();
+      if ((dv.game || "sosisli") !== OYUN_ID) { location.href = `${OYUN_SAYFALARI[dv.game] || "h.html"}?oda=${encodeURIComponent(dv.roomId)}`; return; }
       d.mod = "friend";
       odayaGir(dv.roomId, { avatar: avatarSrc(dv.fromAvatar), baslik: "Oyuna bağlanılıyor", yazi: `${dv.fromName} seni bekliyor.` });
     } catch (err) {

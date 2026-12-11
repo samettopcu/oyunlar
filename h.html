@@ -758,6 +758,13 @@ const OYUNLAR = [
     ikon: "sosisli-kapak.webp",
     url: "sosisli.html",
   },
+  {
+    id: "bilardo",
+    ad: "Bilardo",
+    aciklama: "8 top, sıra tabanlı düello",
+    ikon: "bilardo-kapak.webp",
+    url: "bilardo.html",
+  },
 ];
 
 const oyunBul = (id) => OYUNLAR.find((o) => o.id === id);
@@ -1772,7 +1779,7 @@ service cloud.firestore {
     }
 
     function kuyrukGecerli(d) {
-      return d.keys().hasOnly(['name', 'avatar', 'createdAt', 'roomId'])
+      return d.keys().hasOnly(['name', 'avatar', 'game', 'createdAt', 'roomId'])
         && d.name is string && d.name.size() <= 24
         && d.avatar is string
         && d.roomId == null
@@ -1826,6 +1833,20 @@ service cloud.firestore {
           && request.resource.data.score >= 0 && request.resource.data.score <= 600
           && request.resource.data.done is bool
           && (resource == null || request.resource.data.score >= resource.data.score);
+        allow delete: if false;
+      }
+
+      // Sıra tabanlı oyunların hamleleri (bilardo): atan oyuncu yazar, sonucu sadece o ekler
+      match /moves/{hamle} {
+        allow read: if girisYapti();
+        allow create: if girisYapti()
+          && request.auth.uid in get(/databases/$(database)/documents/rooms/$(odaId)).data.players
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.keys().hasOnly(['by', 'type', 'shot', 'result', 'createdAt'])
+          && request.resource.data.type in ['shot', 'timeout', 'resign'];
+        allow update: if girisYapti()
+          && resource.data.by == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['result']);
         allow delete: if false;
       }
     }
