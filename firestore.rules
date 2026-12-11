@@ -1,0 +1,79 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Yardımcı fonksiyonlar ----------
+    function girisYapti() {
+      return request.auth != null;
+    }
+
+    function kendisi(uid) {
+      return girisYapti() && request.auth.uid == uid;
+    }
+
+    // js/avatars.js içindeki id'lerle aynı olmalı
+    function gecerliAvatar(a) {
+      return a in ['kurt', 'kartal', 'aslan', 'asi', 'cesur', 'reis', '90dk'];
+    }
+
+    function gecerliIstatistik(s) {
+      return s is map
+        && s.played is int && s.played >= 0
+        && s.wins is int && s.wins >= 0
+        && s.losses is int && s.losses >= 0
+        && s.draws is int && s.draws >= 0
+        && s.streak is int && s.streak >= 0
+        && s.bestStreak is int && s.bestStreak >= 0
+        && s.wins + s.losses + s.draws == s.played;
+    }
+
+    function gecerliProfil(d) {
+      return d.keys().hasOnly(['displayName', 'avatar', 'xp', 'stats', 'games', 'createdAt', 'lastLogin'])
+        && d.displayName is string
+        && d.displayName.size() >= 1 && d.displayName.size() <= 24
+        && gecerliAvatar(d.avatar)
+        && d.xp is int && d.xp >= 0
+        && gecerliIstatistik(d.stats)
+        && d.games is map;
+    }
+
+    // ---------- Kullanıcı profilleri ----------
+    match /users/{uid} {
+      // Giriş yapmış herkes profilleri okuyabilir (ileride liderlik tablosu için).
+      // E-posta bu dokümanda tutulmaz.
+      allow read: if girisYapti();
+
+      allow create: if kendisi(uid)
+        && gecerliProfil(request.resource.data)
+        && request.resource.data.xp == 0
+        && request.resource.data.stats.played == 0
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if kendisi(uid)
+        && gecerliProfil(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        // istatistik ve XP geriye gidemez
+        && request.resource.data.xp >= resource.data.xp
+        && request.resource.data.stats.played >= resource.data.stats.played;
+
+      allow delete: if false;
+
+      // ---------- Maç geçmişi ----------
+      match /matches/{macId} {
+        allow read: if kendisi(uid);
+
+        allow create: if kendisi(uid)
+          && request.resource.data.keys().hasOnly(['gameId', 'result', 'score', 'playedAt'])
+          && request.resource.data.gameId is string
+          && request.resource.data.gameId.matches('^[a-z0-9_-]{1,40}$')
+          && request.resource.data.result in ['win', 'loss', 'draw']
+          && request.resource.data.playedAt == request.time;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // Diğer her şey kapalı
+  }
+}
