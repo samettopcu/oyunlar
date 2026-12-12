@@ -765,6 +765,14 @@ const OYUNLAR = [
     ikon: "bilardo-kapak.webp",
     url: "bilardo.html",
   },
+  {
+    id: "park",
+    ad: "Car Park",
+    aciklama: "Tek kişilik park etme, 48 seviye",
+    ikon: "park-kapak.webp",
+    url: "park.html",
+    tekKisilik: true,
+  },
 ];
 
 const oyunBul = (id) => OYUNLAR.find((o) => o.id === id);
@@ -1208,7 +1216,7 @@ function oyunBazindaCiz(games) {
         return `<div class="satir">
           <span class="g-ikon">${ikonHTML(o?.ikon)}</span>
           <span class="satir-bilgi"><b class="ellipsis">${esc(o?.ad || id)}</b>
-            <span>${sayi(g.played)} maç, ${sayi(g.wins)} galibiyet</span></span>
+            <span>${istatistikYazi(o, g)}</span></span>
           <span class="pct">${oran(g.wins, g.played)}%</span>
         </div>`;
       }).join("")
@@ -1237,8 +1245,14 @@ function yakindaKart() {
   </div>`;
 }
 
+function istatistikYazi(o, g) {
+  return o?.tekKisilik
+    ? `${sayi(g.wins)} park, ${sayi(g.losses)} kaza`
+    : `${sayi(g.played)} maç, ${sayi(g.wins)} galibiyet`;
+}
+
 function oyunKarti(o, g) {
-  const ist = g?.played ? `${sayi(g.played)} maç, ${sayi(g.wins)} galibiyet` : (o.aciklama || "");
+  const ist = g?.played ? istatistikYazi(o, g) : (o.aciklama || "");
   return `<a class="oyun" href="${esc(o.url)}" style="--c:${esc(o.renk || "#141414")}">
     <span class="kapak">${ikonHTML(o.ikon)}</span>
     <b>${esc(o.ad)}</b>
