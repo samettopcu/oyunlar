@@ -727,6 +727,9 @@ const AVATARLAR = [
   { id: "cesur",  ad: "Cesur",     src: "cesur.webp" },
   { id: "reis",   ad: "Reis",      src: "reis.webp" },
   { id: "90dk",   ad: "90 Dakika", src: "90dk.webp" },
+  { id: "ceylan", ad: "Ceylan",    src: "ceylan.webp" },
+  { id: "levrek", ad: "Levrek",    src: "levrek.webp" },
+  { id: "zirve",  ad: "Zirve",     src: "zirve.webp" },
 ];
 
 const VARSAYILAN_AVATAR = "kurt";
@@ -1759,7 +1762,7 @@ service cloud.firestore {
     }
 
     function gecerliAvatar(a) {
-      return a in ['kurt', 'kartal', 'aslan', 'asi', 'cesur', 'reis', '90dk'];
+      return a in ['kurt', 'kartal', 'aslan', 'asi', 'cesur', 'reis', '90dk', 'ceylan', 'levrek', 'zirve'];
     }
 
     function gecerliIstatistik(s) {
@@ -1870,7 +1873,7 @@ service cloud.firestore {
         allow read: if girisYapti();
         allow create, update: if kendisi(uid)
           && uid in get(/databases/$(database)/documents/rooms/$(odaId)).data.players
-          && request.resource.data.keys().hasOnly(['dx', 'dy', 'g', 'bx', 'by', 'n', 'i'])
+          && request.resource.data.keys().hasOnly(['dx', 'dy', 'g', 'bx', 'by', 'n', 'i', 'e'])
           && request.resource.data.dx is number && request.resource.data.dy is number
           && request.resource.data.g is number && request.resource.data.n is int;
         allow delete: if false;
