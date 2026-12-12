@@ -812,7 +812,7 @@ async function rastgeleBasla() {
       const oda = s.exists() && s.data().roomId;
       if (oda && d.aramaAktif) { d.aramaAktif = false; F.deleteDoc(kuyrukRef()).catch(() => {}); odayaGir(oda); }
     }, () => {}));
-    zamanla(setInterval(() => { if (d.aramaAktif) eslesmeDene(); }, 2000), "i");
+    zamanla(setInterval(() => { if (d.aramaAktif) eslesmeDene(); }, 3000), "i");
   } catch (e) {
     console.error(e);
     menuGoster("Eşleşme başlatılamadı", hataMesaji(e));
@@ -824,7 +824,8 @@ async function eslesmeDene() {
   if (d.denemede || !d.aramaAktif) return false;
   d.denemede = true;
   try {
-    const snap = await F.getDocs(F.query(F.collection(db, "queue"), F.orderBy("createdAt", "desc"), F.limit(15)));
+    // yalnızca son 30 sn'de sıraya girenler okunur (eski, kalmış kayıtlar her seferinde okunup kota yemesin)
+    const snap = await F.getDocs(F.query(F.collection(db, "queue"), F.where("createdAt", ">=", new Date(Date.now() - 30000)), F.orderBy("createdAt", "desc"), F.limit(10)));
     const simdi = Date.now();
     const adaylar = snap.docs
       .filter((x) => x.id !== benimId() && !x.data().roomId && (x.data().game || "sosisli") === OYUN_ID && (x.data().bet || 0) === secilenBahis() && simdi - ms(x.data().createdAt) < 30000)
@@ -1998,7 +1999,6 @@ function ciz(now) {
     nisanCiz(toplar);
     if (o.durum.elde) eldeIsareti(toplar[0], now);
     if (o.mod !== "yerlestir") istakaCiz(toplar[0], 8 + o.guc * 85 + (o.guc ? 0 : 3 + Math.sin(now / 420) * 3));
-    nisanGonder();
   } else if (rakipNisanGoster()) {
     const rn = o.rakipNisan, gor = o.rakipGorunen;
     // açı ve güç yumuşakça hedefe kayar
@@ -2018,19 +2018,21 @@ function ciz(now) {
 
 // ---------- Canlı nişan: sırası gelen yazar, rakip şeffaf görür ----------
 const nisanRef = (uid) => F.doc(db, "rooms", d.oda, "aim", uid);
-let nisanSon = { t: 0, a: 9, g: -1, bx: 0, by: 0 }, nisanYaziyor = false;
+// Veritabanı kotası için: her karede değil, yalnızca nişan bitince (kilit, parmağı kaldırma, ince ayarı bırakma)
+// tek bir yazma yapılır. Fareyle kilitsiz gezinmek ve güç çubuğu yazma yapmaz. Atış başına birkaç yazma.
+let nisanSon = { a: 9, bx: 0, by: 0, n: -1 }, nisanZaman = 0;
+function nisanBildir(gecikme = 350) {
+  clearTimeout(nisanZaman);
+  nisanZaman = setTimeout(nisanGonder, gecikme);
+}
 function nisanGonder() {
-  if (!o.durum || nisanYaziyor) return;
-  const simdi = performance.now();
-  if (simdi - nisanSon.t < 380) return;
-  const b = o.durum.toplar[0], a = Math.atan2(o.nisan.y, o.nisan.x);
-  const degisti = Math.abs(aciFarki(a, nisanSon.a)) > 0.004 || Math.abs(o.guc - nisanSon.g) > 0.04
-    || Math.abs(b.x - nisanSon.bx) > 1 || Math.abs(b.y - nisanSon.by) > 1;
+  if (!o.durum || !benimSiram() || !d.oda) return;
+  const b = o.durum.toplar[0], a = Math.atan2(o.nisan.y, o.nisan.x), n = o.durum.n + 1;
+  const degisti = n !== nisanSon.n || Math.abs(aciFarki(a, nisanSon.a)) > 0.002 || Math.abs(b.x - nisanSon.bx) > 1 || Math.abs(b.y - nisanSon.by) > 1;
   if (!degisti) return;
-  nisanSon = { t: simdi, a, g: o.guc, bx: b.x, by: b.y };
-  nisanYaziyor = true;
-  F.setDoc(nisanRef(benimId()), { dx: Math.round(o.nisan.x * 1e4) / 1e4, dy: Math.round(o.nisan.y * 1e4) / 1e4, g: Math.round(o.guc * 100) / 100, bx: Math.round(b.x), by: Math.round(b.y), n: o.durum.n + 1, i: seciliId("istaka"), e: seciliId("efekt") })
-    .catch(() => {}).finally(() => (nisanYaziyor = false));
+  nisanSon = { a, bx: b.x, by: b.y, n };
+  F.setDoc(nisanRef(benimId()), { dx: Math.round(o.nisan.x * 1e4) / 1e4, dy: Math.round(o.nisan.y * 1e4) / 1e4, g: 0, bx: Math.round(b.x), by: Math.round(b.y), n, i: seciliId("istaka"), e: seciliId("efekt") })
+    .catch(() => {});
 }
 function rakipNisanGoster() {
   const rn = o.rakipNisan, dr = o.durum;
@@ -2110,6 +2112,7 @@ function dokunusBitti(e) {
     else if (!s.kilitliydi) o.kilit = true;               // kilitsizken tık ya da sürükle-bırak: gördüğün açıyı kilitle
     arayuzGuncelle();
     o.mod = null; o.surukle = null;
+    if (o.kilit) nisanBildir();
     return;
   }
   if (o.mod === "nisan" && o.surukle && !o.surukle.hareket && benimSiram()) {
@@ -2123,6 +2126,7 @@ function dokunusBitti(e) {
     }
     nisanAyarla(hedef || p);
   }
+  if (o.mod && benimSiram()) nisanBildir();   // parmak kalktı ya da beyaz yerleşti
   o.mod = null; o.surukle = null;
 }
 cv.addEventListener("pointerup", dokunusBitti);
@@ -2135,6 +2139,7 @@ document.addEventListener("keydown", (e) => {
     const adim = (e.shiftKey ? 1 : 0.12) * Math.PI / 180 * (e.key === "ArrowLeft" ? -1 : 1);
     nisanDondurRad(g.dikey ? -adim : adim);
     o.kilit = true; arayuzGuncelle();
+    nisanBildir(600);
   } else if (e.key === " ") { e.preventDefault(); o.kilit = !o.kilit; arayuzGuncelle(); }
 });
 cv.addEventListener("pointercancel", () => { o.mod = null; o.surukle = null; });
@@ -2163,7 +2168,7 @@ teker.addEventListener("pointermove", (e) => {
   tekerKayma += dx;
   teker.style.backgroundPosition = `${tekerKayma}px 0`;
 });
-for (const ev of ["pointerup", "pointercancel"]) teker.addEventListener(ev, () => { o.tekerAktif = null; });
+for (const ev of ["pointerup", "pointercancel"]) teker.addEventListener(ev, () => { if (o.tekerAktif) nisanBildir(); o.tekerAktif = null; });
 
 // ---------- Falso seçimi ----------
 function falsoCiz() {
@@ -2380,6 +2385,7 @@ function durumUygula(yeni) {
   if (yeni.sira === benimId()) {
     o.kilit = false;
     nisanVarsayilan();
+    nisanBildir(800);
     if (onceki && onceki.sira !== benimId()) {
       if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
       if (!yeni.mesaj) duyur("Sıra sende");
@@ -2541,7 +2547,7 @@ function oyunuBaslat() {
   durumUygula(ilkDurum(d.odaVeri.host));
   duyur(`${masa.ad}${d.bahis ? ` · Pot ${d.bahis * 2} altın` : ""} · ` + (d.odaVeri.host === benimId() ? "Açılışı sen yapıyorsun" : `Açılışı ${r.name} yapıyor`));
 
-  o.rakipNisan = null; o.rakipGorunen = null; nisanSon = { t: 0, a: 9, g: -1, bx: 0, by: 0 };
+  o.rakipNisan = null; o.rakipGorunen = null; nisanSon = { a: 9, bx: 0, by: 0, n: -1 };
   dinle(F.onSnapshot(nisanRef(d.rakip), (v) => { o.rakipNisan = v.exists() ? v.data() : null; }, () => {}));
   dinle(F.onSnapshot(F.collection(db, "rooms", d.oda, "moves"), (snap) => {
     snap.docs.forEach((x) => o.hareketler.set(Number(x.id), x.data()));
