@@ -730,6 +730,9 @@ const AVATARLAR = [
   { id: "ceylan", ad: "Ceylan",    src: "ceylan.webp" },
   { id: "levrek", ad: "Levrek",    src: "levrek.webp" },
   { id: "zirve",  ad: "Zirve",     src: "zirve.webp" },
+  { id: "sakura", ad: "Sakura",    src: "sakura.webp" },
+  { id: "ayyildiz", ad: "Ay Yıldız", src: "ayyildiz.webp" },
+  { id: "jant",   ad: "Jant",      src: "jant.webp" },
 ];
 
 const VARSAYILAN_AVATAR = "kurt";
@@ -1762,7 +1765,7 @@ service cloud.firestore {
     }
 
     function gecerliAvatar(a) {
-      return a in ['kurt', 'kartal', 'aslan', 'asi', 'cesur', 'reis', '90dk', 'ceylan', 'levrek', 'zirve'];
+      return a in ['kurt', 'kartal', 'aslan', 'asi', 'cesur', 'reis', '90dk', 'ceylan', 'levrek', 'zirve', 'sakura', 'ayyildiz', 'jant'];
     }
 
     function gecerliIstatistik(s) {
