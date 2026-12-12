@@ -123,6 +123,26 @@
     .sayilar b { display: block; font-weight: 800; font-stretch: 115%; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
     .sayilar span { font-size: 12px; color: var(--gri); }
 
+    .btn-trafik { height: auto; min-height: 62px; margin-top: 10px; padding: 10px 14px 10px 20px; justify-content: space-between; text-align: left; background: var(--mavi); color: #fff; box-shadow: 0 8px 20px rgba(29,95,214,.25); }
+    .btn-trafik:active { background: var(--mavi-koyu); }
+    .btn-trafik b { display: block; font-weight: 800; font-stretch: 115%; font-size: 18px; line-height: 1.15; }
+    .btn-trafik small { display: block; font-size: 13px; font-weight: 500; opacity: .9; }
+    .btn-trafik .oynat { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; flex: none; }
+    .btn-trafik .oynat svg { width: 22px; height: 22px; }
+
+    /* ---------- Trafik modu seçimi ---------- */
+    .arac-bilgi { margin-top: 10px; display: inline-block; padding: 5px 12px; border-radius: 12px; background: var(--mavi-acik); color: var(--mavi); font-size: 13px; font-weight: 700; }
+    .mod-kart { display: grid; grid-template-columns: 64px 1fr; gap: 6px 14px; align-items: start; margin-top: 14px; padding: 14px; border-radius: 18px; background: var(--kart); box-shadow: var(--golge); }
+    .mod-yol { width: 64px; height: 75px; grid-row: span 2; }
+    .mod-yazi b { display: block; font-weight: 800; font-stretch: 112%; font-size: 19px; line-height: 1.2; }
+    .mod-yazi small { display: block; margin-top: 2px; font-size: 13px; color: var(--gri); line-height: 1.4; }
+    .mod-yazi .rekor { display: block; margin-top: 6px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .mod-kart .mini { grid-column: 2; justify-self: start; height: 42px; padding: 0 26px; font-size: 15px; }
+    .odul-tablo { margin-top: 14px; padding: 4px 16px; border-radius: 18px; background: var(--kart); box-shadow: var(--golge); }
+    .odul-tablo div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; font-size: 14px; }
+    .odul-tablo div + div { box-shadow: inset 0 1px 0 var(--cizgi); }
+    .odul-tablo b { flex: none; font-weight: 800; color: #b07f00; }
+
     /* ---------- Seviyeler ---------- */
     .alan { margin-top: 14px; padding: 16px 14px 14px; border-radius: 18px; background: var(--kart); box-shadow: var(--golge); }
     .alan-bas { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -310,6 +330,44 @@
       .calistir { top: calc(var(--safe-t) + 104px); }
     }
 
+    /* Trafik oyunu */
+    .oyun.trafik { grid-template-rows: minmax(0, 1fr); }
+    #t-sahne { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .t-hiz-kutu b { font-size: 30px; line-height: 1; font-stretch: 120%; font-variant-numeric: tabular-nums; }
+    .t-hiz-kutu > span { margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .t-altin-kutu { display: flex; align-items: center; gap: 7px; }
+    .t-altin-kutu i, .t-kazanc i { width: 16px; height: 16px; border-radius: 50%; background: var(--altin); box-shadow: inset 0 0 0 2px #c99300; }
+    .t-rozetler { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 64px); z-index: 4; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+    .t-rozet { padding: 6px 12px; border-radius: 14px; background: rgba(0,0,0,.66); font-weight: 800; font-size: 14px; }
+    .t-rozet.karsi { background: rgba(255,106,20,.92); }
+    .t-mod { position: absolute; left: calc(var(--safe-l) + 12px); top: calc(var(--safe-t) + 58px); z-index: 4; font-size: 12px; color: rgba(255,255,255,.75); text-shadow: 0 1px 3px rgba(0,0,0,.9); pointer-events: none; }
+    .tkontrol {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
+      padding: 0 calc(var(--safe-r) + 12px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 12px);
+    }
+    .tkontrol > * { pointer-events: auto; }
+    .t-yon { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(48vw, 230px); height: min(88px, 24vh); touch-action: none; }
+    .t-yon span { display: grid; place-items: center; border-radius: 18px; background: rgba(22,27,36,.8); color: #c2c9d4; transition: background-color .08s; }
+    .t-yon span.basili { background: rgba(255,106,20,.92); color: #fff; }
+    .t-yon svg { width: 34px; height: 34px; stroke-width: 2.6; }
+    .t-pedallar { display: flex; align-items: flex-end; gap: 8px; }
+    .t-pedallar .pedal { background-color: rgba(38,45,57,.85); }
+    .t-pedallar .pedal.fren { width: 64px; height: min(86px, 24vh); }
+    .t-pedallar .pedal.gaz { width: 64px; height: min(124px, 34vh); }
+    .t-kazanc { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
+    .t-kazanc i { width: 26px; height: 26px; box-shadow: inset 0 0 0 3px #c99300; }
+    .t-kazanc b { font-weight: 800; font-stretch: 120%; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .t-rozetler { top: calc(var(--safe-t) + 86px); }
+    /* yatay: yol yana döner, şerit tuşları üst/alt */
+    .oyun.trafik.yatay .t-yon { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; width: 92px; height: min(210px, 58vh); }
+    .oyun.trafik.yatay .t-yon svg { transform: rotate(90deg); }
+    .oyun.trafik.yatay .t-yon span { background: rgba(22,27,36,.66); }
+    .oyun.trafik.yatay .t-pedallar .pedal { background-color: rgba(38,45,57,.66); }
+    .oyun.trafik.yatay .t-pedallar .pedal.fren { height: min(86px, 26vh); }
+    .oyun.trafik.yatay .t-pedallar .pedal.gaz { height: min(124px, 38vh); }
+    .oyun.trafik.yatay .t-rozetler { top: calc(var(--safe-t) + 74px); }
+
     /* Paneller */
     .perde {
       position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px;
@@ -405,6 +463,10 @@
       <span><b id="devam-yazi">Seviye 1'i oyna</b><small id="devam-alt">Site otoparkı</small></span>
       <span class="oynat"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
     </button>
+    <button class="btn btn-trafik" id="btn-trafik" type="button">
+      <span><b>Trafiğe çık</b><small>4 şeritli otoyol, makas at, altın topla</small></span>
+      <span class="oynat"><svg viewBox="0 0 24 24"><path d="M8 3L5 21M16 3l3 18M12 4v3M12 10.5v3M12 17v3"/></svg></span>
+    </button>
     <div class="kisayol">
       <button id="btn-seviyeler" type="button"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Seviyeler</button>
       <button id="btn-magaza" type="button"><svg viewBox="0 0 24 24"><path d="M5 16.5V12l1.8-4.6A2 2 0 018.7 6h6.6a2 2 0 011.9 1.4L19 12v4.5"/><path d="M3.5 12h17v4.5h-17z"/><path d="M6 16.5V19M18 16.5V19"/><circle cx="7.5" cy="14.2" r=".6"/><circle cx="16.5" cy="14.2" r=".6"/></svg>Garaj</button>
@@ -434,6 +496,42 @@
     <h1 class="baslik">Garaj</h1>
     <p class="aciklama">Seviye bitirdikçe altın kazanırsın. Büyük araçlar zorlar ama daha çok kazandırır.</p>
     <div id="magaza-liste"></div>
+  </section>
+
+  <section id="e-trafik" class="ekran" hidden>
+    <div class="ust">
+      <button class="geri" data-menu type="button"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>Menü</span></button>
+      <span class="altin buyuk"><i></i><b class="para-yaz">0</b></span>
+    </div>
+    <h1 class="baslik">Trafik</h1>
+    <p class="aciklama">Garajdaki aracınla otoyola çık. Arabaların yanından yakın geç, iki arabanın arasından sıyrıl. Bir araca çarpınca yolculuk biter, topladığın altın senin olur.</p>
+    <p class="arac-bilgi" id="t-arac-bilgi"></p>
+    <div class="mod-kart">
+      <svg class="mod-yol" viewBox="0 0 82 96" aria-hidden="true" style="fill:none;stroke:none">
+        <rect width="82" height="96" rx="12" fill="#3b4048"/>
+        <path d="M4 0v96M78 0v96" stroke="#e8e8e0" stroke-width="2"/>
+        <path d="M22.5 0v96M59.5 0v96" stroke="#e8e8e0" stroke-width="1.6" stroke-dasharray="8 8"/>
+        <path d="M39.3 0v96M42.7 0v96" stroke="#fff" stroke-width="1.6"/><g transform="translate(13.5 52)"><path d="M0 19l-5 -6h3v-7h4v7h3z" fill="#ffd21f"/></g><g transform="translate(31.5 20)"><path d="M0 19l-5 -6h3v-7h4v7h3z" fill="#ffd21f"/></g><g transform="translate(49.5 52)"><path d="M0 6l-5 6h3v7h4v-7h3z" fill="#fff"/></g><g transform="translate(67.5 20)"><path d="M0 6l-5 6h3v7h4v-7h3z" fill="#fff"/></g></svg>
+      <div class="mod-yazi"><b>Çift yön</b><small>2 gidiş, 2 geliş şeridi. Karşı şeritte makas iki kat altın verir ama karşıdan gelenler çok hızlı yaklaşır.</small><span class="rekor" id="r-cift"></span></div>
+      <button class="mini" data-trafik="cift" type="button">Başla</button>
+    </div>
+    <div class="mod-kart">
+      <svg class="mod-yol" viewBox="0 0 82 96" aria-hidden="true" style="fill:none;stroke:none">
+        <rect width="82" height="96" rx="12" fill="#3b4048"/>
+        <path d="M4 0v96M78 0v96" stroke="#e8e8e0" stroke-width="2"/>
+        <path d="M22.5 0v96M59.5 0v96" stroke="#e8e8e0" stroke-width="1.6" stroke-dasharray="8 8"/>
+        <path d="M41 0v96" stroke="#fff" stroke-width="1.6" stroke-dasharray="8 8"/><g transform="translate(13.5 52)"><path d="M0 6l-5 6h3v7h4v-7h3z" fill="#fff"/></g><g transform="translate(31.5 20)"><path d="M0 6l-5 6h3v7h4v-7h3z" fill="#fff"/></g><g transform="translate(49.5 52)"><path d="M0 6l-5 6h3v7h4v-7h3z" fill="#fff"/></g><g transform="translate(67.5 20)"><path d="M0 6l-5 6h3v7h4v-7h3z" fill="#fff"/></g></svg>
+      <div class="mod-yazi"><b>Tek yön</b><small>4 şeridin hepsi aynı yöne gider. Araçlar sinyal verip şerit değiştirir.</small><span class="rekor" id="r-tek"></span></div>
+      <button class="mini" data-trafik="tek" type="button">Başla</button>
+    </div>
+    <div class="odul-tablo">
+      <div><span>Yakın geçiş</span><b>+5</b></div>
+      <div><span>Kıl payı (yarım metreden yakın)</span><b>+8</b></div>
+      <div><span>İki aracın arasından geçiş</span><b>+15</b></div>
+      <div><span>Art arda makas</span><b>×3'e kadar</b></div>
+      <div><span>Her 100 metre</span><b>+1</b></div>
+    </div>
+    <p class="kisayol-liste">Ödüller araç çarpanıyla da çarpılır. Makas en az 70 km/s hızda sayılır. Klavye: <kbd>←</kbd><kbd>→</kbd> şerit, <kbd>↑</kbd> gaz, <kbd>↓</kbd> fren.</p>
   </section>
 
   <section id="e-ayarlar" class="ekran" hidden>
@@ -523,6 +621,63 @@
       <div class="buyuk-yildiz" id="s-yildiz"></div>
       <div class="sonuc-satir" id="s-satir"></div>
       <div class="butonlar" id="s-butonlar"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Trafik modu -->
+<section id="e-trafikoyun" class="oyun trafik" hidden>
+  <div class="sahne-kap">
+    <canvas id="t-sahne"></canvas>
+    <div class="hud">
+      <button class="hud-btn" id="t-duraklat" type="button" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+      <div class="hud-orta t-hiz-kutu"><b id="t-hiz">0</b><span>km/s · <span id="t-mesafe">0,00 km</span></span></div>
+      <div class="hud-sag"><div class="hud-sure t-altin-kutu"><i></i><span id="t-altin">0</span></div></div>
+    </div>
+    <div class="t-rozetler"><span class="t-rozet karsi" id="t-karsi" hidden>Karşı şerit ×2</span><span class="t-rozet" id="t-kombo" hidden></span></div>
+    <span class="t-mod" id="t-mod">Çift yön</span>
+  </div>
+  <div class="tkontrol">
+    <div class="t-yon" id="t-yon" role="group" aria-label="Sola ve sağa">
+      <span id="t-yon-sol"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+      <span id="t-yon-sag"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+    </div>
+    <div class="t-pedallar">
+      <div class="pedal fren" id="t-fren" role="button" aria-label="Fren"><span>Fren</span></div>
+      <div class="pedal gaz" id="t-gaz" role="button" aria-label="Gaz"><span>Gaz</span></div>
+    </div>
+  </div>
+
+  <div class="perde" id="tp-duraklat" hidden>
+    <div class="kart">
+      <h2>Duraklatıldı</h2>
+      <div class="ayar-grup"><div class="ayar"><span>Ses</span><button class="anahtar" id="t-ses" role="switch" aria-checked="true" type="button" aria-label="Ses"></button></div></div>
+      <div class="butonlar">
+        <button class="btn btn-primary" id="t-devam" type="button">Devam et</button>
+        <button class="btn btn-ikincil" id="t-yeniden" type="button">Baştan başla</button>
+        <button class="btn btn-ikincil" id="t-cik" type="button">Mod seçimine dön</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="perde" id="tp-sonuc" hidden>
+    <div class="kart">
+      <h2 id="ts-baslik">Kaza yaptın</h2>
+      <p class="alt-yazi" id="ts-alt"></p>
+      <div class="t-kazanc"><i></i><b id="ts-altin">+0</b></div>
+      <p class="alt-yazi" id="ts-dokum"></p>
+      <div class="sonuc-satir">
+        <div>Mesafe<b id="ts-mesafe">0 km</b></div>
+        <div>Makas<b id="ts-makas">0</b></div>
+        <div>Arasından<b id="ts-arasindan">0</b></div>
+      </div>
+      <div class="butonlar">
+        <button class="btn btn-primary" data-tk="tekrar" type="button">Tekrar sür</button>
+        <div class="butonlar iki" style="margin-top:0">
+          <button class="btn btn-ikincil" data-tk="mod" type="button">Mod seç</button>
+          <button class="btn btn-ikincil" data-tk="menu" type="button">Menü</button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -2083,12 +2238,13 @@ function toast(m, tur = "") {
 
 const d = { user: null, profil: null, ekran: "yukleniyor" };
 
-const EKRANLAR = ["yukleniyor", "giris", "menu", "seviyeler", "magaza", "ayarlar", "oyun"];
+const EKRANLAR = ["trafik", "trafikoyun", "yukleniyor", "giris", "menu", "seviyeler", "magaza", "ayarlar", "oyun"];
 function ekran(ad) {
   d.ekran = ad;
   EKRANLAR.forEach((e) => ($("#e-" + e).hidden = e !== ad));
-  document.body.style.overflow = ad === "oyun" ? "hidden" : "";
-  if (ad !== "oyun") window.scrollTo(0, 0);
+  const oyunda = ad === "oyun" || ad === "trafikoyun";
+  document.body.style.overflow = oyunda ? "hidden" : "";
+  if (!oyunda) window.scrollTo(0, 0);
   davetGorunurlugu();
 }
 
@@ -2481,6 +2637,7 @@ function surusBaslat() {
 $("#btn-basla").addEventListener("click", surusBaslat);
 
 function oyunuKapat() {
+  if (typeof trafikKapat === "function") trafikKapat();
   cancelAnimationFrame(O.raf);
   O.durum = "kapali";
   Ses.motorAyarla(0, 0, false);
@@ -3098,6 +3255,644 @@ Object.defineProperty(window, "__park", { get: () => ({ O, P, seviyeBaslat, vite
 
 
 // ============================================================
+//  TRAFİK MODU — kuşbakışı 4 şeritli otoyol, makas at, altın topla
+//  Dünya: x yanal (m, yol ortası 0, sağ +), y ileri (m). Ekranda yukarı = ileri.
+// ============================================================
+const TRF = {
+  SERIT: 3.6, OMUZ: 1.15,
+  GOSTER: 3.6 * 1.6,            // m/s → göstergede km/s (kuşbakışında hız hissi için büyütülmüş)
+  YAKIN: 0.9, COK_YAKIN: 0.45,  // yan boşluk (m)
+  MIN_HIZ: 12,                  // makas sayılması için en az hız (m/s)
+  ODUL: { yakin: 5, cokYakin: 8, arasindan: 15 },
+  ARAC: {
+    sahin: { vmax: 25, ivme: 4.4 }, clio: { vmax: 27.5, ivme: 5.0 },
+    egea: { vmax: 30, ivme: 5.5 }, doblo: { vmax: 26, ivme: 4.6 },
+  },
+  TIPLER: ["clio", "clio", "egea", "egea", "sahin", "sahin", "doblo", "doblo", "kamyonet", "kamyonet"],
+};
+const YOL_G = TRF.SERIT * 4;
+const RAY_X = YOL_G / 2 + TRF.OMUZ + 0.25;
+const seritX = (i) => -YOL_G / 2 + TRF.SERIT * (i + 0.5);
+
+const T = {
+  cv: $("#t-sahne"), ctx: $("#t-sahne").getContext("2d"), cw: 1, ch: 1, W: 1, H: 1, dpr: 1,
+  durum: "kapali", onceki: null, mod: "cift", raf: 0, sonT: 0, birikim: 0,
+  ar: null, renk: "#fff", perf: null, sp: null, gl: null, olcek: 48,
+  p: { x: 0, y: 0, v: 0, vx: 0, a: Math.PI / 2 },
+  gaz: false, fren: false, sol: false, sag: false, kl: { sol: false, sag: false, gaz: false, fren: false },
+  araclar: [], gecisler: [], yazilar: [], parca: [],
+  mesafe: 0, altin: 0, makas: 0, arasindan: 0, kombo: 0, sonMakas: -9, zaman: 0,
+  ppm: 18, sarsinti: 0, kazaT: 0, sayac: 0, surtunme: false, rng: Math.random, sonHud: "",
+};
+
+function trafikBoyutla() {
+  const r = T.cv.parentElement.getBoundingClientRect();
+  T.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  T.cw = Math.max(1, r.width); T.ch = Math.max(1, r.height);
+  T.W = Math.round(T.cw * T.dpr); T.H = Math.round(T.ch * T.dpr);
+  if (T.cv.width !== T.W || T.cv.height !== T.H) { T.cv.width = T.W; T.cv.height = T.H; }
+  // yatay ekranda yol yana döner: araç soldan sağa gider
+  T.yatay = T.cw > T.ch * 1.1;
+  $("#e-trafikoyun").classList.toggle("yatay", T.yatay);
+}
+addEventListener("resize", () => { if (d.ekran === "trafikoyun") trafikBoyutla(); });
+
+// ---------- Mod seçme ekranı ----------
+function trafikEkrani() {
+  oyunuKapat(); trafikKapat();
+  paraYaz();
+  const tr = P.trafik || {};
+  for (const m of ["cift", "tek"]) {
+    const k = tr[m];
+    $(`#r-${m}`).textContent = k && k.m ? `En iyi: ${virgul(k.m / 1000)} km · ${sayi(k.altin)} altın` : "Henüz sürmedin";
+  }
+  const ar = aracBul(P.arac);
+  $("#t-arac-bilgi").textContent = `${ar.ad} · en fazla ${Math.round(TRF.ARAC[ar.id].vmax * TRF.GOSTER)} km/s · ödül ×${String(ar.carpan).replace(".", ",")}`;
+  ekran("trafik");
+}
+$("#btn-trafik").addEventListener("click", trafikEkrani);
+$("#e-trafik").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-trafik]");
+  if (b) { Ses.baslat(); trafikBaslat(b.dataset.trafik); }
+});
+
+// ---------- Başlat / kapat ----------
+function trafikBaslat(mod) {
+  oyunuKapat(); trafikKapat();
+  T.mod = mod;
+  T.ar = aracBul(P.arac);
+  T.renk = T.ar.renkler[P.renk[T.ar.id] || 0];
+  T.perf = TRF.ARAC[T.ar.id] || TRF.ARAC.sahin;
+  T.p = { x: seritX(mod === "cift" ? 2 : 1), y: 0, v: T.perf.vmax * 0.5, vx: 0, a: Math.PI / 2 };
+  T.araclar = []; T.gecisler = []; T.yazilar = []; T.parca = [];
+  T.mesafe = 0; T.altin = 0; T.makas = 0; T.arasindan = 0; T.kombo = 0; T.sonMakas = -9; T.zaman = 0;
+  T.sarsinti = 0; T.kazaT = 0; T.sayac = 3; T.sonHud = "";
+  T.gaz = T.fren = T.sol = T.sag = false; T.kl = { sol: false, sag: false, gaz: false, fren: false };
+  $$("#e-trafikoyun .basili").forEach((e) => e.classList.remove("basili"));
+  T.rng = mulberry32((Date.now() & 0xffffff) ^ 0x5bd1);
+  $("#t-mod").textContent = mod === "cift" ? "Çift yön" : "Tek yön";
+  $("#tp-duraklat").hidden = true; $("#tp-sonuc").hidden = true;
+  ekran("trafikoyun");
+  trafikBoyutla();
+  T.ppm = trafikPpm();
+  T.olcek = Math.ceil(28 * T.dpr);
+  T.sp = spriteAl(T.ar.id, T.renk, T.olcek, true);
+  T.gl = golgeAl(T.ar.id, T.olcek);
+  // başlangıç trafiği
+  for (let y = 30; y < 240; y += 7) if (T.rng() < 0.55) trafikDogur(y + T.rng() * 5, Math.floor(T.rng() * 4));
+  T.durum = "sayac";
+  T.sonT = performance.now();
+  T.raf = requestAnimationFrame(trafikDongu);
+  trafikHud(true);
+}
+
+function trafikKapat() {
+  cancelAnimationFrame(T.raf);
+  if (T.durum !== "kapali") Ses.motorAyarla(0, 0, false);
+  T.durum = "kapali";
+}
+
+function trafikDuraklat() {
+  if (T.durum !== "surus" && T.durum !== "sayac") return;
+  T.onceki = T.durum; T.durum = "duraklat";
+  Ses.motorAyarla(0, 0, false);
+  T.gaz = T.fren = T.sol = T.sag = false;
+  $$("#e-trafikoyun .basili").forEach((e) => e.classList.remove("basili"));
+  $("#t-ses").setAttribute("aria-checked", String(P.ayar.ses));
+  $("#tp-duraklat").hidden = false;
+}
+function trafikDevam() {
+  if (T.durum !== "duraklat") return;
+  $("#tp-duraklat").hidden = true;
+  T.durum = T.onceki || "surus";
+  T.sonT = performance.now();
+}
+$("#t-duraklat").addEventListener("click", trafikDuraklat);
+$("#t-devam").addEventListener("click", trafikDevam);
+$("#t-yeniden").addEventListener("click", () => trafikBaslat(T.mod));
+$("#t-cik").addEventListener("click", trafikEkrani);
+$("#t-ses").addEventListener("click", () => { P.ayar.ses = !P.ayar.ses; $("#t-ses").setAttribute("aria-checked", String(P.ayar.ses)); kaydet(); });
+$("#tp-sonuc").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tk]");
+  if (!b) return;
+  if (b.dataset.tk === "tekrar") trafikBaslat(T.mod);
+  else if (b.dataset.tk === "mod") trafikEkrani();
+  else menuGoster();
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && (T.durum === "surus" || T.durum === "sayac")) trafikDuraklat(); });
+
+// ---------- Trafik araçları ----------
+function seritBos(serit, y, aralik, haric) {
+  const sx = seritX(serit);
+  return !T.araclar.some((o) => o !== haric && Math.abs(o.x - sx) < 2.4 && Math.abs(o.y - y) < aralik);
+}
+
+function trafikDogur(y, serit, arkadan = false) {
+  const yon = T.mod === "cift" && serit < 2 ? -1 : 1;
+  const sekil = TRF.TIPLER[Math.floor(T.rng() * TRF.TIPLER.length)];
+  const S = SEKILLER[sekil];
+  if (!seritBos(serit, y, 12 + S.L)) return false;
+  // her an en az iki şerit geçilebilir kalsın
+  if (T.araclar.filter((o) => Math.abs(o.y - y) < 9).length >= 2) return false;
+  if (Math.abs(y - T.p.y) < 30 && Math.abs(seritX(serit) - T.p.x) < 3) return false;
+  let renk = ENGEL_RENKLERI[Math.floor(T.rng() * ENGEL_RENKLERI.length)];
+  if ((sekil === "doblo" || sekil === "sahin") && T.rng() < 0.12) renk = "#e6b520";
+  const zor = Math.min(1, T.mesafe / 8000);
+  let v = 10.5 + T.rng() * 5 + zor * 3.5;
+  if (sekil === "kamyonet") v -= 1.5;
+  if (arkadan) v = Math.max(v, T.p.v + 4);
+  T.araclar.push({
+    sekil, renk, L: S.L, W: S.W, H: S.H, serit, hedefSerit: serit,
+    x: seritX(serit), hedefX: seritX(serit), y, v, v0: v, yon, a: yon > 0 ? Math.PI / 2 : -Math.PI / 2,
+    onde: y > T.p.y, odul: false, sinyal: 0, sinyalYon: 0, degisT: 3 + T.rng() * 8, fren: false, vl: 0,
+    sp: spriteAl(sekil, renk, T.olcek, true), gl: golgeAl(sekil, T.olcek),
+  });
+  return true;
+}
+
+function trafikYonet() {
+  const py = T.p.y;
+  T.araclar = T.araclar.filter((c) => c.y - py > -70 && c.y - py < 330);
+  const zor = Math.min(1, T.mesafe / 8000);
+  const hedef = Math.round(8 + zor * 7);
+  const onde = T.araclar.filter((c) => c.y > py + 5 && c.y < py + 250).length;
+  if (onde < hedef) {
+    const s = Math.floor(T.rng() * 4);
+    // karşı şerittekiler çabuk geçip gider, onları biraz daha sık doğur
+    const y = py + 170 + T.rng() * 80 + (T.mod === "cift" && s < 2 ? 40 : 0);
+    trafikDogur(y, s);
+  }
+  // oyuncu yavaşsa arkadan gelenler
+  if (T.p.v < 9 && T.rng() < 0.015) {
+    const izin = T.mod === "cift" ? [2, 3] : [0, 1, 2, 3];
+    const s = izin[Math.floor(T.rng() * izin.length)];
+    if (Math.abs(seritX(s) - T.p.x) > 2.6) trafikDogur(py - 45, s, true);
+  }
+}
+
+function trafikAracGuncelle(c, dt) {
+  // öndeki araç (kendi gidiş yönünde)
+  let lider = null, ld = 1e9;
+  for (const o of T.araclar) {
+    if (o === c || o.yon !== c.yon || Math.abs(o.x - c.x) > 2.3) continue;
+    const dd = (o.y - c.y) * c.yon;
+    if (dd > 0 && dd < ld) { ld = dd; lider = o; }
+  }
+  let hedefV = c.v0;
+  if (lider) {
+    const b = ld - (c.L + lider.L) / 2;
+    if (b < 18) hedefV = Math.min(hedefV, lider.v + (b - 7) * 0.45);
+  }
+  // aynı yöndeki araç oyuncunun arkasındaysa ona çarpmasın
+  if (c.yon > 0 && T.durum !== "kaza") {
+    const dd = T.p.y - c.y;
+    if (dd > 0 && Math.abs(T.p.x - c.x) < 2.2) {
+      const b = dd - (c.L + T.ar.L) / 2;
+      if (b < 16) hedefV = Math.min(hedefV, T.p.v + (b - 5) * 0.5);
+    }
+  }
+  if (c.durdu) hedefV = 0;
+  hedefV = Math.max(0, hedefV);
+  c.fren = hedefV < c.v - 0.4;
+  c.v += sinirla(hedefV - c.v, -8 * dt, 2.5 * dt);
+  c.y += c.v * c.yon * dt;
+
+  // şerit değiştirme (yalnızca gidiş yönündekiler, sinyal verip)
+  if (c.yon > 0 && T.durum === "surus" && !c.durdu) {
+    if (c.sinyal > 0) {
+      c.sinyal -= dt;
+      if (c.sinyal <= 0) {
+        if (seritBos(c.hedefSerit, c.y, 16, c)) { c.serit = c.hedefSerit; c.hedefX = seritX(c.serit); }
+        c.sinyalYon = 0;
+      }
+    } else if ((c.degisT -= dt) <= 0) {
+      c.degisT = 4 + T.rng() * 9;
+      const izin = T.mod === "cift" ? [2, 3] : [0, 1, 2, 3];
+      const yeni = c.serit + (T.rng() < 0.5 ? -1 : 1);
+      const oyuncuYakin = Math.abs(T.p.x - seritX(yeni)) < 2.8 && Math.abs(T.p.y - c.y) < 24;
+      if (izin.includes(yeni) && !oyuncuYakin && seritBos(yeni, c.y, 18, c) && Math.abs(c.y - T.p.y) < 200) {
+        c.hedefSerit = yeni; c.sinyal = 1.1; c.sinyalYon = yeni - c.serit;
+      }
+    }
+  }
+  const dx = c.hedefX - c.x;
+  c.vl = sinirla(dx * 1.4, -1.7, 1.7);
+  if (Math.abs(dx) < 0.01) c.vl = 0;
+  c.x += c.vl * dt;
+  if (c.v > 0.5) c.a = Math.atan2(c.v * c.yon, c.vl);
+}
+
+// ---------- Oyuncu ve olaylar ----------
+function kutuYari(L, W, a) {
+  const co = Math.abs(Math.cos(a)), si = Math.abs(Math.sin(a));
+  return { hx: (L / 2) * co + (W / 2) * si, hy: (L / 2) * si + (W / 2) * co };
+}
+
+function oyuncuGuncelle(dt) {
+  const p = T.p, pf = T.perf;
+  const gaz = T.gaz || T.kl.gaz, fren = T.fren || T.kl.fren;
+  if (T.durum === "kaza") p.v = Math.max(0, p.v - 14 * dt);
+  else {
+    if (gaz) p.v += pf.ivme * (1 - (p.v / pf.vmax) ** 2) * dt;
+    else p.v -= (0.35 + 0.0016 * p.v * p.v) * dt;
+    if (fren) p.v -= 10 * dt;
+    p.v = sinirla(p.v, 0, pf.vmax);
+  }
+  const yon = T.durum === "kaza" ? 0 : (T.sag || T.kl.sag ? 1 : 0) - (T.sol || T.kl.sol ? 1 : 0);
+  const yanal = p.v > 0.5 ? Math.min(5.4, 1.2 + p.v * 0.2) : 0;
+  p.vx += (yon * yanal - p.vx) * Math.min(1, dt * 6.5);
+  p.x += p.vx * dt; p.y += p.v * dt;
+  const sinir = RAY_X - 0.2 - T.ar.W / 2;
+  T.surtunme = false;
+  if (Math.abs(p.x) > sinir) {
+    p.x = Math.sign(p.x) * sinir;
+    if (Math.sign(p.vx) === Math.sign(p.x)) p.vx = 0;
+    if (p.v > 3) {
+      T.surtunme = true;
+      p.v *= 1 - 0.9 * dt;
+      if (T.rng() < 0.6) kivilcim(p.x + Math.sign(p.x) * T.ar.W / 2, p.y + (T.rng() - 0.3) * T.ar.L * 0.6);
+    }
+  }
+  p.a = Math.atan2(Math.max(p.v, 3), p.vx);
+  T.mesafe = Math.max(T.mesafe, p.y);
+}
+
+function carpismaVar() {
+  const p = T.p;
+  const pk = kutuYari(T.ar.L - 0.3, T.ar.W - 0.2, p.a);
+  for (const c of T.araclar) {
+    if (Math.abs(c.y - p.y) > 7) continue;
+    const ck = kutuYari(c.L - 0.3, c.W - 0.2, c.a);
+    if (Math.abs(c.x - p.x) < pk.hx + ck.hx && Math.abs(c.y - p.y) < pk.hy + ck.hy) return c;
+  }
+  return null;
+}
+
+function gecisKontrol(c) {
+  const p = T.p;
+  if (c.odul || p.v < TRF.MIN_HIZ || T.durum !== "surus") return;
+  const bos = Math.abs(c.x - p.x) - (c.W + T.ar.W) / 2;
+  if (bos > TRF.YAKIN || bos < -0.05) return;
+  c.odul = true;
+  const taraf = Math.sign(c.x - p.x) || 1;
+  const karsi = c.yon < 0;
+  T.kombo = T.zaman - T.sonMakas < 3.5 ? T.kombo + 1 : 1;
+  T.sonMakas = T.zaman;
+  const kat = Math.min(3, 1 + (T.kombo - 1) * 0.25) * (karsi ? 2 : 1) * T.ar.carpan;
+  let yazi = bos < TRF.COK_YAKIN ? "Kıl payı" : "Makas";
+  let kazanc = Math.round((bos < TRF.COK_YAKIN ? TRF.ODUL.cokYakin : TRF.ODUL.yakin) * kat);
+  T.makas++;
+  const es = T.gecisler.find((g) => T.zaman - g.t < 0.5 && g.taraf === -taraf);
+  if (es) {
+    kazanc += Math.round(TRF.ODUL.arasindan * kat);
+    T.arasindan++; es.t = -9;
+    yazi = "Arasından";
+    Ses.ton(1046, 0.12, "triangle", 0.14); Ses.ton(1568, 0.25, "triangle", 0.12, 0.08);
+  } else T.gecisler.push({ t: T.zaman, taraf });
+  T.gecisler = T.gecisler.filter((g) => T.zaman - g.t < 1);
+  T.altin += kazanc;
+  T.yazilar.push({ yazi: `${yazi} +${kazanc}`, buyuk: !!es, x: (p.x + c.x) / 2, y: p.y + 2, t: 0, karsi });
+  Ses.gurultu(0.28, karsi ? 0.5 : 0.35, 1600);
+  Ses.ton(880 + Math.min(T.kombo, 8) * 60, 0.08, "triangle", 0.1);
+  if (navigator.vibrate) navigator.vibrate(12);
+}
+
+function kivilcim(x, y) {
+  for (let i = 0; i < 2; i++) T.parca.push({ tur: "k", x, y, vx: (T.rng() - 0.5) * 6, vy: T.p.v * 0.6 + (T.rng() - 0.5) * 4, t: 0, omur: 0.25 + T.rng() * 0.2 });
+}
+function duman(x, y, n = 14) {
+  for (let i = 0; i < n; i++) T.parca.push({ tur: "d", x: x + (T.rng() - 0.5), y: y + (T.rng() - 0.5), vx: (T.rng() - 0.5) * 2, vy: (T.rng() - 0.5) * 2, t: 0, omur: 0.9 + T.rng() * 0.8, r: 0.5 + T.rng() * 0.6 });
+}
+
+function trafikKaza(c) {
+  T.durum = "kaza"; T.kazaT = 0; T.sarsinti = 0.7;
+  c.durdu = true; c.v *= 0.3;
+  const p = T.p;
+  p.v *= 0.35; p.vx *= 0.3;
+  duman((p.x + c.x) / 2, (p.y + c.y) / 2, 18);
+  Ses.carpma(); Ses.motorAyarla(0, 0, false);
+  if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+}
+
+function trafikSonuc() {
+  T.durum = "sonuc";
+  const yol = Math.floor(T.mesafe / 100);
+  const toplam = T.altin + yol;
+  P.trafik = P.trafik || {};
+  const eski = P.trafik[T.mod] || { m: 0, altin: 0 };
+  const rekor = Math.round(T.mesafe) > eski.m && eski.m > 0;
+  P.trafik[T.mod] = { m: Math.max(eski.m, Math.round(T.mesafe)), altin: Math.max(eski.altin, toplam) };
+  P.trafik.oyun = (P.trafik.oyun || 0) + 1;
+  P.para += toplam;
+  kaydet(true, Math.min(25, 3 + Math.floor(T.makas / 4)));
+  $("#ts-baslik").textContent = rekor ? "Yeni rekor!" : "Kaza yaptın";
+  $("#ts-alt").textContent = rekor ? `${virgul(T.mesafe / 1000)} km ile en uzak yolculuğun.` : "Bir araca çarptın.";
+  $("#ts-mesafe").textContent = `${virgul(T.mesafe / 1000)} km`;
+  $("#ts-makas").textContent = sayi(T.makas);
+  $("#ts-arasindan").textContent = sayi(T.arasindan);
+  $("#ts-dokum").textContent = `Makaslardan ${sayi(T.altin)}, yoldan ${sayi(yol)} altın`;
+  $("#ts-altin").textContent = `+${sayi(toplam)}`;
+  $("#tp-sonuc").hidden = false;
+  paraYaz();
+}
+
+// ---------- Döngü ----------
+const ADIM = 1 / 120;
+function trafikDongu(t) {
+  T.raf = requestAnimationFrame(trafikDongu);
+  const dt = Math.min(0.05, Math.max(0, (t - T.sonT) / 1000));
+  T.sonT = t;
+  if (T.durum === "sayac") {
+    T.sayac -= dt;
+    if (T.sayac <= 0) { T.durum = "surus"; Ses.ton(1320, 0.2, "triangle", 0.15); }
+    else if (Math.ceil(T.sayac) !== Math.ceil(T.sayac + dt)) Ses.ton(660, 0.1, "triangle", 0.12);
+  }
+  if (T.durum === "surus" || T.durum === "kaza") {
+    T.birikim += dt;
+    let n = 0;
+    while (T.birikim >= ADIM && n++ < 8) {
+      T.birikim -= ADIM;
+      T.zaman += ADIM;
+      oyuncuGuncelle(ADIM);
+      for (const c of T.araclar) trafikAracGuncelle(c, ADIM);
+      if (T.durum === "surus") {
+        const c = carpismaVar();
+        if (c) { trafikKaza(c); break; }
+        for (const c2 of T.araclar) {
+          const rel = c2.y - T.p.y;
+          if (c2.onde && rel <= 0) { c2.onde = false; gecisKontrol(c2); }
+          else if (!c2.onde && rel > 0) c2.onde = true;
+        }
+      }
+    }
+    if (T.durum === "surus") trafikYonet();
+    if (T.durum === "kaza") {
+      T.kazaT += dt;
+      if (T.kazaT > 1.4) trafikSonuc();
+    }
+    for (const y of T.yazilar) y.t += dt;
+    T.yazilar = T.yazilar.filter((y) => y.t < 1.3);
+    for (const q of T.parca) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+    T.parca = T.parca.filter((q) => q.t < q.omur);
+    T.sarsinti = Math.max(0, T.sarsinti - dt);
+    if (T.durum === "surus") {
+      const fr = T.p.v / T.perf.vmax;
+      const vitesler = [0, 0.22, 0.42, 0.62, 0.82, 1.01];
+      let i = 0;
+      while (i < 4 && fr > vitesler[i + 1]) i++;
+      const devir = 1300 + 3600 * ((fr - vitesler[i]) / (vitesler[i + 1] - vitesler[i]));
+      Ses.motorAyarla(T.p.v / 4, T.gaz || T.kl.gaz ? 1 : 0, true, devir);
+      if (T.surtunme && T.rng() < 0.25) Ses.gurultu(0.08, 0.12, 3200);
+    }
+  }
+  trafikCiz(dt);
+  trafikHud();
+}
+
+// ---------- HUD ----------
+function trafikHud(zorla = false) {
+  const hiz = Math.round(T.p.v * TRF.GOSTER);
+  const altin = T.altin + Math.floor(T.mesafe / 100);
+  const karsi = T.mod === "cift" && T.p.x < 0;
+  const kombo = T.zaman - T.sonMakas < 3.5 && T.kombo > 1 ? T.kombo : 0;
+  const anahtar = `${hiz}|${altin}|${Math.floor(T.mesafe / 10)}|${karsi}|${kombo}`;
+  if (!zorla && anahtar === T.sonHud) return;
+  T.sonHud = anahtar;
+  $("#t-hiz").textContent = hiz;
+  $("#t-altin").textContent = sayi(altin);
+  $("#t-mesafe").textContent = `${virgul(T.mesafe / 1000)} km`;
+  $("#t-karsi").hidden = !karsi;
+  const k = $("#t-kombo");
+  k.hidden = !kombo;
+  if (kombo) k.textContent = `Seri ×${String(Math.min(3, 1 + (kombo - 1) * 0.25)).replace(".", ",")}`;
+}
+
+// ---------- Çizim ----------
+function trafikPpm() {
+  return T.yatay ? sinirla(T.ch / 24, 9, 26) : sinirla(T.cw / 19, 9, 26);
+}
+
+const susOnbellek = new Map();
+function susSprite(tur, varyant) {
+  const k = `${tur}|${varyant}|${T.olcek}|${T.yatay}`;
+  if (susOnbellek.has(k)) return susOnbellek.get(k);
+  const r = tur === "palmiye" ? 2.2 + (varyant % 3) * 0.35 : tur === "kaya" ? 0.9 + (varyant % 3) * 0.3 : 1.6 + (varyant % 4) * 0.35;
+  const boy = Math.ceil((r * 2 + 1.6) * T.olcek);
+  const cv = tuval(boy, boy), c = cv.getContext("2d");
+  c.translate(boy / 2, boy / 2); c.scale(T.olcek, T.olcek);
+  // gölge
+  c.fillStyle = "rgba(0,0,0,.24)";
+  c.beginPath(); c.ellipse(T.yatay ? 0.45 : 0.45, T.yatay ? 0.6 : -0.6, r * 0.92, r * 0.82, 0, 0, Math.PI * 2); c.fill();
+  if (tur === "palmiye") {
+    palmiyeCiz(c, { x: 0, y: 0, r });
+  } else if (tur === "kaya") {
+    const g = c.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
+    g.addColorStop(0, "#9a9a95"); g.addColorStop(1, "#5e5f5c");
+    c.fillStyle = g; c.beginPath();
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2, rr = r * (0.8 + ((varyant * 7 + i * 13) % 5) * 0.06); c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * 0.85); }
+    c.closePath(); c.fill();
+  } else {
+    agacCiz(c, { x: 0, y: 0, r: r * 1.0 + varyant * 0.0001 });
+  }
+  const sp = { cv, olcek: T.olcek, w: boy, h: boy };
+  susOnbellek.set(k, sp);
+  return sp;
+}
+
+function trafikCiz(dt) {
+  const c = T.ctx, p = T.p;
+  const hedefPpm = trafikPpm() * (1 - 0.08 * (p.v / T.perf.vmax));
+  T.ppm += (hedefPpm - T.ppm) * Math.min(1, dt * 1.6);
+  const ppm = T.ppm;
+  let sx = 0, sy = 0;
+  if (T.sarsinti > 0) { sx = (T.rng() - 0.5) * T.sarsinti * 0.8; sy = (T.rng() - 0.5) * T.sarsinti * 0.8; }
+  const kamY = p.y + sy;
+  // oy: oyuncunun ekrandaki ileri-geri konumu (dikeyde y, yatayda x)
+  let oy, yMin, yMax, xY, ekran;
+  if (T.yatay) {
+    oy = Math.max(T.cw * 0.34, 300);
+    c.setTransform(0, T.dpr * ppm, T.dpr * ppm, 0, T.dpr * (oy - kamY * ppm), T.dpr * (T.ch / 2 + sx * ppm));
+    yMin = kamY - oy / ppm - 6; yMax = kamY + (T.cw - oy) / ppm + 6;
+    xY = T.ch / 2 / ppm + 3;
+    ekran = (x, y) => [oy + (y - kamY) * ppm, T.ch / 2 + x * ppm];
+  } else {
+    oy = T.ch - Math.max(170, T.ch * 0.26);
+    c.setTransform(T.dpr * ppm, 0, 0, -T.dpr * ppm, T.dpr * (T.cw / 2 + sx * ppm), T.dpr * (oy + kamY * ppm));
+    yMin = kamY - (T.ch - oy) / ppm - 6; yMax = kamY + oy / ppm + 6;
+    xY = T.cw / 2 / ppm + 3;
+    ekran = (x, y) => [T.cw / 2 + x * ppm, oy - (y - kamY) * ppm];
+  }
+
+  // çimen
+  c.fillStyle = desen(c, "cim", 1);
+  c.fillRect(-xY, yMin, xY * 2, yMax - yMin);
+  // toprak şerit ve ray gölgesi
+  c.fillStyle = "rgba(90,74,52,.35)";
+  c.fillRect(-RAY_X - 1.0, yMin, 1.0, yMax - yMin); c.fillRect(RAY_X, yMin, 1.0, yMax - yMin);
+  // asfalt
+  c.fillStyle = desen(c, "asfalt", 1);
+  c.fillRect(-RAY_X, yMin, RAY_X * 2, yMax - yMin);
+  c.fillStyle = "rgba(0,0,0,.10)";
+  c.fillRect(-RAY_X, yMin, RAY_X - YOL_G / 2, yMax - yMin); c.fillRect(YOL_G / 2, yMin, RAY_X - YOL_G / 2, yMax - yMin);
+  // şerit izleri (lastik izi gibi hafif koyu bantlar)
+  c.fillStyle = "rgba(0,0,0,.07)";
+  for (let i = 0; i < 4; i++) for (const k of [-0.85, 0.85]) c.fillRect(seritX(i) + k - 0.3, yMin, 0.6, yMax - yMin);
+
+  // çizgiler
+  c.fillStyle = "rgba(238,238,230,.92)";
+  c.fillRect(-YOL_G / 2 - 0.08, yMin, 0.16, yMax - yMin);
+  c.fillRect(YOL_G / 2 - 0.08, yMin, 0.16, yMax - yMin);
+  const kesik = (x) => { for (let k = Math.floor(yMin / 12); k * 12 < yMax; k++) c.fillRect(x - 0.07, k * 12, 0.14, 4); };
+  kesik(-TRF.SERIT); kesik(TRF.SERIT);
+  if (T.mod === "cift") { c.fillRect(-0.2, yMin, 0.12, yMax - yMin); c.fillRect(0.08, yMin, 0.12, yMax - yMin); }
+  else kesik(0);
+
+  // bariyerler
+  for (const s of [-1, 1]) {
+    const x = s * RAY_X;
+    c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(x + 0.12, yMin, 0.22 * s, yMax - yMin);
+    c.fillStyle = "#3a3d40";
+    for (let k = Math.floor(yMin / 4); k * 4 < yMax; k++) c.fillRect(x - 0.1, k * 4, 0.2, 0.2);
+    c.fillStyle = "#c3c8cd"; c.fillRect(x - 0.12, yMin, 0.24, yMax - yMin);
+    c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(x - 0.12 + (s < 0 ? 0.14 : 0), yMin, 0.06, yMax - yMin);
+  }
+
+  // yol kenarı süsleri (ağaç, palmiye, kaya) — konumdan belirlenir, her seferinde aynı yerde
+  const SEG = 11;
+  for (let k = Math.floor((yMin - 6) / SEG); k * SEG < yMax + 6; k++) {
+    for (const s of [-1, 1]) {
+      const r = mulberry32((k * 2654435761) ^ (s > 0 ? 0x9e37 : 0x1234));
+      const z = r();
+      if (z > 0.62) continue;
+      const tur = z < 0.12 ? "kaya" : z < 0.34 ? "palmiye" : "agac";
+      const x = s * (RAY_X + 2.6 + r() * 8.5);
+      if (Math.abs(x) - 3 > xY) continue;
+      const y = k * SEG + r() * SEG;
+      const sp = susSprite(tur, Math.floor(r() * 6));
+      spriteBas(c, sp, x, y, 0);
+    }
+  }
+
+  // araç gölgeleri, sonra araçlar
+  // gölge ekranda sağ-aşağı düşsün
+  const golgeDx = (h) => (T.yatay ? GOLGE.y : GOLGE.x) * h * 0.5;
+  const golgeDy = (h) => (T.yatay ? GOLGE.x : -GOLGE.y) * h * 0.5;
+  for (const a of T.araclar) if (a.y > yMin - 4 && a.y < yMax + 4) spriteBas(c, a.gl, a.x + golgeDx(a.H), a.y + golgeDy(a.H), a.a);
+  spriteBas(c, T.gl, p.x + golgeDx(T.ar.H), p.y + golgeDy(T.ar.H), p.a);
+  for (const a of T.araclar) {
+    if (a.y < yMin - 4 || a.y > yMax + 4) continue;
+    spriteBas(c, a.sp, a.x, a.y, a.a);
+    isiklar(c, a.x, a.y, a.a, a.L, a.W, a.fren, a.sinyal > 0 ? a.sinyalYon : 0);
+  }
+  spriteBas(c, T.sp, p.x, p.y, p.a);
+  isiklar(c, p.x, p.y, p.a, T.ar.L, T.ar.W, T.fren || T.kl.fren || T.durum === "kaza", 0);
+
+  // parçacıklar
+  for (const q of T.parca) {
+    const k = q.t / q.omur;
+    if (q.tur === "k") { c.fillStyle = `rgba(255,${200 - k * 120 | 0},80,${1 - k})`; c.fillRect(q.x - 0.05, q.y - 0.05, 0.1, 0.1); }
+    else { c.fillStyle = `rgba(70,70,72,${0.45 * (1 - k)})`; c.beginPath(); c.arc(q.x, q.y, q.r * (1 + k * 2.2), 0, Math.PI * 2); c.fill(); }
+  }
+
+  // ekran uzayı: kazanç yazıları ve sayaç
+  c.setTransform(T.dpr, 0, 0, T.dpr, 0, 0);
+  c.textAlign = "center"; c.textBaseline = "middle";
+  for (const y of T.yazilar) {
+    const k = y.t / 1.3;
+    let [ex, ey] = ekran(y.x, y.y);
+    ey -= k * 60;
+    c.globalAlpha = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25;
+    const boy = y.buyuk ? 26 : 20;
+    c.font = `800 ${boy}px Archivo, system-ui, sans-serif`;
+    c.lineWidth = 5; c.strokeStyle = "rgba(0,0,0,.55)"; c.strokeText(y.yazi, ex, ey);
+    c.fillStyle = y.buyuk ? "#ffd21f" : y.karsi ? "#ff8a3d" : "#ffffff";
+    c.fillText(y.yazi, ex, ey);
+  }
+  c.globalAlpha = 1;
+  if (T.durum === "sayac") {
+    const n = Math.ceil(T.sayac);
+    const f = T.sayac - Math.floor(T.sayac);
+    c.font = `800 ${Math.round(90 + (1 - f) * 0 + f * 30)}px Archivo, system-ui, sans-serif`;
+    c.globalAlpha = Math.min(1, f * 2 + 0.2);
+    const [kx, ky] = T.yatay ? [T.cw * 0.6, T.ch * 0.45] : [T.cw / 2, T.ch * 0.4];
+    c.lineWidth = 8; c.strokeStyle = "rgba(0,0,0,.5)"; c.strokeText(String(n), kx, ky);
+    c.fillStyle = "#fff"; c.fillText(String(n), kx, ky);
+    c.globalAlpha = 1;
+  }
+}
+
+/** Fren ve sinyal lambaları (dünya ölçeğinde) */
+function isiklar(c, x, y, a, L, W, fren, sinyal) {
+  const fx = Math.cos(a), fy = Math.sin(a);   // ileri
+  const sxv = fy, syv = -fx;                  // sağ (y yukarı dünyada)
+  const nokta = (ileri, yan, renk, r) => {
+    const px = x + fx * ileri + sxv * yan, py = y + fy * ileri + syv * yan;
+    const g = c.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, renk); g.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = g; c.beginPath(); c.arc(px, py, r, 0, Math.PI * 2); c.fill();
+  };
+  c.save(); c.globalCompositeOperation = "lighter";
+  if (fren) for (const s of [-1, 1]) nokta(-L / 2 + 0.05, s * (W / 2 - 0.28), "rgba(255,40,40,.95)", 0.55);
+  if (sinyal && Math.sin(T.zaman * 13) > 0) {
+    nokta(L / 2 - 0.15, sinyal * (W / 2 - 0.12), "rgba(255,170,30,.95)", 0.45);
+    nokta(-L / 2 + 0.12, sinyal * (W / 2 - 0.12), "rgba(255,170,30,.95)", 0.45);
+  }
+  c.restore();
+}
+
+// ---------- Kontroller ----------
+{
+  // yön: tek alan, parmağın hangi yarıda olduğuna göre sol/sağ; parmak kayarsa yön değişir
+  const el = $("#t-yon"), sol = $("#t-yon-sol"), sag = $("#t-yon-sag");
+  const parmaklar = new Map();
+  const uygula = () => {
+    const r = el.getBoundingClientRect();
+    let s = false, g = false;
+    for (const [x, y] of parmaklar.values()) {
+      const solda = T.yatay ? y < r.top + r.height / 2 : x < r.left + r.width / 2;
+      if (solda) s = true; else g = true;
+    }
+    T.sol = s; T.sag = g;
+    sol.classList.toggle("basili", s); sag.classList.toggle("basili", g);
+  };
+  el.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); Ses.baslat();
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    parmaklar.set(e.pointerId, [e.clientX, e.clientY]); uygula();
+  });
+  el.addEventListener("pointermove", (e) => { if (parmaklar.has(e.pointerId)) { parmaklar.set(e.pointerId, [e.clientX, e.clientY]); uygula(); } });
+  const birak = (e) => { if (parmaklar.delete(e.pointerId)) uygula(); };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => el.addEventListener(t, birak));
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  const pedal = (el, alan) => {
+    let id = null;
+    el.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); Ses.baslat();
+      try { el.setPointerCapture(e.pointerId); } catch {}
+      id = e.pointerId; T[alan] = true; el.classList.add("basili");
+    });
+    const b = (e) => { if (e.pointerId !== id) return; id = null; T[alan] = false; el.classList.remove("basili"); };
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => el.addEventListener(t, b));
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+  };
+  pedal($("#t-gaz"), "gaz");
+  pedal($("#t-fren"), "fren");
+}
+const T_TUS = { ArrowLeft: "sol", a: "sol", A: "sol", ArrowRight: "sag", d: "sag", D: "sag", ArrowUp: "gaz", w: "gaz", W: "gaz", ArrowDown: "fren", s: "fren", S: "fren" };
+addEventListener("keydown", (e) => {
+  if (d.ekran !== "trafikoyun") return;
+  if (e.key === "Escape") { T.durum === "duraklat" ? trafikDevam() : trafikDuraklat(); return; }
+  const t = T_TUS[e.key];
+  if (t) { e.preventDefault(); T.kl[t] = true; Ses.baslat(); }
+});
+addEventListener("keyup", (e) => { const t = T_TUS[e.key]; if (t) T.kl[t] = false; });
+addEventListener("blur", () => { T.kl = { sol: false, sag: false, gaz: false, fren: false }; });
+
+Object.defineProperty(window, "__trafik", { get: () => ({ T, trafikBaslat, trafikEkrani, trafikKaza }) });
+
+
+// ============================================================
 //  Oturum
 // ============================================================
 A.onAuthStateChanged(auth, async (user) => {
@@ -3149,7 +3944,7 @@ function davetGoster(dv) {
 
 function davetGorunurlugu() {
   const kutu = $("#davet");
-  const uygun = gosterilenDavet && ["menu", "seviyeler", "magaza"].includes(d.ekran);
+  const uygun = gosterilenDavet && ["menu", "seviyeler", "magaza", "trafik"].includes(d.ekran);
   if (uygun) { kutu.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => kutu.classList.add("acik"))); }
   else { kutu.classList.remove("acik"); setTimeout(() => { if (!kutu.classList.contains("acik")) kutu.hidden = true; }, 400); }
 }
