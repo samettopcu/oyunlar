@@ -340,6 +340,7 @@
     .t-rozetler { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 64px); z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 60px; pointer-events: none; }
     .t-rozet { padding: 6px 12px; border-radius: 14px; background: rgba(0,0,0,.66); font-weight: 800; font-size: 14px; }
     .t-rozet.karsi { background: rgba(255,106,20,.92); }
+    .t-rozet.ipucu { background: rgba(29,95,214,.92); }
     .t-mod { position: absolute; left: calc(var(--safe-l) + 12px); top: calc(var(--safe-t) + 58px); z-index: 4; font-size: 12px; color: rgba(255,255,255,.75); text-shadow: 0 1px 3px rgba(0,0,0,.9); pointer-events: none; }
     .tkontrol {
       position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; pointer-events: none;
@@ -671,7 +672,7 @@
       <div class="hud-orta"></div>
       <div class="hud-sag"><div class="hud-sure t-altin-kutu"><i></i><span id="t-altin">0</span></div></div>
     </div>
-    <div class="t-rozetler"><span class="t-rozet karsi" id="t-karsi" hidden>Karşı şerit ×2</span><span class="t-rozet" id="t-kombo" hidden></span><span class="t-rozet" id="t-uyari" hidden>Hız bu vites için yüksek</span></div>
+    <div class="t-rozetler"><span class="t-rozet karsi" id="t-karsi" hidden>Karşı şerit ×2</span><span class="t-rozet" id="t-kombo" hidden></span><span class="t-rozet" id="t-uyari" hidden>Hız bu vites için yüksek</span><span class="t-rozet ipucu" id="t-ipucu" hidden>Benzinlikten çık: gaza bas, sağa dönüp yola gir</span></div>
     <span class="t-mod" id="t-mod">Çift yön</span>
     <canvas class="t-gosterge" id="t-gosterge" aria-label="Hız göstergesi"></canvas>
   </div>
@@ -3560,16 +3561,17 @@ function trafikBaslat(mod) {
   T.ar = aracBul(P.arac);
   T.renk = T.ar.renkler[P.renk[T.ar.id] || 0];
   T.perf = TRF.ARAC[T.ar.id] || TRF.ARAC.sahin;
-  T.p = { x: seritX(mod === "cift" ? 2 : 1), y: 0, v: T.perf.vmax * 0.42, vx: 0, a: Math.PI / 2 };
+  // benzinlikte, yola dönük duruyoruz; sağa dönüp yola çıkılır
+  T.p = { x: BENZ.X0 + 6.6, y: 0, v: 0, vx: 0, a: Math.PI };
+  T.faz = "benzinlik"; T.dlk = 0; T.kamX = BENZ.X0 + 1.5; T.carpT = 0;
   T.araclar = []; T.gecisler = []; T.yazilar = []; T.parca = [];
   T.mesafe = 0; T.altin = 0; T.makas = 0; T.arasindan = 0; T.kombo = 0; T.sonMakas = -9; T.zaman = 0;
   T.sarsinti = 0; T.kazaT = 0; T.sayac = 3; T.sonHud = "";
   T.manuel = manuelMi() && !T.ar.elektrik; T.devir = 900; T.kesici = 0;
-  T.vites = "6";
-  for (let g = 1; g <= 6; g++) if (T.p.v <= 0.75 * T.perf.vmax * TRF.VITES_ORAN[g - 1]) { T.vites = String(g); break; }
+  T.vites = "1";
   $("#t-vites").hidden = !T.manuel;
   if (T.manuel) {
-    if (!T.kolu) T.kolu = vitesKolu($("#t-kolu"), [{ ust: "1", alt: "2" }, { ust: "3", alt: "4" }, { ust: "5", alt: "6" }, { ust: null, alt: "R" }], trafikVitesSec);
+    if (!T.kolu) T.kolu = vitesKolu($("#t-kolu"), [{ ust: "1", alt: "2" }, { ust: "3", alt: "4" }, { ust: "5", alt: "6" }], trafikVitesSec);
     T.kolu.ayarla(T.vites);
   }
   Ses.motorTipi(T.ar.elektrik);
@@ -3586,8 +3588,9 @@ function trafikBaslat(mod) {
   T.sp = spriteAl(T.ar.id, T.renk, T.olcek, true);
   T.gl = golgeAl(T.ar.id, T.olcek);
   // başlangıç trafiği
-  for (let y = 30; y < 240; y += 7) if (T.rng() < 0.55) trafikDogur(y + T.rng() * 5, Math.floor(T.rng() * 4));
-  T.durum = "sayac";
+  for (let y = -40; y < 240; y += 7) if (T.rng() < 0.5) trafikDogur(y + T.rng() * 5, Math.floor(T.rng() * 4));
+  T.durum = "surus"; T.sayac = 0;
+  $("#t-ipucu").hidden = false;
   T.sonT = performance.now();
   T.raf = requestAnimationFrame(trafikDongu);
   trafikHud(true);
@@ -3780,6 +3783,7 @@ function oyuncuGuncelle(dt) {
     p.v = sinirla(p.v, 0, pf.vmax);
   }
   const yon = T.durum === "kaza" ? 0 : (T.sag || T.kl.sag ? 1 : 0) - (T.sol || T.kl.sol ? 1 : 0);
+  if (T.faz === "benzinlik") { benzinlikSurus(dt, yon); return; }
   const yanal = Math.abs(p.v) > 0.5 ? Math.min(5.4, 1.2 + Math.abs(p.v) * 0.2) : 0;
   p.vx += (yon * yanal - p.vx) * Math.min(1, dt * 6.5);
   p.x += p.vx * dt; p.y += p.v * dt;
@@ -3794,7 +3798,69 @@ function oyuncuGuncelle(dt) {
       if (T.rng() < 0.6) kivilcim(p.x + Math.sign(p.x) * T.ar.W / 2, p.y + (T.rng() - 0.3) * T.ar.L * 0.6);
     }
   }
-  p.a = Math.atan2(Math.max(p.v, 3), p.vx);
+  // benzinlikten çıkarken açı aniden zıplamasın
+  const hedefA = Math.atan2(Math.max(p.v, 3), p.vx);
+  p.a += Math.atan2(Math.sin(hedefA - p.a), Math.cos(hedefA - p.a)) * Math.min(1, dt * 7);
+  T.mesafe = Math.max(T.mesafe, p.y);
+}
+
+// ---------- Benzinlik: başlangıç alanı (yolun sağında) ----------
+const BENZ = {
+  X0: RAY_X, Y0: -44, Y1: 44, XMAX: RAY_X + 20.5,
+  // engeller: [x0, y0, x1, y1]
+  engeller: [
+    [RAY_X + 0.4, -26, RAY_X + 2.4, -4],          // ayırıcı ada
+    [RAY_X + 10.2, -7, RAY_X + 11.4, 7],          // pompa adası 1
+    [RAY_X + 15.8, -7, RAY_X + 17.0, 7],          // pompa adası 2
+    [RAY_X + 12.7, -0.3, RAY_X + 14.5, 4.3],      // pompada duran araç
+    [RAY_X + 21.0, -14, RAY_X + 30, 14],          // market
+  ],
+};
+function aracKoseleri(x, y, a, L, W) {
+  const c = Math.cos(a), s = Math.sin(a), k = [];
+  for (const [u, v] of [[1, 1], [1, -1], [-1, -1], [-1, 1], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const lx = (u * L) / 2, ly = (v * W) / 2;
+    k.push([x + lx * c - ly * s, y + lx * s + ly * c]);
+  }
+  return k;
+}
+function benzinlikCarpar(x, y, a) {
+  const L = T.ar.L, W = T.ar.W;
+  const k = aracKoseleri(x, y, a, L, W);
+  for (const [px, py] of k) {
+    if (px > BENZ.XMAX) return true;
+    if (px > BENZ.X0 - 0.3 && (py < BENZ.Y0 || py > BENZ.Y1)) return true;
+    for (const e of BENZ.engeller) if (px > e[0] && px < e[2] && py > e[1] && py < e[3]) return true;
+  }
+  // engel köşesi aracın içinde mi
+  const c = Math.cos(a), s = Math.sin(a);
+  for (const e of BENZ.engeller) for (const [ex, ey] of [[e[0], e[1]], [e[2], e[1]], [e[0], e[3]], [e[2], e[3]]]) {
+    const dx = ex - x, dy = ey - y, lx = dx * c + dy * s, ly = -dx * s + dy * c;
+    if (Math.abs(lx) < L / 2 && Math.abs(ly) < W / 2) return true;
+  }
+  return false;
+}
+function benzinlikSurus(dt, yon) {
+  const p = T.p, ar = T.ar;
+  // direksiyon: sağ = saat yönü (açı azalır)
+  T.dlk += sinirla(yon * 0.6 - T.dlk, -2.4 * dt, 2.4 * dt);
+  const eski = { x: p.x, y: p.y, a: p.a };
+  p.a -= (p.v / ar.wb) * Math.tan(T.dlk) * dt;
+  p.x += p.v * Math.cos(p.a) * dt;
+  p.y += p.v * Math.sin(p.a) * dt;
+  T.carpT = Math.max(0, T.carpT - dt);
+  if (benzinlikCarpar(p.x, p.y, p.a)) {
+    Object.assign(p, eski);
+    if (p.v > 0.5 && T.carpT <= 0) { Ses.gurultu(0.15, 0.4, 500); T.sarsinti = 0.25; T.carpT = 0.4; }
+    p.v = 0;
+  }
+  // yola çıktı mı: araç bariyer hizasını tamamen geçti
+  if (p.x < BENZ.X0 - ar.W / 2 - 0.25) {
+    T.faz = "yol";
+    p.vx = p.v * Math.cos(p.a);
+    p.v = Math.max(0, p.v * Math.sin(p.a));
+    $("#t-ipucu").hidden = true;
+  }
   T.mesafe = Math.max(T.mesafe, p.y);
 }
 
@@ -3935,7 +4001,7 @@ function trafikDongu(t) {
 }
 
 // ---------- Manuel vites (H kolu) ----------
-const VITES_SIRA = ["R", "N", "1", "2", "3", "4", "5", "6"];
+const VITES_SIRA = ["N", "1", "2", "3", "4", "5", "6"];
 function trafikUyari(yazi) {
   const u = $("#t-uyari");
   u.textContent = yazi; u.hidden = false;
@@ -3944,7 +4010,7 @@ function trafikUyari(yazi) {
 function trafikVitesSec(v) {
   if (!T.manuel || (T.durum !== "surus" && T.durum !== "sayac")) return false;
   if (v === T.vites) return true;
-  if (v === "R" && T.p.v > 1) { Ses.grind(); trafikUyari("Geri vites için önce dur"); return false; }
+  if (v === "R") return false;   // bu modda geri vites yok
   if (v !== "R" && v !== "N" && T.p.v > T.perf.vmax * TRF.VITES_ORAN[+v - 1] * 1.04) {
     Ses.grind(); trafikUyari("Hız bu vites için yüksek"); return false;
   }
@@ -3955,7 +4021,7 @@ function trafikVitesSec(v) {
 }
 function trafikVitesAdim(yon) {
   const i = VITES_SIRA.indexOf(T.vites) + yon;
-  if (i < 1 || i >= VITES_SIRA.length) return;   // E/Q ile R'ye geçilmez
+  if (i < 0 || i >= VITES_SIRA.length) return;
   if (trafikVitesSec(VITES_SIRA[i])) T.kolu.ayarla(T.vites);
 }
 
@@ -4090,23 +4156,28 @@ function trafikCiz(dt) {
   let sx = 0, sy = 0;
   if (T.sarsinti > 0) { sx = (T.rng() - 0.5) * T.sarsinti * 0.8; sy = (T.rng() - 0.5) * T.sarsinti * 0.8; }
   const kamY = p.y + sy;
+  // benzinlikteyken kamera sağa kayar, yola çıkınca yolu ortalar
+  const kamHedef = T.faz === "benzinlik" ? Math.max(0, p.x - 5) : 0;
+  T.kamX += (kamHedef - T.kamX) * Math.min(1, dt * 1.5);
+  const kx = T.kamX;
   // oy: oyuncunun ekrandaki ileri-geri konumu (dikeyde y, yatayda x)
   let oy, yMin, yMax, xY, ekran;
   if (T.yatay) {
     oy = Math.max(T.cw * 0.34, 300);
-    c.setTransform(0, T.dpr * ppm, T.dpr * ppm, 0, T.dpr * (oy - kamY * ppm), T.dpr * (T.ch / 2 + sx * ppm));
+    c.setTransform(0, T.dpr * ppm, T.dpr * ppm, 0, T.dpr * (oy - kamY * ppm), T.dpr * (T.ch / 2 + (sx - kx) * ppm));
     yMin = kamY - oy / ppm - 6; yMax = kamY + (T.cw - oy) / ppm + 6;
     xY = T.ch / 2 / ppm + 3;
-    ekran = (x, y) => [oy + (y - kamY) * ppm, T.ch / 2 + x * ppm];
+    ekran = (x, y) => [oy + (y - kamY) * ppm, T.ch / 2 + (x - kx) * ppm];
   } else {
     oy = T.ch - Math.max(170, T.ch * 0.26);
-    c.setTransform(T.dpr * ppm, 0, 0, -T.dpr * ppm, T.dpr * (T.cw / 2 + sx * ppm), T.dpr * (oy + kamY * ppm));
+    c.setTransform(T.dpr * ppm, 0, 0, -T.dpr * ppm, T.dpr * (T.cw / 2 + (sx - kx) * ppm), T.dpr * (oy + kamY * ppm));
     yMin = kamY - (T.ch - oy) / ppm - 6; yMax = kamY + oy / ppm + 6;
     xY = T.cw / 2 / ppm + 3;
-    ekran = (x, y) => [T.cw / 2 + x * ppm, oy - (y - kamY) * ppm];
+    ekran = (x, y) => [T.cw / 2 + (x - kx) * ppm, oy - (y - kamY) * ppm];
   }
 
-  cevreCiz(c, yMin, yMax, xY);
+  cevreCiz(c, yMin, yMax, kx - xY, kx + xY);
+  benzinlikCiz(c, yMin, yMax);
 
   // araç gölgeleri, sonra araçlar
   // gölge ekranda sağ-aşağı düşsün
@@ -4129,6 +4200,7 @@ function trafikCiz(dt) {
     else { c.fillStyle = `rgba(70,70,72,${0.45 * (1 - k)})`; c.beginPath(); c.arc(q.x, q.y, q.r * (1 + k * 2.2), 0, Math.PI * 2); c.fill(); }
   }
 
+  benzinlikCatiCiz(c, yMin, yMax);
   direkCiz(c, yMin, yMax);
 
   // ekran uzayı: kazanç yazıları ve sayaç
@@ -4223,7 +4295,6 @@ addEventListener("keydown", (e) => {
   if (T.manuel && !e.repeat) {
     if (e.key === "e" || e.key === "E" || e.key === "Shift") { e.preventDefault(); trafikVitesAdim(1); return; }
     if (e.key === "q" || e.key === "Q" || e.key === "Control") { e.preventDefault(); trafikVitesAdim(-1); return; }
-    if (e.key === "r" || e.key === "R") { e.preventDefault(); if (trafikVitesSec("R")) T.kolu.ayarla("R"); return; }
     if (/^[1-6]$/.test(e.key)) { e.preventDefault(); if (trafikVitesSec(e.key)) T.kolu.ayarla(e.key); return; }
   }
   const t = T_TUS[e.key];
@@ -4395,31 +4466,34 @@ function cevreSprite(tur, varyant) {
 }
 
 // ---------- Ana çizim: zemin, su, yol, bariyer, yol kenarı ----------
-function cevreCiz(c, yMin, yMax, xY) {
+const benzBolge = (s, y, pay = 0) => s > 0 && y > -46 - pay && y < 46 + pay;
+function cevreCiz(c, yMin, yMax, xMin, xMax) {
   const ADIM = 2;
   const ys = [];
   for (let y = Math.floor(yMin / ADIM) * ADIM; y <= yMax + ADIM; y += ADIM) ys.push(y);
   const W = ys.map(agirlik);
   const kenar = { "-1": ys.map((y, i) => suKenari(y, -1, W[i])), "1": ys.map((y, i) => suKenari(y, 1, W[i])) };
-  const dis = xY + 4;
+  const L0 = xMin - 4, R0 = xMax + 4;
+  const uc = (s) => (s > 0 ? R0 + 2 : L0 - 2);
 
   // 1) çimen + lekeler
-  c.fillStyle = desen(c, "cim", 1); c.fillRect(-dis, yMin, dis * 2, yMax - yMin);
-  c.fillStyle = cevreDesenAl(c, "leke"); c.fillRect(-dis, yMin, dis * 2, yMax - yMin);
-  c.fillStyle = "rgba(92,96,58,.18)"; c.fillRect(-dis, yMin, dis * 2, yMax - yMin);   // doğal, biraz soluk ton
+  c.fillStyle = desen(c, "cim", 1); c.fillRect(L0, yMin, R0 - L0, yMax - yMin);
+  c.fillStyle = cevreDesenAl(c, "leke"); c.fillRect(L0, yMin, R0 - L0, yMax - yMin);
+  c.fillStyle = "rgba(92,96,58,.18)"; c.fillRect(L0, yMin, R0 - L0, yMax - yMin);   // doğal, biraz soluk ton
 
   // 2) tarlalar (bariyerden 2,4 m ötede, çitle)
   for (let k = Math.floor(yMin / 60); k * 60 < yMax; k++) {
     const w = agirlik(k * 60 + 30);
-    if (w.tarla < 0.5) continue;
+    if (w.tarla < 0.5 || (k * 60 < 60 && k * 60 + 60 > -60)) continue;
     for (const s of [-1, 1]) {
       const r = mulberry32(k * 977 + (s > 0 ? 5 : 9));
       const x0 = RAY_X + 2.4;
       c.fillStyle = cevreDesenAl(c, ["tarla1", "tarla2", "tarla3"][Math.floor(r() * 3)]);
       const y0 = k * 60 + 1, y1 = k * 60 + 59;
-      c.fillRect(s > 0 ? x0 : -dis, y0, dis - x0, y1 - y0);
+      const xu = Math.abs(uc(s));
+      c.fillRect(s > 0 ? x0 : -xu, y0, xu - x0, y1 - y0);
       c.fillStyle = "rgba(40,32,20,.22)";
-      for (let x = x0 + 0.35; x < dis; x += 0.75) c.fillRect(s * x - 0.09, y0, 0.18, y1 - y0);   // ekin sıraları
+      for (let x = x0 + 0.35; x < xu; x += 0.75) c.fillRect(s * x - 0.09, y0, 0.18, y1 - y0);   // ekin sıraları
       // çit direkleri ve tel
       c.fillStyle = "#5a4630";
       for (let y = y0; y < y1; y += 3) c.fillRect(s * (x0 - 0.3) - 0.06, y, 0.12, 0.12);
@@ -4430,23 +4504,24 @@ function cevreCiz(c, yMin, yMax, xY) {
   // 3) kum ve deniz (sahilde sol taraf, köprüde iki taraf)
   for (const s of [-1, 1]) {
     const ke = kenar[s];
-    if (ke.every((d) => d > dis + 2)) continue;
+    const xu = Math.abs(uc(s));
+    if (ke.every((d) => d > xu)) continue;
     const kumB = ys.map((y, i) => { const w = W[i], wt = (s < 0 ? w.sahil : 0) + w.kopru; return wt < 0.01 ? 0 : ((s < 0 ? w.sahil : 0) / wt) * (1.5 + Math.sin(y * 0.07) * 0.5); });
-    const kenarYolu = (ofs) => { c.beginPath(); ys.forEach((y, i) => c.lineTo(s * Math.min(dis + 2, ke[i] - ofs(i)), y)); };
+    const kenarYolu = (ofs) => { c.beginPath(); ys.forEach((y, i) => c.lineTo(s * Math.min(xu, ke[i] - ofs(i)), y)); };
     // kum
-    kenarYolu((i) => kumB[i]); c.lineTo(s * (dis + 2), ys[ys.length - 1]); c.lineTo(s * (dis + 2), ys[0]); c.closePath();
+    kenarYolu((i) => kumB[i]); c.lineTo(s * xu, ys[ys.length - 1]); c.lineTo(s * xu, ys[0]); c.closePath();
     c.fillStyle = cevreDesenAl(c, "kum"); c.fill();
     // ıslak kum
-    kenarYolu((i) => kumB[i] * 0.35); c.lineTo(s * (dis + 2), ys[ys.length - 1]); c.lineTo(s * (dis + 2), ys[0]); c.closePath();
+    kenarYolu((i) => kumB[i] * 0.35); c.lineTo(s * xu, ys[ys.length - 1]); c.lineTo(s * xu, ys[0]); c.closePath();
     c.fillStyle = "rgba(120,100,62,.35)"; c.fill();
     // su
-    kenarYolu(() => 0); c.lineTo(s * (dis + 2), ys[ys.length - 1]); c.lineTo(s * (dis + 2), ys[0]); c.closePath();
+    kenarYolu(() => 0); c.lineTo(s * xu, ys[ys.length - 1]); c.lineTo(s * xu, ys[0]); c.closePath();
     const enYakin = Math.min(...ke);
     const g = c.createLinearGradient(s * enYakin, 0, s * (enYakin + 9), 0);
     g.addColorStop(0, "#4fb0b4"); g.addColorStop(0.35, "#2a8aa6"); g.addColorStop(1, "#16557e");
     c.fillStyle = g; c.fill();
     c.save(); c.clip();
-    c.fillStyle = desen(c, "su", 1); c.globalAlpha = 0.35; c.fillRect(-dis - 2, yMin, (dis + 2) * 2, yMax - yMin); c.globalAlpha = 1;
+    c.fillStyle = desen(c, "su", 1); c.globalAlpha = 0.35; c.fillRect(L0 - 2, yMin, R0 - L0 + 4, yMax - yMin); c.globalAlpha = 1;
     // dalga çizgileri
     c.strokeStyle = "rgba(255,255,255,.14)"; c.lineWidth = 0.08;
     for (let j = 1; j <= 3; j++) {
@@ -4466,6 +4541,7 @@ function cevreCiz(c, yMin, yMax, xY) {
   for (const s of [-1, 1]) {
     c.fillStyle = cevreDesenAl(c, "cakil");
     c.fillRect(s > 0 ? RAY_X : -RAY_X - 0.7, yMin, 0.7, yMax - yMin);
+    if (s > 0 && yMin < 50 && yMax > -50) continue;
     const g = c.createLinearGradient(s * (RAY_X + 0.7), 0, s * (RAY_X + 2.2), 0);
     g.addColorStop(0, "rgba(168,152,96,.55)"); g.addColorStop(1, "rgba(168,152,96,0)");
     c.fillStyle = g; c.fillRect(s > 0 ? RAY_X + 0.7 : -RAY_X - 2.2, yMin, 1.5, yMax - yMin);
@@ -4515,6 +4591,7 @@ function cevreCiz(c, yMin, yMax, xY) {
     const y = k * 4, kopru = agirlik(y + 2).kopru > 0.5;
     for (const s of [-1, 1]) {
       const x = s * RAY_X;
+      if (benzBolge(s, y + 2)) continue;
       if (kopru) {
         c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(x + (s > 0 ? 0.25 : -0.85), y, 0.6, 4);
         c.fillStyle = cevreDesenAl(c, "beton"); c.fillRect(x - 0.25, y, 0.5, 4);
@@ -4532,7 +4609,7 @@ function cevreCiz(c, yMin, yMax, xY) {
 
   // 8) kilometre taşları (sağ, her 100 m)
   for (let k = Math.ceil(yMin / 100); k * 100 < yMax; k++) {
-    if (agirlik(k * 100).kopru > 0.5) continue;
+    if (agirlik(k * 100).kopru > 0.5 || benzBolge(1, k * 100, 10)) continue;
     c.fillStyle = "rgba(0,0,0,.3)"; c.fillRect(RAY_X + 0.55, k * 100 - 0.35, 0.2, 0.3);
     c.fillStyle = "#f2f2ee"; c.fillRect(RAY_X + 0.4, k * 100 - 0.2, 0.22, 0.32);
     c.fillStyle = "#c8261e"; c.fillRect(RAY_X + 0.4, k * 100, 0.22, 0.12);
@@ -4550,7 +4627,8 @@ function cevreCiz(c, yMin, yMax, xY) {
         const z = r();
         const xa = RAY_X + 1.3 + r() * 9;
         const y = k * SLOT + r() * SLOT;
-        if (xa > xY + 4) continue;
+        if (s * xa < L0 || s * xa > R0) continue;
+        if (benzBolge(s, y, 14)) continue;
         let tur = null;
         const yakinSu = suD < 90 ? suD : 99;
         if (yakinSu < 90 && xa > yakinSu - 0.8) {
@@ -4582,7 +4660,7 @@ function direkCiz(c, yMin, yMax) {
   const direkler = [];
   for (let k = Math.floor((yMin - ARA) / ARA); k * ARA < yMax + ARA; k++) {
     const w = agirlik(k * ARA);
-    if (w.kir + w.tarla < 0.6) continue;
+    if (w.kir + w.tarla < 0.6 || benzBolge(1, k * ARA, 12)) continue;
     direkler.push(k * ARA);
   }
   if (!direkler.length) return;
@@ -4596,7 +4674,12 @@ function direkCiz(c, yMin, yMax) {
   // teller
   c.strokeStyle = "rgba(25,25,25,.75)"; c.lineWidth = 0.035;
   for (const o of [-0.55, 0, 0.55]) {
-    c.beginPath(); c.moveTo(xd + o, direkler[0]); c.lineTo(xd + o, direkler[direkler.length - 1]); c.stroke();
+    c.beginPath();
+    for (let i = 1; i < direkler.length; i++) {
+      if (direkler[i] - direkler[i - 1] > ARA + 1) continue;   // aradaki direk yoksa tel de yok
+      c.moveTo(xd + o, direkler[i - 1]); c.lineTo(xd + o, direkler[i]);
+    }
+    c.stroke();
   }
   // direk tepesi ve travers
   for (const y of direkler) {
@@ -4604,6 +4687,79 @@ function direkCiz(c, yMin, yMax) {
     c.fillStyle = "#8a8780"; c.beginPath(); c.arc(xd, y, 0.16, 0, Math.PI * 2); c.fill();
     c.fillStyle = "#d9d6cf"; for (const o of [-0.55, 0, 0.55]) { c.beginPath(); c.arc(xd + o, y, 0.06, 0, Math.PI * 2); c.fill(); }
   }
+}
+
+
+// ---------- Benzinlik çizimi ----------
+function benzinlikCiz(c, yMin, yMax) {
+  if (yMin > 60 || yMax < -60) return;
+  const X = BENZ.X0;
+  // beton saha
+  c.fillStyle = cevreDesenAl(c, "beton");
+  c.fillRect(X - 0.05, BENZ.Y0, BENZ.XMAX - X + 0.05, BENZ.Y1 - BENZ.Y0);
+  c.fillStyle = "rgba(0,0,0,.06)";
+  for (let y = BENZ.Y0; y < BENZ.Y1; y += 5) c.fillRect(X, y, BENZ.XMAX - X, 0.04);      // derzler
+  // yağ lekeleri
+  const r = mulberry32(4242);
+  for (let i = 0; i < 14; i++) {
+    const x = X + 4 + r() * 15, y = -20 + r() * 40, rr = 0.3 + r() * 0.7;
+    const g = c.createRadialGradient(x, y, 0, x, y, rr);
+    g.addColorStop(0, "rgba(30,30,32,.35)"); g.addColorStop(1, "rgba(30,30,32,0)");
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill();
+  }
+  // bordür (yol tarafı hariç)
+  c.fillStyle = "#d9d6cf";
+  c.fillRect(X, BENZ.Y0 - 0.25, BENZ.XMAX - X, 0.25); c.fillRect(X, BENZ.Y1, BENZ.XMAX - X, 0.25);
+  c.fillRect(BENZ.XMAX, BENZ.Y0 - 0.25, 0.25, BENZ.Y1 - BENZ.Y0 + 0.5);
+  // ayırıcı ada: bordür + çimen + tabela direği
+  const [a0, a1, a2, a3] = BENZ.engeller[0];
+  c.fillStyle = "#d9d6cf"; yuvarlak(c, a0, a1, a2 - a0, a3 - a1, 0.6); c.fill();
+  c.fillStyle = desen(c, "cim", 1); yuvarlak(c, a0 + 0.2, a1 + 0.2, a2 - a0 - 0.4, a3 - a1 - 0.4, 0.45); c.fill();
+  c.fillStyle = "rgba(0,0,0,.3)"; c.fillRect(a0 + 0.7, -16.6, 0.9, 1.6);
+  c.fillStyle = "#1f4fa8"; c.fillRect(a0 + 0.55, -16.3, 0.9, 1.6);
+  c.fillStyle = "#ffd21f"; c.fillRect(a0 + 0.55, -15.2, 0.9, 0.35);
+  // yer işaretleri: çıkış oku
+  c.fillStyle = "rgba(245,245,240,.85)";
+  const ok = (x, y) => { c.beginPath(); c.moveTo(x - 0.25, y - 2); c.lineTo(x + 0.25, y - 2); c.lineTo(x + 0.25, y); c.lineTo(x + 0.6, y); c.lineTo(x, y + 1.2); c.lineTo(x - 0.6, y); c.lineTo(x - 0.25, y); c.closePath(); c.fill(); };
+  ok(X + 4.2, 14); ok(X + 4.2, 26);
+  // pompa adaları ve pompalar
+  for (const e of BENZ.engeller.slice(1, 3)) {
+    c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(e[0] + 0.15, e[1] - 0.2, e[2] - e[0], e[3] - e[1]);
+    c.fillStyle = "#cfcbc2"; yuvarlak(c, e[0], e[1], e[2] - e[0], e[3] - e[1], 0.4); c.fill();
+    c.fillStyle = "#e9e6df"; yuvarlak(c, e[0] + 0.1, e[1] + 0.1, e[2] - e[0] - 0.2, e[3] - e[1] - 0.2, 0.3); c.fill();
+    for (const py of [-3.6, 2.4]) {
+      const mx = (e[0] + e[2]) / 2;
+      c.fillStyle = "#3a3f47"; c.fillRect(mx - 0.4, py, 0.8, 1.2);
+      c.fillStyle = "#e5161f"; c.fillRect(mx - 0.4, py, 0.8, 0.22);
+      c.fillStyle = "#9fd3ff"; c.fillRect(mx - 0.22, py + 0.4, 0.44, 0.3);
+      c.strokeStyle = "#111"; c.lineWidth = 0.05;
+      c.beginPath(); c.moveTo(mx - 0.4, py + 0.6); c.quadraticCurveTo(mx - 0.9, py + 0.9, mx - 0.55, py + 1.5); c.stroke();
+    }
+  }
+  // pompada duran araç
+  if (!BENZ.aracSp || BENZ.aracSp.olcek !== T.olcek) BENZ.aracSp = { sp: spriteAl("egea", "#9da3a8", T.olcek, true), gl: golgeAl("egea", T.olcek), olcek: T.olcek };
+  const ex = (BENZ.engeller[3][0] + BENZ.engeller[3][2]) / 2, ey = (BENZ.engeller[3][1] + BENZ.engeller[3][3]) / 2;
+  spriteBas(c, BENZ.aracSp.gl, ex + (T.yatay ? GOLGE.y : GOLGE.x) * 0.75, ey + (T.yatay ? GOLGE.x : -GOLGE.y) * 0.75, Math.PI / 2);
+  spriteBas(c, BENZ.aracSp.sp, ex, ey, Math.PI / 2);
+  // market binası
+  const m = BENZ.engeller[4];
+  c.fillStyle = "rgba(0,0,0,.3)"; c.fillRect(m[0] + 0.6, m[1] - 0.9, m[2] - m[0], m[3] - m[1]);
+  c.fillStyle = "#8d9096"; c.fillRect(m[0], m[1], m[2] - m[0], m[3] - m[1]);
+  c.fillStyle = "#a4a7ac"; c.fillRect(m[0] + 0.3, m[1] + 0.3, m[2] - m[0] - 0.6, m[3] - m[1] - 0.6);
+  c.fillStyle = "#6c6f75";
+  for (const [x, y] of [[m[0] + 2, -6], [m[0] + 2, 4], [m[0] + 5.5, -1]]) { c.fillRect(x, y, 1.6, 1.2); }
+  c.fillStyle = "#1f4fa8"; c.fillRect(m[0] - 0.25, m[1], 0.3, m[3] - m[1]);     // cephe şeridi
+}
+/** Pompaların üstündeki sundurma: yarı saydam çatı, araçların üstünde */
+function benzinlikCatiCiz(c, yMin, yMax) {
+  if (yMin > 30 || yMax < -30) return;
+  const x0 = BENZ.X0 + 8.4, x1 = BENZ.X0 + 18.8, y0 = -10, y1 = 10;
+  c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(x0 + 0.8, y0 - 1.2, x1 - x0, y1 - y0);
+  c.fillStyle = "rgba(245,245,242,.32)"; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  c.strokeStyle = "rgba(31,79,168,.9)"; c.lineWidth = 0.45; c.strokeRect(x0 + 0.22, y0 + 0.22, x1 - x0 - 0.44, y1 - y0 - 0.44);
+  c.strokeStyle = "rgba(255,210,31,.95)"; c.lineWidth = 0.12; c.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
+  c.fillStyle = "#5c5f66";
+  for (const x of [BENZ.X0 + 10.8, BENZ.X0 + 16.4]) for (const y of [-6.2, 6.2]) c.fillRect(x - 0.25, y - 0.25, 0.5, 0.5);
 }
 
 
