@@ -1793,7 +1793,7 @@ service cloud.firestore {
     }
 
     function kuyrukGecerli(d) {
-      return d.keys().hasOnly(['name', 'avatar', 'game', 'createdAt', 'roomId'])
+      return d.keys().hasOnly(['name', 'avatar', 'game', 'createdAt', 'roomId', 'bet'])
         && d.name is string && d.name.size() <= 24
         && d.avatar is string
         && d.roomId == null
@@ -1819,7 +1819,8 @@ service cloud.firestore {
     match /rooms/{odaId} {
       allow read: if girisYapti();
       allow create: if girisYapti()
-        && request.resource.data.keys().hasOnly(['players', 'host', 'state', 'mode', 'game', 'createdAt', 'startedAt'])
+        && request.resource.data.keys().hasOnly(['players', 'host', 'state', 'mode', 'game', 'createdAt', 'startedAt', 'bet'])
+        && (!('bet' in request.resource.data) || (request.resource.data.bet is int && request.resource.data.bet >= 0 && request.resource.data.bet <= 1000))
         && request.resource.data.players is list
         && request.resource.data.players.size() == 2
         && request.resource.data.players[0] != request.resource.data.players[1]
@@ -1869,7 +1870,7 @@ service cloud.firestore {
         allow read: if girisYapti();
         allow create, update: if kendisi(uid)
           && uid in get(/databases/$(database)/documents/rooms/$(odaId)).data.players
-          && request.resource.data.keys().hasOnly(['dx', 'dy', 'g', 'bx', 'by', 'n'])
+          && request.resource.data.keys().hasOnly(['dx', 'dy', 'g', 'bx', 'by', 'n', 'i'])
           && request.resource.data.dx is number && request.resource.data.dy is number
           && request.resource.data.g is number && request.resource.data.n is int;
         allow delete: if false;
