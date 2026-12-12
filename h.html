@@ -1863,6 +1863,17 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['result']);
         allow delete: if false;
       }
+
+      // Canlı nişan (bilardo): sırası gelen oyuncu nişanını yazar, rakip şeffaf görür
+      match /aim/{uid} {
+        allow read: if girisYapti();
+        allow create, update: if kendisi(uid)
+          && uid in get(/databases/$(database)/documents/rooms/$(odaId)).data.players
+          && request.resource.data.keys().hasOnly(['dx', 'dy', 'g', 'bx', 'by', 'n'])
+          && request.resource.data.dx is number && request.resource.data.dy is number
+          && request.resource.data.g is number && request.resource.data.n is int;
+        allow delete: if false;
+      }
     }
 
     // ---------- Oyun davetleri ----------
