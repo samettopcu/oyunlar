@@ -337,7 +337,7 @@
     .t-hiz-kutu > span { margin-top: 2px; font-variant-numeric: tabular-nums; }
     .t-altin-kutu { display: flex; align-items: center; gap: 7px; }
     .t-altin-kutu i, .t-kazanc i { width: 16px; height: 16px; border-radius: 50%; background: var(--altin); box-shadow: inset 0 0 0 2px #c99300; }
-    .t-rozetler { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 64px); z-index: 4; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+    .t-rozetler { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 64px); z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 60px; pointer-events: none; }
     .t-rozet { padding: 6px 12px; border-radius: 14px; background: rgba(0,0,0,.66); font-weight: 800; font-size: 14px; }
     .t-rozet.karsi { background: rgba(255,106,20,.92); }
     .t-mod { position: absolute; left: calc(var(--safe-l) + 12px); top: calc(var(--safe-t) + 58px); z-index: 4; font-size: 12px; color: rgba(255,255,255,.75); text-shadow: 0 1px 3px rgba(0,0,0,.9); pointer-events: none; }
@@ -355,6 +355,14 @@
     .t-pedallar .pedal { background-color: rgba(38,45,57,.85); }
     .t-pedallar .pedal.fren { width: 64px; height: min(86px, 24vh); }
     .t-pedallar .pedal.gaz { width: 64px; height: min(124px, 34vh); }
+    .t-sag { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+    .t-vites { padding: 6px; border-radius: 16px; background: rgba(15,19,26,.82); }
+    .t-vites .devir { width: 100%; margin: 0 0 6px; background: rgba(255,255,255,.12); }
+    .t-vites-sira { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; }
+    .t-vites-sira button { height: 46px; border-radius: 11px; background: #2a3240; color: #fff; font-size: 26px; font-weight: 700; line-height: 1; touch-action: none; }
+    .t-vites-sira button:active { background: var(--turuncu); }
+    .t-vites-sira b { min-width: 34px; text-align: center; font-weight: 800; font-stretch: 120%; font-size: 28px; font-variant-numeric: tabular-nums; }
+    .t-vites-grup { margin-top: 12px; }
     .t-kazanc { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
     .t-kazanc i { width: 26px; height: 26px; box-shadow: inset 0 0 0 3px #c99300; }
     .t-kazanc b { font-weight: 800; font-stretch: 120%; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -506,6 +514,13 @@
     <h1 class="baslik">Trafik</h1>
     <p class="aciklama">Garajdaki aracınla otoyola çık. Arabaların yanından yakın geç, iki arabanın arasından sıyrıl. Bir araca çarpınca yolculuk biter, topladığın altın senin olur.</p>
     <p class="arac-bilgi" id="t-arac-bilgi"></p>
+    <div class="ayar-grup t-vites-grup">
+      <div class="ayar dikey"><span>Vites<small id="t-vites-yazi"></small></span>
+        <div class="segment" id="t-vites-sec" role="radiogroup" aria-label="Vites">
+          <button type="button" role="radio" data-tvites="otomatik" aria-checked="true">Otomatik</button>
+          <button type="button" role="radio" data-tvites="manuel" aria-checked="false">Manuel</button>
+        </div></div>
+    </div>
     <div class="mod-kart">
       <svg class="mod-yol" viewBox="0 0 82 96" aria-hidden="true" style="fill:none;stroke:none">
         <rect width="82" height="96" rx="12" fill="#3b4048"/>
@@ -531,7 +546,7 @@
       <div><span>Art arda makas</span><b>×3'e kadar</b></div>
       <div><span>Her 100 metre</span><b>+1</b></div>
     </div>
-    <p class="kisayol-liste">Ödüller araç çarpanıyla da çarpılır. Makas en az 70 km/s hızda sayılır. Klavye: <kbd>←</kbd><kbd>→</kbd> şerit, <kbd>↑</kbd> gaz, <kbd>↓</kbd> fren.</p>
+    <p class="kisayol-liste">Ödüller araç çarpanıyla da çarpılır. Makas en az 70 km/s hızda sayılır. Klavye: <kbd>A</kbd> <kbd>D</kbd> şerit, <kbd>W</kbd> gaz, <kbd>S</kbd> fren (oklar da olur). Manuelde <kbd>E</kbd> vites yükselt, <kbd>Q</kbd> düşür.</p>
   </section>
 
   <section id="e-ayarlar" class="ekran" hidden>
@@ -540,8 +555,8 @@
     </div>
     <h1 class="baslik">Ayarlar</h1>
     <div class="ayar-kutu"></div>
-    <p class="kisayol-liste">Klavye: <kbd>↑</kbd> gaz, <kbd>↓</kbd> fren, <kbd>←</kbd><kbd>→</kbd> direksiyon, <kbd>C</kbd> düzelt.
-      Otomatik: <kbd>P</kbd> <kbd>R</kbd> <kbd>N</kbd> <kbd>D</kbd>. Manuel: <kbd>Shift</kbd> debriyaj, <kbd>1</kbd> <kbd>2</kbd> <kbd>N</kbd> <kbd>R</kbd>, <kbd>H</kbd> el freni, <kbd>K</kbd> çalıştır.</p>
+    <p class="kisayol-liste">Klavye: <kbd>W</kbd> veya <kbd>↑</kbd> gaz, <kbd>S</kbd> veya <kbd>↓</kbd> fren, <kbd>A</kbd> <kbd>D</kbd> veya <kbd>←</kbd> <kbd>→</kbd> direksiyon, <kbd>C</kbd> düzelt, <kbd>M</kbd> harita.
+      Otomatik: <kbd>P</kbd> park, <kbd>R</kbd> geri, <kbd>N</kbd> boş, <kbd>E</kbd> ileri (D). Manuel: <kbd>Shift</kbd> debriyaj, <kbd>1</kbd> <kbd>2</kbd> <kbd>N</kbd> <kbd>R</kbd>, <kbd>H</kbd> el freni, <kbd>K</kbd> çalıştır.</p>
   </section>
 </div>
 
@@ -634,7 +649,7 @@
       <div class="hud-orta t-hiz-kutu"><b id="t-hiz">0</b><span>km/s · <span id="t-mesafe">0,00 km</span></span></div>
       <div class="hud-sag"><div class="hud-sure t-altin-kutu"><i></i><span id="t-altin">0</span></div></div>
     </div>
-    <div class="t-rozetler"><span class="t-rozet karsi" id="t-karsi" hidden>Karşı şerit ×2</span><span class="t-rozet" id="t-kombo" hidden></span></div>
+    <div class="t-rozetler"><span class="t-rozet karsi" id="t-karsi" hidden>Karşı şerit ×2</span><span class="t-rozet" id="t-kombo" hidden></span><span class="t-rozet" id="t-uyari" hidden>Hız bu vites için yüksek</span></div>
     <span class="t-mod" id="t-mod">Çift yön</span>
   </div>
   <div class="tkontrol">
@@ -642,9 +657,19 @@
       <span id="t-yon-sol"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
       <span id="t-yon-sag"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
     </div>
+    <div class="t-sag">
+    <div class="t-vites" id="t-vites" hidden>
+      <div class="devir" id="t-devir"><i></i></div>
+      <div class="t-vites-sira">
+        <button type="button" id="t-vites-down" aria-label="Vites düşür">−</button>
+        <b id="t-vites-no">3</b>
+        <button type="button" id="t-vites-up" aria-label="Vites yükselt">＋</button>
+      </div>
+    </div>
     <div class="t-pedallar">
       <div class="pedal fren" id="t-fren" role="button" aria-label="Fren"><span>Fren</span></div>
       <div class="pedal gaz" id="t-gaz" role="button" aria-label="Gaz"><span>Gaz</span></div>
+    </div>
     </div>
   </div>
 
@@ -3212,14 +3237,16 @@ function tekerGoster() { $("#teker .govde").style.transform = `rotate(${O.teker}
 // Klavye
 const TUS = {
   ArrowUp: "gaz", ArrowDown: "fren", " ": "fren", ArrowLeft: "sol", ArrowRight: "sag",
+  w: "gaz", s: "fren", a: "sol", d: "sag",
 };
+const tusAl = (k) => TUS[k] || (k.length === 1 ? TUS[k.toLowerCase()] : undefined);
 addEventListener("keydown", (e) => {
   if (d.ekran !== "oyun") return;
   const k = e.key;
   if (k === "Escape") { if (O.durum === "duraklat") devamEt(); else duraklat(); return; }
-  if (O.durum === "giris" && (k === "Enter" || TUS[k])) { e.preventDefault(); surusBaslat(); }
+  if (O.durum === "giris" && (k === "Enter" || tusAl(k))) { e.preventDefault(); surusBaslat(); }
   if (O.durum !== "surus") return;
-  const t = TUS[k];
+  const t = tusAl(k);
   if (t) {
     e.preventDefault(); Ses.baslat();
     if (t === "gaz") O.gazBasili = true; else if (t === "fren") O.frenBasili = true; else O.klavye[t] = true;
@@ -3231,13 +3258,14 @@ addEventListener("keydown", (e) => {
     if (["1", "2", "N", "R"].includes(v)) { e.preventDefault(); vitesSec(v); return; }
     if ((v === "H" || v === "P") && !e.repeat) { e.preventDefault(); elFreni(); return; }
     if (v === "K") { e.preventDefault(); motoruCalistir(); return; }
-  } else if (["P", "R", "N", "D"].includes(v)) { e.preventDefault(); vitesSec(v); }
-  else if (v === "C") O.tekerOrtala = true;
+  } else if (["P", "R", "N"].includes(v)) { e.preventDefault(); vitesSec(v); return; }
+  else if (v === "E") { e.preventDefault(); vitesSec("D"); return; }   // D tuşu WASD'de sağa dönüş
+  if (v === "C") O.tekerOrtala = true;
   else if (v === "M") $("#btn-harita").click();
 });
 addEventListener("keyup", (e) => {
   if (e.key === "Shift" || e.key.toUpperCase() === "Z") O.debriyajKlavye = false;
-  const t = TUS[e.key];
+  const t = tusAl(e.key);
   if (!t) return;
   if (t === "gaz") O.gazBasili = false; else if (t === "fren") O.frenBasili = false; else O.klavye[t] = false;
 });
@@ -3268,6 +3296,9 @@ const TRF = {
     sahin: { vmax: 25, ivme: 4.4 }, clio: { vmax: 27.5, ivme: 5.0 },
     egea: { vmax: 30, ivme: 5.5 }, doblo: { vmax: 26, ivme: 4.6 },
   },
+  // manuel vites: her vitesin en yüksek hızı (vmax oranı) ve çekiş katsayısı
+  VITES_ORAN: [0.24, 0.42, 0.62, 0.82, 1.0],
+  VITES_KAT: [0.93, 0.78, 0.66, 0.57, 0.49],
   TIPLER: ["clio", "clio", "egea", "egea", "sahin", "sahin", "doblo", "doblo", "kamyonet", "kamyonet"],
 };
 const YOL_G = TRF.SERIT * 4;
@@ -3282,6 +3313,7 @@ const T = {
   gaz: false, fren: false, sol: false, sag: false, kl: { sol: false, sag: false, gaz: false, fren: false },
   araclar: [], gecisler: [], yazilar: [], parca: [],
   mesafe: 0, altin: 0, makas: 0, arasindan: 0, kombo: 0, sonMakas: -9, zaman: 0,
+  manuel: false, vites: 3, devir: 900, kesici: 0,
   ppm: 18, sarsinti: 0, kazaT: 0, sayac: 0, surtunme: false, rng: Math.random, sonHud: "",
 };
 
@@ -3307,10 +3339,24 @@ function trafikEkrani() {
     $(`#r-${m}`).textContent = k && k.m ? `En iyi: ${virgul(k.m / 1000)} km · ${sayi(k.altin)} altın` : "Henüz sürmedin";
   }
   const ar = aracBul(P.arac);
+  trafikVitesSecimi();
   $("#t-arac-bilgi").textContent = `${ar.ad} · en fazla ${Math.round(TRF.ARAC[ar.id].vmax * TRF.GOSTER)} km/s · ödül ×${String(ar.carpan).replace(".", ",")}`;
   ekran("trafik");
 }
 $("#btn-trafik").addEventListener("click", trafikEkrani);
+function trafikVitesSecimi() {
+  const man = manuelMi();
+  $$("#t-vites-sec [data-tvites]").forEach((b) => b.setAttribute("aria-checked", String((b.dataset.tvites === "manuel") === man)));
+  $("#t-vites-yazi").textContent = man
+    ? "1'den 5'e kadar vitesi sen atarsın: ＋ yükseltir, − düşürür. Devir kırmızıya gelince vites yükselt. Debriyaj yok."
+    : "Vitesler kendiliğinden değişir.";
+}
+$("#t-vites-sec").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tvites]");
+  if (!b) return;
+  P.ayar.vites = b.dataset.tvites; kaydet();
+  trafikVitesSecimi();
+});
 $("#e-trafik").addEventListener("click", (e) => {
   const b = e.target.closest("[data-trafik]");
   if (b) { Ses.baslat(); trafikBaslat(b.dataset.trafik); }
@@ -3323,10 +3369,12 @@ function trafikBaslat(mod) {
   T.ar = aracBul(P.arac);
   T.renk = T.ar.renkler[P.renk[T.ar.id] || 0];
   T.perf = TRF.ARAC[T.ar.id] || TRF.ARAC.sahin;
-  T.p = { x: seritX(mod === "cift" ? 2 : 1), y: 0, v: T.perf.vmax * 0.5, vx: 0, a: Math.PI / 2 };
+  T.p = { x: seritX(mod === "cift" ? 2 : 1), y: 0, v: T.perf.vmax * 0.42, vx: 0, a: Math.PI / 2 };
   T.araclar = []; T.gecisler = []; T.yazilar = []; T.parca = [];
   T.mesafe = 0; T.altin = 0; T.makas = 0; T.arasindan = 0; T.kombo = 0; T.sonMakas = -9; T.zaman = 0;
   T.sarsinti = 0; T.kazaT = 0; T.sayac = 3; T.sonHud = "";
+  T.manuel = manuelMi(); T.vites = 3; T.devir = 900; T.kesici = 0;
+  $("#t-vites").hidden = !T.manuel;
   T.gaz = T.fren = T.sol = T.sag = false; T.kl = { sol: false, sag: false, gaz: false, fren: false };
   $$("#e-trafikoyun .basili").forEach((e) => e.classList.remove("basili"));
   T.rng = mulberry32((Date.now() & 0xffffff) ^ 0x5bd1);
@@ -3492,7 +3540,25 @@ function oyuncuGuncelle(dt) {
   const p = T.p, pf = T.perf;
   const gaz = T.gaz || T.kl.gaz, fren = T.fren || T.kl.fren;
   if (T.durum === "kaza") p.v = Math.max(0, p.v - 14 * dt);
-  else {
+  else if (T.manuel) {
+    const i = T.vites - 1;
+    const vm = pf.vmax * TRF.VITES_ORAN[i];
+    const r = p.v / vm;
+    if (gaz) {
+      const tork = r >= 1 ? 0 : (0.35 + 0.65 * yumusak(0.05, 0.4, r)) * (r > 0.92 ? 1 - (r - 0.92) * 8 : 1);
+      p.v += pf.ivme * TRF.VITES_KAT[i] * tork * dt;
+      T.kesici = r > 0.985 ? T.kesici + dt : 0;
+    } else {
+      // motor freni: düşük viteste daha güçlü
+      p.v -= (0.35 + 0.0016 * p.v * p.v + 0.25 * (5 - T.vites) * Math.min(1, r)) * dt;
+      T.kesici = 0;
+    }
+    if (p.v > vm) p.v = Math.max(vm, p.v - 5 * dt);
+    if (fren) p.v -= 10 * dt;
+    p.v = sinirla(p.v, 0, pf.vmax);
+    T.devir = Math.max(850, Math.min(6200, 850 + Math.min(1.04, p.v / vm) * 5300));
+    if (T.kesici > 0) T.devir -= (Math.sin(T.zaman * 60) > 0 ? 350 : 0);
+  } else {
     if (gaz) p.v += pf.ivme * (1 - (p.v / pf.vmax) ** 2) * dt;
     else p.v -= (0.35 + 0.0016 * p.v * p.v) * dt;
     if (fren) p.v -= 10 * dt;
@@ -3635,7 +3701,10 @@ function trafikDongu(t) {
     for (const q of T.parca) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; }
     T.parca = T.parca.filter((q) => q.t < q.omur);
     T.sarsinti = Math.max(0, T.sarsinti - dt);
-    if (T.durum === "surus") {
+    if (T.durum === "surus" && T.manuel) {
+      Ses.motorAyarla(T.p.v / 4, T.gaz || T.kl.gaz ? 1 : 0, true, T.devir);
+      if (T.surtunme && T.rng() < 0.25) Ses.gurultu(0.08, 0.12, 3200);
+    } else if (T.durum === "surus") {
       const fr = T.p.v / T.perf.vmax;
       const vitesler = [0, 0.22, 0.42, 0.62, 0.82, 1.01];
       let i = 0;
@@ -3649,14 +3718,40 @@ function trafikDongu(t) {
   trafikHud();
 }
 
+// ---------- Manuel vites ----------
+function trafikVites(yon) {
+  if (!T.manuel || (T.durum !== "surus" && T.durum !== "sayac")) return;
+  const yeni = T.vites + yon;
+  if (yeni < 1 || yeni > 5) return;
+  const vm = T.perf.vmax * TRF.VITES_ORAN[yeni - 1];
+  if (yon < 0 && T.p.v > vm * 1.04) {
+    Ses.grind();
+    const u = $("#t-uyari");
+    u.hidden = false; clearTimeout(u._z); u._z = setTimeout(() => (u.hidden = true), 1400);
+    return;
+  }
+  T.vites = yeni; T.kesici = 0;
+  Ses.tik();
+  trafikHud(true);
+}
+$("#t-vites-up").addEventListener("pointerdown", (e) => { e.preventDefault(); Ses.baslat(); trafikVites(1); });
+$("#t-vites-down").addEventListener("pointerdown", (e) => { e.preventDefault(); Ses.baslat(); trafikVites(-1); });
+
 // ---------- HUD ----------
 function trafikHud(zorla = false) {
   const hiz = Math.round(T.p.v * TRF.GOSTER);
   const altin = T.altin + Math.floor(T.mesafe / 100);
   const karsi = T.mod === "cift" && T.p.x < 0;
   const kombo = T.zaman - T.sonMakas < 3.5 && T.kombo > 1 ? T.kombo : 0;
-  const anahtar = `${hiz}|${altin}|${Math.floor(T.mesafe / 10)}|${karsi}|${kombo}`;
+  if (T.manuel) {
+    const r = (T.devir - 850) / 5300;
+    const dv = $("#t-devir");
+    dv.style.setProperty("--r", Math.max(0, Math.min(1, r)).toFixed(3));
+    dv.classList.toggle("yuksek", r > 0.82);
+  }
+  const anahtar = `${hiz}|${altin}|${Math.floor(T.mesafe / 10)}|${karsi}|${kombo}|${T.vites}`;
   if (!zorla && anahtar === T.sonHud) return;
+  $("#t-vites-no").textContent = T.vites;
   T.sonHud = anahtar;
   $("#t-hiz").textContent = hiz;
   $("#t-altin").textContent = sayi(altin);
@@ -3802,7 +3897,7 @@ function trafikCiz(dt) {
     let [ex, ey] = ekran(y.x, y.y);
     ey -= k * 60;
     c.globalAlpha = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25;
-    const boy = y.buyuk ? 26 : 20;
+    const boy = y.buyuk ? 26 : y.kucuk ? 15 : 20;
     c.font = `800 ${boy}px Archivo, system-ui, sans-serif`;
     c.lineWidth = 5; c.strokeStyle = "rgba(0,0,0,.55)"; c.strokeText(y.yazi, ex, ey);
     c.fillStyle = y.buyuk ? "#ffd21f" : y.karsi ? "#ff8a3d" : "#ffffff";
@@ -3883,6 +3978,8 @@ const T_TUS = { ArrowLeft: "sol", a: "sol", A: "sol", ArrowRight: "sag", d: "sag
 addEventListener("keydown", (e) => {
   if (d.ekran !== "trafikoyun") return;
   if (e.key === "Escape") { T.durum === "duraklat" ? trafikDevam() : trafikDuraklat(); return; }
+  if (!e.repeat && (e.key === "e" || e.key === "E" || e.key === "Shift")) { e.preventDefault(); trafikVites(1); return; }
+  if (!e.repeat && (e.key === "q" || e.key === "Q" || e.key === "Control")) { e.preventDefault(); trafikVites(-1); return; }
   const t = T_TUS[e.key];
   if (t) { e.preventDefault(); T.kl[t] = true; Ses.baslat(); }
 });
