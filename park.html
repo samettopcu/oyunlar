@@ -183,6 +183,18 @@
 
     /* ---------- Garaj ---------- */
     .aciklama { margin-top: 4px; color: var(--gri); }
+    .marka-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 14px; }
+    .marka-kart { display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 18px; background: var(--kart); box-shadow: var(--golge); overflow: hidden; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+    .marka-kart:active { transform: scale(.98); }
+    .marka-kart:focus-visible { outline: 3px solid var(--mavi); outline-offset: 2px; }
+    .marka-kart.secili-urun { box-shadow: 0 0 0 2.5px var(--mavi), var(--golge); }
+    .marka-kart img { width: 100%; aspect-ratio: 5 / 3; object-fit: cover; background: var(--kart-2); }
+    .marka-kart img.kilitli { filter: saturate(.55) brightness(.92); }
+    .marka-ad { display: block; padding: 10px 12px 12px; }
+    .marka-ad b { display: block; font-weight: 800; font-stretch: 112%; font-size: 18px; line-height: 1.15; }
+    .marka-ad small { display: block; margin-top: 2px; font-size: 13px; color: var(--gri); }
+    .markalar-don { display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; height: 40px; padding: 0 14px 0 8px; border: 0; border-radius: 12px; background: var(--kart-2); color: var(--yazi); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .markalar-don svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
     .urun { margin-top: 14px; border-radius: 20px; background: var(--kart); box-shadow: var(--golge); overflow: hidden; }
     .urun.secili-urun { box-shadow: 0 0 0 2.5px var(--mavi), var(--golge); }
     .urun-foto { position: relative; }
@@ -830,52 +842,58 @@ const DEG = Math.PI / 180;
 // L uzunluk, W genişlik, H yükseklik, wb dingil mesafesi, arkaC arka çıkıntı
 const ARACLAR = [
   {
-    id: "sahin", ad: "Tofaş Şahin", L: 4.26, W: 1.64, H: 1.40, wb: 2.45, arkaC: 0.95, donus: 35,
+    id: "sahin", marka: "Tofaş", ad: "Tofaş Şahin", L: 4.26, W: 1.64, H: 1.40, wb: 2.45, arkaC: 0.95, donus: 35,
     vIleri: 5.0, vGeri: 2.6, ivme: 2.0, fiyat: 0, carpan: 1.0,
     renkler: ["#b8bcc0", "#ece8dc", "#8e1d22", "#24406b", "#2c5d3f"],
     yazi: "Klasik. Uzun bagajı var ama dar gövdesi işini kolaylaştırır.",
   },
   {
-    id: "clio3", ad: "Renault Clio 3", L: 3.99, W: 1.72, H: 1.49, wb: 2.58, arkaC: 0.62, donus: 37,
+    id: "clio3", marka: "Renault", ad: "Renault Clio 3", L: 3.99, W: 1.72, H: 1.49, wb: 2.58, arkaC: 0.62, donus: 37,
     vIleri: 5.4, vGeri: 2.7, ivme: 2.3, fiyat: 1000, carpan: 1.05,
     renkler: ["#8e1d22", "#c9ced4", "#1c1d21", "#e8e9e6", "#2f5d8a"],
     yazi: "Küçük, çevik, ucuz. Garaja ilk alınacak araç.",
   },
   {
-    id: "clio", ad: "Renault Clio 4", L: 4.05, W: 1.80, H: 1.44, wb: 2.58, arkaC: 0.62, donus: 38,
+    id: "clio", marka: "Renault", ad: "Renault Clio 4", L: 4.05, W: 1.80, H: 1.44, wb: 2.58, arkaC: 0.62, donus: 38,
     vIleri: 5.6, vGeri: 2.8, ivme: 2.5, fiyat: 1500, carpan: 1.1,
     renkler: ["#c9ced4", "#e8e9e6", "#c3262c", "#1d2d4a", "#e07a1f"],
     yazi: "Kısa ve geniş. Dar yerde dönmesi çok kolay.",
   },
   {
-    id: "fiesta", ad: "Ford Fiesta", L: 3.95, W: 1.72, H: 1.48, wb: 2.49, arkaC: 0.62, donus: 38,
+    id: "fiesta", marka: "Ford", ad: "Ford Fiesta", L: 3.95, W: 1.72, H: 1.48, wb: 2.49, arkaC: 0.62, donus: 38,
     vIleri: 5.8, vGeri: 2.8, ivme: 2.6, fiyat: 2500, carpan: 1.15,
     renkler: ["#c9ced4", "#1e5aa8", "#d22b2b", "#f2f2ef", "#2a2c30"],
     yazi: "En kısa araç. Çevik ve hızlı, dar sokakların ustası.",
   },
   {
-    id: "egea", ad: "Fiat Egea", L: 4.53, W: 1.79, H: 1.50, wb: 2.64, arkaC: 0.99, donus: 35,
+    id: "egea", marka: "Fiat", ad: "Fiat Egea", L: 4.53, W: 1.79, H: 1.50, wb: 2.64, arkaC: 0.99, donus: 35,
     vIleri: 6.0, vGeri: 3.0, ivme: 2.6, fiyat: 4000, carpan: 1.25,
     renkler: ["#4a4e55", "#f1f1ef", "#9aa1a8", "#7a1420", "#1f3b66"],
     yazi: "Uzun sedan. Hızlı ama park ederken boyunu hesaba kat.",
   },
   {
-    id: "doblo", ad: "Fiat Doblo", L: 4.41, W: 1.83, H: 1.85, wb: 2.76, arkaC: 0.82, donus: 33,
+    id: "doblo", marka: "Fiat", ad: "Fiat Doblo", L: 4.41, W: 1.83, H: 1.85, wb: 2.76, arkaC: 0.82, donus: 33,
     vIleri: 5.0, vGeri: 2.6, ivme: 1.9, fiyat: 7500, carpan: 1.5,
     renkler: ["#f2f2ef", "#b4b9be", "#d8c9a8", "#2e4a6e", "#e6b520"],
     yazi: "En yüksek araç. Geniş dönüyor, otoyolda ağır.",
   },
   {
-    id: "insignia", ad: "Opel Insignia", L: 4.83, W: 1.86, H: 1.50, wb: 2.74, arkaC: 1.03, donus: 35,
+    id: "insignia", marka: "Opel", ad: "Opel Insignia", L: 4.83, W: 1.86, H: 1.50, wb: 2.74, arkaC: 1.03, donus: 35,
     vIleri: 6.4, vGeri: 3.0, ivme: 2.8, fiyat: 10000, carpan: 1.6,
     renkler: ["#f2f2ef", "#1c1d21", "#5a6068", "#7a1420", "#24406b"],
-    yazi: "En uzun araç. Otoyolda en hızlısı, parkta en zorlusu.",
+    yazi: "Uzun ve rahat sedan. Otoyolda çok hızlı, parkta zorlu.",
   },
   {
-    id: "togg", ad: "Togg T10X", L: 4.60, W: 1.89, H: 1.68, wb: 2.89, arkaC: 0.86, donus: 35, elektrik: true,
+    id: "togg", marka: "Togg", ad: "Togg T10X", L: 4.60, W: 1.89, H: 1.68, wb: 2.89, arkaC: 0.86, donus: 35, elektrik: true,
     vIleri: 6.2, vGeri: 3.0, ivme: 3.4, fiyat: 15000, carpan: 1.75,
     renkler: ["#1f3f6b", "#f2f2ef", "#2a2c30", "#8b8f94", "#6e1e2a"],
     yazi: "Elektrikli, vitesi yok. Gaza basınca anında çeker. En geniş araç.",
+  },
+  {
+    id: "mercedes", marka: "Mercedes-Benz", ad: "Mercedes-Benz E-Serisi", L: 4.95, W: 1.88, H: 1.47, wb: 2.96, arkaC: 1.04, donus: 36,
+    vIleri: 6.6, vGeri: 3.0, ivme: 3.0, fiyat: 25000, carpan: 2.0,
+    renkler: ["#a9aeb4", "#1c1d21", "#f2f2ef", "#1d2d4a", "#5b1e24"],
+    yazi: "Uzun lüks sedan. Otoyolda en hızlısı, dar park yerinde en zorlusu.",
   },
 ];
 const aracBul = (id) => ARACLAR.find((a) => a.id === id) || ARACLAR[0];
@@ -891,8 +909,9 @@ const SEKILLER = {
   fiesta: { L: 3.95, W: 1.72, H: 1.48 },
   insignia: { L: 4.83, W: 1.86, H: 1.50 },
   togg: { L: 4.60, W: 1.89, H: 1.68 },
+  mercedes: { L: 4.95, W: 1.88, H: 1.47 },
 };
-const L_MAX = 4.83, W_MAX = 1.89;
+const L_MAX = 4.95, W_MAX = 1.89;
 const ENGEL_RENKLERI = ["#f2f2ee", "#1c1d21", "#9da3a8", "#4b5057", "#8f1c22", "#c3262c", "#1f3b66", "#2f6aa8", "#d8c9a8", "#2d5a3a", "#f2f2ee", "#9da3a8"];
 
 // ============================================================
@@ -1044,12 +1063,41 @@ function kutuDaire(A, D) {
   return (lx - px) ** 2 + (ly - py) ** 2 < D.r * D.r;
 }
 
+/** Kutuların en yakın uzaklığı (kesişiyorsa 0): köşe-kutu uzaklıklarının en küçüğü */
+function kutuNoktaUzak(B, px, py) {
+  const c = B.c ?? Math.cos(B.a), s = B.s ?? Math.sin(B.a);
+  const dx = px - B.x, dy = py - B.y;
+  const ox = Math.max(0, Math.abs(dx * c + dy * s) - B.hx), oy = Math.max(0, Math.abs(-dx * s + dy * c) - B.hy);
+  return Math.hypot(ox, oy);
+}
+function kutuKoseleri(B) {
+  const c = B.c ?? Math.cos(B.a), s = B.s ?? Math.sin(B.a);
+  return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([u, v]) => [B.x + u * B.hx * c - v * B.hy * s, B.y + u * B.hx * s + v * B.hy * c]);
+}
+function kutuUzak(A, B) {
+  if (kutuKutu(A, B)) return 0;
+  let d = Infinity;
+  for (const [x, y] of kutuKoseleri(A)) d = Math.min(d, kutuNoktaUzak(B, x, y));
+  for (const [x, y] of kutuKoseleri(B)) d = Math.min(d, kutuNoktaUzak(A, x, y));
+  return d;
+}
+/** Köşeleri yuvarlatılmış iki kutu değiyor mu (araç köşeleri fotoğrafta yuvarlak) */
+function yuvarlakDeger(A, rA, B, rB) {
+  const a = { x: A.x, y: A.y, a: A.a, c: A.c, s: A.s, hx: A.hx - rA, hy: A.hy - rA };
+  const b = { x: B.x, y: B.y, a: B.a, c: B.c, s: B.s, hx: B.hx - rB, hy: B.hy - rB };
+  return kutuUzak(a, b) < rA + rB;
+}
+const ARAC_KOSE = 0.32;   // aracın köşe yuvarlaklığı (m)
 function carpismaBul(K, sev) {
-  const kR = Math.hypot(K.hx, K.hy);
+  const kR = Math.hypot(K.hx, K.hy), r = K.r ?? ARAC_KOSE;
+  const C = { x: K.x, y: K.y, a: K.a, hx: K.hx - r, hy: K.hy - r };
   for (const e of sev.engeller) {
     const dx = e.x - K.x, dy = e.y - K.y, rr = e.R + kR;
     if (dx * dx + dy * dy > rr * rr) continue;
-    if (e.t === "k" ? kutuKutu(K, e) : kutuDaire(K, e)) return e;
+    if (e.t === "k") {
+      const er = e.gr === "arac" ? 0.28 : 0;
+      if (yuvarlakDeger(K, r, e, er)) return e;
+    } else if (kutuDaire(C, { x: e.x, y: e.y, r: e.r + r })) return e;
   }
   return null;
 }
@@ -1541,7 +1589,7 @@ const TANIMLAR = [
   { ipucu: "Hedef öbür koridorda. Sıranın sonundan dolaş.",
     k: (K) => dikOtopark(K, { tema: "avm", n: 8, S: 2.8, D: 5.3, A: 7.2, orta: true, yan: 6.5, kolon: "on", dolu: 0.75, komsu: true, f: 0.2, hedef: { satir: "alt", i: 5 }, aci: 11 }) },
   { k: (K) => dikOtopark(K, { tema: "avm", n: 9, S: 2.75, D: 5.3, A: 7.0, kolon: "on", dolu: 0.85, komsu: true, f: 0.35, egik: true, hedef: { satir: "ust", i: 5 }, aci: 10 }) },
-  { k: (K) => dikOtopark(K, { tema: "avm", n: 9, S: 2.7, D: 5.3, A: 7.0, kolon: "on", dolu: 0.85, komsu: true, f: 0.35, hedef: { satir: "alt", i: 6, yon: "arka" }, bas: { x: "sag" }, aci: 10 }) },
+  { k: (K) => dikOtopark(K, { tema: "avm", n: 9, S: 2.7, D: 5.4, A: 7.6, kolon: "on", dolu: 0.85, komsu: true, f: 0.35, hedef: { satir: "alt", i: 6, yon: "arka" }, bas: { x: "sag" }, aci: 10 }) },
   { k: (K) => dikOtopark(K, { tema: "avm", n: 8, S: 2.7, D: 5.2, A: 7.0, orta: true, yan: 6.5, kolon: "on", dolu: 0.85, komsu: true, f: 0.4, hedef: { satir: "orta2", i: 3 }, aci: 10 }) },
   { k: (K) => dikOtopark(K, { tema: "avm", n: 8, S: 2.65, D: 5.2, A: 6.8, orta: true, yan: 6.5, kolon: "on", dolu: 0.9, komsu: true, f: 0.45, hedef: { satir: "orta1", i: 4, yon: "arka" }, aci: 10 }) },
 
@@ -1721,6 +1769,7 @@ const PROFIL = {
   clio3: { rOn: 0.45, rArka: 0.34, kaput: 0.23, cam: 0.16, tavan: 0.38, arkaCam: 0.12, kabin: 0.82, far: "ince" },
   fiesta: { rOn: 0.45, rArka: 0.32, kaput: 0.24, cam: 0.16, tavan: 0.37, arkaCam: 0.12, kabin: 0.82, far: "ince" },
   insignia: { rOn: 0.38, rArka: 0.3, kaput: 0.26, cam: 0.15, tavan: 0.24, arkaCam: 0.17, kabin: 0.84, far: "ince" },
+  mercedes: { rOn: 0.38, rArka: 0.32, kaput: 0.27, cam: 0.15, tavan: 0.25, arkaCam: 0.16, kabin: 0.84, far: "ince" },
   togg: { rOn: 0.36, rArka: 0.26, kaput: 0.22, cam: 0.14, tavan: 0.42, arkaCam: 0.1, kabin: 0.86, far: "ince" },
 };
 const TAKSI = "#e6b520";
@@ -1733,7 +1782,7 @@ function aracYolu(ctx, L, W, p) {
 //  Kuşbakışı araç atlası (park-araclar.webp): her model için [boya | detay]
 //  boya: gri gölge + maske (renkle çarpılır), detay: cam, far, parlama
 // ------------------------------------------------------------
-const ATLAS = { img: null, hazir: false, S: 80, w: 448, h: 200, sira: ["sahin", "clio", "egea", "doblo", "kamyonet", "clio3", "fiesta", "insignia", "togg"] };
+const ATLAS = { img: null, hazir: false, S: 80, w: 448, h: 200, sira: ["sahin", "clio", "egea", "doblo", "kamyonet", "clio3", "fiesta", "insignia", "togg", "mercedes"] };
 const atlasSoz = new Promise((tamam) => {
   const im = new Image();
   im.onload = () => { ATLAS.img = im; ATLAS.hazir = true; spriteOnbellek.clear(); tamam(true); };
@@ -2459,6 +2508,7 @@ function darbeUygula(A, B, T) {
   A.x -= T.nx * T.d * (iA / top); A.y -= T.ny * T.d * (iA / top);
   if (!sabitB) { B.x += T.nx * T.d * (iB / top); B.y += T.ny * T.d * (iB / top); }
   if (vn > 0) return 0;
+  const onceA = [A.vx, A.vy], onceB = [B.vx, B.vy];
   const raXn = rax * T.ny - ray * T.nx, rbXn = rbx * T.ny - rby * T.nx;
   const j = (-(1 + KAZA.e) * vn) / (iA + iB + raXn * raXn * iIA + rbXn * rbXn * iIB);
   A.vx -= j * T.nx * iA; A.vy -= j * T.ny * iA; A.w -= raXn * j * iIA;
@@ -2474,7 +2524,95 @@ function darbeUygula(A, B, T) {
     A.vx -= jt * tx * iA; A.vy -= jt * ty * iA; A.w -= raXt * jt * iIA;
     if (!sabitB) { B.vx += jt * tx * iB; B.vy += jt * ty * iB; B.w += rbXt * jt * iIB; }
   }
+  taklaTetik(A, A.vx - onceA[0], A.vy - onceA[1], Math.hypot(onceA[0], onceA[1]));
+  if (!sabitB) taklaTetik(B, B.vx - onceB[0], B.vy - onceB[1], Math.hypot(onceB[0], onceB[1]));
   return j * Math.max(iA, iB);
+}
+
+// ---------- TAKLA: hızlı ve açılı darbede araç uzun ekseni etrafında döner ----------
+// G.roll: yuvarlanma açısı (0 düz, π ters), G.rollW: açısal hız (rad/s)
+const TAKLA = { esik: 5.5, kayEsik: 13, sonum: 4.2, oturma: 2.6, maks: 10 };
+function taklaTetik(G, dvx, dvy, hiz) {
+  if (!isFinite(G.m) || G.takla === false) return;
+  const yan = -dvx * Math.sin(G.a) + dvy * Math.cos(G.a);   // darbenin yanal bileşeni
+  if (Math.abs(yan) < TAKLA.esik || hiz < 9) return;
+  const w = Math.sign(yan) * Math.min(TAKLA.maks, (Math.abs(yan) - TAKLA.esik * 0.6) * 1.2);
+  if (!G.rollW || Math.abs(w) > Math.abs(G.rollW)) G.rollW = w;
+  G.roll = G.roll || 0;
+  G.taklaOldu = true;
+}
+function taklaAdim(G, dt, efekt, vs) {
+  // yana çok hızlı kayan araç da devrilir
+  if (!G.rollW && !G.taklaOldu && Math.abs(vs) > TAKLA.kayEsik && G.takla !== false && Math.abs(Math.cos(G.roll || 0)) > 0.99) {
+    G.rollW = -Math.sign(vs) * Math.min(TAKLA.maks, (Math.abs(vs) - TAKLA.kayEsik) * 0.8 + 5); G.roll = G.roll || 0; G.taklaOldu = true;
+  }
+  if (!G.rollW) return;
+  const once = G.roll;
+  G.roll += G.rollW * dt;
+  const yerde = Math.abs(Math.cos(G.roll)) > 0.85;
+  G.rollW = yaklas(G.rollW, 0, (yerde ? TAKLA.sonum * 1.6 : TAKLA.sonum * 0.6) * dt);
+  // tavan ya da yan yere değince kıvılcım, cam, duman
+  if (efekt && Math.floor(once / (Math.PI / 2) + 0.5) !== Math.floor(G.roll / (Math.PI / 2) + 0.5)) {
+    dumanEkle(efekt, G.x, G.y, 4);
+    if (Math.cos(G.roll) < 0.3) camKirigi(efekt, G.x, G.y, 8);
+    if (typeof Ses !== "undefined") Ses.gurultu(0.12, 0.3, 1400);
+  }
+  // yavaşladı: en yakın düz duruşa (teker ya da tavan üstü) otur
+  if (Math.abs(G.rollW) < TAKLA.oturma) {
+    const hedef = Math.round(G.roll / Math.PI) * Math.PI, fark = hedef - G.roll;
+    if (Math.abs(fark) < 0.04) { G.roll = hedef; G.rollW = 0; G.ters = Math.abs(Math.round(hedef / Math.PI)) % 2 === 1; }
+    else G.rollW = Math.sign(fark) * TAKLA.oturma;
+  }
+}
+/** Takla atan aracı çiz; araç düzse false döner (normal çizim yapılsın) */
+function taklaCiz(c, o) {
+  const roll = o.roll || 0;
+  const cr = Math.cos(roll), sr = Math.sin(roll);
+  if (cr > 0.999) return false;
+  const { x, y, a, L, W, H } = o, gx = o.gx ?? GOLGE.x, gy = o.gy ?? GOLGE.y;
+  const ust = Math.abs(cr) * W, yan = Math.abs(sr) * H;
+  const yuk = (W / 2) * Math.abs(sr) + (H / 2) * Math.abs(cr) + H / 2;
+  c.save(); c.translate(x, y); c.rotate(a);
+  // gölge: aracın kapladığı genişlik, yüksekliğe göre kayık
+  c.save(); c.rotate(-a); c.translate(gx * yuk * 0.6, gy * yuk * 0.6); c.rotate(a);
+  c.fillStyle = "rgba(0,0,0,.32)";
+  yuvarlak(c, -L / 2, -(ust + yan) / 2, L, ust + yan, 0.4); c.fill();
+  c.restore();
+  // yan yüz
+  const yanYuz = (merkez, tavanYon) => {
+    c.save(); c.translate(0, merkez);
+    const h = yan;
+    c.fillStyle = renkAyar(o.renk || "#9aa0a6", -0.25); yuvarlak(c, -L / 2, -h / 2, L, h, Math.min(0.35, h / 2)); c.fill();
+    // camlar tavana yakın tarafta
+    c.fillStyle = "#1d252d";
+    c.fillRect(-L * 0.28, tavanYon > 0 ? h * 0.08 : -h / 2 + h * 0.02, L * 0.5, h * 0.38);
+    // tekerlekler zemine yakın tarafta
+    c.fillStyle = "#151515";
+    for (const tx of [L / 2 - 0.85, -L / 2 + 0.95]) c.fillRect(tx - 0.33, tavanYon > 0 ? -h / 2 : h / 2 - h * 0.3, 0.66, h * 0.3);
+    c.restore();
+  };
+  if (sr > 0.02) yanYuz((W / 2) * cr, -1);
+  if (sr < -0.02) yanYuz(-(W / 2) * cr, 1);
+  // üst ya da alt yüz
+  c.save(); c.translate(0, -(H / 2) * sr * (cr >= 0 ? 1 : -1)); c.scale(1, Math.abs(cr));
+  if (cr >= 0) { const sp = o.sp; c.drawImage(sp.cv, -sp.w / sp.olcek / 2, -sp.h / sp.olcek / 2, sp.w / sp.olcek, sp.h / sp.olcek); }
+  else altCiz(c, L, W);
+  c.restore();
+  c.restore();
+  return true;
+}
+function altCiz(c, L, W) {
+  c.fillStyle = "#2a2c30"; yuvarlak(c, -L / 2, -W / 2, L, W, 0.4); c.fill();
+  c.fillStyle = "#3a3d42"; c.fillRect(-L / 2 + 0.3, -W / 2 + 0.25, L - 0.6, W - 0.5);
+  c.fillStyle = "#47494e"; c.fillRect(L / 2 - 1.5, -0.5, 1.1, 1.0);          // motor karteri
+  c.strokeStyle = "#6b6e73"; c.lineWidth = 0.1;
+  c.beginPath(); c.moveTo(L / 2 - 1.3, 0.15); c.lineTo(-L / 2 + 0.3, 0.25); c.stroke();   // egzoz
+  c.fillStyle = "#55575b"; c.fillRect(-L / 2 + 0.25, 0.05, 0.6, 0.4);
+  c.fillStyle = "#1e1f22";
+  for (const tx of [L / 2 - 0.85, -L / 2 + 0.95]) {
+    c.fillRect(tx - 0.08, -W / 2 + 0.3, 0.16, W - 0.6);                      // aks
+    for (const ty of [-W / 2 + 0.08, W / 2 - 0.3]) { c.fillStyle = "#121212"; c.fillRect(tx - 0.33, ty, 0.66, 0.22); c.fillStyle = "#1e1f22"; }
+  }
 }
 
 /** Savrulan gövdeyi ilerlet: sürtünme, dönme sönümü, lastik izi ve duman */
@@ -2482,16 +2620,20 @@ function savrulAdim(G, dt, efekt) {
   const c = Math.cos(G.a), s = Math.sin(G.a);
   let vf = G.vx * c + G.vy * s, vs = -G.vx * s + G.vy * c;
   const kayma = Math.abs(vs);
-  vf = yaklas(vf, 0, KAZA.ileriSurtunme * dt);
-  vs = yaklas(vs, 0, KAZA.yanSurtunme * dt);
+  taklaAdim(G, dt, efekt, vs);
+  const havada = G.rollW && Math.abs(Math.cos(G.roll)) < 0.85;
+  const tavan = Math.cos(G.roll || 0) < -0.5;
+  vf = yaklas(vf, 0, (G.rollW ? 3 : tavan ? 5 : KAZA.ileriSurtunme) * dt);
+  vs = yaklas(vs, 0, (havada ? 3.5 : G.rollW ? 6 : tavan ? 6 : KAZA.yanSurtunme) * dt);
   G.vx = vf * c - vs * s; G.vy = vf * s + vs * c;
   G.w = yaklas(G.w, 0, (KAZA.donmeSonum + Math.abs(G.w) * 1.2) * dt);
   G.x += G.vx * dt; G.y += G.vy * dt; G.a += G.w * dt;
-  if (efekt && (kayma > 0.8 || Math.abs(G.w) > 0.6)) {
+  if (tavan && efekt && Math.hypot(G.vx, G.vy) > 2 && Math.random() < 0.5) dumanEkle(efekt, G.x, G.y, 1, true);
+  if (efekt && !G.rollW && !tavan && (kayma > 0.8 || Math.abs(G.w) > 0.6)) {
     lastikIzi(efekt, G, Math.min(1, (kayma + Math.abs(G.w) * 2) / 6));
     if ((kayma > 2.5 || Math.abs(G.w) > 2) && Math.random() < 0.35) dumanEkle(efekt, G.x - c * G.hx * 0.7, G.y - s * G.hx * 0.7, 1);
   }
-  return Math.hypot(G.vx, G.vy) < 0.25 && Math.abs(G.w) < 0.15;
+  return !G.rollW && Math.hypot(G.vx, G.vy) < 0.25 && Math.abs(G.w) < 0.15;
 }
 
 // ---------- Efekt deposu: {izler: [], parca: [], son: {}} her mod kendininkini tutar ----------
@@ -2733,12 +2875,39 @@ function seviyelerGoster() {
   if (el && el.getBoundingClientRect().top > innerHeight - 120) el.scrollIntoView({ block: "center" });
 }
 
-let alOnay = null;
-function magazaGoster() {
+let alOnay = null, magazaMarka = null;
+const MARKALAR = () => [...new Set(ARACLAR.map((a) => a.marka))];
+function markalarHtml() {
+  return `<div class="marka-grid">${MARKALAR().map((m) => {
+    const liste = ARACLAR.filter((a) => a.marka === m);
+    const senin = liste.filter((a) => P.araclar.includes(a.id)).length;
+    const kullanilan = liste.some((a) => a.id === P.arac);
+    const ucuz = Math.min(...liste.filter((a) => !P.araclar.includes(a.id)).map((a) => a.fiyat));
+    const vitrin = liste.find((a) => a.id === P.arac) || liste.find((a) => P.araclar.includes(a.id)) || liste[0];
+    const durum = kullanilan ? "Kullanıyorsun" : senin ? `${senin} araç senin` : `${sayi(ucuz)} altından`;
+    return `<button class="marka-kart${kullanilan ? " secili-urun" : ""}" data-marka="${esc(m)}" type="button">
+      <img src="arac-${vitrin.id}.webp" alt="" loading="lazy"${senin ? "" : ' class="kilitli"'}>
+      <span class="marka-ad"><b>${esc(m).replace(/-/g, "\u2011")}</b><small>${liste.length} model · ${durum}</small></span>
+    </button>`;
+  }).join("")}</div>`;
+}
+function magazaGoster(marka) {
   oyunuKapat();
   paraYaz();
+  if (marka !== undefined) magazaMarka = marka;
+  const baslik = $("#e-magaza .baslik"), aciklama = $("#e-magaza .aciklama");
+  if (!magazaMarka) {
+    baslik.textContent = "Garaj";
+    aciklama.textContent = "Bir marka seç, modellerini gör. Seviye bitirdikçe altın kazanırsın, büyük araçlar daha çok kazandırır.";
+    $("#magaza-liste").innerHTML = markalarHtml();
+    if (d.ekran !== "magaza") ekran("magaza");
+    return;
+  }
+  baslik.textContent = magazaMarka.replace(/-/g, "\u2011");
+  const modeller = ARACLAR.filter((a) => a.marka === magazaMarka);
+  aciklama.textContent = `${modeller.length} model. Satın aldığın aracı burada seçip rengini değiştirebilirsin.`;
   const OLCEK = 44;
-  $("#magaza-liste").innerHTML = ARACLAR.map((ar) => {
+  $("#magaza-liste").innerHTML = `<button class="markalar-don" data-markalar type="button"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Tüm markalar</button>` + modeller.map((ar) => {
     const var_ = P.araclar.includes(ar.id);
     const secili = P.arac === ar.id;
     const ri = P.renk[ar.id] || 0;
@@ -2755,7 +2924,7 @@ function magazaGoster() {
     return `<div class="urun ${secili ? "secili-urun" : ""}">
       <div class="urun-foto ${var_ ? "" : "kilitli"}"><img src="arac-${ar.id}.webp" alt="${esc(ar.ad)}" loading="lazy">${etiket}</div>
       <div class="urun-govde">
-        <div class="urun-ad"><b>${esc(ar.ad)}</b><span>Ödül ×${String(ar.carpan).replace(".", ",")}</span></div>
+        <div class="urun-ad"><b>${esc(ar.ad).replace(/-/g, "\u2011")}</b><span>Ödül ×${String(ar.carpan).replace(".", ",")}</span></div>
         <p>${esc(ar.yazi)}</p>
         <div class="olculer">
           <div>Uzunluk<b>${virgul(ar.L)} m</b></div>
@@ -2806,6 +2975,8 @@ function ayarEkrani() { oyunuKapat(); ayarlariGoster(); ekran("ayarlar"); }
 $("#magaza-liste").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.marka) { alOnay = null; magazaGoster(b.dataset.marka); window.scrollTo(0, 0); $("#e-magaza").scrollTop = 0; return; }
+  if (b.hasAttribute("data-markalar")) { alOnay = null; magazaGoster(null); return; }
   if (b.dataset.sec) {
     P.arac = b.dataset.sec; kaydet();
     toast(`${aracBul(P.arac).ad} seçildi.`);
@@ -2829,8 +3000,8 @@ $("#magaza-liste").addEventListener("click", (e) => {
 
 $("#btn-devam").addEventListener("click", (e) => { Ses.baslat(); seviyeBaslat(+e.currentTarget.dataset.no || 1); });
 $("#btn-seviyeler").addEventListener("click", seviyelerGoster);
-$("#btn-magaza").addEventListener("click", () => { alOnay = null; magazaGoster(); });
-$("#m-garaj").addEventListener("click", () => { alOnay = null; magazaGoster(); });
+$("#btn-magaza").addEventListener("click", () => { alOnay = null; magazaGoster(null); });
+$("#m-garaj").addEventListener("click", () => { alOnay = null; magazaGoster(null); });
 $("#btn-ayarlar").addEventListener("click", ayarEkrani);
 $$("[data-menu]").forEach((b) => b.addEventListener("click", menuGoster));
 $("#sev-liste").addEventListener("click", (e) => {
@@ -3073,7 +3244,7 @@ function parkSavrul(dt) {
   if (carpismaBul(aracKutusu({ x: G.x, y: G.y, a: G.a }, O.ar), O.sev)) {
     Object.assign(G, eski); G.vx *= -0.3; G.vy *= -0.3; G.w *= -0.4;
   }
-  s.x = G.x; s.y = G.y; s.a = G.a; s.v = 0;
+  s.x = G.x; s.y = G.y; s.a = G.a; s.v = 0; s.roll = G.roll || 0;
   if (dur) O.savrul = null;
 }
 
@@ -3217,7 +3388,7 @@ $("#s-butonlar").addEventListener("click", (e) => {
   if (k === "sonraki") seviyeBaslat(O.no + 1);
   else if (k === "tekrar") seviyeBaslat(O.no);
   else if (k === "seviyeler") seviyelerGoster();
-  else if (k === "magaza") { alOnay = null; magazaGoster(); }
+  else if (k === "magaza") { alOnay = null; magazaGoster(null); }
 });
 
 // ============================================================
@@ -3275,6 +3446,9 @@ function ciz(t) {
 
 function oyuncuCiz(c, t) {
   const s = O.s, ar = O.ar;
+  if (s.roll && taklaCiz(c, { sp: O.sprite, x: s.x, y: s.y, a: s.a, roll: s.roll, L: ar.L, W: ar.W, H: ar.H, renk: O.renk })) {
+    return;
+  }
   spriteBas(c, O.golge, s.x + GOLGE.x * ar.H * 0.55, s.y + GOLGE.y * ar.H * 0.55, s.a);
   c.save(); c.translate(s.x, s.y); c.rotate(s.a);
   tekerlekCiz(c, -ar.L / 2 + ar.arkaC, ar.W, 0, ar.id);
@@ -3789,7 +3963,7 @@ atlasSoz.then((ok) => {
 });
 
 // Test ve hata ayıklama için
-Object.defineProperty(window, "__park", { get: () => ({ O, P, sehirBaslat: () => sehirBaslat(), sehirCiz: (t) => sehirCiz(t), DETAY_CIZ, yolNokta, zeminAl, zeminEngel, haritalarGoster: () => haritalarGoster(), taksiBasla: () => taksiBasla(), seviyeBaslat, vitesSec, menuGoster, magazaGoster, seviyelerGoster, ayarEkrani, motoruCalistir, elFreni }) });
+Object.defineProperty(window, "__park", { get: () => ({ O, P, sehirBaslat: () => sehirBaslat(), sehirCiz: (t) => sehirCiz(t), DETAY_CIZ, govdeYap, yolNokta, zeminAl, zeminEngel, haritalarGoster: () => haritalarGoster(), taksiBasla: () => taksiBasla(), seviyeBaslat, vitesSec, menuGoster, magazaGoster, seviyelerGoster, ayarEkrani, motoruCalistir, elFreni }) });
 
 
 // ============================================================
@@ -3806,13 +3980,13 @@ const TRF = {
   ARAC: {
     sahin: { vmax: 25.2, ivme: 4.2 }, clio3: { vmax: 27.8, ivme: 4.6 }, clio: { vmax: 29.9, ivme: 5.0 },
     fiesta: { vmax: 31.3, ivme: 5.4 }, doblo: { vmax: 26.9, ivme: 4.4 }, egea: { vmax: 33.0, ivme: 5.6 },
-    insignia: { vmax: 39.0, ivme: 6.6 }, togg: { vmax: 34.7, ivme: 7.6 },
+    insignia: { vmax: 39.0, ivme: 6.6 }, togg: { vmax: 34.7, ivme: 7.6 }, mercedes: { vmax: 41.0, ivme: 7.2 },
   },
   GOSTERGE_MAKS: 240,
   // manuel vites: her vitesin en yüksek hızı (vmax oranı) ve çekiş katsayısı
   VITES_ORAN: [0.2, 0.34, 0.5, 0.66, 0.83, 1.0],
   VITES_KAT: [1.1, 0.94, 0.8, 0.68, 0.585, 0.51],
-  TIPLER: ["clio", "clio3", "egea", "egea", "sahin", "sahin", "doblo", "fiesta", "kamyonet", "kamyonet", "insignia", "togg"],
+  TIPLER: ["clio", "clio3", "egea", "egea", "sahin", "sahin", "doblo", "fiesta", "kamyonet", "kamyonet", "insignia", "togg", "mercedes"],
 };
 const YOL_G = TRF.SERIT * 4;
 const RAY_X = YOL_G / 2 + TRF.OMUZ + 0.25;
@@ -4189,11 +4363,11 @@ function benzinlikSurus(dt, yon) {
 
 function carpismaVar() {
   const p = T.p;
-  const pk = kutuYari(T.ar.L - 0.3, T.ar.W - 0.2, p.a);
+  const K = { x: p.x, y: p.y, a: p.a, hx: T.ar.L / 2 - 0.05, hy: T.ar.W / 2 - 0.05 };
   for (const c of T.araclar) {
-    if (Math.abs(c.y - p.y) > 7) continue;
-    const ck = kutuYari(c.L - 0.3, c.W - 0.2, c.a);
-    if (Math.abs(c.x - p.x) < pk.hx + ck.hx && Math.abs(c.y - p.y) < pk.hy + ck.hy) return c;
+    if (Math.abs(c.y - p.y) > 7 || Math.abs(c.x - p.x) > 5) continue;
+    // yuvarlak köşeli gövdeler: fotoğrafta boşluk görünen köşede çarpma sayılmaz
+    if (yuvarlakDeger(K, ARAC_KOSE, { x: c.x, y: c.y, a: c.a, hx: c.L / 2 - 0.05, hy: c.W / 2 - 0.05 }, ARAC_KOSE)) return c;
   }
   return null;
 }
@@ -4290,8 +4464,8 @@ function kazaAdim(dt) {
   }
   // konumları araçlara geri yaz
   for (const G of T.dyn) {
-    if (G.oyuncu) { T.p.x = G.x; T.p.y = G.y; T.p.a = G.a; T.p.v = Math.max(0, G.vy); T.p.vx = G.vx; }
-    else { const c = G.arac; c.x = G.x; c.y = G.y; c.a = G.a; c.v = Math.abs(G.vy); c.vl = 0; }
+    if (G.oyuncu) { T.p.x = G.x; T.p.y = G.y; T.p.a = G.a; T.p.v = Math.max(0, G.vy); T.p.vx = G.vx; T.p.roll = G.roll || 0; }
+    else { const c = G.arac; c.x = G.x; c.y = G.y; c.a = G.a; c.v = Math.abs(G.vy); c.vl = 0; c.roll = G.roll || 0; }
   }
   efektAdim(T.efekt, dt);
 }
@@ -4307,7 +4481,7 @@ function trafikSonuc() {
   P.trafik.oyun = (P.trafik.oyun || 0) + 1;
   P.para += toplam;
   kaydet(true, Math.min(25, 3 + Math.floor(T.makas / 4)));
-  $("#ts-baslik").textContent = rekor ? "Yeni rekor!" : "Kaza yaptın";
+  $("#ts-baslik").textContent = rekor ? "Yeni rekor!" : T.dyn?.[0]?.taklaOldu ? "Takla attın!" : "Kaza yaptın";
   $("#ts-alt").textContent = rekor ? `${virgul(T.mesafe / 1000)} km ile en uzak yolculuğun.` : "Bir araca çarptın.";
   $("#ts-mesafe").textContent = `${virgul(T.mesafe / 1000)} km`;
   $("#ts-makas").textContent = sayi(T.makas);
@@ -4350,7 +4524,7 @@ function trafikDongu(t) {
     if (T.durum === "surus") { trafikYonet(); efektAdim(T.efekt, dt); }
     if (T.durum === "kaza") {
       T.kazaT += dt;
-      if (T.kazaT > 2.6) trafikSonuc();
+      if ((T.kazaT > 2.6 && !T.dyn?.[0]?.rollW) || T.kazaT > 7) trafikSonuc();
     }
     for (const y of T.yazilar) y.t += dt;
     T.yazilar = T.yazilar.filter((y) => y.t < 1.3);
@@ -4559,16 +4733,20 @@ function trafikCiz(dt) {
   // gölge ekranda sağ-aşağı düşsün
   const golgeDx = (h) => (T.yatay ? GOLGE.y : GOLGE.x) * h * 0.5;
   const golgeDy = (h) => (T.yatay ? GOLGE.x : -GOLGE.y) * h * 0.5;
-  for (const a of T.araclar) if (a.y > yMin - 4 && a.y < yMax + 4) spriteBas(c, a.gl, a.x + golgeDx(a.H), a.y + golgeDy(a.H), a.a);
-  spriteBas(c, T.gl, p.x + golgeDx(T.ar.H), p.y + golgeDy(T.ar.H), p.a);
+  const duz = (r) => !r || Math.cos(r) > 0.999;
+  for (const a of T.araclar) if (a.y > yMin - 4 && a.y < yMax + 4 && duz(a.roll)) spriteBas(c, a.gl, a.x + golgeDx(a.H), a.y + golgeDy(a.H), a.a);
+  if (duz(p.roll)) spriteBas(c, T.gl, p.x + golgeDx(T.ar.H), p.y + golgeDy(T.ar.H), p.a);
+  const tg = { gx: golgeDx(1) * 1.6, gy: golgeDy(1) * 1.6 };
   for (const a of T.araclar) {
     if (a.y < yMin - 4 || a.y > yMax + 4) continue;
+    if (!duz(a.roll)) { taklaCiz(c, { sp: a.sp, x: a.x, y: a.y, a: a.a, roll: a.roll, L: a.L, W: a.W, H: a.H, renk: a.renk, ...tg }); continue; }
     spriteBas(c, a.sp, a.x, a.y, a.a);
     hasarCiz(c, a, a.x, a.y, a.a, a.L, a.W);
     isiklar(c, a.x, a.y, a.a, a.L, a.W, a.fren, a.sinyal > 0 ? a.sinyalYon : 0);
   }
-  spriteBas(c, T.sp, p.x, p.y, p.a);
-  hasarCiz(c, T.oyuncuArac, p.x, p.y, p.a, T.ar.L, T.ar.W);
+  if (!duz(p.roll)) taklaCiz(c, { sp: T.sp, x: p.x, y: p.y, a: p.a, roll: p.roll, L: T.ar.L, W: T.ar.W, H: T.ar.H, renk: T.renk, ...tg });
+  else { spriteBas(c, T.sp, p.x, p.y, p.a);
+  hasarCiz(c, T.oyuncuArac, p.x, p.y, p.a, T.ar.L, T.ar.W); }
   isiklar(c, p.x, p.y, p.a, T.ar.L, T.ar.W, T.fren || T.kl.fren || T.durum === "kaza", 0);
 
   dumanCiz(c, T.efekt);
@@ -5278,7 +5456,7 @@ function yolKes(yol, s0, s1) {
 // ---------- harita kurulumu ----------
 const KAVSAK = 13;      // şeritler düğümden bu kadar önce biter (yaya geçidi 9.5 m'de)
 const GECIT = 9.5;
-const PARK_TIPLERI = ["sahin", "clio", "clio3", "egea", "fiesta", "doblo", "insignia", "togg", "egea", "sahin"];
+const PARK_TIPLERI = ["sahin", "clio", "clio3", "egea", "fiesta", "doblo", "insignia", "togg", "egea", "sahin", "mercedes"];
 function sehirKur() {
   const t0 = performance.now();
   const rng = mulberry32(19531);
@@ -5676,7 +5854,7 @@ function enYakinKenar(M, x, y) {
 let SEHIR_M = null;
 const sehirHarita = () => (SEHIR_M = SEHIR_M || sehirKur());
 const SEHIR_FIYAT = 1000;
-const ARAC_TIPLERI = ["sahin", "sahin", "clio", "clio3", "egea", "egea", "fiesta", "doblo", "kamyonet", "insignia", "togg"];
+const ARAC_TIPLERI = ["sahin", "sahin", "clio", "clio3", "egea", "egea", "fiesta", "doblo", "kamyonet", "insignia", "togg", "mercedes"];
 
 // ---------- Haritalar ekranı ----------
 function haritalarGoster() {
@@ -5732,7 +5910,7 @@ function sehirBaslat() {
   O.g = { gaz: 0, fren: 0, dir: 0, debriyaj: 0 }; O.gazBasili = false; O.frenBasili = false;
   O.gecici = { t: 0, yazi: "" };
   O.teker = 0; O.tekerTutuluyor = false; O.tekerOrtala = false;
-  O.sure = 0; O.basladi = true; O.birikim = 0; O.sarsinti = 0; O.carpan = null; O.genel = false;
+  O.sure = 0; O.basladi = true; O.birikim = 0; O.sarsinti = 0; O.carpan = null; O.genel = false; O.ters = null;
   O.pd = { icinde: false, hizali: false, tamam: false }; O.sensor = { on: 9, arka: 9 };
   const S = {
     M, araclar: [], yayalar: [], kamyonlar: [], vapurlar: [], efekt: efektYap(), oyuncuHasar: {}, gorev: null,
@@ -5806,7 +5984,14 @@ function sehirGuncelle(dt) {
   // hızlanınca direksiyon hassasiyeti düşer
   O.ar.donus = O.arDonus / (1 + Math.abs(s.v) / 8);
 
-  if (O.savrul) sehirSavrul(dt);
+  if (O.ters) {
+    // ters dönen araç: 2 sn bekle, sonra yavaşça düzelt
+    O.ters.t += dt;
+    const k = sinirla((O.ters.t - 2) / 0.9, 0, 1);
+    s.roll = O.ters.bas * (1 - k * k * (3 - 2 * k));
+    s.v = 0; O.g.gaz = 0;
+    if (k >= 1) { s.roll = 0; O.ters = null; }
+  } else if (O.savrul) sehirSavrul(dt);
   else {
     O.birikim += dt;
     let n = 0;
@@ -5879,6 +6064,7 @@ function sehirAracCarp() {
   for (const c of adaylar) {
     if (Math.abs(c.x - s.x) > 7 || Math.abs(c.y - s.y) > 7) continue;
     const H = { x: c.x, y: c.y, a: c.a, hx: c.L / 2, hy: c.W / 2 };
+    if (!yuvarlakDeger(K, ARAC_KOSE, H, c.isci ? 0.1 : ARAC_KOSE)) continue;
     const tm = obbTemas(K, H);
     if (!tm) continue;
     const A = govdeYap(s.x, s.y, s.a, ar.L, ar.W, ar.H, s.v, (s.v / ar.wb) * Math.tan(s.dlk));
@@ -5932,11 +6118,17 @@ function sehirSavrul(dt) {
     const sid = darbeUygula(G, B, tm);
     if (sid > 0.4) kazaEfekti(O.efekt, G, O.oyuncuHasar, B, c, tm, sid);
   }
-  s.x = G.x; s.y = G.y; s.a = G.a;
+  s.x = G.x; s.y = G.y; s.a = G.a; s.roll = G.roll || 0;
   const ileri = G.vx * Math.cos(G.a) + G.vy * Math.sin(G.a);
   s.v = ileri;
-  if (dur || (O.savrulT > 0.5 && Math.hypot(G.vx, G.vy) < 2.5 && Math.abs(G.w) < 0.8)) {
+  if (G.taklaOldu && !G.sayildi) {
+    G.sayildi = true;
+    if (O.sehir.gorev) O.sehir.gorev.hasar = (O.sehir.gorev.hasar || 0) + 12;
+  }
+  if (dur || (!G.rollW && O.savrulT > 0.5 && Math.hypot(G.vx, G.vy) < 2.5 && Math.abs(G.w) < 0.8)) {
     O.savrul = null; s.v = ileri; izKes(O.efekt, G);
+    if (G.ters) { s.v = 0; O.ters = { t: 0, bas: G.roll }; sehirBildirim("Araç ters döndü! Çekici düzeltiyor…", 2.6, true); }
+    else s.roll = 0;
   }
 }
 function sehirYayaCarp() {
@@ -6588,13 +6780,14 @@ function sehirCiz(t) {
   // trafik
   for (const a of S.araclar) {
     if (!gor(a.x, a.y, 6)) continue;
+    if (a.dyn && a.dyn.roll && taklaCiz(c, { sp: a.sp, x: a.x, y: a.y, a: a.a, roll: a.dyn.roll, L: a.L, W: a.W, H: a.H, renk: a.renk })) continue;
     spriteBas(c, a.gl, a.x + GOLGE.x * a.H * 0.55, a.y + GOLGE.y * a.H * 0.55, a.a);
     spriteBas(c, a.sp, a.x, a.y, a.a);
     hasarCiz(c, a, a.x, a.y, a.a, a.L, a.W);
     aiIsikCiz(c, a, t);
   }
   oyuncuCiz(c, t);
-  if (S.gorev && S.gorev.durum !== "bekle") taksiLambasiCiz(c);
+  if (S.gorev && S.gorev.durum !== "bekle" && !(O.s.roll && Math.cos(O.s.roll) < 0.999)) taksiLambasiCiz(c);
   // trafik ışıkları ve yüksek yapılar
   for (const i of kenarSet) for (const l of M.kenarlar[i].serit) if (l.isikP && gor(l.isikP[0], l.isikP[1], 3)) isikCiz(c, l);
   for (const d of detaySet) detayCiz(c, d, t, 3);
