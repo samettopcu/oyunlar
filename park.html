@@ -4053,6 +4053,7 @@ $("#e-trafik").addEventListener("click", (e) => {
 // ---------- Başlat / kapat ----------
 function trafikBaslat(mod) {
   oyunuKapat(); trafikKapat();
+  karolariSifirla();
   T.mod = mod;
   T.ar = aracBul(P.arac);
   T.renk = T.ar.renkler[P.renk[T.ar.id] || 0];
@@ -4725,8 +4726,8 @@ function trafikCiz(dt) {
     ekran = (x, y) => [T.cw / 2 + (x - kx) * ppm, oy - (y - kamY) * ppm];
   }
 
-  cevreCiz(c, yMin, yMax, kx - xY, kx + xY);
-  benzinlikCiz(c, yMin, yMax);
+  cevreKarolu(c, yMin, yMax, kx - xY, kx + xY, 1);
+  dalgaCiz(c, yMin, yMax, kx - xY, kx + xY);
   izCiz(c, T.efekt, -RAY_X - 30, yMin, RAY_X + 30, yMax);
 
   // araç gölgeleri, sonra araçlar
@@ -5079,19 +5080,7 @@ function cevreCiz(c, yMin, yMax, xMin, xMax) {
     c.fillStyle = g; c.fill();
     c.save(); c.clip();
     c.fillStyle = desen(c, "su", 1); c.globalAlpha = 0.35; c.fillRect(L0 - 2, yMin, R0 - L0 + 4, yMax - yMin); c.globalAlpha = 1;
-    // dalga çizgileri
-    c.strokeStyle = "rgba(255,255,255,.14)"; c.lineWidth = 0.08;
-    for (let j = 1; j <= 3; j++) {
-      c.beginPath();
-      ys.forEach((y, i) => c.lineTo(s * (ke[i] + j * 1.3 + Math.sin(T.zaman * 1.2 + y * 0.25 + j) * 0.25), y));
-      c.stroke();
-    }
     c.restore();
-    // köpük
-    c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 0.18; c.lineJoin = "round";
-    c.beginPath(); ys.forEach((y, i) => c.lineTo(s * (ke[i] + 0.08 + Math.sin(T.zaman * 1.6 + y * 0.31) * 0.06), y)); c.stroke();
-    c.strokeStyle = "rgba(255,255,255,.3)"; c.lineWidth = 0.12;
-    c.beginPath(); ys.forEach((y, i) => c.lineTo(s * (ke[i] + 0.45 + Math.sin(T.zaman * 1.1 + y * 0.21) * 0.25), y)); c.stroke();
   }
 
   // 4) bariyer dibi: çakıl ve kuru ot şeridi (köprüde yok)
@@ -5317,6 +5306,85 @@ function benzinlikCatiCiz(c, yMin, yMax) {
   c.strokeStyle = "rgba(255,210,31,.95)"; c.lineWidth = 0.12; c.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
   c.fillStyle = "#5c5f66";
   for (const x of [BENZ.X0 + 10.8, BENZ.X0 + 16.4]) for (const y of [-6.2, 6.2]) c.fillRect(x - 0.25, y - 0.25, 0.5, 0.5);
+}
+
+// ------------------------------------------------------------
+//  Hareketli su: dalga çizgileri ve köpük her karede (yol kenarının geri kalanı karolarda saklı)
+// ------------------------------------------------------------
+function dalgaCiz(c, yMin, yMax, xMin, xMax) {
+  const ADIM = 2, ys = [];
+  for (let y = Math.floor(yMin / ADIM) * ADIM; y <= yMax + ADIM; y += ADIM) ys.push(y);
+  const W = ys.map(agirlik);
+  const R0 = xMax + 4, L0 = xMin - 4;
+  for (const s of [-1, 1]) {
+    const ke = ys.map((y, i) => suKenari(y, s, W[i]));
+    const xu = Math.abs(s > 0 ? R0 + 2 : L0 - 2);
+    if (ke.every((d) => d > xu)) continue;
+    c.save();
+    c.beginPath(); ys.forEach((y, i) => c.lineTo(s * Math.min(xu, ke[i]), y)); c.lineTo(s * xu, ys[ys.length - 1]); c.lineTo(s * xu, ys[0]); c.closePath();
+    c.clip();
+    c.strokeStyle = "rgba(255,255,255,.14)"; c.lineWidth = 0.08;
+    for (let j = 1; j <= 3; j++) {
+      c.beginPath();
+      ys.forEach((y, i) => c.lineTo(s * (ke[i] + j * 1.3 + Math.sin(T.zaman * 1.2 + y * 0.25 + j) * 0.25), y));
+      c.stroke();
+    }
+    c.restore();
+    c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 0.18; c.lineJoin = "round";
+    c.beginPath(); ys.forEach((y, i) => c.lineTo(s * (ke[i] + 0.08 + Math.sin(T.zaman * 1.6 + y * 0.31) * 0.06), y)); c.stroke();
+    c.strokeStyle = "rgba(255,255,255,.3)"; c.lineWidth = 0.12;
+    c.beginPath(); ys.forEach((y, i) => c.lineTo(s * (ke[i] + 0.45 + Math.sin(T.zaman * 1.1 + y * 0.21) * 0.25), y)); c.stroke();
+  }
+}
+
+// ------------------------------------------------------------
+//  Karolar: yol kenarı 24x24 m parçalar halinde bir kez çizilir, sonra yalnızca kopyalanır.
+//  Geniş ekranlarda her karede binlerce küçük çizim yapmak FPS'i 10'a düşürüyordu.
+// ------------------------------------------------------------
+const KARO = 24;
+const karolar = new Map();
+let karoOlcek = 0, karoAnahtar = "";
+function karolariSifirla() { karolar.clear(); }
+function karoPisir(i, j) {
+  const N = Math.ceil(KARO * karoOlcek);
+  const cv = tuval(N, N), c = cv.getContext("2d");
+  const x0 = i * KARO, y0 = j * KARO;
+  c.setTransform(karoOlcek, 0, 0, karoOlcek, -x0 * karoOlcek, -y0 * karoOlcek);
+  c.imageSmoothingEnabled = true;
+  cevreCiz(c, y0 - 6, y0 + KARO + 6, x0 - 2, x0 + KARO + 2);
+  benzinlikCiz(c, y0 - 6, y0 + KARO + 6);
+  return cv;
+}
+function karoAl(i, j, zorunlu) {
+  const k = i + "," + j;
+  let kr = karolar.get(k);
+  if (!kr) {
+    if (!zorunlu) return null;
+    kr = { cv: karoPisir(i, j), t: 0 };
+    karolar.set(k, kr);
+  }
+  kr.t = performance.now();
+  return kr;
+}
+/** Görünen bölgenin karolarını çiz; ilerideki satırı da yavaş yavaş hazırla */
+function cevreKarolu(c, yMin, yMax, xMin, xMax, ileriY) {
+  const olcek = Math.min(32, Math.max(10, trafikPpm() * T.dpr));
+  const anahtar = olcek.toFixed(1) + T.mod + (T.yatay ? "y" : "d");
+  if (anahtar !== karoAnahtar) { karolar.clear(); karoAnahtar = anahtar; karoOlcek = olcek; }
+  const i0 = Math.floor(xMin / KARO), i1 = Math.floor(xMax / KARO);
+  const j0 = Math.floor(yMin / KARO), j1 = Math.floor(yMax / KARO);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const kr = karoAl(i, j, true);
+    c.drawImage(kr.cv, i * KARO, j * KARO, KARO, KARO);
+  }
+  // önümüzdeki satır: karede en fazla bir karo pişir (takılma olmasın)
+  const jj = ileriY > 0 ? j1 + 1 : j0 - 1;
+  for (let i = i0; i <= i1; i++) if (!karolar.has(i + "," + jj)) { karoAl(i, jj, true); break; }
+  // eski karoları at
+  if (karolar.size > 40) {
+    const sirali = [...karolar.entries()].sort((a, b) => a[1].t - b[1].t);
+    for (let n = 0; n < karolar.size - 32; n++) karolar.delete(sirali[n][0]);
+  }
 }
 
 
