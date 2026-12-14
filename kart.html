@@ -4811,7 +4811,7 @@ const BOT_AYAR = {
   orta: { ad: "Orta", bekle: [8, 15], esik: [7, 9], sevFark: 0, hata: 0.12, buyuEsik: 1.0 },
   zor: { ad: "Zor", bekle: [4, 8], esik: [6, 8], sevFark: 1, hata: 0, buyuEsik: 0.75 },
 };
-const BOT = { sonKarar: 0, bekle: 0, sonEmote: 0, sira: 0, zorluk: "orta", kombo: null };
+const BOT = { sonKarar: 0, bekle: 0, sonEmote: 0, sira: 0, zorluk: "orta", kombo: null, stil: "karma", serit: 0, gecmis: {} };
 try { const z = localStorage.getItem("kr-zorluk"); if (BOT_AYAR[z]) BOT.zorluk = z; } catch {}
 const ara = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
@@ -4845,7 +4845,7 @@ function botMaciBaslat(zorluk, dereceli = false) {
   d.oyuncular = { __bot: r };
   savasHazirla(r, true);
   B.dereceli = dereceli;
-  Object.assign(BOT, { sira: 0, sonKarar: 0, bekle: 40, sonEmote: 0, kombo: null, saldiriEsik: ara(A.esik[0], A.esik[1]) });
+  Object.assign(BOT, botYeni(BOT.zorluk, []));
   $("#hud-ben-av").src = avatarSrc(benimAvatar()); $("#hud-ben-ad").textContent = benimAd();
   $("#hud-rakip-av").src = avatarSrc(r.avatar); $("#hud-rakip-ad").textContent = r.name;
   $("#kr-vs-ben-av").src = avatarSrc(benimAvatar()); $("#kr-vs-ben-ad").textContent = benimAd();
@@ -4862,6 +4862,7 @@ function botMaciBaslat(zorluk, dereceli = false) {
     B.koltuk = 0;
     B.uidler = [benimId(), "__bot"];
     const oy = [{ uid: benimId(), deste: v.deste.map((k) => ({ k, l: v.kartlar[k]?.s || 1 })) }, { uid: "__bot", deste: botDestesi(sev) }];
+    Object.assign(BOT, botYeni(BOT.zorluk, oy[1].deste.map((x) => x.k)));
     B.st0 = krYeni("bot-" + Date.now(), oy);
     B.st = structuredClone(B.st0);
     B.anlar = new Map([[0, structuredClone(B.st0)]]);
@@ -4877,125 +4878,191 @@ function botMaciBaslat(zorluk, dereceli = false) {
 }
 
 // ---------- karar verme ----------
+// Bot her düşünüşünde olası tüm hamleleri puanlar (savunma, karşı atak, itiş, fırsat, kule eritme, büyü, bina)
+// ve en iyisini oynar. Her maç bir "tarz" seçer; tarz hangi hamleleri daha çok sevdiğini belirler.
+const STIL = {
+  ezici: { ad: "Ağır itiş", itis: 1.45, kontra: 1.1, cip: 0.7, firsat: 0.9, savunma: 1.0, biriktir: 1.35 },
+  hizli: { ad: "Hızlı baskı", itis: 0.8, kontra: 1.0, cip: 1.45, firsat: 1.5, savunma: 0.9, biriktir: 0.6 },
+  kontra: { ad: "Karşı atak", itis: 0.85, kontra: 1.6, cip: 0.9, firsat: 1.1, savunma: 1.2, biriktir: 1.0 },
+  kusatma: { ad: "Kuşatma", itis: 0.9, kontra: 1.0, cip: 1.4, firsat: 1.0, savunma: 1.1, biriktir: 1.0 },
+  karma: { ad: "Karma", itis: 1.15, kontra: 1.15, cip: 1.1, firsat: 1.15, savunma: 1.0, biriktir: 1.0 },
+};
+const tankMi = (K) => K.tur === "y" && !K.heryer && (K.hedef === "bina" || (K.can || 0) * (K.adet || 1) >= 1300);
+const hizliMi = (K) => K.tur === "y" && !K.heryer && ((K.hiz || 0) >= 1.5 || K.nehirAtlar);
+const kartGucu = (K) => ((K.can || 0) * (K.adet || 1)) / 900 + (((K.hasar || 0) / (K.vurus || 1)) * (K.adet || 1)) / 90 + (K.alan ? 0.6 : 0);
+/** Destenin kartlarına göre tarz seç (her maç başka) */
+function botYeni(zorluk, deste) {
+  const say = (f) => deste.filter((k) => f(KARTLAR[k])).length;
+  const agirlik = {
+    ezici: 1 + 2 * say(tankMi), hizli: 1 + 1.5 * say((K) => hizliMi(K) || K.heryer), kontra: 1.5 + say((K) => K.tur === "s"),
+    kusatma: 0.5 + 2 * say((K) => K.tur === "b"), karma: 2,
+  };
+  let t = Math.random() * Object.values(agirlik).reduce((a, b) => a + b, 0), stil = "karma";
+  for (const [k, v] of Object.entries(agirlik)) { t -= v; if (t <= 0) { stil = k; break; } }
+  return { zorluk, stil, sira: 0, sonKarar: 0, bekle: 40, sonEmote: 0, kombo: null, serit: Math.random() < 0.5 ? 0 : 1, gecmis: {} };
+}
 /** Bir birliğin "iksir değeri": kartın bedelinin kalan canla orantılı payı */
 const birimDeger = (b) => { const K = KARTLAR[b.k]; if (!K) return 0; const m = K.jeton ? 1 : K.m; return (m / Math.max(1, K.adet || 1)) * Math.max(0.2, b.can / b.maks); };
-function kume(dusman, R) {
+function kume(L, R, dmg) {
   let en = null, enD = 0, enN = 0;
-  for (const m of dusman) {
+  for (const m of L) {
     let deger = 0, n = 0, sx = 0, sy = 0;
-    for (const o of dusman) if ((o.x - m.x) ** 2 + (o.y - m.y) ** 2 <= R * R) { deger += birimDeger(o); n++; sx += o.x; sy += o.y; }
+    for (const o of L) if ((o.x - m.x) ** 2 + (o.y - m.y) ** 2 <= R * R) { deger += dmg ? o.v * Math.min(1, dmg / Math.max(1, o.b.can)) : o.v; n++; sx += o.x; sy += o.y; }
     if (deger > enD) { enD = deger; enN = n; en = { x: sx / n, y: sy / n }; }
   }
   return { nokta: en, deger: enD, n: enN };
 }
-/** Bot koltuk 1'de (arenanın üst yarısı, y > 16). */
-function botDusun(st) {
-  if (!st || st.bitti || B.sonuclandi) return;
-  if (st.tik < BOT.sonKarar + BOT.bekle) return;
-  for (const [t, L] of B.girdiler) if (t >= st.tik && L.some((g) => g.s === 1)) return;
-  const A = BOT_AYAR[BOT.zorluk];
-  BOT.sonKarar = st.tik; BOT.bekle = ara(A.bekle[0], A.bekle[1]);
-  const p = st.o[1], iksir = p.iksir / KR.IKSIR_TIK, el = p.kuyruk.slice(0, 4);
-  const oynanir = el.filter((k) => KARTLAR[k].m <= iksir);
-  if (!oynanir.length) return;
-  const dusman = st.b.filter((b) => b.s === 0 && b.tip === "asker" && b.can > 0 && !b.gizli && b.hedefTip !== "yok");
-  const benim = st.b.filter((b) => b.s === 1 && b.tip === "asker" && b.can > 0);
-  const oyna = (k, x, y) => {
-    if (A.hata && Math.random() < A.hata * 0.5) { x += (Math.random() - 0.5) * 3; y += (Math.random() - 0.5) * 2; }
-    x = Math.max(0.5, Math.min(17.5, x)); y = Math.max(0.5, Math.min(31.5, y));
-    const t = st.tik + KR.KONUS, i = ++BOT.sira;
-    girdiAl({ a: "kart", t, s: 1, i: 1000 + i, k, x2: Math.round(x * 2), y2: Math.round(y * 2), id: `bot-${t}-${i}` });
-    return true;
+/** Arenayı botun gözünden oku. Bot çerçevesi: botun yarısı y > 16, rakibin yarısı y < 16 (koltuk 0 için y aynalanır). */
+function botOku(st, s, D) {
+  const F = (y) => (s === 1 ? y : 32 - y);
+  const p = st.o[s], iksir = p.iksir / KR.IKSIR_TIK, el = p.kuyruk.slice(0, 4);
+  const birim = (b) => ({ b, x: b.x, y: F(b.y), v: birimDeger(b), ucan: b.ucan, tank: b.maks >= 1300 || KARTLAR[b.k]?.hedef === "bina", K: KARTLAR[b.k] || {} });
+  const dusman = st.b.filter((b) => b.s !== s && b.tip === "asker" && b.can > 0 && !b.gizli && b.hedefTip !== "yok").map(birim);
+  const benim = st.b.filter((b) => b.s === s && b.tip === "asker" && b.can > 0 && b.hedefTip !== "yok").map(birim);
+  const kule = (sahip, tur) => [0, 1].map((l) => st.b.find((b) => b.tip === "kule" && b.s === sahip && b.kule === tur && (tur === "kral" || (b.x < 9) === (l === 0)) && b.can > 0) || null).map((b) => b && { b, x: b.x, y: F(b.y), can: b.can });
+  const serit = (x) => (x < 9 ? 0 : 1);
+  const tehdit = [0, 1].map((l) => dusman.filter((u) => serit(u.x) === l && u.y > 12));
+  const yedek = [0, 1].map((l) => dusman.filter((u) => serit(u.x) === l && u.y <= 12));
+  const itis = [0, 1].map((l) => benim.filter((u) => serit(u.x) === l && u.y < 19));
+  const A = BOT_AYAR[D.zorluk];
+  const gercek = st.o[1 - s].iksir / KR.IKSIR_TIK;
+  const rakipIksir = D.zorluk === "zor" ? gercek : D.zorluk === "orta" ? gercek + (Math.random() - 0.5) * 3 : 5;
+  return {
+    s, F, iksir, el, oynanir: el.filter((k) => KARTLAR[k].m <= iksir), dusman, benim, serit, tehdit, yedek, itis,
+    tehditV: tehdit.map((L) => L.reduce((t, u) => t + u.v, 0)), yedekV: yedek.map((L) => L.reduce((t, u) => t + u.v, 0)),
+    kuleD: kule(1 - s, "prenses"), kuleB: kule(s, "prenses"), kralD: kule(1 - s, "kral")[0], cift: st.tik >= KR.CIFT, rakipIksir, A, T: STIL[D.stil] || STIL.karma,
   };
-  const varsa = (f) => oynanir.filter((k) => f(KARTLAR[k], k));
-  // 0) kombo: kara deliğin ardından alan büyüsü
-  if (BOT.kombo && st.tik - BOT.kombo.tik < 60) {
-    const k = varsa((K) => K.tur === "s" && K.buyu.hasar >= 100)[0];
-    if (k) { const c = BOT.kombo; BOT.kombo = null; return oyna(k, c.x, c.y); }
-  }
-  // 1) alan büyüleri kalabalığa
-  for (const k of varsa((K) => K.tur === "s" && K.buyu.hasar > 0 && !K.buyu.cek)) {
-    const K = KARTLAR[k], c = kume(dusman, K.buyu.r);
-    const onde = K.buyu.gecikme >= 1 ? 1.4 : K.buyu.hiz ? 1.0 : 0.6;
-    if (c.nokta && c.deger >= K.m * A.buyuEsik && c.n >= 2) return oyna(k, c.nokta.x, c.nokta.y + onde);
-    // neredeyse yıkılmış kuleyi bitir
-    const kule = st.b.find((b) => b.tip === "kule" && b.s === 0 && b.can <= K.buyu.hasar * K.buyu.kuleOran * 1.05);
-    if (kule && BOT.zorluk !== "kolay") return oyna(k, kule.x, kule.y);
-  }
-  // 2) kara delik: üç ya da daha çok düşmanı topla
-  for (const k of varsa((K) => K.tur === "s" && K.buyu.cek)) {
-    const c = kume(dusman.filter((b) => b.y > 9), KARTLAR[k].buyu.r);
-    if (c.nokta && c.n >= 3 && c.deger >= 3) { if (BOT.zorluk === "zor") BOT.kombo = { tik: st.tik, x: c.nokta.x, y: c.nokta.y }; return oyna(k, c.nokta.x, c.nokta.y); }
-  }
-  // 3) kurbağa laneti: kendi tarafına gelen değerli itişi dağıt
-  for (const k of varsa((K) => K.tur === "s" && K.buyu.kurbaga)) {
-    const c = kume(dusman.filter((b) => b.y > 12), KARTLAR[k].buyu.r);
-    if (c.nokta && c.deger >= 4.5 * A.buyuEsik) return oyna(k, c.nokta.x, c.nokta.y + 0.5);
-  }
-  // 4) savunma
-  const tehdit = dusman.filter((b) => b.y > 11.5).sort((a, b) => b.y - a.y);
-  const tehditDeger = tehdit.reduce((t, b) => t + birimDeger(b), 0);
-  if (tehdit.length && tehditDeger >= 1.2) {
-    const hedef = tehdit[0], hava = tehdit.some((b) => b.ucan);
-    const sayi = tehdit.filter((b) => (b.x - hedef.x) ** 2 + (b.y - hedef.y) ** 2 < 9).length;
-    const tank = tehdit.some((b) => b.maks >= 1500);
-    let enK = null, enP = -1e9;
-    for (const k of varsa((K) => K.tur !== "s" && !K.heryer)) {
-      const K = KARTLAR[k];
-      if (K.tur === "y" && K.hedef === "bina") continue;
-      if (hava && !tehdit.some((b) => !b.ucan) && K.hedef !== "hepsi") continue;
-      let puan = ((K.can || 0) * (K.adet || 1)) / K.m * 0.002 + ((K.hasar || 0) / (K.vurus || 1)) / K.m * 0.025;
-      if (sayi >= 3 && (K.alan || K.cokHedef || K.kamikaze || K.zincir)) puan += 3;
-      if (tank && (K.kizis || (K.adet >= 3 && !K.ucan) || K.tur === "b")) puan += K.kizis ? 4 : 2;
-      if (hava && K.hedef === "hepsi") puan += 1.5;
-      if (K.cikar && !tank) puan -= 1;
-      puan += (Math.random() - 0.5) * 4 * A.hata;
-      if (puan > enP) { enP = puan; enK = k; }
-    }
-    if (enK) {
-      const K = KARTLAR[enK];
-      if (K.tur === "b") return oyna(enK, 9 + (hedef.x < 9 ? -1.6 : 1.6), 21.5);
-      if (K.kamikaze) return oyna(enK, hedef.x, Math.max(17.5, hedef.y + 2));
-      const y = Math.min(30, Math.max(17.5, hedef.y + (K.menzil >= 3 ? 5 : 2.5)));
-      return oyna(enK, hedef.x + (Math.random() - 0.5) * 1.2, y);
+}
+const SERIT_X = [3.5, 14.5];
+function botDusun(st, s = 1, D = BOT) {
+  if (!st || st.bitti || (s === 1 && B.sonuclandi)) return;
+  if (st.tik < D.sonKarar + D.bekle) return;
+  for (const [t, L] of B.girdiler) if (t >= st.tik && L.some((g) => g.s === s)) return;
+  const A = BOT_AYAR[D.zorluk];
+  D.sonKarar = st.tik; D.bekle = ara(A.bekle[0], A.bekle[1]);
+  const S = botOku(st, s, D);
+  if (!S.oynanir.length) return;
+  const T = S.T, aday = [];
+  const ekle = (p, k, x, y, n) => { if (p > 0 && Number.isFinite(p)) aday.push({ p, k, x, y, n }); };
+  const kartlar = S.oynanir.map((k) => [k, KARTLAR[k]]);
+  // kombo: kara deliğin ardından alan büyüsü
+  if (D.kombo && st.tik - D.kombo.tik < 60) for (const [k, K] of kartlar) if (K.tur === "s" && K.buyu.hasar >= 100) ekle(9, k, D.kombo.x, D.kombo.y, "kombo");
+
+  // 1) SAVUNMA: yaklaşan tehdide göre en verimli karşılık
+  for (const l of [0, 1]) {
+    const L = S.tehdit[l]; if (!L.length) continue;
+    const v = S.tehditV[l], derin = L.reduce((a, b) => (b.y > a.y ? b : a));
+    const kule = S.kuleB[l];
+    let acil = derin.y > 21 ? 1.5 : derin.y > 17 ? 1.15 : 0.75;
+    if (!kule) acil *= 1.7;
+    const hava = L.some((u) => u.ucan), yer = L.some((u) => !u.ucan), suru = L.filter((u) => !u.tank).length >= 3, tank = L.some((u) => u.tank);
+    if (v < 2.2 && kule && kule.can > 650 && !tank) acil *= 0.3; // küçük tehdidi kule halleder, iksir boşa gitmesin
+    for (const [k, K] of kartlar) {
+      if (K.tur === "s" || K.heryer || (K.tur === "y" && K.hedef === "bina")) continue;
+      if (hava && !yer && K.hedef !== "hepsi") continue;
+      let fayda = Math.min(v + 0.5, kartGucu(K) * 1.4 + 0.6);
+      if (suru && (K.alan || K.cokHedef || K.kamikaze || K.zincir)) fayda += 2.5;
+      if (tank && (K.kizis || (K.adet >= 3 && !K.ucan) || K.tur === "b" || K.dil)) fayda += K.kizis ? 3.5 : 1.8;
+      if (hava && K.hedef === "hepsi") fayda += 1;
+      const sonra = K.tur === "y" && (K.can || 0) * (K.adet || 1) >= 650 ? 0.9 * T.kontra : 0; // sağ kalıp karşı atağa geçer
+      const p = (fayda * acil + sonra - K.m * 0.45) * T.savunma;
+      let x = derin.x, y;
+      if (K.tur === "b") { x = 9 + (l === 0 ? -1.6 : 1.6); y = 21.5; }
+      else if (K.kamikaze) y = Math.max(17.5, derin.y + 1.5);
+      else if ((K.menzil || 0) >= 3) { x = derin.x * 0.6 + SERIT_X[l] * 0.4; y = Math.min(29, Math.max(17.5, derin.y + 4.5)); }
+      else y = Math.min(29, Math.max(17.5, derin.y + 2));
+      ekle(p, k, x, y, "savunma");
     }
   }
-  // 5) klon: rakip tarafındaki güçlü itişimizi kopyala
-  for (const k of varsa((K) => K.tur === "s" && K.buyu.klon)) {
-    const c = kume(benim.filter((b) => b.y < 17 && !b.klon), KARTLAR[k].buyu.r);
-    if (c.nokta && c.deger >= 5) return oyna(k, c.nokta.x, c.nokta.y - 0.5);
+  // 2) BÜYÜLER
+  const hasarBuyusuVar = kartlar.some(([, K]) => K.tur === "s" && K.buyu.hasar >= 100 && !K.buyu.cek);
+  for (const [k, K] of kartlar) {
+    if (K.tur !== "s") continue;
+    const Bu = K.buyu;
+    if (Bu.hasar > 0 && !Bu.cek && !Bu.cikar) {
+      const dmg = Bu.hasar * (Bu.bulut ? Bu.bulut.sure * 2 : 1);
+      const c = kume(S.dusman, Bu.r, dmg);
+      if (c.nokta) {
+        let deger = c.deger;
+        const kule = [...S.kuleD, S.kralD].find((t) => t && (t.x - c.nokta.x) ** 2 + (t.y - c.nokta.y) ** 2 <= (Bu.r + 1) ** 2);
+        if (kule) deger += (dmg * Bu.kuleOran) / 350;
+        const onde = Bu.gecikme >= 1 ? 1.3 : Bu.hiz ? 0.9 : 0.5;
+        if (c.n >= 2 || kule) ekle((deger - K.m * 0.85 * S.A.buyuEsik) * 1.5, k, c.nokta.x, c.nokta.y + (c.nokta.y > 9 ? onde : 0), "büyü");
+      }
+      for (const t of [...S.kuleD, S.kralD]) if (t && t.can <= Bu.hasar * Bu.kuleOran * 1.05) ekle(10, k, t.x, t.y, "kuleyi bitir");
+    }
+    if (Bu.cek) { const c = kume(S.dusman.filter((u) => u.y > 6), Bu.r); if (c.nokta && c.n >= 3) ekle(c.deger * 0.6 + (hasarBuyusuVar ? 2.2 : 0) - K.m * 0.5, k, c.nokta.x, c.nokta.y, "kara delik"); }
+    if (Bu.kurbaga) { const c = kume(S.dusman.filter((u) => u.y > 13), Bu.r); if (c.nokta) ekle(c.deger * 0.75 - K.m * 0.5 - 1, k, c.nokta.x, c.nokta.y + 0.5, "lanet"); }
+    if (Bu.klon) { const c = kume(S.benim.filter((u) => u.y < 20 && !u.b.klon), Bu.r); if (c.nokta) ekle(c.deger * 0.65 - K.m * 0.45 - 0.5, k, c.nokta.x, c.nokta.y - 0.5, "klon"); }
+    if (Bu.cikar) for (const l of [0, 1]) { const t = S.kuleD[l]; if (t) ekle((2.2 + (S.iksir >= 8 ? 1 : 0) + (t.can < 700 ? 1.5 : 0) - S.yedekV[l] * 0.4) * T.cip, k, t.x, t.y + 0.6, "mezar"); }
   }
-  // 6) saldırı
-  const rakipIksir = st.o[0].iksir / KR.IKSIR_TIK;
-  const firsat = BOT.zorluk === "zor" && rakipIksir < 3 && iksir >= 5;
-  if (iksir >= BOT.saldiriEsik || iksir >= 9.6 || firsat) {
-    BOT.saldiriEsik = ara(A.esik[0], A.esik[1]);
-    const kuleler = st.b.filter((b) => b.tip === "kule" && b.kule === "prenses" && b.s === 0 && b.can > 0);
-    let sol = Math.random() < 0.5;
-    if (kuleler.length === 1) sol = kuleler[0].x < 9;
-    else if (kuleler.length === 2) sol = kuleler[0].x < 9 ? kuleler[0].can <= kuleler[1].can : kuleler[1].can <= kuleler[0].can;
-    if (BOT.zorluk === "zor" && dusman.length) { const solda = dusman.filter((b) => b.x < 9).length, sagda = dusman.length - solda; if (Math.abs(solda - sagda) >= 2) sol = solda < sagda; }
-    const x = sol ? 3.5 : 14.5, kule = kuleler.find((b) => (b.x < 9) === sol), kx = kule ? kule.x : 9, ky = kule ? kule.y + 1.2 : 4;
-    const yer = varsa((K) => K.heryer)[0];
-    if (yer) return oyna(yer, kx + (sol ? 1 : -1), ky);
-    const mezar = varsa((K) => K.tur === "s" && K.buyu.cikar)[0];
-    if (mezar && iksir >= 7) return oyna(mezar, kx, ky + 0.5);
-    const askerler = varsa((K) => K.tur === "y");
-    const tanklar = askerler.filter((k) => KARTLAR[k].hedef === "bina" || KARTLAR[k].can * (KARTLAR[k].adet || 1) >= 900).sort((a, b) => KARTLAR[b].can - KARTLAR[a].can);
-    const ondeTank = benim.find((b) => b.maks >= 900 && (b.x < 9) === sol && b.y > 14);
-    if (ondeTank && askerler.length) { const destek = askerler.filter((k) => KARTLAR[k].hedef !== "bina").sort((a, b) => (KARTLAR[b].menzil || 0) - (KARTLAR[a].menzil || 0))[0]; if (destek) return oyna(destek, ondeTank.x, Math.min(30, ondeTank.y + 2)); }
-    const spor = varsa((K) => K.tur === "b" && K.cikar)[0];
-    if (spor && Math.random() < 0.5) return oyna(spor, 9 + (sol ? -1 : 1), 27);
-    if (!askerler.length) return;
-    const k = tanklar[0] || askerler[Math.floor(Math.random() * askerler.length)], K = KARTLAR[k];
-    return oyna(k, x + (Math.random() - 0.5), K.hiz >= 1.5 || K.nehirAtlar ? 18 : 29);
+  // 3) KARŞI ATAK: savunmadan sağ kalan birliklerin arkasına destek
+  for (const l of [0, 1]) {
+    const L = S.benim.filter((u) => S.serit(u.x) === l && u.y > 14 && u.y < 27 && !u.b.klon);
+    const v = L.reduce((t, u) => t + u.v, 0);
+    if (v < 2 || S.tehditV[l] > 2) continue;
+    const on = L.reduce((a, b) => (b.y < a.y ? b : a));
+    for (const [k, K] of kartlar) {
+      if (K.tur !== "y" || K.heryer || K.hedef === "bina") continue;
+      const uyum = (K.menzil || 0) >= 3 || K.alan ? 1.2 : 0.6;
+      ekle((v * 0.7 + uyum + (S.cift ? 0.8 : 0) - K.m * 0.35) * T.kontra, k, on.x, Math.min(29, on.y + 2.5), "karşı atak");
+    }
   }
-  // 7) kendi tarafındaki kavgaya destek
-  if (dusman.some((b) => b.y > 16) && iksir >= 4) {
-    const k = varsa((K) => K.tur === "y" && K.hedef !== "bina" && !K.heryer)[0];
-    const h = dusman.filter((b) => b.y > 16).sort((a, b) => b.y - a.y)[0];
-    if (k) return oyna(k, h.x, Math.min(30, h.y + 3));
+  // 4) İTİŞ: tankı arkadan başlat, yürürken arkasına destek ekle
+  const sakin = S.tehditV[0] + S.tehditV[1] < 2.6 && S.dusman.every((u) => u.y < 21);
+  const zayif = (() => { const [a, b] = S.kuleD; if (!a) return 0; if (!b) return 1; return a.can <= b.can ? 0 : 1; })();
+  const hedefSerit = S.tehditV[0] + S.tehditV[1] > 0 ? (S.tehditV[0] > S.tehditV[1] ? 1 : 0) : (Math.random() < 0.7 ? zayif : D.serit);
+  for (const [k, K] of kartlar) {
+    if (!tankMi(K)) continue;
+    const esik = (S.cift ? 6 : 7.5) / T.biriktir;
+    if (sakin && S.iksir >= esik) ekle((2.6 + (S.iksir - 7) * 0.6) * T.itis, k, SERIT_X[hedefSerit] + (Math.random() - 0.5), K.nehirAtlar || K.hiz >= 1.5 ? 18 : 29.5, "itiş başlat");
   }
+  for (const l of [0, 1]) {
+    const tank = S.benim.find((u) => u.tank && S.serit(u.x) === l && u.y > 12 && u.y < 28);
+    if (!tank) continue;
+    for (const [k, K] of kartlar) {
+      if (K.tur !== "y" || K.heryer || K.hedef === "bina") continue;
+      const uyum = (K.menzil || 0) >= 3 ? 1.5 : K.alan || K.cokHedef ? 1.2 : 0.5;
+      ekle((3 + uyum + tank.v * 0.15 - K.m * 0.3) * T.itis, k, tank.x, Math.min(29.5, tank.y + 2.2), "itişe destek");
+    }
+  }
+  // 5) FIRSAT: rakip iksirini harcadıysa ya da bir şeride yüklendiyse öbür şeritten vur
+  const bos = S.rakipIksir < 2.5 && S.iksir >= 5 && S.A !== BOT_AYAR.kolay;
+  const yukluSerit = S.yedekV[0] + S.tehditV[0] >= 5 ? 0 : S.yedekV[1] + S.tehditV[1] >= 5 ? 1 : -1;
+  if (bos || (yukluSerit >= 0 && S.iksir >= 5.5)) {
+    const l = yukluSerit >= 0 ? 1 - yukluSerit : zayif;
+    for (const [k, K] of kartlar) {
+      if (K.heryer && S.kuleD[l]) ekle((2.8 + (bos ? 1 : 0)) * T.firsat, k, S.kuleD[l].x + (l === 0 ? 1 : -1), S.kuleD[l].y + 1.4, "fırsat");
+      else if (hizliMi(K) && K.m <= 4 && K.can * (K.adet || 1) >= 300) ekle((2.2 + (bos ? 1.2 : 0) - K.m * 0.2) * T.firsat, k, SERIT_X[l], 18, "fırsat");
+    }
+  }
+  // 6) KULE ERİTME: yer altı solucanı, kuşatma binası, yavru çıkaran bina
+  for (const [k, K] of kartlar) {
+    if (K.heryer) for (const l of [0, 1]) { const t = S.kuleD[l]; if (t) ekle((2.2 + (t.can < 600 ? 1.5 : 0) - S.yedekV[l] * 0.35) * T.cip, k, t.x + (l === 0 ? 1 : -1), t.y + 1.4, "kuleyi erit"); }
+    if (K.tur === "b" && K.menzilMin) for (const l of [0, 1]) { const t = S.kuleD[l]; const yakin = S.dusman.some((u) => !u.ucan && Math.abs(u.x - SERIT_X[l]) < 4 && u.y > 12); if (t && !yakin) ekle(2.8 * T.cip, k, SERIT_X[l], 17.8, "kuşatma"); }
+    if (K.tur === "b" && K.cikar && sakin && S.iksir >= 6.5) ekle(2.4 * T.itis, k, 9 + (zayif === 0 ? -1.5 : 1.5), 27, "yavru binası");
+  }
+  // 7) ERKEN BİNA: rakibin tankı köprüye yürüyor, savunma binasını önceden kur
+  const gelenTank = S.dusman.find((u) => u.tank && u.y > 7 && u.y < 15);
+  if (gelenTank) for (const [k, K] of kartlar) if (K.tur === "b" && !K.cikar && !K.menzilMin) ekle((4 + (K.kizis ? 1.5 : 0) - K.m * 0.3) * T.savunma, k, 9 + (gelenTank.x < 9 ? -1.5 : 1.5), 21.5, "erken bina");
+  // 8) İKSİR TAŞMASIN: dolmak üzereyse en mantıklı kartı arkaya koy
+  if (S.iksir >= 9.2) for (const [k, K] of kartlar) if (K.tur === "y" && !K.heryer) ekle(1.6 + (S.iksir - 9.2) * 5 + (tankMi(K) ? 1 : 0) - K.m * 0.1, k, SERIT_X[hedefSerit], 29.5, "iksir taşmasın");
+
+  if (!aday.length) return;
+  for (const a of aday) a.p += (Math.random() - 0.5) * 3 * A.hata;
+  aday.sort((a, b) => b.p - a.p);
+  const en = aday[0];
+  const esik = S.iksir >= 9.2 ? 0 : 1.1 * T.biriktir;
+  if (en.p < esik) return;
+  if (en.n === "kara delik" && hasarBuyusuVar && D.zorluk !== "kolay") D.kombo = { tik: st.tik, x: en.x, y: en.y };
+  if (en.n === "kombo") D.kombo = null;
+  D.gecmis[en.n] = (D.gecmis[en.n] || 0) + 1;
+  let { x, y } = en;
+  if (A.hata && Math.random() < A.hata * 0.5) { x += (Math.random() - 0.5) * 3; y += (Math.random() - 0.5) * 2; }
+  x = Math.max(0.5, Math.min(17.5, x)); y = Math.max(0.5, Math.min(31.5, y));
+  const gy = s === 1 ? y : 32 - y;
+  const t = st.tik + KR.KONUS, i = ++D.sira;
+  girdiAl({ a: "kart", t, s, i: 1000 + i, k: en.k, x2: Math.round(x * 2), y2: Math.round(gy * 2), id: `bot${s}-${t}-${i}` });
 }
 const BOT_TEPKI = { kuleAldi: [1, 0], kuleKaybetti: [2, 3], kazandi: [1, 4], yenildi: [4, 3], cevap: [0, 4, 5, 1] };
 function botEmote(durum) {
