@@ -778,20 +778,6 @@
     .kr-anahtar input:checked + i { background: #4caf38; }
     .kr-anahtar input:checked + i::after { transform: translateX(20px); background: #fff; }
 
-    /* ---------- yeni kart hediyesi ---------- */
-    .kr-yeni-h { width: 100%; margin-top: 10px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; text-align: left; color: #fff;
-      background: radial-gradient(130% 160% at 100% 0%, rgba(110, 242, 220, .3), transparent 55%), linear-gradient(100deg, #164a4a, #1e1536); box-shadow: inset 0 0 0 1.5px rgba(110, 242, 220, .65); }
-    .kr-yeni-h:active { transform: scale(.99); }
-    .kr-yeni-portre { position: relative; flex: none; width: 70px; height: 52px; }
-    .kr-yeni-portre img { position: absolute; bottom: 0; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: radial-gradient(circle at 50% 40%, #6a58a8, #2a1f48); box-shadow: 0 0 0 2px #120d1f; }
-    .kr-yeni-portre img:nth-child(1) { left: 0; transform: rotate(-8deg); }
-    .kr-yeni-portre img:nth-child(2) { left: 15px; bottom: 8px; z-index: 1; }
-    .kr-yeni-portre img:nth-child(3) { left: 30px; transform: rotate(8deg); }
-    .kr-yeni-h span { flex: 1; min-width: 0; display: grid; gap: 1px; }
-    .kr-yeni-h small { font-size: 11.5px; font-weight: 700; color: #8ff5e4; }
-    .kr-yeni-h b { font-family: var(--serif); font-size: 16px; }
-    .kr-yeni-h em { font-style: normal; font-size: 12.5px; color: #d6cbef; }
-
     /* ---------- maç özeti ---------- */
     .kr-mac-ozet { display: flex; gap: 6px; width: 100%; max-width: 420px; margin: 6px auto 10px; }
     .kr-mac-ozet .fav { flex: 1.35; }
@@ -879,7 +865,6 @@
           <button class="btn btn-ikincil" id="btn-antrenman" type="button">Antrenman</button>
         </div>
       </div>
-      <div id="kr-yeni"></div>
       <div id="kr-meydan"></div>
       <div class="kr-m-deste-bas"><span>Savaş destesi · ort. <b id="kr-m-ort">0</b> iksir</span><div class="kr-dy" role="group" aria-label="Deste seç"></div><button type="button" id="kr-m-deste-duzenle">Düzenle</button></div>
       <div class="kr-m-deste" id="kr-m-deste"></div>
@@ -3531,7 +3516,6 @@ function portreUygula() {
   });
   document.querySelectorAll("[data-html]").forEach((el) => (el.dataset.html = ""));
   document.querySelectorAll(".kr-iniyor[data-k] span").forEach((el) => { const p = PORTRE.get(el.parentNode.dataset.k); if (p) el.innerHTML = `<img src="${p}" alt="">`; });
-  if (typeof yeniCiz === "function" && d.profil && d.ekran === "menu") yeniCiz(krVeri());
 }
 window.__krPortre = PORTRE;
 
@@ -6150,29 +6134,6 @@ $("#kr-ayar-ses").addEventListener("change", (e) => { sesHazir(); sesAyarla(e.ta
 $("#kr-ayar-muzik").addEventListener("change", (e) => { sesHazir(); sesAyarla(SES.acik, e.target.checked); });
 $("#kr-ayar-titresim").addEventListener("change", (e) => { AYAR.titresim = e.target.checked; ayarKaydet(); titret(30); });
 
-// ============================================================
-//  YENİ KARTLAR HEDİYESİ (güncellemeyle gelen kartlardan birer tane)
-// ============================================================
-const YENI_KARTLAR = ["c11", "c12", "k8", "k9", "a11", "a12", "o11", "o12"];
-const YENI_SURUM = 1;
-function yeniCiz(v) {
-  const el = $("#kr-yeni"); if (!el) return;
-  if ((v.yeniHediye || 0) >= YENI_SURUM) { htmlYaz(el, ""); return; }
-  const resim = (k) => (PORTRE.has(k) ? `<img src="${PORTRE.get(k)}" alt="" decoding="async">` : `<img alt="">`);
-  htmlYaz(el, `<button class="kr-yeni-h" type="button"><span class="kr-yeni-portre">${["k8", "c12", "a12"].map(resim).join("")}</span>
-    <span><small>Güncelleme hediyesi</small><b>${YENI_KARTLAR.length} yeni yaratık geldi!</b><em>Dokun, her birinden bir tane senin olsun</em></span></button>`);
-}
-$("#kr-yeni").addEventListener("click", async (e) => {
-  const b = e.target.closest(".kr-yeni-h"); if (!b) return;
-  const ic = await mesgul(b, () => krGuncelle((g) => {
-    if ((g.yeniHediye || 0) >= YENI_SURUM) return false;
-    g.yeniHediye = YENI_SURUM;
-    const ic = { tip: null, altin: 0, yigin: YENI_KARTLAR.filter((k) => KARTLAR[k]).map((k) => ({ k, n: 1 })), baslik: "Yeni yaratıklar" };
-    icerikUygula(g, ic); return ic;
-  })).catch((er) => { toast(hataMesaji(er), "hata"); return false; });
-  if (ic) sandikAnimasyonu(ic);
-});
-
 // ---------- menü çizimine ekle ----------
 const _krMenuCiz2 = krMenuCiz;
 krMenuCiz = function () {
@@ -6180,7 +6141,6 @@ krMenuCiz = function () {
   if (!d.profil) return;
   const v = krVeri();
   desteYuvaCiz(v);
-  yeniCiz(v);
   meydanCiz(v);
   gecmisCiz(v);
   const yol = yolHazirSay(v);
