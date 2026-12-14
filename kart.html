@@ -2855,27 +2855,49 @@ function modelOynat(g, hiz, sald, z, don) {
 //  KART PORTRELERİ — her kartın resmi, kendi 3D modelinden
 // ============================================================
 const PORTRE = new Map();      // kart kodu -> küçük, kısa "blob:" adresi
-const OZEL_RESIM = new Set();  // kart-<kod>.webp|png bulunan kartlar
+const OZEL_RESIM = new Set();  // sitede kart-<kod>.webp|png|jpg resmi olan kartlar
 let portreSoz = null, ozelSoz = null;
 const tuvalBlob = (cv) => new Promise((ok) => cv.toBlob((b) => ok(b ? URL.createObjectURL(b) : cv.toDataURL("image/png")), "image/webp", 0.9));
-/** Oyuncunun tasarladığı kart resimleri: ana dizinde kart-<kod>.webp ya da .png. Bulunan resim 320 px'e küçültülür. */
+/** Sitedeki kart resimleri. GitHub Pages'te depo listesi tek istekle alınır: hangi dosyanın olduğu kesin bilinir,
+ *  adresin sonuna dosyanın sürümü eklenir (resim değişince hemen yenisi gelir). Liste alınamazsa dosyalar tek tek denenir. */
+async function ozelDosyalar() {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  if (!m) return null;
+  const ilk = location.pathname.split("/").filter(Boolean)[0] || "";
+  const depo = ilk && !ilk.includes(".") ? ilk : `${m[1]}.github.io`;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${m[1]}/${depo}/contents/`, { cache: "no-store" });
+    if (!r.ok) return null;
+    const L = await r.json(), bul = new Map();
+    for (const f of Array.isArray(L) ? L : []) {
+      const e = /^kart-([a-z]+\d+)\.(webp|png|jpe?g)$/i.exec(f.name || "");
+      if (!e || !KARTLAR[e[1]] || KARTLAR[e[1]].jeton) continue;
+      const k = e[1], once = bul.get(k);
+      if (!once || f.size < once.size) bul.set(k, { ad: f.name, size: f.size, v: (f.sha || "").slice(0, 8) });
+    }
+    return bul;
+  } catch { return null; }
+}
 function ozelResimleriYukle() {
   return (ozelSoz ||= (async () => {
-    let yok = {};
-    try { yok = JSON.parse(sessionStorage.getItem("kr-resim-yok2") || "{}"); } catch {}
     const dene = (src) => new Promise((ok) => { const im = new Image(); im.decoding = "async"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
-    await Promise.all(KR_KARTLAR.map(async (k) => {
-      if (yok[k]) return;
-      const im = (await dene(`kart-${k}.webp`)) || (await dene(`kart-${k}.png`));
-      if (!im) { yok[k] = 1; return; }
+    const liste = await ozelDosyalar();
+    const isler = KR_KARTLAR.filter((k) => !liste || liste.has(k));
+    const yukle = async (k) => {
+      let im = null;
+      if (liste) { const f = liste.get(k); im = await dene(`${f.ad}?v=${f.v}`); }
+      else im = (await dene(`kart-${k}.webp`)) || (await dene(`kart-${k}.png`));
+      if (!im) return;
       const S = 320, cv = document.createElement("canvas"); cv.width = cv.height = S;
       const c = cv.getContext("2d"), o = Math.max(S / im.naturalWidth, S / im.naturalHeight);
       const w = im.naturalWidth * o, h = im.naturalHeight * o;
       c.drawImage(im, (S - w) / 2, (S - h) / 2, w, h);
       OZEL_RESIM.add(k); PORTRE.set(k, await tuvalBlob(cv));
-    }));
-    try { sessionStorage.setItem("kr-resim-yok2", JSON.stringify(yok)); } catch {}
-    portreUygula();
+      portreUygula();
+    };
+    // aynı anda en çok 4 resim: büyük dosyalar telefonun belleğini doldurmasın
+    let i = 0;
+    await Promise.all([0, 1, 2, 3].map(async () => { while (i < isler.length) await yukle(isler[i++]); }));
   })());
 }
 function portreModel(k) {
