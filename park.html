@@ -426,6 +426,23 @@
     .kontrol.manuel .pedal.gaz { width: 46px; }
     .kontrol.manuel #teker { width: min(30vw, 150px); height: min(30vw, 150px); }
 
+    /* Telefonu yan çevir uyarısı */
+    .don-uyari { position: fixed; inset: 0; z-index: 200; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; background: #0d0e10; color: #fff; }
+    .don-uyari[hidden] { display: none; }
+    .don-ikon svg { width: 96px; height: 96px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: don 1.8s ease-in-out infinite; }
+    .don-ikon .ok { stroke: var(--turuncu); }
+    .don-uyari h2 { margin: 6px 0 0; font-size: 22px; }
+    .don-uyari p { margin: 0; max-width: 30ch; color: #aab3c0; font-size: 15px; }
+    .don-dikey { margin-top: 18px; height: 44px; padding: 0 18px; border-radius: 22px; color: #c2c9d4; font-weight: 700; font-size: 14px; box-shadow: inset 0 0 0 1.5px #3a4352; }
+    @keyframes don { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+    @media (prefers-reduced-motion: reduce) { .don-ikon svg { animation: none; transform: rotate(-90deg); } }
+    /* dikeyde direksiyon ekrandan taşmasın */
+    @media (orientation: portrait) {
+      .kontrol.manuel { gap: 8px; }
+      .kontrol.manuel .pedal.debriyaj, .kontrol.manuel .pedal.fren { width: 44px; }
+      .kontrol.manuel .pedal.gaz { width: 42px; }
+      .kontrol.manuel #teker { width: min(27vw, 150px); height: min(27vw, 150px); }
+    }
     /* Şehir */
     .s-mini { position: absolute; left: calc(var(--safe-l) + 12px); top: calc(var(--safe-t) + 60px); z-index: 4; width: 116px; height: 116px; border-radius: 16px; border: 3px solid rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(0,0,0,.4); background: #b0be8c; cursor: pointer; }
     .s-bildirim { position: absolute; left: 50%; top: calc(var(--safe-t) + 112px); z-index: 7; transform: translateX(-50%); max-width: min(88vw, 420px); padding: 10px 16px; border-radius: 14px; background: rgba(17,24,39,.9); color: #fff; font-weight: 700; font-size: 15px; text-align: center; pointer-events: none; }
@@ -2391,6 +2408,12 @@ function hedefCiz(c, h, durum, t) {
 }
 
 </script>
+<div class="don-uyari" id="don-uyari" role="dialog" aria-labelledby="don-baslik" hidden>
+  <div class="don-ikon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="44" rx="5"/><path d="M29 46h6"/><path class="ok" d="M50 24a20 20 0 0 1-6 22M50 24l-5 1M50 24l2 5"/></svg></div>
+  <h2 id="don-baslik">Telefonunu yan çevir</h2>
+  <p>Direksiyon, pedallar ve vites yan ekranda rahatça sığar.</p>
+  <button type="button" class="don-dikey" id="don-dikey">Dikey devam et</button>
+</div>
 <script type="module">
 // ============================================================
 //  Firebase
@@ -3980,6 +4003,49 @@ atlasSoz.then((ok) => {
 
 // Test ve hata ayıklama için
 Object.defineProperty(window, "__park", { get: () => ({ O, P, sehirBaslat: () => sehirBaslat(), sehirCiz: (t) => sehirCiz(t), DETAY_CIZ, govdeYap, yolNokta, zeminAl, zeminEngel, haritalarGoster: () => haritalarGoster(), taksiBasla: () => taksiBasla(), seviyeBaslat, vitesSec, menuGoster, magazaGoster, seviyelerGoster, ayarEkrani, motoruCalistir, elFreni }) });
+
+// ============================================================
+//  YATAY EKRAN: sürüş ekranları (park, şehir, trafik) yan tutulur
+//  Android: tam ekran + yatay kilit. Kilit olmayan telefonlarda (iPhone) "yan çevir" uyarısı.
+// ============================================================
+const dokunmatikMi = () => matchMedia("(pointer: coarse)").matches;
+const dikeyMi = () => matchMedia("(orientation: portrait)").matches;
+const surusEkrani = () => !$("#e-oyun").hidden || !$("#e-trafikoyun").hidden;
+let dikeyIzin = false, yatayIstendi = false;
+async function yatayaGec() {
+  if (!dokunmatikMi() || yatayIstendi) return;
+  yatayIstendi = true;
+  const kok = document.documentElement;
+  try { if (!document.fullscreenElement && kok.requestFullscreen) await kok.requestFullscreen({ navigationUI: "hide" }); } catch {}
+  try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape"); } catch {}
+  donDurum();
+}
+function yatayBirak() {
+  if (!yatayIstendi) return;
+  yatayIstendi = false;
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+function donDurum() {
+  const goster = dokunmatikMi() && surusEkrani() && dikeyMi() && !dikeyIzin;
+  const el = $("#don-uyari");
+  if (el.hidden === !goster) return;
+  el.hidden = !goster;
+  if (!goster) return;
+  // sürüş sürerken telefon dik tutulursa oyunu beklet
+  if (O.durum === "surus") duraklat();
+  if (typeof T !== "undefined" && (T.durum === "surus" || T.durum === "sayac")) trafikDuraklat();
+}
+$("#don-dikey").addEventListener("click", () => { dikeyIzin = true; donDurum(); });
+matchMedia("(orientation: portrait)").addEventListener?.("change", donDurum);
+addEventListener("resize", donDurum);
+{
+  const izle = new MutationObserver(() => {
+    if (surusEkrani()) yatayaGec(); else yatayBirak();
+    donDurum();
+  });
+  for (const id of ["#e-oyun", "#e-trafikoyun"]) izle.observe($(id), { attributes: true, attributeFilter: ["hidden"] });
+}
 
 
 // ============================================================
