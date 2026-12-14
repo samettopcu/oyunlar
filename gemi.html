@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06111c">
+<title>Gemi Savaşı | Oyunlar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050a10;--panel:#0b1722;--panel2:#102334;--line:#203b50;--text:#edf6ff;--muted:#94a9b9;--red:#e51b2b;--cyan:#4bc7ed;--gold:#ffc15c;--green:#5fdbab;--cell:#10283a;--cell2:#16364d;--font:Archivo,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -10%,#18364c 0%,#091522 38%,var(--bg) 75%);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}body{min-height:100dvh;padding:0 12px 36px}button,input{font:inherit}button{cursor:pointer;color:inherit;border:0}button:disabled{cursor:not-allowed;opacity:.45}.wrap{max-width:1120px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 0 14px;border-bottom:1px solid #193246}.brand{display:flex;align-items:center;gap:12px}.brand img{width:50px;height:50px;border-radius:12px;object-fit:cover;box-shadow:0 5px 20px #0009}.brand strong{font-size:19px;letter-spacing:.05em;font-weight:800}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-top:2px}.top a{color:#d3e6f4;text-decoration:none;border:1px solid #29465b;padding:9px 13px;border-radius:10px;font-size:13px}.hero{position:relative;overflow:hidden;margin:18px 0 22px;padding:24px 22px;border:1px solid #28445b;border-radius:18px;background:linear-gradient(100deg,#07131feb,#07131fbb),url('gemi-kapak.webp') center 43%/cover}.hero:after{content:"";position:absolute;inset:auto -10% -65% 30%;height:180px;background:#1683b833;filter:blur(35px);pointer-events:none}.eyebrow{color:#7bd6f4;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}.hero h1{font-size:clamp(26px,5vw,40px);margin:8px 0 5px;line-height:1}.hero p{color:#c0d0dc;max-width:620px;margin:8px 0 0;font-size:14px}.panel{background:linear-gradient(145deg,#102131,#09131d);border:1px solid #1f3a50;border-radius:16px;padding:18px;box-shadow:0 16px 50px #0004}.panel h2{margin:0 0 7px;font-size:20px}.sub{color:var(--muted);font-size:13px;line-height:1.5}.friends{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:16px}.friend{display:flex;align-items:center;gap:12px;min-width:0;padding:11px;border:1px solid #1f3e55;background:#0b1b29;border-radius:12px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,#28536e,#122b40);font-weight:800}.friend-info{flex:1;min-width:0}.friend-info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.friend-info small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.btn{border-radius:10px;padding:11px 15px;font-weight:700;font-size:13px;background:#1a4059;border:1px solid #31617e;transition:.15s}.btn:hover{filter:brightness(1.15)}.btn.primary{background:linear-gradient(135deg,#e52332,#a80d1e);border-color:#ff5260;box-shadow:0 6px 22px #d9162b33}.btn.ghost{background:transparent;border-color:#345166}.btn:active{transform:scale(.98)}.empty{margin-top:16px;padding:20px;border:1px dashed #29485e;border-radius:12px;color:var(--muted);font-size:13px;text-align:center}.hidden{display:none!important}.game-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 12px}.match-title{min-width:180px}.match-title b{display:block;font-size:18px}.match-title span{color:var(--muted);font-size:12px}.turnbox{border:1px solid #34566e;background:#0d2030;padding:10px 14px;border-radius:12px;text-align:right}.turnbox b{display:block;font-size:13px}.turnbox small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.scoreline{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.score{background:#0b1a27;border:1px solid #1e394d;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;gap:8px;font-size:12px}.score span{color:var(--muted)}.score b{font-variant-numeric:tabular-nums}.battlefield{position:relative;isolation:isolate}.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.board-card{min-width:0;background:linear-gradient(160deg,#10283a,#0a1825);border:1px solid #29475c;border-radius:13px;padding:10px 9px 12px;overflow:hidden}.board-head{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;margin-bottom:9px}.board-head b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board-head small{font-size:9px;color:#8daabd;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}.sea-grid{display:grid;grid-template-columns:16px repeat(10,minmax(0,1fr));grid-template-rows:16px repeat(10,minmax(0,1fr));aspect-ratio:1/1;width:100%;border:1px solid #34546b;border-radius:5px;overflow:hidden;background:#0a1c2b;gap:0}.axis{display:grid;place-items:center;color:#9ab4c7;font-size:9px;font-weight:700;background:#10283a}.corner{background:#091723}.cell{position:relative;min-width:0;min-height:0;aspect-ratio:1;padding:0;border-radius:0;border-right:1px solid #24465e;border-bottom:1px solid #24465e;background:linear-gradient(145deg,#15364c,#0e283a);transition:background .13s,filter .13s}.cell:nth-child(odd){background:linear-gradient(145deg,#123149,#0e2638)}.cell.ship{background:linear-gradient(145deg,#a5b6c0,#526c7d);box-shadow:inset 0 0 0 1px #d4e6ed55}.cell.ship:after{content:"";position:absolute;inset:22%;border:1px solid #dcebf4aa;border-radius:2px}.cell.hit{background:radial-gradient(circle,#ff6c4c 0 18%,#a71623 20% 65%,#48111a 100%)!important;box-shadow:inset 0 0 0 1px #ffaaa2}.cell.hit:before{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(10px,1.35vw,17px);text-shadow:0 1px 4px #000}.cell.miss:before{content:"";position:absolute;width:22%;height:22%;left:39%;top:39%;border-radius:50%;background:#eaf7ff;box-shadow:0 0 7px #d7f3ff}.cell.pending{background:#6b4a1d!important;box-shadow:inset 0 0 0 1px #ffca63}.cell.pending:before{content:"•";position:absolute;inset:0;display:grid;place-items:center;color:#ffdc91;font-size:20px;animation:pulse .9s infinite}.cell.targetable{cursor:crosshair}.cell.targetable:hover{background:#1d5875;box-shadow:inset 0 0 0 1px #65d8ff}.cell:disabled{opacity:1}.cell:disabled.targetable{cursor:not-allowed}.ship-row{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.ship-pick{display:flex;align-items:center;gap:7px;border:1px solid #2a4a60;background:#0a1a27;padding:8px 10px;border-radius:9px;font-size:11px;color:#dceaf4}.ship-pick i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#49677b}.ship-pick.active{border-color:#58c8ec;background:#12344a}.ship-pick.placed i{background:var(--green)}.setup-controls{display:flex;gap:9px;flex-wrap:wrap}.setup-controls .btn{flex:1}.hint{margin:11px 0 0;color:#a8c1d2;font-size:12px;line-height:1.5}.wait{margin-top:14px;padding:14px;border:1px solid #365168;background:#0b1b29;border-radius:12px;font-size:13px;color:#c5d8e5}.wait b{display:block;margin-bottom:3px}.wait .sub{font-size:12px}.fleet-art{width:100%;height:72px;object-fit:contain;opacity:.86;margin:4px auto 0;filter:drop-shadow(0 5px 6px #0008)}.battle-log{margin-top:14px;max-height:120px;overflow:auto;border:1px solid #203c50;border-radius:10px;background:#081521;padding:10px 12px}.battle-log b{display:block;font-size:11px;letter-spacing:.12em;color:#83cce6;text-transform:uppercase;margin-bottom:5px}.battle-log p{font-size:12px;color:#b2c5d2;margin:4px 0}.battle-log p strong{color:#fff}.missile{position:absolute;z-index:20;font-size:24px;filter:drop-shadow(0 0 8px #ff6b2b);pointer-events:none}.impact{position:absolute;z-index:18;width:38px;height:38px;border-radius:50%;border:2px solid #ffb24c;box-shadow:0 0 18px #ff7a27,inset 0 0 14px #ff582d;background:#ffd18b55;pointer-events:none;animation:impact .55s ease-out forwards}.impact.miss{border-color:#b9efff;box-shadow:0 0 18px #5fcfff;background:#9ce9ff44}.toast{position:fixed;z-index:50;left:50%;bottom:22px;transform:translate(-50%,15px);opacity:0;pointer-events:none;padding:12px 16px;border:1px solid #34536a;border-radius:12px;background:#102334;box-shadow:0 10px 32px #0009;font-size:13px;max-width:calc(100vw - 30px);text-align:center;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.error{border-color:#9f3440;color:#ffd9dc}.end{margin-top:14px;padding:18px;border:1px solid #46647a;border-radius:14px;background:linear-gradient(135deg,#123349,#0b1925);text-align:center}.end h2{margin:0 0 7px;font-size:24px}.end p{color:#c5d8e5;font-size:13px}.smallprint{margin-top:18px;color:#718a9b;font-size:11px;line-height:1.5}.loading{padding:35px;text-align:center;color:var(--muted)}.spinner{width:22px;height:22px;border:2px solid #38566c;border-top-color:#69d5f5;border-radius:50%;display:inline-block;animation:spin .8s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.25}}@keyframes impact{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}70%{opacity:.9;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+@media(min-width:760px){body{padding-inline:22px}.board-card{padding:14px}.sea-grid{grid-template-columns:22px repeat(10,minmax(0,1fr));grid-template-rows:22px repeat(10,minmax(0,1fr))}.axis{font-size:11px}.board-head b{font-size:14px}.board-head small{font-size:10px}.cell.hit:before{font-size:18px}.cell.pending:before{font-size:26px}.hero{padding:30px}.fleet-art{height:92px}}
+@media(max-width:390px){body{padding-inline:7px}.top{padding-top:12px}.brand img{width:42px;height:42px}.brand strong{font-size:16px}.top a{font-size:11px;padding:8px}.boards{gap:7px}.board-card{padding:7px 5px 9px}.sea-grid{grid-template-columns:13px repeat(10,minmax(0,1fr));grid-template-rows:13px repeat(10,minmax(0,1fr))}.axis{font-size:8px}.board-head b{font-size:10px}.board-head small{font-size:8px}.cell.hit:before{font-size:11px}.score{font-size:10px;padding:8px}.panel{padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><img src="gemi-kapak.webp" alt="Gemi Savaşı"><div><strong>GEMİ SAVAŞI</strong><small>Oyunlar · Deniz cephesi</small></div></div>
+    <a href="h.html#oyunlar">← Oyunlara dön</a>
+  </header>
+  <section class="hero">
+    <div class="eyebrow">Çevrimiçi iki oyunculu savaş</div>
+    <h1>Filonu hazırla.</h1>
+    <p>Beş gemini 10×10 deniz haritasına yerleştir. Rakibinin filosunu bul, füzelerini gönder ve bütün gemilerini batır.</p>
+  </section>
+
+  <section id="lobby" class="panel">
+    <h2>Bir arkadaşına meydan oku</h2>
+    <p class="sub">Oyunlar hesabınla giriş yap. Arkadaş listenden birini seçtiğinde ona anlık oyun daveti gönderilir. Arkadaşın daveti kabul edince aynı savaş odasına girersiniz.</p>
+    <div id="lobby-status" class="wait"><b><span class="spinner"></span> Bağlantı kuruluyor</b><span class="sub">Hesabın ve arkadaş listen yükleniyor.</span></div>
+    <div id="friend-list" class="friends"></div>
+    <div id="friend-empty" class="empty hidden">Henüz arkadaşın görünmüyor. Önce Oyunlar sayfasından arkadaş ekleyebilirsin.<br><br><a href="h.html#arkadaslar" style="color:#77d8f5">Arkadaşlarına git →</a></div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="game-head">
+      <div class="match-title"><b id="room-title">Deniz savaşı</b><span id="room-sub">Rakip bekleniyor…</span></div>
+      <div class="turnbox"><b id="turn-title">Filo hazırlanıyor</b><small id="turn-sub">Oda bağlantısı kuruluyor</small></div>
+    </div>
+    <div class="scoreline">
+      <div class="score"><span>Senin filon</span><b id="my-health">16 / 16 kare</b></div>
+      <div class="score"><span>Rakibin filosu</span><b id="enemy-health">5 gemi ayakta</b></div>
+    </div>
+    <div id="battlefield" class="battlefield">
+      <div class="boards">
+        <section class="board-card">
+          <div class="board-head"><b id="own-title">Senin Filon</b><small>savunma haritan</small></div>
+          <div id="own-grid" class="sea-grid" aria-label="Senin 10'a 10 deniz haritan"></div>
+        </section>
+        <section class="board-card">
+          <div class="board-head"><b id="enemy-title">Rakip</b><small>hedef haritası</small></div>
+          <div id="enemy-grid" class="sea-grid" aria-label="Rakibin 10'a 10 deniz haritası"></div>
+        </section>
+      </div>
+    </div>
+
+    <section id="setup-panel" class="panel" style="margin-top:14px">
+      <h2>Filo yerleşimi</h2>
+      <p class="sub">Gemileri haritaya yerleştir. Bir gemiyi seçip haritada başlangıç karesine dokun. Gemiler üst üste gelemez; yatay/dikey yerleşebilir.</p>
+      <img class="fleet-art" src="gemi-filo.webp" alt="Türk savaş gemisinin üstten görünümü">
+      <div id="ship-picker" class="ship-row"></div>
+      <div class="setup-controls">
+        <button id="rotate-btn" class="btn ghost" type="button">↻ Yön: Yatay</button>
+        <button id="random-btn" class="btn" type="button">⚓ Rastgele yerleştir</button>
+        <button id="ready-btn" class="btn primary" type="button" disabled>Filomu onayla</button>
+      </div>
+      <p id="setup-hint" class="hint">Filo: 2 küçük, 1 orta, 1 büyük ve 1 devasa gemi. Toplam 16 kare.</p>
+    </section>
+
+    <section id="wait-panel" class="wait hidden"><b>⚓ Filon hazır, emir bekleniyor.</b><span id="wait-text" class="sub">Rakibin de gemilerini yerleştirmesi bekleniyor.</span></section>
+    <section id="battle-log" class="battle-log"><b>Savaş raporu</b><div id="log-list"><p>Deniz cephesi hazır olduğunda raporlar burada görünecek.</p></div></section>
+    <section id="end-panel" class="end hidden"><h2 id="end-title">Savaş sona erdi</h2><p id="end-text"></p><a class="btn primary" href="h.html#oyunlar" style="display:inline-block;text-decoration:none;margin-top:8px">Oyunlara dön</a></section>
+    <div class="smallprint">Her oyuncu yalnızca kendi filosunu görür. Füze konumu ve atış sonucu rakibe gerçek zamanlı iletilir. Bağlantı kesilirse aynı oda bağlantısıyla yeniden girebilirsin.</div>
+  </section>
+  <div id="fatal" class="empty hidden"></div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+const SURUM = "13.4.0";
+const CDN = `https://www.gstatic.com/firebasejs/${SURUM}`;
+const { initializeApp } = await import(`${CDN}/firebase-app.js`);
+const A = await import(`${CDN}/firebase-auth.js`);
+const F = await import(`${CDN}/firebase-firestore.js`);
+const firebaseConfig = {
+  apiKey: "AIzaSyDvWRtTfb1Zla4qdvWA6e7EjY-gVj_slJM",
+  authDomain: "oyunlar-ed3e7.firebaseapp.com",
+  projectId: "oyunlar-ed3e7",
+  storageBucket: "oyunlar-ed3e7.firebasestorage.app",
+  messagingSenderId: "997102682523",
+  appId: "1:997102682523:web:c42f1a8dfac72d0912213e",
+  measurementId: "G-XKM46P7DYW"
+};
+const app = initializeApp(firebaseConfig);
+const auth = A.getAuth(app);
+auth.languageCode = "tr";
+const db = F.getFirestore(app);
+const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const requestedRoom = params.get("oda");
+const LETTERS = "ABCDEFGHIJ";
+const SHIPS = [
+  {id:"small-a", name:"Küçük 1", type:"Küçük", length:2},
+  {id:"small-b", name:"Küçük 2", type:"Küçük", length:2},
+  {id:"medium", name:"Orta", type:"Orta", length:3},
+  {id:"large", name:"Büyük", type:"Büyük", length:4},
+  {id:"giant", name:"Devasa", type:"Devasa", length:5}
+];
+let user = null, profile = null, roomId = null, roomData = null;
+let roomPlayers = [], playerMap = new Map(), myFleet = null, draftFleet = SHIPS.map(s => ({...s, coords:null}));
+let activeShipId = SHIPS[0].id, horizontal = true, meta = null;
+let shots = [], responses = new Map(), unsubscribers = [], animatedShots = new Set(), seenResponses = new Set();
+let firstShotsSnapshot = true, firstResponsesSnapshot = true, savingResult = false, lastLog = [];
+let toastTimer = null;
+const fleetRef = () => F.doc(db,"rooms",roomId,"fleet",user.uid);
+const metaRef = () => F.doc(db,"rooms",roomId,"battle","state");
+const playerRef = (uid) => F.doc(db,"rooms",roomId,"players",uid);
+const shotRef = (id) => F.doc(db,"rooms",roomId,"shots",id);
+const responseRef = (id) => F.doc(db,"rooms",roomId,"responses",id);
+const roomRef = () => F.doc(db,"rooms",roomId);
+const show = (el,on=true) => $(el).classList.toggle("hidden",!on);
+function toast(message,error=false){const el=$("#toast");el.textContent=message;el.classList.toggle("error",error);el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3300);}
+function fail(message){show("#fatal",true);$("#fatal").textContent=message;show("#lobby",false);show("#game",false);}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function coordName(x,y){return `${LETTERS[x]}${y+1}`;}
+function same(a,b){return a.x===b.x&&a.y===b.y;}
+function member(uid){return roomPlayers.includes(uid);}
+function myPlayer(){return playerMap.get(user?.uid)||{};}
+function enemyUid(){return roomPlayers.find(id=>id!==user?.uid)||null;}
+function enemyPlayer(){return enemyUid()?playerMap.get(enemyUid())||{}:{};}
+function notifyLog(message){lastLog.unshift(message);lastLog=lastLog.slice(0,8);$("#log-list").innerHTML=lastLog.map(x=>`<p>${x}</p>`).join("");}
+
+function drawGrid(gridId, kind){
+  const grid=$(gridId);
+  let html='<span class="axis corner"></span>';
+  for(let x=0;x<10;x++) html+=`<span class="axis">${LETTERS[x]}</span>`;
+  for(let y=0;y<10;y++){
+    html+=`<span class="axis">${y+1}</span>`;
+    for(let x=0;x<10;x++){
+      const classes=[], attrs=[];
+      if(kind==="own"&&myFleet){const ship=myFleet.find(s=>s.coords?.some(c=>same(c,{x,y})));if(ship)classes.push("ship");}
+      if(kind==="own"&&phase()==="setup"){
+        const ship=draftFleet.find(s=>s.coords?.some(c=>same(c,{x,y})));if(ship)classes.push("ship");
+        if(ship)attrs.push(`data-ship="${esc(ship.id)}"`);
+      }
+      const state=cellState(kind,x,y);
+      if(state)classes.push(state);
+      const canTarget=kind==="enemy"&&canShoot();
+      if(canTarget)classes.push("targetable");
+      const disabled=kind==="own"?phase()!=="setup":!canTarget;
+      html+=`<button class="cell ${classes.join(" ")}" type="button" data-x="${x}" data-y="${y}" ${attrs.join(" ")} ${disabled?"disabled":""} aria-label="${LETTERS[x]}${y+1}"></button>`;
+    }
+  }
+  grid.innerHTML=html;
+}
+function phase(){if(meta?.status==="done")return "finished";if(meta?.status==="playing")return "playing";if(myFleet)return "waiting";return "setup";}
+function incomingShots(){return shots.filter(s=>s.by!==user.uid);}
+function outgoingShots(){return shots.filter(s=>s.by===user.uid);}
+function cellState(kind,x,y){
+  const relevant=kind==="own"?incomingShots():outgoingShots();
+  const shot=relevant.find(s=>s.x===x&&s.y===y);
+  if(!shot)return "";
+  const res=responses.get(shot.id);
+  if(!res)return "pending";
+  return res.result==="hit"?"hit":"miss";
+}
+function canShoot(){return !!(meta&&meta.status==="playing"&&meta.turnUid===user.uid&&!meta.pendingShotId&&myFleet&&enemyUid());}
+function renderPlayers(){
+  const own=myPlayer(), rival=enemyPlayer();
+  $("#own-title").textContent=own.name||profile.displayName||"Senin filon";
+  $("#enemy-title").textContent=rival.name||"Rakip bekleniyor";
+  $("#room-title").textContent=roomData?.mode==="friend"?"Arkadaş düellosu":"Deniz savaşı";
+  $("#room-sub").textContent=rival.name?`Rakip: ${rival.name}`:"Rakip oyuna katılınca başlayacak.";
+  const remaining=16-incomingShots().filter(s=>responses.get(s.id)?.result==="hit").length;
+  const sunkByMe=outgoingShots().filter(s=>responses.get(s.id)?.sunk).length;
+  const sunkUnique=new Set(outgoingShots().filter(s=>responses.get(s.id)?.sunk).map(s=>responses.get(s.id)?.shipName)).size;
+  $("#my-health").textContent=`${Math.max(0,remaining)} / 16 kare`;
+  $("#enemy-health").textContent=`${Math.max(0,5-sunkUnique)} gemi ayakta`;
+  if(meta?.status==="done"){
+    const won=meta.winner===user.uid;
+    $("#turn-title").textContent=won?"ZAFER":"MAĞLUBİYET";
+    $("#turn-sub").textContent="Savaş tamamlandı";
+  }else if(!myFleet){
+    $("#turn-title").textContent="Filo hazırlanıyor";$("#turn-sub").textContent="Gemilerini yerleştir";
+  }else if(!meta){
+    $("#turn-title").textContent="Rakip bekleniyor";$("#turn-sub").textContent="İki filo da hazır olmalı";
+  }else if(meta.pendingShotId){
+    const pending=shots.find(s=>s.id===meta.pendingShotId);
+    $("#turn-title").textContent=pending?.by===user.uid?"Atış sonucu bekleniyor":"Gelen füze!";
+    $("#turn-sub").textContent=pending?.by===user.uid?"Rakibin savunma raporu bekleniyor":"İsabet kontrolü yapılıyor";
+  }else if(meta.turnUid===user.uid){
+    $("#turn-title").textContent="SIRA SENDE";$("#turn-sub").textContent=`${meta.turnNumber||1}. atış · Rakip haritasından hedef seç`;
+  }else{
+    $("#turn-title").textContent="Rakibin sırası";$("#turn-sub").textContent="Savunma pozisyonu al";
+  }
+}
+function renderSetup(){
+  const setup=phase()==="setup";
+  show("#setup-panel",setup);
+  show("#wait-panel",!!myFleet&&phase()==="waiting");
+  show("#end-panel",phase()==="finished");
+  if(myFleet&&phase()==="waiting"){
+    const readyCount=roomPlayers.filter(uid=>playerMap.get(uid)?.done).length;
+    $("#wait-text").textContent=readyCount===2?"Her iki filo da hazır. Savaş odası kuruluyor…":"Rakibin de gemilerini yerleştirmesi bekleniyor.";
+  }
+  if(phase()==="finished"){
+    const won=meta.winner===user.uid;
+    $("#end-title").textContent=won?"⚓ Büyük zafer!":"🌊 Filo kaybedildi";
+    $("#end-text").textContent=won?"Rakibinin beş gemisini de batırdın. Galibiyetin profilindeki istatistiklere işlendi.":"Rakibin filonu tamamen batırdı. Maç sonucu profilindeki istatistiklere işlendi.";
+  }
+  const active=draftFleet.find(s=>s.id===activeShipId);
+  $("#rotate-btn").textContent=`↻ Yön: ${horizontal?"Yatay":"Dikey"}`;
+  $("#ship-picker").innerHTML=draftFleet.map(s=>`<button type="button" class="ship-pick ${s.id===activeShipId?"active":""} ${s.coords?"placed":""}" data-ship-id="${s.id}" ${s.coords?"disabled":""}><i></i>${s.name} · ${s.length}</button>`).join("");
+  const count=draftFleet.filter(s=>s.coords).length;
+  $("#setup-hint").textContent=active?`${active.name}: ${active.length} kare · ${horizontal?"yatay":"dikey"} yerleşim. Yerleştirilmiş bir gemiye dokunarak geri alabilirsin.`:`${count}/5 gemi yerleştirildi. Filo: 2 küçük, 1 orta, 1 büyük, 1 devasa.`;
+  $("#ready-btn").disabled=count!==5;
+}
+function renderAll(){
+  renderPlayers();renderSetup();drawGrid("#own-grid","own");drawGrid("#enemy-grid","enemy");
+}
+function chooseNextShip(){const next=draftFleet.find(s=>!s.coords);if(next)activeShipId=next.id;}
+function canPlace(ship,x,y,isHorizontal){
+  const coords=[];for(let i=0;i<ship.length;i++){const cx=x+(isHorizontal?i:0),cy=y+(isHorizontal?0:i);if(cx>9||cy>9)return null;coords.push({x:cx,y:cy});}
+  const occupied=draftFleet.filter(s=>s.id!==ship.id&&s.coords).flatMap(s=>s.coords);
+  return coords.some(c=>occupied.some(o=>same(c,o)))?null:coords;
+}
+function placeCell(x,y){
+  const existing=draftFleet.find(s=>s.coords?.some(c=>same(c,{x,y})));
+  if(existing){existing.coords=null;activeShipId=existing.id;renderAll();return;}
+  const ship=draftFleet.find(s=>s.id===activeShipId);if(!ship||ship.coords)return;
+  const coords=canPlace(ship,x,y,horizontal);if(!coords){toast("Bu gemi burada yerleşemez.",true);return;}
+  ship.coords=coords;chooseNextShip();renderAll();
+}
+function autoPlace(){
+  for(let attempt=0;attempt<1000;attempt++){
+    const draft=SHIPS.map(s=>({...s,coords:null}));
+    const order=[...draft].sort((a,b)=>b.length-a.length);let ok=true;
+    for(const ship of order){let found=false;for(let tries=0;tries<500;tries++){
+      const h=Math.random()<.5,x=Math.floor(Math.random()*10),y=Math.floor(Math.random()*10);
+      const coords=[];for(let i=0;i<ship.length;i++){const cx=x+(h?i:0),cy=y+(h?0:i);if(cx>9||cy>9){coords.length=0;break;}coords.push({x:cx,y:cy});}
+      if(!coords.length)continue;
+      const occupied=draft.filter(s=>s.coords).flatMap(s=>s.coords);
+      if(coords.some(c=>occupied.some(o=>same(c,o))))continue;
+      ship.coords=coords;found=true;break;
+    }if(!found){ok=false;break;}}
+    if(ok){draftFleet=draft;activeShipId="";renderAll();return;}
+  }
+  toast("Rastgele filo yerleştirilemedi. Tekrar dene.",true);
+}
+function listenersClose(){unsubscribers.forEach(fn=>{try{fn();}catch{}});unsubscribers=[];}
+async function loadFriends(){
+  $("#lobby-status").innerHTML='<b>Arkadaş listen hazırlanıyor</b><span class="sub">Çevrimiçi davetler Firebase üzerinden gönderilir.</span>';
+  const snap=await F.getDocs(F.collection(db,"users",user.uid,"friends"));
+  const rows=await Promise.all(snap.docs.map(async d=>{const p=await F.getDoc(F.doc(db,"users",d.id));return p.exists()?{uid:d.id,...p.data()}:null;}));
+  const friends=rows.filter(Boolean).sort((a,b)=>(a.displayName||"").localeCompare(b.displayName||"","tr"));
+  $("#friend-list").innerHTML=friends.map(f=>`<div class="friend"><span class="avatar">${esc((f.displayName||"O").slice(0,1).toLocaleUpperCase("tr"))}</span><span class="friend-info"><b>${esc(f.displayName||"Oyuncu")}</b><small>#${esc(f.playerId||"--------")}</small></span><button class="btn primary" type="button" data-invite="${esc(f.uid)}">Davet et</button></div>`).join("");
+  show("#friend-empty",friends.length===0);
+  $("#lobby-status").innerHTML='<b>Bir arkadaş seç ve savaşı başlat</b><span class="sub">Arkadaşına 45 saniyelik Gemi Savaşı daveti gönderilir.</span>';
+  window.__gemiFriends=new Map(friends.map(f=>[f.uid,f]));
+}
+async function createInvite(friendUid){
+  const friend=window.__gemiFriends?.get(friendUid);if(!friend)return;
+  const button=document.querySelector(`[data-invite="${CSS.escape(friendUid)}"]`);if(button)button.disabled=true;
+  try{
+    const newRoom=F.doc(F.collection(db,"rooms"));
+    await F.setDoc(newRoom,{players:[user.uid,friendUid],host:user.uid,state:"waiting",mode:"friend",game:"gemi",createdAt:F.serverTimestamp()});
+    try{
+      await F.setDoc(F.doc(F.collection(db,"invites")),{from:user.uid,fromName:profile.displayName||"Oyuncu",fromAvatar:profile.avatar||"kurt",to:friendUid,roomId:newRoom.id,game:"gemi",status:"pending",createdAt:F.serverTimestamp()});
+    }catch(err){await F.updateDoc(newRoom,{state:"cancelled"}).catch(()=>{});throw err;}
+    history.replaceState(null,"",`${location.pathname}?oda=${encodeURIComponent(newRoom.id)}`);
+    await enterRoom(newRoom.id);
+    toast(`${friend.displayName||"Arkadaşına"} savaş daveti gönderildi.`);
+  }catch(err){console.error(err);toast(errorText(err),true);if(button)button.disabled=false;}
+}
+function errorText(err){if(err?.code==="permission-denied")return"Firebase izni reddedildi. h.html içindeki güncel Firestore kurallarını yayınla.";if(err?.code==="unavailable")return"Firebase'e ulaşılamıyor. İnternet bağlantını kontrol et.";return err?.message||"İşlem tamamlanamadı.";}
+async function enterRoom(id){
+  listenersClose();roomId=id;meta=null;shots=[];responses=new Map();playerMap=new Map();myFleet=null;animatedShots.clear();seenResponses.clear();firstShotsSnapshot=true;firstResponsesSnapshot=true;lastLog=[];
+  const rSnap=await F.getDoc(F.doc(db,"rooms",id));
+  if(!rSnap.exists())throw new Error("Bu savaş odası bulunamadı.");
+  roomData=rSnap.data();roomPlayers=roomData.players||[];
+  if(roomData.game!=="gemi"||!member(user.uid))throw new Error("Bu oda sana ait bir Gemi Savaşı odası değil.");
+  show("#lobby",false);show("#fatal",false);show("#game",true);
+  const pr=playerRef(user.uid);let pSnap=await F.getDoc(pr);
+  if(!pSnap.exists()){
+    await F.setDoc(pr,{name:profile.displayName||"Oyuncu",avatar:profile.avatar||"kurt",score:0,done:false});
+    pSnap=await F.getDoc(pr);
+  }
+  const fleetSnap=await F.getDoc(fleetRef());
+  if(fleetSnap.exists()){
+    myFleet=fleetSnap.data().ships;
+    if(!pSnap.data()?.done)await F.updateDoc(pr,{done:true});
+  }
+  renderAll();
+  unsubscribers.push(F.onSnapshot(roomRef(),s=>{if(s.exists()){roomData=s.data();if(roomData.state==="cancelled")toast("Savaş odası iptal edildi.",true);}},err=>console.warn(err)));
+  unsubscribers.push(F.onSnapshot(F.collection(db,"rooms",roomId,"players"),snap=>{
+    playerMap=new Map(snap.docs.map(d=>[d.id,d.data()]));renderAll();maybeStartGame().catch(e=>console.error(e));
+  },err=>console.warn("Oyuncular okunamadı",err)));
+  unsubscribers.push(F.onSnapshot(metaRef(),s=>{
+    meta=s.exists()?s.data():null;renderAll();processIncomingShots().catch(e=>console.warn("Füze yanıtı",e));
+    if(meta?.status==="done"){saveMatchResult().catch(e=>console.warn("Maç kaydı",e));F.updateDoc(roomRef(),{state:"done"}).catch(()=>{});}
+  },err=>console.warn("Savaş durumu okunamadı",err)));
+  unsubscribers.push(F.onSnapshot(F.collection(db,"rooms",roomId,"shots"),snap=>{
+    const next=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(firstShotsSnapshot){next.forEach(s=>animatedShots.add(s.id));firstShotsSnapshot=false;}
+    else next.forEach(s=>{if(!animatedShots.has(s.id)){animatedShots.add(s.id);if(s.by!==user.uid)animateShot("#enemy-grid","#own-grid",s.x,s.y);}});
+    shots=next;renderAll();processIncomingShots().catch(e=>console.warn("Füze yanıtı",e));
+  },err=>console.warn("Atışlar okunamadı",err)));
+  unsubscribers.push(F.onSnapshot(F.collection(db,"rooms",roomId,"responses"),snap=>{
+    const next=new Map(snap.docs.map(d=>[d.id,d.data()]));
+    if(firstResponsesSnapshot){snap.docs.forEach(d=>seenResponses.add(d.id));firstResponsesSnapshot=false;}
+    else snap.docs.forEach(d=>{if(!seenResponses.has(d.id)){seenResponses.add(d.id);announceResponse(d.id,d.data());}});
+    responses=next;renderAll();
+  },err=>console.warn("Atış sonuçları okunamadı",err)));
+  if(myFleet){show("#setup-panel",false);show("#wait-panel",!meta);}
+  notifyLog("<strong>Deniz cephesi açıldı.</strong> Filolar gizli tutuluyor.");
+}
+async function maybeStartGame(){
+  if(!roomData||roomData.host!==user.uid||meta)return;
+  if(roomPlayers.length!==2||!roomPlayers.every(uid=>playerMap.get(uid)?.done===true))return;
+  const ref=metaRef();const existing=await F.getDoc(ref);if(existing.exists())return;
+  const first=roomPlayers[Math.floor(Math.random()*2)];
+  try{
+    await F.setDoc(ref,{turnUid:first,turnNumber:1,pendingShotId:null,status:"playing",winner:null,createdAt:F.serverTimestamp()});
+    await F.updateDoc(roomRef(),{state:"playing",startedAt:F.serverTimestamp()}).catch(()=>{});
+    notifyLog("<strong>İki filo da hazır.</strong> İlk atış sırası belirlendi.");
+  }catch(err){if(err?.code!=="already-exists")console.warn("Oyun başlatılamadı",err);}
+}
+async function saveFleet(){
+  if(draftFleet.some(s=>!s.coords))return;
+  const ships=draftFleet.map(s=>({id:s.id,name:s.name,type:s.type,length:s.length,coords:s.coords.map(c=>({x:c.x,y:c.y}))}));
+  const button=$("#ready-btn");button.disabled=true;button.textContent="Filo kaydediliyor…";
+  try{
+    await F.setDoc(fleetRef(),{ships,ready:true,createdAt:F.serverTimestamp()});
+    await F.updateDoc(playerRef(user.uid),{done:true,score:0});
+    myFleet=ships;renderAll();toast("Filon mühürlendi. Rakibin hazır olması bekleniyor.");
+  }catch(err){console.error(err);toast(errorText(err),true);button.disabled=false;button.textContent="Filomu onayla";}
+}
+function animateShot(sourceSelector,targetSelector,x,y){
+  const target=document.querySelector(`${targetSelector} .cell[data-x="${x}"][data-y="${y}"]`);if(!target)return;
+  const field=$("#battlefield"),fr=field.getBoundingClientRect(),sr=$(sourceSelector).getBoundingClientRect(),tr=target.getBoundingClientRect();
+  const sx=sr.left+sr.width/2-fr.left,sy=sr.top+sr.height/2-fr.top,ex=tr.left+tr.width/2-fr.left,ey=tr.top+tr.height/2-fr.top;
+  const dx=ex-sx,dy=ey-sy,angle=Math.atan2(dy,dx)*180/Math.PI;
+  const rocket=document.createElement("div");rocket.className="missile";rocket.textContent="🚀";rocket.style.left=`${sx}px`;rocket.style.top=`${sy}px`;field.append(rocket);
+  const animation=rocket.animate([{left:`${sx}px`,top:`${sy}px`,transform:`translate(-50%,-50%) rotate(${angle}deg) scale(.55)`},{left:`${ex}px`,top:`${ey}px`,transform:`translate(-50%,-50%) rotate(${angle}deg) scale(1.05)`}],{duration:850,easing:"cubic-bezier(.12,.72,.25,1)"});
+  animation.onfinish=()=>{rocket.remove();const boom=document.createElement("div");boom.className="impact";boom.style.left=`${ex}px`;boom.style.top=`${ey}px`;boom.style.transform="translate(-50%,-50%)";field.append(boom);setTimeout(()=>boom.remove(),650);};
+}
+function announceResponse(shotId,response){
+  const shot=shots.find(s=>s.id===shotId);if(!shot)return;
+  const place=coordName(shot.x,shot.y);
+  if(shot.by===user.uid){
+    toast(response.result==="hit"?`İSABET! ${place}${response.sunk?` · ${response.shipName} battı!`:""}`:`Iskaladın: ${place}`);
+    notifyLog(response.result==="hit"?`<strong>${place}: İSABET.</strong> ${response.sunk?`${esc(response.shipName)} battı.`:""}`:`${place}: Iskalama.`);
+  }else{
+    toast(response.result==="hit"?`Gemine isabet geldi: ${place}`:`Rakip ${place} karesini ıskaladı.`);
+    notifyLog(response.result==="hit"?`<strong>${place}: Gemin vuruldu.</strong>`:`${place}: Rakip ıskaladı.`);
+  }
+}
+async function processIncomingShots(){
+  if(!meta||meta.status!=="playing"||!myFleet||!shots.length)return;
+  const pendingId=meta.pendingShotId;if(!pendingId)return;
+  const incoming=shots.find(s=>s.id===pendingId&&s.by!==user.uid);if(!incoming)return;
+  try{
+    await F.runTransaction(db,async tx=>{
+      const [mSnap,sSnap,rSnap,fSnap]=await Promise.all([tx.get(metaRef()),tx.get(shotRef(pendingId)),tx.get(responseRef(pendingId)),tx.get(fleetRef())]);
+      if(!mSnap.exists()||!sSnap.exists()||rSnap.exists()||!fSnap.exists())return;
+      const m=mSnap.data(),shot=sSnap.data();if(m.pendingShotId!==pendingId||shot.by===user.uid||m.status!=="playing")return;
+      const fleet=fSnap.data().ships;
+      const targetShip=fleet.find(ship=>ship.coords.some(c=>c.x===shot.x&&c.y===shot.y));
+      const result=targetShip?"hit":"miss";
+      const allIncoming=shots.filter(s=>s.by===shot.by).map(s=>({x:s.x,y:s.y}));
+      if(!allIncoming.some(c=>c.x===shot.x&&c.y===shot.y))allIncoming.push({x:shot.x,y:shot.y});
+      const sunk=!!targetShip&&targetShip.coords.every(c=>allIncoming.some(v=>same(v,c)));
+      const allSunk=fleet.every(ship=>ship.coords.every(c=>allIncoming.some(v=>same(v,c))));
+      const reply={by:user.uid,result,sunk,shipName:targetShip?(sunk?targetShip.name:targetShip.type):"",createdAt:F.serverTimestamp()};
+      const end=allSunk;
+      tx.set(responseRef(pendingId),reply);
+      tx.update(metaRef(),{pendingShotId:null,turnUid:user.uid,turnNumber:m.turnNumber+1,status:end?"done":"playing",winner:end?shot.by:null});
+    });
+  }catch(err){console.warn("Füze yanıtı yazılamadı",err);}
+}
+async function fireAt(x,y){
+  if(!canShoot())return;
+  if(outgoingShots().some(s=>s.x===x&&s.y===y)){toast("Bu koordinata zaten füze gönderdin.",true);return;}
+  const cell=document.querySelector(`#enemy-grid .cell[data-x="${x}"][data-y="${y}"]`);if(cell)animateShot("#own-grid","#enemy-grid",x,y);
+  const button=cell;if(button)button.disabled=true;
+  const ref=F.doc(F.collection(db,"rooms",roomId,"shots"));
+  try{
+    await F.runTransaction(db,async tx=>{
+      const snap=await tx.get(metaRef());if(!snap.exists())throw new Error("Savaş durumu bulunamadı.");
+      const state=snap.data();if(state.status!=="playing"||state.turnUid!==user.uid||state.pendingShotId)throw new Error("Atış sırası artık sende değil.");
+      tx.set(ref,{by:user.uid,x,y,turn:state.turnNumber,createdAt:F.serverTimestamp()});
+      tx.update(metaRef(),{pendingShotId:ref.id});
+    });
+    animatedShots.add(ref.id);notifyLog(`Füze gönderildi: <strong>${coordName(x,y)}</strong>.`);
+  }catch(err){console.error(err);toast(errorText(err),true);if(button)button.disabled=false;}
+}
+async function saveMatchResult(){
+  if(savingResult||!meta||meta.status!=="done"||!meta.winner)return;
+  savingResult=true;
+  try{
+    const result=meta.winner===user.uid?"win":"loss";
+    const userRef=F.doc(db,"users",user.uid),matchRef=F.doc(db,"users",user.uid,"matches",`gemi_${roomId}`);
+    await F.runTransaction(db,async tx=>{
+      const [uSnap,mSnap]=await Promise.all([tx.get(userRef),tx.get(matchRef)]);
+      if(!uSnap.exists()||mSnap.exists())return;
+      const data=uSnap.data(),stats={played:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,...(data.stats||{})};
+      const games={...(data.games||{})},g={played:0,wins:0,losses:0,draws:0,...(games.gemi||{})};
+      stats.played++;g.played++;
+      if(result==="win"){stats.wins++;g.wins++;stats.streak++;stats.bestStreak=Math.max(stats.bestStreak,stats.streak);}
+      else{stats.losses++;g.losses++;stats.streak=0;}
+      games.gemi={...g,lastPlayed:F.serverTimestamp()};
+      tx.update(userRef,{stats,xp:(data.xp||0)+(result==="win"?25:5),games});
+      tx.set(matchRef,{gameId:"gemi",result,score:{turns:meta.turnNumber||0},playedAt:F.serverTimestamp()});
+    });
+  }catch(err){console.warn("Sonuç profiline kaydedilemedi",err);toast("Maç bitti ancak istatistik kaydı yapılamadı. Sayfayı yenileyip tekrar dene.",true);}
+  finally{savingResult=false;}
+}
+
+$("#friend-list").addEventListener("click",e=>{const b=e.target.closest("[data-invite]");if(b)createInvite(b.dataset.invite);});
+$("#ship-picker").addEventListener("click",e=>{const b=e.target.closest("[data-ship-id]");if(!b)return;activeShipId=b.dataset.shipId;renderSetup();});
+$("#own-grid").addEventListener("click",e=>{const cell=e.target.closest(".cell");if(!cell||phase()!=="setup")return;placeCell(Number(cell.dataset.x),Number(cell.dataset.y));});
+$("#enemy-grid").addEventListener("click",e=>{const cell=e.target.closest(".cell");if(!cell||!canShoot())return;fireAt(Number(cell.dataset.x),Number(cell.dataset.y));});
+$("#rotate-btn").addEventListener("click",()=>{horizontal=!horizontal;renderSetup();});
+$("#random-btn").addEventListener("click",autoPlace);
+$("#ready-btn").addEventListener("click",saveFleet);
+
+A.onAuthStateChanged(auth,async current=>{
+  user=current;
+  if(!user){fail("Gemi Savaşı için önce h.html üzerinden Oyunlar hesabınla giriş yapmalısın.");return;}
+  try{
+    const p=await F.getDoc(F.doc(db,"users",user.uid));if(!p.exists())throw new Error("Oyuncu profili bulunamadı. Önce h.html üzerinden giriş yap.");profile=p.data();
+    if(requestedRoom){await enterRoom(requestedRoom);}else{show("#lobby",true);await loadFriends();}
+  }catch(err){console.error(err);fail(errorText(err));}
+});
+window.addEventListener("pagehide",listenersClose);
+</script>
+</body>
+</html>
