@@ -5010,7 +5010,36 @@ function krVarsayilan(g0) {
   return v;
 }
 const krVeri = () => krVarsayilan(d.profil?.games?.[OYUN_ID]);
-async function krGuncelle(fn) {
+/**
+ * Oyuncunun kart verisini değiştir. Sunucuyu beklemez: telefondaki güncel kopyadan okur, yalnız
+ * değişen alanları yazar; Firestore bunu anında ekrana yansıtır, sunucuya arkadan gönderir.
+ * Çağrılar sıraya girer, böylece art arda dokunuşlar birbirinin üstüne yazmaz.
+ */
+let _krSira = Promise.resolve();
+function krGuncelle(fn) {
+  const is = _krSira.then(() => krGuncelleHizli(fn));
+  _krSira = is.catch(() => {});
+  return is;
+}
+async function krGuncelleHizli(fn) {
+  const ref = F.doc(db, "users", benimId());
+  let s = null;
+  try { s = F.getDocFromCache ? await F.getDocFromCache(ref) : null; } catch { s = null; }
+  if (!s || !s.exists()) return krGuncelleIslem(fn);
+  const ham = (s.data().games || {})[OYUN_ID];
+  const once = krVarsayilan(ham ? JSON.parse(JSON.stringify(ham)) : ham);
+  const g = krVarsayilan((s.data().games || {})[OYUN_ID]);
+  const sonuc = fn(g);
+  if (sonuc === false) return false;
+  const yama = {};
+  for (const k of new Set([...Object.keys(once), ...Object.keys(g)])) {
+    if (JSON.stringify(once[k]) !== JSON.stringify(g[k])) yama[`games.${OYUN_ID}.${k}`] = g[k] === undefined ? null : g[k];
+  }
+  if (Object.keys(yama).length) F.updateDoc(ref, yama).catch((e) => toast(hataMesaji(e), "hata"));
+  return sonuc === undefined ? g : sonuc;
+}
+/** Telefonda kopya yoksa (ilk açılış gibi) eski yol: sunucuda işlem */
+function krGuncelleIslem(fn) {
   const ref = F.doc(db, "users", benimId());
   return F.runTransaction(db, async (tx) => {
     const s = await tx.get(ref);

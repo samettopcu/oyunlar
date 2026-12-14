@@ -3800,7 +3800,35 @@ function elFreni() {
   if (O.durum !== "surus" || !O.s.manuel) return;
   O.s.el = !O.s.el; elFreniGoster(); Ses.tik();
 }
-$("#el-freni").addEventListener("click", () => { Ses.baslat(); elFreni(); });
+/**
+ * Çoklu dokunma: dokunmatik ekranda ham dokunma olaylarıyla, farede pointer olaylarıyla çalışır.
+ * Böylece bir parmak debriyajdayken öbür parmakla gaza ya da el frenine basmak her telefonda tutar
+ * (ikinci parmağın dokunuşu "click" üretmez, o yüzden düğmeler basıldığı an tepki verir).
+ * bas(id, x, y, ilk) / tasi(id, x, y) / birak(id, son): ilk = bu öğeye ilk parmak, son = son parmak kalktı.
+ */
+function dokunBagla(el, { bas, tasi, birak }) {
+  const aktif = new Set();
+  const basla = (id, x, y) => { if (aktif.has(id)) return; aktif.add(id); bas(id, x, y, aktif.size === 1); };
+  const bitir = (id) => { if (!aktif.delete(id)) return; birak && birak(id, aktif.size === 0); };
+  el.addEventListener("touchstart", (e) => { e.preventDefault(); for (const t of e.changedTouches) basla("t" + t.identifier, t.clientX, t.clientY); }, { passive: false });
+  el.addEventListener("touchmove", (e) => { e.preventDefault(); if (tasi) for (const t of e.changedTouches) if (aktif.has("t" + t.identifier)) tasi("t" + t.identifier, t.clientX, t.clientY); }, { passive: false });
+  const tBitir = (e) => { for (const t of e.changedTouches) bitir("t" + t.identifier); };
+  el.addEventListener("touchend", tBitir);
+  el.addEventListener("touchcancel", tBitir);
+  el.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch") return;
+    e.preventDefault();
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    basla("p" + e.pointerId, e.clientX, e.clientY);
+  });
+  el.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch" && tasi && aktif.has("p" + e.pointerId)) tasi("p" + e.pointerId, e.clientX, e.clientY); });
+  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(t, (e) => { if (e.pointerType !== "touch") bitir("p" + e.pointerId); });
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+  return { birakHepsi: () => { for (const id of [...aktif]) bitir(id); } };
+}
+dokunBagla($("#el-freni"), { bas: (id, x, y, ilk) => { if (ilk) { Ses.baslat(); elFreni(); } } });
+// klavyeyle (Enter/Boşluk) kullanım
+$("#el-freni").addEventListener("click", (e) => { if (e.detail === 0) { Ses.baslat(); elFreni(); } });
 
 function vitesSec(v) {
   if (O.durum === "giris") surusBaslat();
@@ -3823,19 +3851,14 @@ $("#vites").addEventListener("pointerdown", (e) => {
 $("#vites").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && e.detail === 0) vitesSec(b.dataset.v); });
 
 function pedalBagla(el, ad) {
-  const bas = (e) => {
-    e.preventDefault();
-    if (O.durum === "giris") surusBaslat();
-    if (O.durum !== "surus") return;
-    try { el.setPointerCapture(e.pointerId); } catch {}
-    O[ad] = true; el.classList.add("basili"); Ses.baslat();
-  };
-  const birak = () => { O[ad] = false; el.classList.remove("basili"); };
-  el.addEventListener("pointerdown", bas);
-  el.addEventListener("pointerup", birak);
-  el.addEventListener("pointercancel", birak);
-  el.addEventListener("lostpointercapture", birak);
-  el.addEventListener("contextmenu", (e) => e.preventDefault());
+  dokunBagla(el, {
+    bas: () => {
+      if (O.durum === "giris") surusBaslat();
+      if (O.durum !== "surus") return;
+      O[ad] = true; el.classList.add("basili"); Ses.baslat();
+    },
+    birak: (id, son) => { if (son) { O[ad] = false; el.classList.remove("basili"); } },
+  });
 }
 pedalBagla($("#pedal-gaz"), "gazBasili");
 pedalBagla($("#pedal-fren"), "frenBasili");
@@ -3843,24 +3866,17 @@ pedalBagla($("#pedal-fren"), "frenBasili");
   // Debriyaj: dokununca tam basılı; parmağı aşağı kaydırdıkça yavaşça kalkar, parmağı kaldırınca hızla kalkar
   const el = $("#pedal-debriyaj");
   let id = null, y0 = 0, h = 1;
-  el.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    if (O.durum === "giris") surusBaslat();
-    if (O.durum !== "surus") return;
-    try { el.setPointerCapture(e.pointerId); } catch {}
-    id = e.pointerId; y0 = e.clientY; h = el.getBoundingClientRect().height;
-    O.debriyajTut = true; O.debriyajHedef = 1; O.g.debriyaj = 1;
-    el.classList.add("basili"); Ses.baslat();
+  dokunBagla(el, {
+    bas: (pid, x, y) => {
+      if (O.durum === "giris") surusBaslat();
+      if (O.durum !== "surus") return;
+      id = pid; y0 = y; h = el.getBoundingClientRect().height;
+      O.debriyajTut = true; O.debriyajHedef = 1; O.g.debriyaj = 1;
+      el.classList.add("basili"); Ses.baslat();
+    },
+    tasi: (pid, x, y) => { if (pid === id) O.debriyajHedef = 1 - sinirla((y - y0) / (h * 0.9), 0, 1); },
+    birak: (pid, son) => { if (son) { id = null; O.debriyajTut = false; el.classList.remove("basili"); } },
   });
-  el.addEventListener("pointermove", (e) => {
-    if (e.pointerId !== id) return;
-    O.debriyajHedef = 1 - sinirla((e.clientY - y0) / (h * 0.9), 0, 1);
-  });
-  const birak = (e) => { if (e.pointerId !== id) return; id = null; O.debriyajTut = false; el.classList.remove("basili"); };
-  el.addEventListener("pointerup", birak);
-  el.addEventListener("pointercancel", birak);
-  el.addEventListener("lostpointercapture", birak);
-  el.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 
 function tekerGoster() { $("#teker .govde").style.transform = `rotate(${O.teker}deg)`; }
@@ -4832,17 +4848,10 @@ function isiklar(c, x, y, a, L, W, fren, sinyal) {
   ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => el.addEventListener(t, birak));
   el.addEventListener("contextmenu", (e) => e.preventDefault());
 
-  const pedal = (el, alan) => {
-    let id = null;
-    el.addEventListener("pointerdown", (e) => {
-      e.preventDefault(); Ses.baslat();
-      try { el.setPointerCapture(e.pointerId); } catch {}
-      id = e.pointerId; T[alan] = true; el.classList.add("basili");
-    });
-    const b = (e) => { if (e.pointerId !== id) return; id = null; T[alan] = false; el.classList.remove("basili"); };
-    ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => el.addEventListener(t, b));
-    el.addEventListener("contextmenu", (e) => e.preventDefault());
-  };
+  const pedal = (el, alan) => dokunBagla(el, {
+    bas: () => { Ses.baslat(); T[alan] = true; el.classList.add("basili"); },
+    birak: (id, son) => { if (son) { T[alan] = false; el.classList.remove("basili"); } },
+  });
   pedal($("#t-gaz"), "gaz");
   pedal($("#t-fren"), "fren");
 }
