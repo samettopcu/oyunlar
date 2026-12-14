@@ -516,6 +516,11 @@
     .kr-vs-orta { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .kr-vs-orta b { font-family: var(--serif); font-size: 64px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 #3b1d08, 0 0 30px rgba(255, 210, 100, .8); animation: krVsNabiz 1s ease-in-out infinite alternate; }
     .kr-vs-orta small { font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+    .kr-vs-orta small { max-width: 320px; text-align: center; line-height: 1.4; }
+    .kr-vs-hata { display: flex; gap: 10px; margin-top: 6px; }
+    .kr-vs-hata[hidden] { display: none; }
+    .kr-vs-btn { padding: 10px 16px; border-radius: 12px; border: 2px solid rgba(255,255,255,.7); background: rgba(0,0,0,.35); color: #fff; font: 800 14px var(--sans, inherit); cursor: pointer; }
+    .kr-vs-btn.ana { background: #ffd35a; border-color: #ffd35a; color: #3b1d08; }
     @keyframes krVsGel { from { transform: translateX(-60vw); } }
     @keyframes krVsGel2 { from { transform: translateX(60vw); } }
     @keyframes krVsNabiz { to { transform: scale(1.08); } }
@@ -1075,7 +1080,7 @@
 
   <div class="kr-vs" id="kr-vs">
     <div class="kr-vs-taraf rakip"><span class="av"><img id="kr-vs-rakip-av" alt=""></span><b id="kr-vs-rakip-ad"></b><span class="kr-vs-kupa"><i class="kr-kupa-ikon"></i><span id="kr-vs-rakip-kupa">0</span></span></div>
-    <div class="kr-vs-orta"><b>VS</b><small id="kr-vs-durum"></small></div>
+    <div class="kr-vs-orta"><b>VS</b><small id="kr-vs-durum"></small><div class="kr-vs-hata" id="kr-vs-hata" hidden><button type="button" class="kr-vs-btn ana" id="kr-vs-tekrar">Tekrar dene</button><button type="button" class="kr-vs-btn" id="kr-vs-cik">Menüye dön</button></div></div>
     <div class="kr-vs-taraf ben"><span class="av"><img id="kr-vs-ben-av" alt=""></span><b id="kr-vs-ben-ad"></b><span class="kr-vs-kupa"><i class="kr-kupa-ikon"></i><span id="kr-vs-ben-kupa">0</span></span></div>
   </div>
   <div class="kr-gerisayim" id="kr-gerisayim" hidden></div>
@@ -3524,9 +3529,36 @@ window.__krPortre = PORTRE;
 //  Kanonik koordinat: x 0..18, y 0..32 (koltuk 0 aşağıda).
 //  Dünyada her oyuncu kendi tarafını aşağıda (kameraya yakın) görür.
 // ============================================================
-const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";
+// WebGL desteği: 2 = WebGL2, 1 = yalnız WebGL1 (eski ekran kartı), 0 = yok/kapalı
+let webglSonuc = null;
+function webglDurum() {
+  if (webglSonuc != null) return webglSonuc;
+  webglSonuc = 0;
+  for (const [ad, n] of [["webgl2", 2], ["webgl", 1], ["experimental-webgl", 1]]) {
+    try {
+      const gl = document.createElement("canvas").getContext(ad);
+      if (gl) { gl.getExtension("WEBGL_lose_context")?.loseContext(); webglSonuc = n; break; }
+    } catch (e) { /* sıradakini dene */ }
+  }
+  return webglSonuc;
+}
+// three.js birkaç yerden denenir; biri kapalı ya da yavaşsa sıradakine geçilir.
+// three@0.162 WebGL1 ile çalışan son sürüm.
+const threeKaynaklari = (v) => [
+  `https://cdn.jsdelivr.net/npm/three@${v}/build/three.module.min.js`,
+  `https://unpkg.com/three@${v}/build/three.module.min.js`,
+  ...(v === "0.170.0" ? [new URL("three.module.min.js", location.href).href] : []),
+];
+const zamanAsimi = (p, ms) => Promise.race([p, new Promise((_, red) => setTimeout(() => red(new Error("zaman aşımı")), ms))]);
 let THREE = null, threeSoz = null;
-const threeYukle = () => (threeSoz ||= import(THREE_URL).then((m) => (THREE = m)).catch((e) => { console.warn("3D kütüphanesi yüklenemedi:", e); threeSoz = null; return null; }));
+const threeYukle = () => (threeSoz ||= (async () => {
+  const v = webglDurum() === 1 ? "0.162.0" : "0.170.0";
+  for (const url of threeKaynaklari(v)) {
+    try { const m = await zamanAsimi(import(url), 9000); if (m?.WebGLRenderer) return (THREE = m); }
+    catch (e) { console.warn("3D kütüphanesi yüklenemedi:", url, e?.message || e); }
+  }
+  threeSoz = null; return null;
+})());
 
 const ARENA_TEMA = {
   ciftlik: { ad: "Zehir Bataklığı", c1: "#6e9c48", c2: "#5a8a3a", c3: "#8cbf5a", yol: "#b7a079", yolK: "#8f7a58", su: ["#2f9c7a", "#7fe0b8"], kenar: "#7f8a74", sis: 0x15241a },
@@ -3550,14 +3582,20 @@ const tarafAdi = (s) => (s === AR.koltuk ? "ben" : "rakip");
 // ---------- kurulum ----------
 function arenaHazirla() {
   if (AR.hazir) return Promise.resolve(true);
-  return (AR.hazirlaSoz ||= arenaKurulum().then((ok) => { if (!ok) AR.hazirlaSoz = null; return ok; }));
+  return (AR.hazirlaSoz ||= arenaKurulum().then((ok) => { if (!ok) AR.hazirlaSoz = null; return ok; }, (e) => { AR.hazirlaSoz = null; throw e; }));
 }
 async function arenaKurulum() {
+  AR.hata = null;
+  if (!webglDurum()) { AR.hata = "webgl"; return false; }
   await threeYukle();
-  if (!THREE) return false;
+  if (!THREE) { AR.hata = "indir"; return false; }
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas: $("#kr-3d"), antialias: AYAR.kalite !== "dusuk", alpha: true, powerPreference: "high-performance" }); }
-  catch (e) { console.warn("WebGL açılamadı:", e); return false; }
+  // bazı ekran kartları "yüksek performans" ya da kenar yumuşatmayla açılmıyor: sırayla daha hafif ayar dene
+  for (const ek of [{ antialias: AYAR.kalite !== "dusuk", powerPreference: "high-performance" }, { antialias: false }, { antialias: false, powerPreference: "low-power", precision: "mediump" }]) {
+    try { renderer = new THREE.WebGLRenderer({ canvas: $("#kr-3d"), alpha: true, ...ek }); break; }
+    catch (e) { console.warn("WebGL açılamadı:", e?.message || e); }
+  }
+  if (!renderer) { AR.hata = "webgl"; return false; }
   AR.renderer = renderer; AR.tuval = $("#kr-3d"); AR.katman = $("#kr-katman");
   // çözünürlük telefonun gücüne göre kendiliğinden ayarlanır (bkz. cozunurlukAyarla)
   const Q = kaliteAyari();
@@ -3597,6 +3635,23 @@ async function arenaKurulum() {
   new ResizeObserver(boyutla).observe($(".kr-alt"));
   return true;
 }
+// Arena hazır olunca devam eder; olmazsa nedenini yazar, "Tekrar dene" ve "Menüye dön" gösterir
+function arenaBekle(devam) {
+  $("#kr-vs-hata").hidden = true;
+  $("#kr-vs-durum").textContent = "Arena hazırlanıyor…";
+  arenaHazirla().then((ok) => {
+    if (d.ekran !== "oyun") return;
+    if (ok) { devam(); return; }
+    $("#kr-vs-durum").textContent = AR.hata === "webgl"
+      ? "Bu tarayıcıda 3D (WebGL) kapalı. Tarayıcı ayarlarında grafik (donanım) hızlandırmayı açıp tarayıcıyı yeniden başlat."
+      : "3D dosyaları indirilemedi. İnternet bağlantını kontrol edip tekrar dene.";
+    $("#kr-vs-hata").hidden = false;
+    AR.yeniden = () => arenaBekle(devam);
+  }, (e) => { console.warn("Arena kurulamadı:", e); AR.hazirlaSoz = null; if (d.ekran !== "oyun") return; $("#kr-vs-durum").textContent = "3D açılamadı. Tekrar dene."; $("#kr-vs-hata").hidden = false; AR.yeniden = () => arenaBekle(devam); });
+}
+$("#kr-vs-tekrar").addEventListener("click", () => { if (AR.yeniden) { webglSonuc = null; AR.yeniden(); } });
+$("#kr-vs-cik").addEventListener("click", () => menuGoster());
+
 function golgeDoku() {
   const cv = tuvalYap(64, 64), c = cv.getContext("2d"), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, "rgba(0,0,0,.55)"); g.addColorStop(0.6, "rgba(0,0,0,.28)"); g.addColorStop(1, "rgba(0,0,0,0)");
@@ -4485,7 +4540,7 @@ function oyunuBaslat() {
   $("#kr-el").innerHTML = ""; $("#kr-sonraki").innerHTML = "";
   ekran("oyun");
   portreleriHazirla();
-  arenaHazirla().then((ok) => { if (!ok) $("#kr-vs-durum").textContent = "3D açılamadı. Tarayıcını güncelleyip yeniden dene."; baslamayiDene(); });
+  arenaBekle(() => baslamayiDene());
 
   dinle(F.onSnapshot(F.collection(db, "rooms", d.oda, "moves"), (snap) => {
     for (const doc of snap.docs) {
@@ -5474,8 +5529,7 @@ function botMaciBaslat(zorluk, dereceli = false, etk = null) {
   $("#kr-el").innerHTML = ""; $("#kr-sonraki").innerHTML = "";
   ekran("oyun");
   portreleriHazirla();
-  arenaHazirla().then((ok) => {
-    if (!ok) { $("#kr-vs-durum").textContent = "3D açılamadı. Tarayıcını güncelleyip yeniden dene."; return; }
+  arenaBekle(() => {
     if (!B.aktif || !B.yerel) return;
     B.koltuk = 0;
     B.uidler = [benimId(), "__bot"];

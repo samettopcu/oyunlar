@@ -406,6 +406,113 @@
     .sonuc-gorev svg { width: 16px; height: 16px; }
     .sonuc-gorev small { color: var(--gri); }
     @media (prefers-reduced-motion: reduce) { .gorev-al { animation: none; } }
+
+    /* ---------- Mağaza: kaydırılabilir sekmeler ---------- */
+    .sekmeler { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-padding: 0 8px; }
+    .sekmeler::-webkit-scrollbar { display: none; }
+    .sekmeler button { flex: none; padding: 0 14px; white-space: nowrap; }
+    .sekmeler button:focus-visible, .firsatlar .mini:focus-visible, .et-b:focus-visible, .emoji-btn:focus-visible { outline: 2px solid #f5c542; outline-offset: 2px; }
+
+    /* ---------- Günün fırsatı ve gizemli kutu ---------- */
+    .firsatlar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .firsat-kart, .kutu-kart { display: flex; flex-direction: column; min-width: 0; border-radius: 14px; overflow: hidden; background: var(--yuzey); }
+    .firsat-kart { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--n) 70%, transparent), 0 0 18px color-mix(in srgb, var(--n) 22%, transparent); }
+    .kutu-kart { box-shadow: inset 0 0 0 1.5px rgba(196, 120, 255, .65), 0 0 18px rgba(196, 120, 255, .18); }
+    .fk-ust { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 6px; padding: 9px 10px 0; }
+    .fk-etiket { font-size: 12px; font-weight: 800; color: #ff7a59; white-space: nowrap; }
+    .fk-etiket.kutu { color: #d6a6ff; }
+    .fk-ust small { font-size: 11px; color: var(--gri); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fk-on { position: relative; display: grid; place-items: center; height: 74px; margin: 8px 10px 0; border-radius: 10px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #1f6b3a 0%, #0f3d21 70%, #0b2a17 100%); }
+    .kutu-kart .fk-on { background: radial-gradient(ellipse at 50% 45%, #4a2a78 0%, #1d1033 75%); }
+    .fk-on .on-toplar { transform: scale(.62); }
+    .fk-on .on-istaka { width: 92%; }
+    .fk-on .on-masa { transform: scale(.8); }
+    .fk-on .on-emoji { transform: scale(.85); }
+    .fk-alt { display: grid; gap: 8px; padding: 9px 10px 10px; margin-top: auto; }
+    .fk-alt b { display: block; font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fk-alt small { display: block; font-size: 11.5px; color: var(--gri); line-height: 1.3; }
+    .firsatlar .mini { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 36px; width: 100%; border-radius: 10px; background: #f5c542; color: #1a1206; font-weight: 800; }
+    .firsatlar .mini:disabled { opacity: .45; }
+    .firsatlar .mini.onay { background: var(--kirmizi); color: #fff; }
+    .firsatlar .mini s { font-weight: 600; opacity: .55; margin-right: 2px; }
+    .firsatlar .mini .coin { width: 14px; height: 14px; }
+    .firsatlar .etiket-sec { text-align: center; }
+    /* kutu simgesi: mor hediye kutusu, kapağında altın kurdele */
+    .kutu-ikon { position: relative; display: block; width: 46px; height: 38px; margin-top: 8px; border-radius: 6px; background: linear-gradient(90deg, transparent 42%, #f5c542 42% 58%, transparent 58%), linear-gradient(#9b5cff, #5b2a9e); box-shadow: 0 6px 14px rgba(0,0,0,.45); animation: kutuSalla 2.4s ease-in-out infinite; }
+    .kutu-ikon i { position: absolute; left: -4px; right: -4px; top: -11px; height: 13px; border-radius: 4px; background: linear-gradient(90deg, transparent 42%, #ffd86b 42% 58%, transparent 58%), linear-gradient(#b27cff, #7a3fd1); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+    .kutu-ikon i::after { content: "?"; position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font: 900 16px/1 Archivo, system-ui, sans-serif; color: #fff3c4; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+    @keyframes kutuSalla { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-7deg); } 84% { transform: rotate(6deg); } 92% { transform: rotate(-3deg); } }
+    .kutu-perde { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.82); }
+    .kutu-perde[hidden] { display: none; }
+    .kutu-sahne { position: relative; display: grid; justify-items: center; gap: 8px; width: min(340px, 100%); text-align: center; }
+    .kutu-ikon.buyuk { width: 120px; height: 98px; border-radius: 12px; animation: none; }
+    .kutu-ikon.buyuk i { top: -26px; height: 30px; left: -8px; right: -8px; border-radius: 8px; }
+    .kutu-ikon.buyuk i::after { top: 40px; font-size: 40px; }
+    .kutu-ikon.sallan { animation: kutuTitre .12s linear infinite; }
+    @keyframes kutuTitre { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-3px, 1px) rotate(-3deg); } 75% { transform: translate(3px, -1px) rotate(3deg); } }
+    .kutu-ipucu { color: var(--gri); }
+    .kutu-sahne.acik { padding: 26px 18px 18px; border-radius: 20px; background: var(--yuzey); box-shadow: inset 0 0 0 2px var(--n), 0 0 50px color-mix(in srgb, var(--n) 45%, transparent); animation: kutuAcil .5s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes kutuAcil { from { transform: scale(.4); opacity: 0; } }
+    .kutu-isik { position: absolute; inset: -40% -20% auto; height: 220px; z-index: -1; background: radial-gradient(circle, color-mix(in srgb, var(--n) 55%, transparent), transparent 65%); pointer-events: none; }
+    .kutu-nadir { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #111; background: var(--n); }
+    .kutu-on { display: grid; place-items: center; width: 100%; height: 100px; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #1f6b3a 0%, #0f3d21 70%, #0b2a17 100%); }
+    .kutu-sahne h2 { margin: 4px 0 0; font-size: 24px; font-stretch: 115%; }
+    .kutu-sahne p { margin: 0; color: var(--gri); font-size: 14px; }
+    .kutu-sahne small { display: inline-flex; align-items: center; gap: 4px; color: #f5d36b; font-weight: 700; }
+    .kutu-sahne small .coin { width: 13px; height: 13px; }
+    .kutu-dugmeler { display: grid; gap: 8px; width: 100%; margin-top: 10px; }
+
+    /* ---------- Yeni önizlemeler ---------- */
+    .on-toplar.a-altin .ot { animation: otSalla 3s ease-in-out infinite, altinParla 1.9s ease-in-out infinite; }
+    @keyframes altinParla { 50% { box-shadow: inset -5px -6px 9px rgba(0,0,0,.25), 0 0 16px #f5c542; filter: brightness(1.18); } }
+    .on-istaka.a-gokkusagi i { background: linear-gradient(90deg, var(--uc) 0 1.5%, #f1ece0 1.5% 4%, #ff4d6d 4%, #ffb347 16%, #ffe14d 26%, #4dff88 38%, #4dc3ff 50%, #b84dff 62%, var(--sr) 62% 64%, var(--s1) 64%, var(--s2) 100%); animation: gokkusagi 2.4s linear infinite; }
+    @keyframes gokkusagi { from { filter: hue-rotate(0deg) drop-shadow(0 0 6px #ff7ad9); } to { filter: hue-rotate(360deg) drop-shadow(0 0 6px #ff7ad9); } }
+    .on-masa { position: relative; display: block; width: 150px; height: 78px; padding: 8px; border-radius: 12px; background: linear-gradient(#8a5a2e, #5e3818); box-shadow: 0 5px 12px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.12); }
+    .on-kece { position: relative; display: block; width: 100%; height: 100%; border-radius: 4px; background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--k) 100%, #fff 12%), color-mix(in srgb, var(--k) 100%, #000 38%)); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--k) 100%, #000 22%); }
+    .on-masa.salon .on-kece { background: linear-gradient(90deg, #1d7a44 0 33%, #1f62c9 33% 66%, #93203a 66%); }
+    .on-masa.salon .on-kece::after { content: "Salona göre"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: rgba(255,255,255,.9); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+    .on-kece i { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #050505; box-shadow: 0 0 0 1.5px #2a1a0c; }
+    .on-kece i:nth-child(1) { left: -5px; top: -5px; } .on-kece i:nth-child(2) { left: calc(50% - 5px); top: -6px; } .on-kece i:nth-child(3) { right: -5px; top: -5px; }
+    .on-kece i:nth-child(4) { left: -5px; bottom: -5px; } .on-kece i:nth-child(5) { left: calc(50% - 5px); bottom: -6px; } .on-kece i:nth-child(6) { right: -5px; bottom: -5px; }
+    .on-kece em { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfcac0); box-shadow: 0 2px 3px rgba(0,0,0,.4); }
+    .on-kece em:nth-of-type(1) { left: 22%; top: 46%; } .on-kece em:nth-of-type(2) { left: 66%; top: 30%; background: radial-gradient(circle at 35% 30%, #ff8a8a, #d9262b); } .on-kece em:nth-of-type(3) { left: 72%; top: 58%; background: radial-gradient(circle at 35% 30%, #ffe680, #f2b70f); }
+    .on-masa.neon .on-kece { box-shadow: inset 0 0 0 2px #ff4fd8, inset 0 0 14px #ff4fd8; animation: neonKenar 3s linear infinite; }
+    @keyframes neonKenar { to { filter: hue-rotate(360deg); } }
+    .on-emoji { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 999px; background: #fff; color: #111; box-shadow: 0 6px 14px rgba(0,0,0,.4); }
+    .on-emoji span { font-size: 30px; line-height: 1; }
+    .on-emoji b { font-weight: 800; font-size: 15px; }
+    .on-emoji.n-destansi { box-shadow: 0 0 0 2px #b36bff, 0 0 18px rgba(179,107,255,.6); }
+    .on-emoji.n-efsanevi { background: linear-gradient(#fff6d6, #ffe08a); box-shadow: 0 0 0 2px #f5c542, 0 0 22px rgba(245,197,66,.7); }
+    .urun-on:has(.on-emoji) { background: radial-gradient(ellipse at 50% 45%, #2a2f45 0%, #14172a 75%); }
+
+    /* ---------- Maç içi emoji ---------- */
+    .emoji-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+    .emoji-btn[aria-expanded="true"] { background: #262626; color: #fff; }
+    .emoji-tepsi { position: absolute; left: 50%; top: calc(var(--safe-t) + 78px); z-index: 20; width: min(340px, calc(100% - 24px)); transform: translateX(-50%); padding: 10px; border-radius: 16px; background: rgba(18,18,20,.96); box-shadow: 0 12px 30px rgba(0,0,0,.6), inset 0 0 0 1px #2c2c30; animation: tepsiGel .18s ease-out; }
+    .emoji-tepsi[hidden] { display: none; }
+    @keyframes tepsiGel { from { opacity: 0; transform: translate(-50%, -6px); } }
+    .et-izgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .et-b { display: grid; justify-items: center; gap: 3px; padding: 8px 2px 7px; border-radius: 12px; background: #1e1e22; color: #ddd; }
+    .et-b span { font-size: 26px; line-height: 1; }
+    .et-b small { font-size: 10.5px; font-weight: 700; line-height: 1.15; text-align: center; }
+    .et-b:active { transform: scale(.94); }
+    .et-b.n-destansi { box-shadow: inset 0 0 0 1px rgba(179,107,255,.7); }
+    .et-b.n-efsanevi { box-shadow: inset 0 0 0 1px #f5c542; }
+    .et-alt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--gri); }
+    .et-magaza { color: #f5d36b; font-weight: 700; font-size: 12px; text-align: left; }
+    .et-sessiz { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .emoji-balon { position: absolute; top: calc(var(--safe-t) + 66px); z-index: 19; display: inline-flex; align-items: center; gap: 6px; max-width: 46%; padding: 6px 12px 6px 8px; border-radius: 999px; background: #fff; color: #111; box-shadow: 0 8px 20px rgba(0,0,0,.5); pointer-events: none; }
+    .emoji-balon[hidden] { display: none; }
+    .emoji-balon.sol { left: 12px; border-top-left-radius: 6px; }
+    .emoji-balon.sag { right: 12px; border-top-right-radius: 6px; }
+    .emoji-balon span { font-size: 26px; line-height: 1; }
+    .emoji-balon b { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .emoji-balon.n-destansi { box-shadow: 0 0 0 2px #b36bff, 0 8px 22px rgba(179,107,255,.5); }
+    .emoji-balon.n-efsanevi { background: linear-gradient(#fff6d6, #ffe08a); box-shadow: 0 0 0 2px #f5c542, 0 0 24px rgba(245,197,66,.8); }
+    @media (prefers-reduced-motion: reduce) { .kutu-ikon, .kutu-ikon.sallan, .on-toplar.a-altin .ot, .on-istaka.a-gokkusagi i, .on-masa.neon .on-kece, .kutu-sahne.acik { animation: none !important; } }
+    /* önizleme tuvalleri kutularını tam doldursun (ölçüm her zaman doğru çıksın) */
+    .urun-on, .fk-on, .kutu-on { position: relative; }
+    .efekt-on { position: absolute; inset: 0; width: 100%; height: 100%; }
     /* ---------- Davet bildirimi ---------- */
     .davet {
       position: fixed; left: 50%; top: calc(var(--safe-t) + 10px); z-index: 90; width: calc(100% - 20px); max-width: 460px;
@@ -480,7 +587,7 @@
     <div class="gorevler" id="gorevler"></div>
     <button class="magaza-giris" id="btn-magaza" type="button">
       <span class="mg-toplar" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="mg-yazi"><b>Mağaza</b><small>Top setleri ve ıstakalar</small></span>
+      <span class="mg-yazi"><b>Mağaza</b><small>Toplar, ıstakalar, masa kumaşı, emojiler ve gizemli kutu</small></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
     <h3 class="bolum">Bu oyundaki skorun</h3>
@@ -498,15 +605,24 @@
       <span class="altin-rozet" id="magaza-altin"><i class="coin" aria-hidden="true"></i><b class="altin-yaz">0</b></span>
     </div>
     <h1 class="baslik">Mağaza</h1>
-    <p class="gri" style="margin-top:6px">Maç kazanarak altın topla. Top setin senin ekranında görünür. Istakanı ve vuruş efektini rakibin de görür.</p>
-    <div class="sekmeler" role="tablist">
+    <p class="gri" style="margin-top:6px">Maç kazanarak, bahis alarak ve görev yaparak altın topla.</p>
+    <div class="firsatlar" id="firsatlar"></div>
+    <div class="sekmeler" role="tablist" aria-label="Ürün türü">
       <button type="button" role="tab" data-sekme="top" aria-selected="true">Top setleri</button>
       <button type="button" role="tab" data-sekme="istaka" aria-selected="false">Istakalar</button>
       <button type="button" role="tab" data-sekme="efekt" aria-selected="false">Efektler</button>
+      <button type="button" role="tab" data-sekme="kumas" aria-selected="false">Masa kumaşı</button>
+      <button type="button" role="tab" data-sekme="nisan" aria-selected="false">Nişan çizgisi</button>
+      <button type="button" role="tab" data-sekme="emoji" aria-selected="false">Emojiler</button>
     </div>
     <p class="koleksiyon" id="koleksiyon"></p>
     <div class="urunler" id="urunler"></div>
   </section>
+
+  <!-- Gizemli kutu açılışı -->
+  <div class="kutu-perde" id="kutu-perde" hidden>
+    <div class="kutu-sahne" id="kutu-sahne" role="dialog" aria-labelledby="kutu-baslik"></div>
+  </div>
 
   <!-- Rastgele eşleşme -->
   <section id="e-arama" class="ekran merkez" hidden>
@@ -566,12 +682,15 @@
       <span class="av-sure" id="s-ben"><span class="av"><img id="hud-ben-av" alt=""></span></span>
       <div class="kart-bilgi"><b id="hud-ben-ad">Sen</b><div class="grup" id="grup-ben"></div></div>
     </div>
-    <div class="sure-orta" id="sure-orta"><b id="atis-sure">30</b><span>saniye</span><span class="pot" id="pot" hidden></span><span class="ses-satir"><button class="ses-btn" id="btn-ses" type="button" aria-label="Sesi kapat"><svg viewBox="0 0 24 24" id="ses-ikon"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><button class="ses-btn muzik-btn" type="button" aria-label="Müziği kapat"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="cizik" d="M3 3l18 18"/></svg></button></span></div>
+    <div class="sure-orta" id="sure-orta"><b id="atis-sure">30</b><span>saniye</span><span class="pot" id="pot" hidden></span><span class="ses-satir"><button class="ses-btn emoji-btn" id="btn-emoji" type="button" aria-label="Emoji gönder" aria-expanded="false" aria-controls="emoji-tepsi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.9 2 5.1 2 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button><button class="ses-btn" id="btn-ses" type="button" aria-label="Sesi kapat"><svg viewBox="0 0 24 24" id="ses-ikon"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><button class="ses-btn muzik-btn" type="button" aria-label="Müziği kapat"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="cizik" d="M3 3l18 18"/></svg></button></span></div>
     <div class="kart rakip" id="k-rakip">
       <span class="av-sure" id="s-rakip"><span class="av"><img id="hud-rakip-av" alt=""></span></span>
       <div class="kart-bilgi"><b id="hud-rakip-ad">Rakip</b><div class="grup" id="grup-rakip"></div></div>
     </div>
   </div>
+  <span class="emoji-balon sol" id="eb-ben" aria-live="polite" hidden></span>
+  <span class="emoji-balon sag" id="eb-rakip" aria-live="polite" hidden></span>
+  <div class="emoji-tepsi" id="emoji-tepsi" role="dialog" aria-label="Emoji gönder" hidden></div>
   <div class="masa-alan" id="masa-alan">
     <canvas id="masa" aria-label="Bilardo masası"></canvas>
     <div class="duyuru-masa" id="duyuru" hidden></div>
@@ -1404,8 +1523,16 @@ const TOP_SETLERI = [
     renk: { 1: "#9be7ff", 2: "#2f7dff", 3: "#ff5c8a", 4: "#8a7dff", 5: "#ffb36b", 6: "#3ddc97", 7: "#c86bff", 8: "#10161f" } },
   { id: "lav", ad: "Lav", fiyat: 300, nadir: "destansi", yazi: "İçi kor gibi yanar, nabız gibi parlar.", beyaz: "#fff1e0", halka: "#ff7a1a", anim: "lav",
     renk: { 1: "#ffb000", 2: "#d6331a", 3: "#ff4d00", 4: "#8f1d0f", 5: "#ff7a1a", 6: "#c24a00", 7: "#5c120a", 8: "#120806" } },
+  { id: "seker", ad: "Şeker", fiyat: 50, nadir: "siradan", yazi: "Lokum ve akide renkleri, pembe halkalı.", beyaz: "#fff6fb", halka: "#ff9cc8",
+    renk: { 1: "#ffd76e", 2: "#7fb8ff", 3: "#ff6f91", 4: "#c49bff", 5: "#ffab6b", 6: "#7ee2b0", 7: "#ff8fd8", 8: "#3a2238" } },
+  { id: "okyanus", ad: "Okyanus", fiyat: 130, nadir: "nadir", yazi: "Derin mavi tonlar, üstünden dalga ışığı geçer.", beyaz: "#f2fdff", halka: "#7fe3ff", anim: "buz",
+    renk: { 1: "#ffe066", 2: "#0077b6", 3: "#ff6b6b", 4: "#3a0ca3", 5: "#f9a03f", 6: "#00b4a0", 7: "#c1121f", 8: "#03045e" } },
+  { id: "gece", ad: "Gece Yarısı", fiyat: 150, nadir: "nadir", yazi: "Koyu renkler, gümüş halkalar, hafif parıltı.", beyaz: "#e8ecf2", halka: "#c0c8d4", parla: true,
+    renk: { 1: "#c9a227", 2: "#1b3a6b", 3: "#8c1d2c", 4: "#3d2266", 5: "#a85a1c", 6: "#1d5c45", 7: "#5e1b2a", 8: "#050608" } },
   { id: "galaksi", ad: "Galaksi", fiyat: 500, nadir: "efsanevi", yazi: "Renkleri döner, üstünde yıldızlar yanıp söner.", beyaz: "#f0edff", halka: "#c9b8ff", anim: "galaksi",
     renk: { 1: "#ffd447", 2: "#3d5afe", 3: "#ff3d7f", 4: "#7c4dff", 5: "#ff9e40", 6: "#1de9b6", 7: "#d500f9", 8: "#0b0620" } },
+  { id: "altin", ad: "Altın Seri", fiyat: 650, nadir: "efsanevi", yazi: "Altın kaplama gibi parlar, üstünden ışık süzülür.", beyaz: "#fff8e6", halka: "#f5c542", anim: "altin",
+    renk: { 1: "#f5c542", 2: "#2b59c3", 3: "#c8102e", 4: "#6a3fb5", 5: "#e8802a", 6: "#1f8a5b", 7: "#8f1d2f", 8: "#14100a" } },
 ];
 const ISTAKALAR = [
   { id: "klasik", ad: "Klasik", fiyat: 0, nadir: "siradan", yazi: "Akçaağaç gövde, siyah sap.", uc: "#5b8fd6", on: ["#e3bf86", "#b67f45"], sap: ["#2a140b", "#3c2012"] },
@@ -1414,25 +1541,83 @@ const ISTAKALAR = [
   { id: "neon", ad: "Neon Mavi", fiyat: 100, nadir: "nadir", yazi: "Nabız gibi atan mavi ışık.", uc: "#e6fbff", on: ["#9ff3ff", "#2bc4ff"], sap: ["#0b1d3a", "#05101f"], parla: "#2bc4ff", anim: "nabiz" },
   { id: "altin", ad: "Altın Kral", fiyat: 180, nadir: "destansi", yazi: "Gövdesinde ışık süzülür.", uc: "#f6e27a", on: ["#f6e27a", "#c9a227"], sap: ["#111", "#000"], serit: "#f6e27a", parla: "#f2c94c", anim: "parilti" },
   { id: "mizrak", ad: "Şimşek Mızrak", fiyat: 280, nadir: "destansi", yazi: "Gövdesinde elektrik çakar.", uc: "#eaffff", on: ["#3a4a66", "#1b2438"], sap: ["#0a0f1c", "#111a2e"], serit: "#7df9ff", parla: "#7df9ff", anim: "elektrik" },
+  { id: "ceviz", ad: "Ceviz Oyma", fiyat: 45, nadir: "siradan", yazi: "Koyu ceviz, fildişi bilezik.", uc: "#5b8fd6", on: ["#a0683a", "#6b3f1f"], sap: ["#3b2414", "#24150b"], serit: "#efe3c8" },
+  { id: "zumrut", ad: "Zümrüt", fiyat: 120, nadir: "nadir", yazi: "Yeşil taş gibi yanıp söner, altın bilezikli.", uc: "#e6fff6", on: ["#7cf0c8", "#0f9e6e"], sap: ["#062b1f", "#031810"], serit: "#f2c94c", parla: "#1de9b6", anim: "nabiz" },
+  { id: "buz", ad: "Buz Kristali", fiyat: 260, nadir: "destansi", yazi: "Buz gibi mavi, üstünden ışık süzülür.", uc: "#ffffff", on: ["#e6f8ff", "#8fd3ff"], sap: ["#1f4e79", "#0d2a45"], serit: "#ffffff", parla: "#9be7ff", anim: "parilti" },
   { id: "ejderha", ad: "Ejderha", fiyat: 450, nadir: "efsanevi", yazi: "Alev gibi dalgalanır, kıvılcım saçar.", uc: "#fff3c4", on: ["#ffcc33", "#ff3d00"], sap: ["#3a0700", "#120200"], serit: "#ffd54f", parla: "#ff6a00", anim: "ates" },
+  { id: "gokkusagi", ad: "Gökkuşağı", fiyat: 520, nadir: "efsanevi", yazi: "Gövdesinde bütün renkler akar.", uc: "#ffffff", on: ["#ff4d6d", "#4d79ff"], sap: ["#1a1030", "#0b0618"], serit: "#ffffff", parla: "#ff7ad9", anim: "gokkusagi" },
 ];
 const EFEKTLER = [
   { id: "yok", ad: "Efekt yok", fiyat: 0, nadir: "siradan", yazi: "Sade oyun." },
   { id: "kivilcim", ad: "Kıvılcım İzi", fiyat: 70, nadir: "nadir", yazi: "Beyaz top giderken kıvılcım saçar." },
   { id: "patlama", ad: "Cep Patlaması", fiyat: 90, nadir: "nadir", yazi: "Top cebe girince renkli havai fişek." },
   { id: "ates", ad: "Ateş İzi", fiyat: 200, nadir: "destansi", yazi: "Beyaz topun arkasında alev yolu." },
+  { id: "baloncuk", ad: "Baloncuk", fiyat: 60, nadir: "siradan", yazi: "Beyaz top giderken sabun köpüğü bırakır." },
+  { id: "kalp", ad: "Kalp İzi", fiyat: 110, nadir: "nadir", yazi: "Pembe kalpler ve cepte kalp patlaması." },
+  { id: "elektrik", ad: "Elektrik İzi", fiyat: 260, nadir: "destansi", yazi: "Beyaz topun arkasında mavi şimşekler çakar." },
   { id: "yildiz", ad: "Yıldız Tozu", fiyat: 350, nadir: "efsanevi", yazi: "Yıldız izi ve cepte altın patlaması." },
+  { id: "gokkusagi", ad: "Gökkuşağı", fiyat: 480, nadir: "efsanevi", yazi: "Renk renk şerit izi, cepte gökkuşağı patlaması." },
 ];
-const KATALOG = { top: TOP_SETLERI, istaka: ISTAKALAR, efekt: EFEKTLER };
-const VARSAYILAN = { top: "klasik", istaka: "klasik", efekt: "yok" };
+/** Masa kumaşı: masanın keçesini senin ekranında boyar */
+const KUMASLAR = [
+  { id: "klasik", ad: "Salonun rengi", fiyat: 0, nadir: "siradan", yazi: "Masa hangi salondaysa onun kumaşı.", renk: null },
+  { id: "mavi", ad: "Turnuva Mavisi", fiyat: 60, nadir: "siradan", yazi: "Televizyon turnuvalarının mavisi.", renk: "#1f62c9" },
+  { id: "bordo", ad: "Bordo", fiyat: 60, nadir: "siradan", yazi: "Eski kulüp salonu havası.", renk: "#93203a" },
+  { id: "pembe", ad: "Pembe", fiyat: 80, nadir: "siradan", yazi: "Cesur ve neşeli.", renk: "#d6488c" },
+  { id: "mor", ad: "Mor", fiyat: 100, nadir: "nadir", yazi: "Gece kulübü moru.", renk: "#6a2fc2" },
+  { id: "turkuaz", ad: "Turkuaz", fiyat: 120, nadir: "nadir", yazi: "Deniz kenarı ferahlığı.", renk: "#0fa3a8" },
+  { id: "siyah", ad: "Gece Siyahı", fiyat: 140, nadir: "nadir", yazi: "Toplar siyah kumaşta parlar.", renk: "#2b2d36", koyu: true },
+  { id: "altin", ad: "Altın Keçe", fiyat: 300, nadir: "destansi", yazi: "Şampiyonlara layık altın sarısı.", renk: "#c9962b" },
+  { id: "neon", ad: "Neon Çizgi", fiyat: 450, nadir: "efsanevi", yazi: "Lacivert kumaş, bantlarda renk değiştiren neon ışık.", renk: "#16205a", neon: true },
+];
+/** Nişan çizgisi: rakibin de görür */
+const NISANLAR = [
+  { id: "klasik", ad: "Klasik", fiyat: 0, nadir: "siradan", yazi: "Beyaz, sade çizgi." },
+  { id: "lazer", ad: "Kırmızı Lazer", fiyat: 40, nadir: "siradan", yazi: "Parlayan kırmızı ışın." },
+  { id: "nokta", ad: "Altın Noktalar", fiyat: 90, nadir: "nadir", yazi: "Nokta nokta altın yol." },
+  { id: "neon", ad: "Neon Pembe", fiyat: 120, nadir: "nadir", yazi: "Pembe neon ışığı." },
+  { id: "gokkusagi", ad: "Gökkuşağı", fiyat: 240, nadir: "destansi", yazi: "Renkleri akan çizgi." },
+  { id: "yildiz", ad: "Yıldız Yolu", fiyat: 400, nadir: "efsanevi", yazi: "Çizgi boyunca yıldızlar kayar." },
+];
+/** Maç içi emojiler: rakibin de görür */
+const EMOJILER = [
+  { id: "iyi", ad: "İyi atış!", emo: "👍", fiyat: 0, nadir: "siradan", yazi: "Her oyuncuda var." },
+  { id: "kil", ad: "Az kalsın!", emo: "😅", fiyat: 0, nadir: "siradan", yazi: "Her oyuncuda var." },
+  { id: "gg", ad: "İyi oyundu", emo: "🤝", fiyat: 0, nadir: "siradan", yazi: "Her oyuncuda var." },
+  { id: "gul", ad: "Hahaha", emo: "😂", fiyat: 30, nadir: "siradan", yazi: "Kahkahayı bas." },
+  { id: "havali", ad: "Havalı", emo: "😎", fiyat: 30, nadir: "siradan", yazi: "Soğukkanlılığını göster." },
+  { id: "aglar", ad: "Ağlıyorum", emo: "😭", fiyat: 40, nadir: "siradan", yazi: "O top nasıl girmedi?" },
+  { id: "hirs", ad: "Hırslandım", emo: "😤", fiyat: 40, nadir: "siradan", yazi: "Şimdi görürsün." },
+  { id: "dusun", ad: "Hmm…", emo: "🤔", fiyat: 50, nadir: "nadir", yazi: "Atışı tartıyorsun." },
+  { id: "hadi", ad: "Hadi ama!", emo: "🐢", fiyat: 70, nadir: "nadir", yazi: "Rakibine acele ettir." },
+  { id: "isabet", ad: "Tam isabet", emo: "🎯", fiyat: 70, nadir: "nadir", yazi: "Kusursuz atıştan sonra." },
+  { id: "alev", ad: "Alev aldım", emo: "🔥", fiyat: 120, nadir: "destansi", yazi: "Seri yakaladığında." },
+  { id: "kral", ad: "Masanın kralı", emo: "👑", fiyat: 300, nadir: "efsanevi", yazi: "Altın ışıltıyla gelir." },
+];
+const KATALOG = { top: TOP_SETLERI, istaka: ISTAKALAR, efekt: EFEKTLER, kumas: KUMASLAR, nisan: NISANLAR, emoji: EMOJILER };
+const VARSAYILAN = { top: "klasik", istaka: "klasik", efekt: "yok", kumas: "klasik", nisan: "klasik", emoji: "iyi" };
+const KATEGORI = {
+  top: { ad: "Top setleri", kim: "Yalnız senin ekranında görünür." },
+  istaka: { ad: "Istakalar", kim: "Rakibin de görür." },
+  efekt: { ad: "Efektler", kim: "Rakibin de görür." },
+  kumas: { ad: "Masa kumaşı", kim: "Yalnız senin ekranında görünür." },
+  nisan: { ad: "Nişan çizgisi", kim: "Rakibin de görür." },
+  emoji: { ad: "Emojiler", kim: "Maçta gönderirsin, rakibin görür. Satın aldıklarının hepsi elinde." },
+};
+const IZ_EFEKTLERI = new Set(["kivilcim", "ates", "yildiz", "baloncuk", "kalp", "elektrik", "gokkusagi"]);
+const CEP_EFEKTLERI = new Set(["patlama", "yildiz", "kalp", "gokkusagi"]);
 const BASLANGIC_ALTIN = 50, BEDAVA_ODUL = 2, BAHISLER = [0, 5, 10, 25, 50];
 const bilardoVeri = () => d.profil?.games?.[OYUN_ID] || {};
 const altinim = () => (bilardoVeri().altin ?? BASLANGIC_ALTIN);
-const sahibim = (tur, id) => id === VARSAYILAN[tur] || (bilardoVeri().sahip?.[tur] || []).includes(id);
+const urunBul = (tur, id) => (KATALOG[tur] || []).find((x) => x.id === id) || null;
+const sahipV = (v, tur, id) => id === VARSAYILAN[tur] || urunBul(tur, id)?.fiyat === 0 || (v.sahip?.[tur] || []).includes(id);
+const sahibim = (tur, id) => sahipV(bilardoVeri(), tur, id);
 const seciliId = (tur) => { const s = bilardoVeri().secili?.[tur]; return s && sahibim(tur, s) ? s : VARSAYILAN[tur]; };
 const efektBul = (id) => EFEKTLER.find((x) => x.id === id) || EFEKTLER[0];
 const aktifSet = () => TOP_SETLERI.find((x) => x.id === (o.onizleSet || seciliId("top"))) || TOP_SETLERI[0];
 const istakaBul = (id) => ISTAKALAR.find((x) => x.id === id) || ISTAKALAR[0];
+const kumasBul = (id) => KUMASLAR.find((x) => x.id === id) || KUMASLAR[0];
+const nisanStili = (id) => NISANLAR.find((x) => x.id === id) || NISANLAR[0];
 const renk = (id) => aktifSet().renk[id > 8 ? id - 8 : id];
 const KIRP = { x: 330, y: 205, w: 1010, h: 590 };   // ekrana sığdırılan masa bölgesi (fizik koordinatı)
 // Masalar: her görselde bandın iç çizgisi ölçüldü; görsel fizik çerçevesine (MASA) oturtulur
@@ -1546,9 +1731,10 @@ function topCiz(id, x, y, olcek = 1) {
   const r = R * g.s * olcek;
   const Y = yonAl(id), n = yonEkran(Y.n), b = yonEkran(Y.b);
   const set = aktifSet(), taban = id === 0 || id > 8 ? set.beyaz : renk(id), now = performance.now();
-  if ((set.parla || set.anim === "lav" || set.anim === "galaksi") && id !== 0) {
+  if ((set.parla || set.anim === "lav" || set.anim === "galaksi" || set.anim === "altin") && id !== 0) {
     ctx.save();
-    if (set.anim === "lav") { ctx.shadowColor = "#ff5a00"; ctx.shadowBlur = r * (0.7 + 0.55 * (0.5 + 0.5 * Math.sin(now / 280 + id * 1.7))); }
+    if (set.anim === "altin") { ctx.shadowColor = "#f5c542"; ctx.shadowBlur = r * (0.7 + 0.3 * Math.sin(now / 420 + id)); }
+    else if (set.anim === "lav") { ctx.shadowColor = "#ff5a00"; ctx.shadowBlur = r * (0.7 + 0.55 * (0.5 + 0.5 * Math.sin(now / 280 + id * 1.7))); }
     else if (set.anim === "galaksi") { ctx.shadowColor = `hsl(${(now / 18 + id * 24) % 360},100%,62%)`; ctx.shadowBlur = r * 1.3; }
     else { ctx.shadowColor = renk(id); ctx.shadowBlur = r * 1.1; }
     ctx.beginPath(); ctx.arc(x, y, r * 0.96, 0, Math.PI * 2); ctx.fillStyle = taban; ctx.fill(); ctx.restore();
@@ -1603,13 +1789,14 @@ function topCiz(id, x, y, olcek = 1) {
       const a = id * 2.1 + i * 2.4, d2 = r * (0.3 + 0.18 * i);
       yildizCiz(ctx, x + Math.cos(a) * d2, y + Math.sin(a) * d2, r * 0.22 * parl, `rgba(255,255,255,${parl})`);
     }
-  } else if (set.anim === "buz") {
-    const f = ((now / 2600 + id * 0.13) % 1) * 3 - 1;   // her 2,6 sn'de bir parıltı geçer
+  } else if (set.anim === "buz" || set.anim === "altin") {
+    const altin = set.anim === "altin";
+    const f = ((now / (altin ? 1900 : 2600) + id * 0.13) % 1) * 3 - 1;   // belli aralıklarla üstünden parıltı geçer
     if (f > -0.6 && f < 1.6) {
       ctx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
       const gx = x + (f - 0.5) * r * 2.4;
       const bg = ctx.createLinearGradient(gx - r * 0.4, y - r, gx + r * 0.4, y + r);
-      bg.addColorStop(0, "rgba(255,255,255,0)"); bg.addColorStop(0.5, "rgba(255,255,255,.75)"); bg.addColorStop(1, "rgba(255,255,255,0)");
+      bg.addColorStop(0, "rgba(255,255,255,0)"); bg.addColorStop(0.5, altin ? "rgba(255,236,170,.8)" : "rgba(255,255,255,.75)"); bg.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = bg; ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
   }
@@ -1642,17 +1829,33 @@ function izYay(liste, tur, x, y, vx, vy, hiz) {
   } else if (tur === "ates") {
     const n = Math.min(4, 1 + hiz / 4);
     for (let i = 0; i < n; i++) parcaEkle(liste, { tur: "a", x: x + (Math.random() - 0.5) * 4, y: y + (Math.random() - 0.5) * 4, vx: -ux * 15 + (Math.random() - 0.5) * 18, vy: -uy * 15 + (Math.random() - 0.5) * 18, omur: 380 + Math.random() * 260, boy: 3 + Math.random() * 3 });
+  } else if (tur === "baloncuk") {
+    if (Math.random() < Math.min(0.9, 0.25 + hiz / 10)) parcaEkle(liste, { tur: "b", x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 8, vx: (Math.random() - 0.5) * 14, vy: -8 - Math.random() * 18, omur: 900 + Math.random() * 700, boy: 2 + Math.random() * 3.5 });
+  } else if (tur === "kalp") {
+    if (Math.random() < Math.min(0.8, 0.2 + hiz / 8)) parcaEkle(liste, { tur: "h", x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 8, vx: (Math.random() - 0.5) * 16, vy: -6 - Math.random() * 14, omur: 800 + Math.random() * 500, boy: 3.5 + Math.random() * 3, renk: Math.random() < 0.6 ? "#ff4f8b" : "#ff9cc8" });
+  } else if (tur === "elektrik") {
+    if (Math.random() < 0.7) {
+      const pts = [[x, y]]; let px = x, py = y;
+      const nx = -uy, ny = ux, adim = 6 + hiz * 0.4;
+      for (let i = 0; i < 5; i++) { px -= ux * adim; py -= uy * adim; const s2 = (Math.random() - 0.5) * 9; pts.push([px + nx * s2, py + ny * s2]); }
+      parcaEkle(liste, { tur: "z", x, y, vx: 0, vy: 0, omur: 160 + Math.random() * 120, pts });
+    }
+  } else if (tur === "gokkusagi") {
+    const n = Math.min(3, 1 + hiz / 4), ton = (performance.now() / 4) % 360;
+    for (let i = 0; i < n; i++) parcaEkle(liste, { tur: "r", x: x - ux * i * 2, y: y - uy * i * 2, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, omur: 650 + Math.random() * 250, boy: 3 + Math.random() * 1.5, renk: `hsl(${(ton + i * 25) % 360},95%,62%)` });
   } else if (tur === "yildiz") {
     const n = Math.min(3, 1 + hiz / 5);
     for (let i = 0; i < n; i++) parcaEkle(liste, { tur: "y", x: x + (Math.random() - 0.5) * 10, y: y + (Math.random() - 0.5) * 10, vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 18, omur: 800 + Math.random() * 500, boy: 3.5 + Math.random() * 4, renk: Math.random() < 0.6 ? "#ffe9a0" : "#ffffff" });
   }
 }
-/** Cep patlaması: renkli (patlama) ya da altın (yildiz) */
+/** Cep patlaması: renkli (patlama), altın (yildiz), kalp, gökkuşağı */
 function patlat(liste, tur, x, y) {
-  const n = tur === "yildiz" ? 26 : 34;
+  const n = tur === "yildiz" ? 26 : tur === "kalp" ? 16 : 34;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + Math.random() * 0.2, v = 50 + Math.random() * 110;
-    if (tur === "yildiz") parcaEkle(liste, { tur: "y", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, omur: 700 + Math.random() * 300, boy: 2 + Math.random() * 3, renk: Math.random() < 0.7 ? "#ffd447" : "#fff" });
+    if (tur === "kalp") parcaEkle(liste, { tur: "h", x, y, vx: Math.cos(a) * v * 0.8, vy: Math.sin(a) * v * 0.8, omur: 800 + Math.random() * 300, boy: 4 + Math.random() * 3, renk: i % 3 ? "#ff4f8b" : "#ffffff" });
+    else if (tur === "gokkusagi") parcaEkle(liste, { tur: "f", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, omur: 700 + Math.random() * 300, renk: `hsl(${(i / n) * 360},95%,62%)` });
+    else if (tur === "yildiz") parcaEkle(liste, { tur: "y", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, omur: 700 + Math.random() * 300, boy: 2 + Math.random() * 3, renk: Math.random() < 0.7 ? "#ffd447" : "#fff" });
     else parcaEkle(liste, { tur: "f", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, omur: 600 + Math.random() * 300, renk: FISEK_RENK[i % FISEK_RENK.length] });
   }
 }
@@ -1678,6 +1881,30 @@ function parcaCiz(c, liste, now) {
     } else if (p.tur === "f") {
       c.globalAlpha = 1 - k; c.fillStyle = p.renk;
       c.beginPath(); c.arc(x, y + k * k * 30, 2.2 * (1 - k) + 0.6, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+    } else if (p.tur === "b") {
+      const r = p.boy * (1 + k * 0.4);
+      c.globalCompositeOperation = "source-over";
+      c.globalAlpha = (1 - k) * 0.85; c.strokeStyle = "#dff6ff"; c.lineWidth = 1;
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = "rgba(255,255,255,.9)"; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.35, r * 0.25, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 1; c.globalCompositeOperation = "lighter";
+    } else if (p.tur === "h") {
+      const r = p.boy * (1 - k * 0.3);
+      c.globalAlpha = Math.max(0, Math.sin(Math.min(1, k * 1.2) * Math.PI) * 0.95 + (k < 0.2 ? 0.3 : 0)); c.fillStyle = p.renk;
+      c.beginPath(); c.moveTo(x, y + r * 0.9);
+      c.bezierCurveTo(x - r * 1.4, y - r * 0.2, x - r * 0.6, y - r * 1.2, x, y - r * 0.4);
+      c.bezierCurveTo(x + r * 0.6, y - r * 1.2, x + r * 1.4, y - r * 0.2, x, y + r * 0.9);
+      c.fill(); c.globalAlpha = 1;
+    } else if (p.tur === "z") {
+      c.globalAlpha = 1 - k;
+      for (let j = 0; j < 2; j++) {
+        c.strokeStyle = j ? "#ffffff" : "rgba(125,220,255,.8)"; c.lineWidth = j ? 0.9 : 3;
+        c.beginPath(); p.pts.forEach(([qx, qy], i2) => (i2 ? c.lineTo(qx, qy) : c.moveTo(qx, qy))); c.stroke();
+      }
+      c.globalAlpha = 1;
+    } else if (p.tur === "r") {
+      c.globalAlpha = (1 - k) * 0.85; c.fillStyle = p.renk;
+      c.beginPath(); c.arc(x, y, p.boy * (1 - k * 0.5), 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
     } else if (p.tur === "e") {
       c.globalAlpha = 1 - k; c.fillStyle = k < 0.4 ? "#ffd54f" : "#ff5722";
       c.beginPath(); c.arc(x, y, 1.6 * (1 - k) + 0.4, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
@@ -1766,12 +1993,35 @@ function cizgi(a, b, renkS, kalinlik = 2) {
   ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
 }
 
+/** Nişan çizgisi, seçilen stile göre (mağazadan): klasik, lazer, nokta, neon, gokkusagi, yildiz */
+function nisanCizgi(a, b, stil, kalin = 2, c = ctx, now = performance.now()) {
+  const cek = () => { c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); };
+  c.save(); c.lineCap = "round";
+  if (stil === "lazer") {
+    c.shadowColor = "#ff2a2a"; c.shadowBlur = 8; c.strokeStyle = "rgba(255,60,60,.95)"; c.lineWidth = kalin + 1.2; cek();
+    c.shadowBlur = 0; c.strokeStyle = "rgba(255,235,235,.95)"; c.lineWidth = 1; cek();
+  } else if (stil === "nokta") {
+    c.setLineDash([0.1, 9]); c.lineDashOffset = -(now / 40) % 9.1; c.strokeStyle = "#ffd447"; c.lineWidth = kalin + 2.4; cek();
+  } else if (stil === "neon") {
+    c.shadowColor = "#ff4fd8"; c.shadowBlur = 10; c.strokeStyle = "#ff8be6"; c.lineWidth = kalin + 0.8; cek();
+  } else if (stil === "gokkusagi") {
+    const gr = c.createLinearGradient(a.x, a.y, b.x, b.y), h0 = now / 8;
+    for (let i = 0; i <= 4; i++) gr.addColorStop(i / 4, `hsl(${(h0 + i * 70) % 360},95%,62%)`);
+    c.strokeStyle = gr; c.lineWidth = kalin + 1; cek();
+  } else if (stil === "yildiz") {
+    c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = 1.4; cek();
+    const L = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
+    for (let dd = (now / 18) % 22; dd < L; dd += 22) yildizCiz(c, a.x + ux * dd, a.y + uy * dd, 4.4, "#fff3b0");
+  } else { c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = kalin; cek(); }
+  c.restore();
+}
 function nisanCiz(toplar, u = o.nisan, b = toplar[0], rakip = false) {
   const ux = u.x, uy = u.y, r = R * g.s;
   const h = nisanHesapla(toplar, b.x, b.y, ux, uy);
   const p0 = ekranaCevir(b.x, b.y), p1 = ekranaCevir(h.gx, h.gy);
+  const stil = nisanStili(rakip ? o.rakipNisan?.ns : seciliId("nisan")).id;
   ctx.lineCap = "round";
-  cizgi(p0, p1, "rgba(255,255,255,.85)", 2);
+  nisanCizgi(p0, p1, stil);
   const yasal = rakip || !h.hedef || hedefYasalMi(h.hedef.id);
   ctx.strokeStyle = yasal ? "rgba(255,255,255,.95)" : "rgba(255,70,70,.95)";
   ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p1.x, p1.y, r, 0, Math.PI * 2); ctx.stroke();
@@ -1787,7 +2037,8 @@ function nisanCiz(toplar, u = o.nisan, b = toplar[0], rakip = false) {
     const dn = Math.sqrt(nx * nx + ny * ny) || 1; nx /= dn; ny /= dn;
     const cos = ux * nx + uy * ny;
     const L = 50 + 190 * cos;
-    cizgi(ekranaCevir(h.hedef.x, h.hedef.y), ekranaCevir(h.hedef.x + nx * L, h.hedef.y + ny * L), yasal ? "rgba(255,255,255,.75)" : "rgba(255,70,70,.8)", 2);
+    const t0 = ekranaCevir(h.hedef.x, h.hedef.y), t1 = ekranaCevir(h.hedef.x + nx * L, h.hedef.y + ny * L);
+    if (yasal) nisanCizgi(t0, t1, stil); else cizgi(t0, t1, "rgba(255,70,70,.8)", 2);
     // Beyazın çarpmadan sonraki yolu (falso dahil)
     const k = (rakip ? 0 : o.falso.y) * SPIN_K * 0.85;
     let bx = ux - cos * nx + ux * k * cos, by = uy - cos * ny + uy * k * cos;
@@ -1814,7 +2065,9 @@ function istakaCiz(b, geri = 8 + o.guc * 85, u = o.nisan, model = istakaBul(seci
   const gr = ctx.createLinearGradient(a.x, a.y, z.x, z.y), m = model;
   gr.addColorStop(0, m.uc); gr.addColorStop(0.02, m.uc);
   gr.addColorStop(0.021, "#f1ece0"); gr.addColorStop(0.05, "#f1ece0");
-  gr.addColorStop(0.051, m.on[0]); gr.addColorStop(0.64, m.on[1]);
+  const now0 = performance.now(), renkTon = now0 / 10;
+  if (m.anim === "gokkusagi") { for (let i = 0; i <= 6; i++) gr.addColorStop(0.051 + i * (0.589 / 6), `hsl(${(renkTon + i * 55) % 360},95%,62%)`); }
+  else { gr.addColorStop(0.051, m.on[0]); gr.addColorStop(0.64, m.on[1]); }
   if (m.serit) { gr.addColorStop(0.641, m.serit); gr.addColorStop(0.66, m.serit); }
   gr.addColorStop(0.661, m.sap[0]); gr.addColorStop(1, m.sap[1]);
   const now = performance.now();
@@ -1824,7 +2077,7 @@ function istakaCiz(b, geri = 8 + o.guc * 85, u = o.nisan, model = istakaBul(seci
     gr.addColorStop(Math.min(0.6, 0.06 + k * 0.5), "#fff0a0");
   }
   ctx.save();
-  if (m.parla) { ctx.shadowColor = m.parla; ctx.shadowBlur = m.anim === "nabiz" ? 6 + 10 * (0.5 + 0.5 * Math.sin(now / 260)) : m.anim === "ates" ? 14 + 6 * Math.sin(now / 90) : 12; }
+  if (m.parla) { ctx.shadowColor = m.anim === "gokkusagi" ? `hsl(${renkTon % 360},95%,62%)` : m.parla; ctx.shadowBlur = m.anim === "gokkusagi" ? 12 : m.anim === "nabiz" ? 6 + 10 * (0.5 + 0.5 * Math.sin(now / 260)) : m.anim === "ates" ? 14 + 6 * Math.sin(now / 90) : 12; }
   ctx.fillStyle = gr;
   ctx.beginPath();
   ctx.moveTo(a.x + px * w1, a.y + py * w1); ctx.lineTo(z.x + px * w2, z.y + py * w2);
@@ -1881,6 +2134,71 @@ function eldeIsareti(b, now) {
   ctx.setLineDash([]);
 }
 
+// ---------- Masa kumaşı ----------
+const kumasOnbellek = new Map();
+/** Seçili kumaşa boyanmış masa resmi (hazır değilse orijinali) */
+function masaResmi() {
+  const k = kumasBul(o.onizleKumas || seciliId("kumas")), im = masa.img;
+  if (!k.renk || !im.complete || !im.naturalWidth) return im;
+  const anahtar = masa.src + "|" + k.id;
+  let kay = kumasOnbellek.get(anahtar);
+  if (!kay) {
+    kay = { cv: null }; kumasOnbellek.set(anahtar, kay);
+    setTimeout(() => { try { kay.cv = kumasBoya(masa, k); } catch (e) { console.warn("Kumaş boyanamadı", e); } }, 0);
+  }
+  return kay.cv || im;
+}
+/** Keçenin rengini ortasından ölçer; ona benzeyen (aynı renk tonundaki) bütün pikselleri gölgesini koruyarak yeni renge boyar */
+function kumasBoya(m, k) {
+  const im = m.img, W = im.naturalWidth, H = im.naturalHeight;
+  const cv2 = document.createElement("canvas"); cv2.width = W; cv2.height = H;
+  const c = cv2.getContext("2d", { willReadFrequently: true }); c.drawImage(im, 0, 0);
+  const r = m.r, pay = 46;
+  const x0 = Math.max(0, r.sol - pay), y0 = Math.max(0, r.ust - pay), x1 = Math.min(W, r.sag + pay), y1 = Math.min(H, r.alt + pay);
+  const veri = c.getImageData(x0, y0, x1 - x0, y1 - y0), p = veri.data, w = x1 - x0, h = y1 - y0;
+  const hsv = (R_, G_, B_) => {
+    const mx = Math.max(R_, G_, B_), mn = Math.min(R_, G_, B_), dl = mx - mn;
+    let hh = 0;
+    if (dl) hh = mx === R_ ? ((G_ - B_) / dl) % 6 : mx === G_ ? (B_ - R_) / dl + 2 : (R_ - G_) / dl + 4;
+    return [(hh * 60 + 360) % 360, mx ? dl / mx : 0, mx / 255];
+  };
+  // ortadaki parçadan keçenin rengi
+  let sx = 0, sy = 0, sv = 0, ss = 0, n = 0;
+  const cx = Math.round((r.sol + r.sag) / 2) - x0, cy = Math.round((r.ust + r.alt) / 2) - y0, yar = Math.round((r.sag - r.sol) * 0.18);
+  for (let yy = cy - yar / 2; yy < cy + yar / 2; yy += 3) for (let xx = cx - yar; xx < cx + yar; xx += 3) {
+    const i = (Math.round(yy) * w + Math.round(xx)) * 4, [hh, s2, v2] = hsv(p[i], p[i + 1], p[i + 2]);
+    sx += Math.cos(hh * Math.PI / 180); sy += Math.sin(hh * Math.PI / 180); sv += v2; ss += s2; n++;
+  }
+  const ton = (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360, vRef = sv / n, sRef = ss / n;
+  const hedef = [parseInt(k.renk.slice(1, 3), 16), parseInt(k.renk.slice(3, 5), 16), parseInt(k.renk.slice(5, 7), 16)];
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    const i = (yy * w + xx) * 4, R_ = p[i], G_ = p[i + 1], B_ = p[i + 2];
+    const [hh, s2, v2] = hsv(R_, G_, B_);
+    let fark = Math.abs(hh - ton); if (fark > 180) fark = 360 - fark;
+    const agirlik = Math.max(0, Math.min(1, (34 - fark) / 14)) * Math.max(0, Math.min(1, (s2 - sRef * 0.35) / (sRef * 0.3)));
+    if (agirlik <= 0) continue;
+    const kat = Math.min(1.8, v2 / vRef) * (k.koyu ? 0.95 : 1);
+    p[i] = R_ + (Math.min(255, hedef[0] * kat) - R_) * agirlik;
+    p[i + 1] = G_ + (Math.min(255, hedef[1] * kat) - G_) * agirlik;
+    p[i + 2] = B_ + (Math.min(255, hedef[2] * kat) - B_) * agirlik;
+  }
+  c.putImageData(veri, x0, y0);
+  return cv2;
+}
+/** Neon kumaş: bantların iç çizgisinde rengi akan ışık */
+function neonCiz(now) {
+  if (!kumasBul(o.onizleKumas || seciliId("kumas")).neon) return;
+  const a = ekranaCevir(MASA.sol, MASA.ust), b = ekranaCevir(MASA.sag, MASA.alt);
+  const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y), w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  const ton = (now / 20) % 360;
+  ctx.shadowColor = `hsl(${ton},100%,60%)`; ctx.shadowBlur = 14;
+  ctx.strokeStyle = `hsla(${ton},100%,65%,.9)`; ctx.lineWidth = 2.5;
+  ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
+  ctx.restore();
+}
+
 // ---------- Çizim döngüsü ----------
 function ciz(now) {
   if (!o.dongu) return;
@@ -1917,7 +2235,7 @@ function ciz(now) {
       const dz = a.sim.dusenler[a.gorulen++];
       const t = a.sim.toplar[dz.id];
       o.dusenler.push({ id: dz.id, x: t.x, y: t.y, cep: dz.cep, t0: now });
-      if (a.efekt === "patlama" || a.efekt === "yildiz") { const c = CEP_GORSEL[dz.cep], cp = ekranaCevir(c.x, c.y); setTimeout(() => patlat(efekt.parca, a.efekt, cp.x, cp.y), 300); }
+      if (CEP_EFEKTLERI.has(a.efekt)) { const c = CEP_GORSEL[dz.cep], cp = ekranaCevir(c.x, c.y); setTimeout(() => patlat(efekt.parca, a.efekt, cp.x, cp.y), 300); }
       if (dz.id !== 0) girenEkle(dz.id, 330);
     }
     let calinan = 0;
@@ -1937,7 +2255,7 @@ function ciz(now) {
       }
     }
     // beyaz topun iz efekti
-    if (a.efekt === "kivilcim" || a.efekt === "ates" || a.efekt === "yildiz") {
+    if (IZ_EFEKTLERI.has(a.efekt)) {
       const b0 = a.sim.toplar[0];
       if (!b0.in) {
         const p = ekranaCevir(b0.x, b0.y);
@@ -1954,8 +2272,8 @@ function ciz(now) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = "#140c07";
   ctx.fillRect(0, 0, cv.width, cv.height);
-  const im = masa.img;
-  if (im.complete && im.naturalWidth) {
+  const im = masaResmi();
+  if (im !== masa.img || (im.complete && im.naturalWidth)) {
     const dp = g.dpr, r0 = masa.r;
     if (g.dikey) ctx.setTransform(0, -g.s * dp, g.s * dp, 0, g.e * dp, g.f * dp);
     else ctx.setTransform(g.s * dp, 0, 0, g.s * dp, g.e * dp, g.f * dp);
@@ -1965,6 +2283,7 @@ function ciz(now) {
   }
   ctx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
   if (g.vinyet) ctx.drawImage(g.vinyet, 0, 0, cv.width / g.dpr, cv.height / g.dpr);
+  neonCiz(now);
   if (!o.durum) return;
 
   const toplar = o.animasyon ? o.animasyon.sim.toplar : o.durum.toplar;
@@ -2031,8 +2350,24 @@ function nisanGonder() {
   const degisti = n !== nisanSon.n || Math.abs(aciFarki(a, nisanSon.a)) > 0.002 || Math.abs(b.x - nisanSon.bx) > 1 || Math.abs(b.y - nisanSon.by) > 1;
   if (!degisti) return;
   nisanSon = { a, bx: b.x, by: b.y, n };
-  F.setDoc(nisanRef(benimId()), { dx: Math.round(o.nisan.x * 1e4) / 1e4, dy: Math.round(o.nisan.y * 1e4) / 1e4, g: 0, bx: Math.round(b.x), by: Math.round(b.y), n, i: seciliId("istaka"), e: seciliId("efekt") })
-    .catch(() => {});
+  o.sonAim = { dx: Math.round(o.nisan.x * 1e4) / 1e4, dy: Math.round(o.nisan.y * 1e4) / 1e4, g: 0, bx: Math.round(b.x), by: Math.round(b.y), n };
+  F.setDoc(nisanRef(benimId()), { ...o.sonAim, i: seciliId("istaka"), e: paketE() }).catch(() => {});
+}
+/**
+ * Nişan kaydının "e" alanı birkaç bilgiyi taşır: "efekt|nişan çizgisi|emoji~zaman".
+ * Böylece veritabanı kurallarına yeni alan eklemeden rakip, nişan çizgini ve emojini görür.
+ */
+const paketE = () => [seciliId("efekt"), seciliId("nisan"), o.emojiSon || ""].join("|");
+function rakipNisanAc(v) {
+  if (!v) return null;
+  const [ef, ns, em] = String(v.e || "").split("|");
+  const x = { ...v, e: ef || "yok", ns: ns || "klasik" };
+  if (em && em !== o.rakipEmojiSon) {
+    o.rakipEmojiSon = em;
+    const [id, t] = em.split("~");
+    if (Math.abs(Date.now() - Number(t)) < 60000 && !o.emojiSessiz) emojiBalon("rakip", id);
+  }
+  return x;
 }
 function rakipNisanGoster() {
   const rn = o.rakipNisan, dr = o.durum;
@@ -2548,7 +2883,8 @@ function oyunuBaslat() {
   duyur(`${masa.ad}${d.bahis ? ` · Pot ${d.bahis * 2} altın` : ""} · ` + (d.odaVeri.host === benimId() ? "Açılışı sen yapıyorsun" : `Açılışı ${r.name} yapıyor`));
 
   o.rakipNisan = null; o.rakipGorunen = null; nisanSon = { a: 9, bx: 0, by: 0, n: -1 };
-  dinle(F.onSnapshot(nisanRef(d.rakip), (v) => { o.rakipNisan = v.exists() ? v.data() : null; }, () => {}));
+  o.rakipEmojiSon = null; o.emojiSon = ""; o.sonAim = null; emojiTepsiKapat();
+  dinle(F.onSnapshot(nisanRef(d.rakip), (v) => { o.rakipNisan = rakipNisanAc(v.exists() ? v.data() : null); }, () => {}));
   dinle(F.onSnapshot(F.collection(db, "rooms", d.oda, "moves"), (snap) => {
     snap.docs.forEach((x) => o.hareketler.set(Number(x.id), x.data()));
     ilerle();
@@ -2698,8 +3034,36 @@ function bahisYeterli() {
   toast(`Bu bahis için ${secilenBahis()} altın gerek, sende ${altinim()} var.`, "hata");
   return false;
 }
-/** Kendi bilardo kaydını işlemle güncelle: fn(g) g'yi değiştirir */
-async function bilardoGuncelle(fn) {
+/**
+ * Kendi bilardo kaydını güncelle: fn(g) g'yi değiştirir. Sunucuyu beklemez: telefondaki güncel kopyadan
+ * okur, yalnız değişen alanları yazar (ekrana anında yansır). Çağrılar sıraya girer.
+ */
+let _bilSira = Promise.resolve();
+function bilardoGuncelle(fn) {
+  const is = _bilSira.then(() => bilardoGuncelleHizli(fn));
+  _bilSira = is.catch(() => {});
+  return is;
+}
+async function bilardoGuncelleHizli(fn) {
+  const ref = F.doc(db, "users", benimId());
+  let s = null;
+  try { s = F.getDocFromCache ? await F.getDocFromCache(ref) : null; } catch { s = null; }
+  if (!s || !s.exists()) return bilardoGuncelleIslem(fn);
+  const ham = (s.data().games || {})[OYUN_ID] || {};
+  const once = JSON.parse(JSON.stringify(ham)); if (once.altin == null) once.altin = BASLANGIC_ALTIN;
+  const g = { ...((s.data().games || {})[OYUN_ID] || {}) };
+  if (g.altin == null) g.altin = BASLANGIC_ALTIN;
+  const sonuc = fn(g);
+  if (sonuc === false) return false;
+  const yama = {};
+  for (const k of new Set([...Object.keys(once), ...Object.keys(g)])) {
+    if (JSON.stringify(once[k]) !== JSON.stringify(g[k])) yama[`games.${OYUN_ID}.${k}`] = g[k] === undefined ? null : g[k];
+  }
+  if (Object.keys(yama).length) F.updateDoc(ref, yama).catch((e) => toast(hataMesaji(e), "hata"));
+  return sonuc && typeof sonuc === "object" && sonuc !== g ? sonuc : g;
+}
+/** Telefonda kopya yoksa eski yol: sunucuda işlem */
+async function bilardoGuncelleIslem(fn) {
   const ref = F.doc(db, "users", benimId());
   return F.runTransaction(db, async (tx) => {
     const s = await tx.get(ref);
@@ -2810,7 +3174,7 @@ function altinYagmuru(hedef) {
 
 // ---------- Mağaza ----------
 let magazaSekme = "top", alOnay = null;
-function magazaGoster() { temizle(); cuzdanCiz(); magazaCiz(true); ekran("magaza"); onizlemeBaslat(); }
+function magazaGoster() { temizle(); cuzdanCiz(); magazaCiz(true); ekran("magaza"); requestAnimationFrame(onizlemeKur); onizlemeBaslat(); }
 function onizlemeTopSet(set) {
   const ids = [1, 11, 6, 13, 8];
   return `<span class="on-toplar${set.parla ? " parla" : ""}${set.anim ? " a-" + set.anim : ""}">${ids.map((id) => {
@@ -2823,20 +3187,32 @@ function onizlemeIstaka(m) {
   return `<span class="on-istaka${m.parla ? " parla" : ""}${m.anim ? " a-" + m.anim : ""}" style="${st}"><i></i><em></em></span>`;
 }
 const onizlemeEfekt = (e) => `<canvas class="efekt-on" data-efekt="${e.id}" aria-label="${esc(e.ad)} önizlemesi"></canvas>`;
+const onizlemeNisan = (x) => `<canvas class="efekt-on" data-nisan="${x.id}" aria-label="${esc(x.ad)} önizlemesi"></canvas>`;
+function onizlemeKumas(k) {
+  const delik = `<i></i><i></i><i></i><i></i><i></i><i></i>`;
+  return `<span class="on-masa${k.renk ? "" : " salon"}${k.neon ? " neon" : ""}" style="--k:${k.renk || "#1d7a44"}"><span class="on-kece">${delik}<em></em><em></em><em></em></span></span>`;
+}
+const onizlemeEmoji = (x) => `<span class="on-emoji n-${x.nadir}"><span>${x.emo}</span><b>${esc(x.ad)}</b></span>`;
+function onizleme(tur, u) {
+  return tur === "top" ? onizlemeTopSet(u) : tur === "istaka" ? onizlemeIstaka(u) : tur === "efekt" ? onizlemeEfekt(u)
+    : tur === "kumas" ? onizlemeKumas(u) : tur === "nisan" ? onizlemeNisan(u) : onizlemeEmoji(u);
+}
 function magazaCiz(ilk = false) {
   $("#urunler").classList.toggle("ilk", ilk);
   document.querySelectorAll("[data-sekme]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.sekme === magazaSekme)));
-  const liste = KATALOG[magazaSekme], a = altinim();
+  const liste = KATALOG[magazaSekme], a = altinim(), emoji = magazaSekme === "emoji";
   const sahipOlunan = liste.filter((u) => sahibim(magazaSekme, u.id)).length;
-  $("#koleksiyon").innerHTML = `<b>${sahipOlunan}</b>/${liste.length} sende`;
+  $("#koleksiyon").innerHTML = `<b>${sahipOlunan}</b>/${liste.length} sende · ${KATEGORI[magazaSekme].kim}`;
+  firsatCiz();
   $("#urunler").innerHTML = liste.map((u, i) => {
-    const var_ = sahibim(magazaSekme, u.id), sec = seciliId(magazaSekme) === u.id, nd = NADIRLIK[u.nadir];
+    const var_ = sahibim(magazaSekme, u.id), sec = !emoji && seciliId(magazaSekme) === u.id, nd = NADIRLIK[u.nadir];
     let btn;
-    if (sec) btn = `<span class="etiket-sec">Kullanıyorsun</span>`;
+    if (emoji && var_) btn = `<span class="etiket-sec">Sende</span>`;
+    else if (sec) btn = `<span class="etiket-sec">Kullanıyorsun</span>`;
     else if (var_) btn = `<button class="mini cizgili" data-kullan="${u.id}" type="button">Kullan</button>`;
     else if (u.fiyat > a) btn = `<button class="mini" type="button" disabled><i class="coin"></i>${u.fiyat}</button>`;
     else btn = `<button class="mini${alOnay === u.id ? " onay" : ""}" data-al="${u.id}" type="button">${alOnay === u.id ? "Onayla" : `<i class="coin"></i>${u.fiyat}`}</button>`;
-    const on = magazaSekme === "top" ? onizlemeTopSet(u) : magazaSekme === "istaka" ? onizlemeIstaka(u) : onizlemeEfekt(u);
+    const on = onizleme(magazaSekme, u);
     return `<div class="urun-kart n-${u.nadir}${sec ? " secili" : ""}${var_ ? " sahip" : ""}" style="--i:${i};--n:${nd.renk}">
       <div class="urun-on"><span class="nadirlik">${nd.ad}</span>${on}</div>
       <div class="urun-alt"><span><b>${esc(u.ad)}</b><small>${esc(u.yazi)}</small></span>${btn}</div>
@@ -2853,7 +3229,7 @@ function onizlemeKur() {
   document.querySelectorAll(".efekt-on").forEach((cv2) => {
     const r = cv2.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     cv2.width = Math.max(1, Math.round(r.width * dpr)); cv2.height = Math.max(1, Math.round(r.height * dpr));
-    onizlemeler.set(cv2, { tur: cv2.dataset.efekt, liste: [], son: null, dpr, sonPatlama: 0 });
+    onizlemeler.set(cv2, { tur: cv2.dataset.efekt || "nisan:" + cv2.dataset.nisan, liste: [], son: null, dpr, sonPatlama: 0 });
   });
 }
 function onizlemeBaslat() { cancelAnimationFrame(onizlemeRaf); onizlemeRaf = requestAnimationFrame(onizlemeDongu); }
@@ -2865,13 +3241,14 @@ function onizlemeDongu(now) {
     const c = cv2.getContext("2d"), W = cv2.width / s.dpr, H = cv2.height / s.dpr;
     c.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
     c.clearRect(0, 0, W, H);
+    if (s.tur.startsWith("nisan:")) { nisanOnizle(c, W, H, s.tur.slice(6), now); continue; }
     // beyaz top elips üzerinde dolaşır
     const t = now / 1000, x = W / 2 + Math.cos(t * 1.6) * W * 0.36, y = H / 2 + Math.sin(t * 3.2) * H * 0.28;
-    if (s.son && s.tur !== "yok" && s.tur !== "patlama") {
+    if (s.son && IZ_EFEKTLERI.has(s.tur)) {
       const vx = x - s.son.x, vy = y - s.son.y;
       izYay(s.liste, s.tur, x, y, vx, vy, Math.hypot(vx, vy));
     }
-    if ((s.tur === "patlama" || s.tur === "yildiz") && now - s.sonPatlama > 1500) {
+    if (CEP_EFEKTLERI.has(s.tur) && now - s.sonPatlama > 1500) {
       s.sonPatlama = now;
       patlat(s.liste, s.tur, W * (0.2 + Math.random() * 0.6), H * (0.25 + Math.random() * 0.5));
     }
@@ -2886,9 +3263,147 @@ function onizlemeDongu(now) {
   }
 }
 
+/** Mağazada nişan çizgisi önizlemesi: beyaz top, hedef top ve cep */
+function nisanOnizle(c, W, H, stil, now) {
+  const topC = (x, y, renkS, r = 7) => {
+    c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.arc(x + 1.5, y + 2, r, 0, Math.PI * 2); c.fill();
+    const gr = c.createRadialGradient(x - 2.5, y - 2.5, 0.5, x, y, r); gr.addColorStop(0, "#fff"); gr.addColorStop(1, renkS);
+    c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  };
+  const cep = { x: W * 0.9, y: H * 0.18 }, hedef = { x: W * 0.62, y: H * 0.42 + Math.sin(now / 900) * 3 };
+  const bx = W * 0.12, by = H * 0.75;
+  const ux = cep.x - hedef.x, uy = cep.y - hedef.y, L = Math.hypot(ux, uy);
+  const hayal = { x: hedef.x - (ux / L) * 14, y: hedef.y - (uy / L) * 14 };
+  c.fillStyle = "#050505"; c.beginPath(); c.arc(cep.x, cep.y, 9, 0, Math.PI * 2); c.fill();
+  nisanCizgi({ x: bx, y: by }, hayal, stil, 2, c, now);
+  c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 1.5; c.beginPath(); c.arc(hayal.x, hayal.y, 7, 0, Math.PI * 2); c.stroke();
+  nisanCizgi(hedef, { x: hedef.x + (ux / L) * (L - 12), y: hedef.y + (uy / L) * (L - 12) }, stil, 2, c, now);
+  topC(hedef.x, hedef.y, "#d9262b");
+  topC(bx, by, "#cfcac0");
+}
+
+// ---------- Günün fırsatı ve gizemli kutu ----------
+const KUTU_FIYAT = 100;
+const KUTU_SANS = { siradan: 55, nadir: 30, destansi: 11, efsanevi: 4 };
+function tumUrunler() { const L = []; for (const [tur, liste] of Object.entries(KATALOG)) for (const u of liste) if (u.fiyat > 0) L.push({ tur, u }); return L; }
+function gununFirsati(v = bilardoVeri()) {
+  let h = 2166136261;
+  for (const ch of "firsat" + (d.user?.uid || "") + bugun()) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const L = tumUrunler(), x = L[h % L.length], indirim = [30, 35, 40, 50][(h >>> 10) % 4];
+  return { ...x, indirim, fiyat: Math.max(1, Math.round((x.u.fiyat * (100 - indirim)) / 100)), sahip: sahipV(v, x.tur, x.u.id) };
+}
+function geceyarisinaKalan() {
+  const t = new Date(), y = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1), dk = Math.max(1, Math.round((y - t) / 60000));
+  return dk >= 60 ? `${Math.floor(dk / 60)} sa ${dk % 60} dk` : `${dk} dk`;
+}
+function firsatCiz() {
+  const el = $("#firsatlar"); if (!el) return;
+  const f = gununFirsati(), a = altinim(), nd = NADIRLIK[f.u.nadir];
+  const kalanUrun = tumUrunler().filter((x) => !sahibim(x.tur, x.u.id)).length;
+  const fBtn = f.sahip ? `<span class="etiket-sec">Sende var</span>`
+    : `<button class="mini${alOnay === "firsat" ? " onay" : ""}" type="button" data-firsat-al${f.fiyat > a ? " disabled" : ""}>${alOnay === "firsat" ? "Onayla" : `<s>${f.u.fiyat}</s><i class="coin"></i>${f.fiyat}`}</button>`;
+  el.innerHTML = `<div class="firsat-kart n-${f.u.nadir}" style="--n:${nd.renk}">
+      <div class="fk-ust"><span class="fk-etiket">Günün fırsatı · %${f.indirim}</span><small class="fk-sure">${geceyarisinaKalan()}</small></div>
+      <div class="fk-on">${onizleme(f.tur, f.u)}</div>
+      <div class="fk-alt"><span><b>${esc(f.u.ad)}</b><small>${KATEGORI[f.tur].ad} · ${nd.ad}</small></span>${fBtn}</div>
+    </div>
+    <div class="kutu-kart">
+      <div class="fk-ust"><span class="fk-etiket kutu">Gizemli kutu</span><small>${kalanUrun ? `${kalanUrun} ürün kaldı` : "Hepsi sende"}</small></div>
+      <div class="fk-on"><span class="kutu-ikon" aria-hidden="true"><i></i></span></div>
+      <div class="fk-alt"><span><b>Rastgele bir ürün</b><small>Sende olmayanlardan çıkar. Efsanevi şansı %${KUTU_SANS.efsanevi}</small></span>
+      <button class="mini${alOnay === "kutu" ? " onay" : ""}" type="button" data-kutu-ac${!kalanUrun || a < KUTU_FIYAT ? " disabled" : ""}>${alOnay === "kutu" ? "Onayla" : `<i class="coin"></i>${KUTU_FIYAT}`}</button></div>
+    </div>`;
+  onizlemeKur();
+}
+setInterval(() => { if (d.ekran === "magaza") { const e = $(".fk-sure"); if (e) e.textContent = geceyarisinaKalan(); } }, 30000);
+/** Ortak satın alma: altını düşer, ürünü ekler, emoji değilse seçer */
+function urunEkle(g, tur, id, fiyat) {
+  if (g.altin < fiyat || sahipV(g, tur, id)) return false;
+  const sahip = { top: [], istaka: [], efekt: [], kumas: [], nisan: [], emoji: [], ...(g.sahip || {}) };
+  sahip[tur] = [...(sahip[tur] || []), id];
+  g.sahip = sahip; g.altin -= fiyat;
+  if (tur !== "emoji") g.secili = { ...(g.secili || {}), [tur]: id };
+  return true;
+}
+function onayIste(anahtar) {
+  if (alOnay === anahtar) { alOnay = null; return true; }
+  alOnay = anahtar; magazaCiz();
+  setTimeout(() => { if (alOnay === anahtar) { alOnay = null; if (d.ekran === "magaza") magazaCiz(); } }, 3500);
+  return false;
+}
+async function firsatAl(btn) {
+  if (!onayIste("firsat")) return;
+  const f = gununFirsati();
+  const sonuc = await bilardoGuncelle((g) => { const f2 = gununFirsati(g); return f2.u.id === f.u.id && urunEkle(g, f.tur, f.u.id, f2.fiyat) ? g : false; })
+    .catch((er) => { toast(hataMesaji(er), "hata"); return false; });
+  if (sonuc === false) { toast("Altının yetmiyor ya da bu ürün zaten sende.", "hata"); magazaCiz(); return; }
+  toast(`${f.u.ad} artık senin. ${f.u.fiyat - f.fiyat} altın kârdasın!`);
+  sesHazirla(); sesCal("c", 1);
+  magazaSekme = f.tur; magazaCiz(true);
+  altinYagmuru($("#firsatlar"));
+}
+async function kutuAc() {
+  if (!onayIste("kutu")) return;
+  let cikan = null;
+  const sonuc = await bilardoGuncelle((g) => {
+    if (g.altin < KUTU_FIYAT) return false;
+    const yok = tumUrunler().filter((x) => !sahipV(g, x.tur, x.u.id));
+    if (!yok.length) return false;
+    const varNadir = Object.keys(KUTU_SANS).filter((n) => yok.some((x) => x.u.nadir === n));
+    const toplam = varNadir.reduce((t, n) => t + KUTU_SANS[n], 0);
+    let zar = Math.random() * toplam, nadir = varNadir[0];
+    for (const n of varNadir) { zar -= KUTU_SANS[n]; if (zar <= 0) { nadir = n; break; } }
+    const aday = yok.filter((x) => x.u.nadir === nadir);
+    cikan = aday[Math.floor(Math.random() * aday.length)];
+    g.altin -= KUTU_FIYAT;
+    const sahip = { top: [], istaka: [], efekt: [], kumas: [], nisan: [], emoji: [], ...(g.sahip || {}) };
+    sahip[cikan.tur] = [...(sahip[cikan.tur] || []), cikan.u.id];
+    g.sahip = sahip;
+    return g;
+  }).catch((er) => { toast(hataMesaji(er), "hata"); return false; });
+  if (sonuc === false || !cikan) { toast("Kutu açılamadı: altının yetmiyor ya da her şey sende.", "hata"); magazaCiz(); return; }
+  kutuGoster(cikan);
+}
+function kutuGoster(x) {
+  const perde = $("#kutu-perde"), sahne = $("#kutu-sahne"), nd = NADIRLIK[x.u.nadir];
+  sahne.className = "kutu-sahne";
+  sahne.style.setProperty("--n", nd.renk);
+  sahne.innerHTML = `<span class="kutu-ikon buyuk sallan" aria-hidden="true"><i></i></span><p class="kutu-ipucu" id="kutu-baslik">Kutu açılıyor…</p>`;
+  perde.hidden = false;
+  sesHazirla();
+  const azalt = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => {
+    sesCal("c", 1);
+    const kullan = x.tur !== "emoji";
+    sahne.className = `kutu-sahne acik n-${x.u.nadir}`;
+    sahne.innerHTML = `<span class="kutu-isik" aria-hidden="true"></span>
+      <span class="kutu-nadir">${nd.ad}</span>
+      <div class="kutu-on">${onizleme(x.tur, x.u)}</div>
+      <h2 id="kutu-baslik">${esc(x.u.ad)}</h2>
+      <p>${KATEGORI[x.tur].ad} · ${esc(x.u.yazi)}</p>
+      <small>Mağazadaki fiyatı <i class="coin"></i>${x.u.fiyat}</small>
+      <div class="kutu-dugmeler">${kullan ? `<button class="btn btn-primary" type="button" data-kutu-kullan="${x.tur}:${x.u.id}">Hemen kullan</button>` : ""}<button class="btn btn-ikincil" type="button" data-kutu-kapat>Tamam</button></div>`;
+    onizlemeKur();
+    if (x.u.nadir === "efsanevi" || x.u.nadir === "destansi") altinYagmuru(sahne);
+  }, azalt ? 200 : 1300);
+}
+$("#kutu-perde").addEventListener("click", (e) => {
+  const k = e.target.closest("[data-kutu-kullan]");
+  if (k) {
+    const [tur, id] = k.dataset.kutuKullan.split(":");
+    bilardoGuncelle((g) => { g.secili = { ...(g.secili || {}), [tur]: id }; }).then(() => toast(`${urunBul(tur, id)?.ad} seçildi.`)).catch(() => {});
+    magazaSekme = tur;
+  }
+  if (k || e.target.closest("[data-kutu-kapat]")) { $("#kutu-perde").hidden = true; magazaCiz(true); }
+});
+
 document.addEventListener("click", async (e) => {
   const t = e.target.closest("[data-sekme]");
-  if (t) { magazaSekme = t.dataset.sekme; alOnay = null; magazaCiz(true); return; }
+  if (t) { magazaSekme = t.dataset.sekme; alOnay = null; magazaCiz(true); t.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); return; }
+  const fa = e.target.closest("[data-firsat-al]");
+  if (fa && !fa.disabled) { firsatAl(fa); return; }
+  const ka = e.target.closest("[data-kutu-ac]");
+  if (ka && !ka.disabled) { kutuAc(); return; }
   const k = e.target.closest("[data-kullan]");
   if (k) {
     const tur = magazaSekme, id = k.dataset.kullan;
@@ -2904,13 +3419,7 @@ document.addEventListener("click", async (e) => {
   alOnay = null;
   mesgul(al, async () => {
     try {
-      const sonuc = await bilardoGuncelle((g) => {
-        if (g.altin < u.fiyat) return false;
-        const sahip = { top: [], istaka: [], efekt: [], ...(g.sahip || {}) };
-        if (!(sahip[tur] || []).includes(u.id)) sahip[tur] = [...(sahip[tur] || []), u.id];
-        g.sahip = sahip; g.altin -= u.fiyat;
-        g.secili = { ...(g.secili || {}), [tur]: u.id };
-      });
+      const sonuc = await bilardoGuncelle((g) => (urunEkle(g, tur, u.id, u.fiyat) ? g : false));
       if (sonuc === false) { toast("Altının yetmiyor.", "hata"); return; }
       toast(`${u.ad} artık senin.`);
       sesHazirla(); sesCal("c", 1);
@@ -2925,6 +3434,58 @@ document.addEventListener("click", async (e) => {
   });
 });
 $("#btn-magaza").addEventListener("click", magazaGoster);
+
+// ============================================================
+//  MAÇ İÇİ EMOJİLER: sahip olduklarını gönderirsin, rakibin avatarının yanında görür
+// ============================================================
+const emojiBul = (id) => EMOJILER.find((x) => x.id === id) || null;
+let emojiBekle = 0;
+function emojiTepsiCiz() {
+  const sahip = EMOJILER.filter((x) => sahibim("emoji", x.id));
+  $("#emoji-tepsi").innerHTML = `<div class="et-izgara">${sahip.map((x) => `<button type="button" class="et-b n-${x.nadir}" data-emoji="${x.id}"><span>${x.emo}</span><small>${esc(x.ad)}</small></button>`).join("")}</div>
+    <div class="et-alt"><button type="button" class="et-magaza" data-emoji-magaza>${EMOJILER.length - sahip.length ? `Mağazada ${EMOJILER.length - sahip.length} emoji daha var` : "Bütün emojiler sende"}</button>
+    <label class="et-sessiz"><input type="checkbox" id="emoji-sessiz"${o.emojiSessiz ? " checked" : ""}> Rakibinkileri gizle</label></div>`;
+}
+function emojiTepsiKapat() { const t = $("#emoji-tepsi"); if (t) t.hidden = true; $("#btn-emoji")?.setAttribute("aria-expanded", "false"); }
+$("#btn-emoji").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const t = $("#emoji-tepsi");
+  if (!t.hidden) { emojiTepsiKapat(); return; }
+  emojiTepsiCiz(); t.hidden = false; $("#btn-emoji").setAttribute("aria-expanded", "true");
+});
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#emoji-tepsi, #btn-emoji")) emojiTepsiKapat(); });
+$("#emoji-tepsi").addEventListener("change", (e) => { if (e.target.id === "emoji-sessiz") { o.emojiSessiz = e.target.checked; if (o.emojiSessiz) $("#eb-rakip").hidden = true; } });
+$("#emoji-tepsi").addEventListener("click", (e) => {
+  if (e.target.closest("[data-emoji-magaza]")) { emojiTepsiKapat(); toast("Maç bitince menüden Mağaza > Emojiler'e bakabilirsin."); return; }
+  const b = e.target.closest("[data-emoji]"); if (!b) return;
+  emojiGonder(b.dataset.emoji);
+});
+function emojiGonder(id) {
+  if (!d.oda || !o.durum || !sahibim("emoji", id)) return;
+  const simdi = Date.now();
+  if (simdi - emojiBekle < 2500) { toast("Biraz bekle, emojin yolda."); return; }
+  emojiBekle = simdi;
+  emojiTepsiKapat();
+  o.emojiSon = `${id}~${simdi}`;
+  emojiBalon("ben", id);
+  // nişan kaydıyla gider: sıra bendeyse güncel nişan, değilse son yazılan (rakip onu nişan diye göstermez)
+  let taban = o.sonAim || { dx: 1, dy: 0, g: 0, bx: 0, by: 0, n: -1 };
+  if (benimSiram()) { const b = o.durum.toplar[0]; taban = { dx: Math.round(o.nisan.x * 1e4) / 1e4, dy: Math.round(o.nisan.y * 1e4) / 1e4, g: 0, bx: Math.round(b.x), by: Math.round(b.y), n: o.durum.n + 1 }; o.sonAim = taban; }
+  F.setDoc(nisanRef(benimId()), { ...taban, i: seciliId("istaka"), e: paketE() }).catch(() => toast("Emoji gönderilemedi.", "hata"));
+}
+const emojiZaman = {};
+function emojiBalon(taraf, id) {
+  const x = emojiBul(id), el = $(`#eb-${taraf}`);
+  if (!x || !el) return;
+  el.className = `emoji-balon ${taraf === "ben" ? "sol" : "sag"} n-${x.nadir}`;
+  el.innerHTML = `<span>${x.emo}</span><b>${esc(x.ad)}</b>`;
+  el.hidden = false;
+  el.getAnimations().forEach((a) => a.cancel());
+  el.animate([{ transform: "translateY(6px) scale(.6)", opacity: 0 }, { transform: "translateY(0) scale(1.08)", opacity: 1, offset: 0.18 }, { transform: "scale(1)", opacity: 1, offset: 0.3 }, { transform: "scale(1)", opacity: 1, offset: 0.85 }, { transform: "translateY(-4px) scale(.95)", opacity: 0 }], { duration: 2800, easing: "ease-out" });
+  clearTimeout(emojiZaman[taraf]);
+  emojiZaman[taraf] = setTimeout(() => (el.hidden = true), 2800);
+  try { sesHazirla(); if (ses && !o.sesKapali && ses.state === "running") { tonParca(660, 990, 0.09, 0.08); tonParca(990, 1320, 0.08, 0.06, 0.07); } } catch {}
+}
 $("#btn-magaza-geri").addEventListener("click", () => menuGoster());
 
 // ============================================================
