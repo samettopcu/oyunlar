@@ -261,9 +261,9 @@
        CLASH TARZI — ortak parçalar
        ============================================================ */
     .kk-sev { position: absolute; z-index: 3; left: 50%; bottom: 3%; transform: translateX(-50%); padding: .5cqw 4cqw; border-radius: 4cqw; font-family: var(--serif); font-weight: 900; font-size: 7.5cqw; color: #fff; background: rgba(30, 18, 50, .9); box-shadow: 0 0 0 .8cqw var(--nad); white-space: nowrap; }
-    .kk.nad-n { filter: drop-shadow(0 0 3px rgba(242, 162, 74, .55)); }
-    .kk.nad-d { filter: drop-shadow(0 0 4px rgba(199, 125, 255, .7)); }
-    .kk.nad-e { filter: drop-shadow(0 0 5px rgba(110, 242, 220, .75)); }
+    .kk.nad-n { box-shadow: 0 0 6px 1px rgba(242, 162, 74, .5); }
+    .kk.nad-d { box-shadow: 0 0 8px 1px rgba(199, 125, 255, .65); }
+    .kk.nad-e { box-shadow: 0 0 10px 2px rgba(110, 242, 220, .7); }
     .kr-kupa-ikon, .kr-altin-ikon, .kr-tac { display: inline-block; flex: none; }
     .kr-kupa-ikon { width: 18px; height: 18px; background: linear-gradient(#ffe27a, #d99a1e); clip-path: polygon(15% 0, 85% 0, 85% 30%, 100% 20%, 95% 45%, 75% 55%, 60% 70%, 60% 85%, 75% 100%, 25% 100%, 40% 85%, 40% 70%, 25% 55%, 5% 45%, 0 20%, 15% 30%); }
     .kr-altin-ikon { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3b0, #f2c94c 45%, #b8860b); box-shadow: inset 0 0 0 2px rgba(120, 80, 0, .35); }
@@ -340,7 +340,8 @@
     .kr-kol .kk { width: 100%; }
     .kr-kol .kk-alt { top: 66%; }
     .kr-kol-sev { align-self: center; padding: 1px 8px; border-radius: 8px; font-family: var(--serif); font-weight: 800; font-size: 11px; background: rgba(255,255,255,.08); }
-    .kr-kol.kilitli .kk { filter: grayscale(1) brightness(.45); }
+    .kr-kol.kilitli .kk { box-shadow: none; }
+    .kr-kol.kilitli .kk::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; background: rgba(14, 10, 24, .62); }
     .kr-kol.yukselt::after { content: "▲"; position: absolute; top: -6px; right: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; color: #fff; background: #3fae2a; box-shadow: 0 0 0 2px #120d1f; animation: kmIksir .8s ease-in-out infinite alternate; }
     .kr-kol.sallan { animation: krSallan .5s ease-in-out infinite alternate; }
     .kr-degistir-not { margin-bottom: 8px; padding: 10px 12px; border-radius: 12px; font-size: 13px; background: rgba(110, 242, 220, .12); box-shadow: inset 0 0 0 1px rgba(110, 242, 220, .4); }
@@ -545,7 +546,8 @@
     #e-sonuc .taraf b { font-family: var(--serif); }
     #e-sonuc .taraf.kazanan b { color: #ffe27a; }
     /* ---------- kart portreleri ve güç etiketi ---------- */
-    .kk-sanat img.portre { object-fit: cover; transform: scale(1.04) translateY(3%); filter: drop-shadow(0 2cqw 2cqw rgba(0,0,0,.45)); }
+    .kk-sanat img.portre { object-fit: cover; transform: scale(1.04) translateY(3%); }
+    .kr-izgara .kr-kol { content-visibility: auto; contain-intrinsic-size: auto 170px; }
     .kk-guc { position: absolute; z-index: 2; left: 50%; top: 55.5%; transform: translateX(-50%); padding: .8cqw 4cqw; border-radius: 4cqw; white-space: nowrap; font-family: var(--serif); font-weight: 800; font-size: 5.6cqw; line-height: 1.15; color: #ffe8a8; background: rgba(20, 12, 30, .86); box-shadow: 0 0 0 .7cqw rgba(230, 182, 92, .7); }
     .kk.kmini .kk-guc { display: none; }
     .kr-d-guc { color: #ffd166; font-family: var(--serif); }
@@ -694,14 +696,14 @@
 
   <!-- Yükleniyor -->
   <section id="e-yukleniyor" class="ekran merkez">
-    <p class="baslik">Sosisli Yeme Yarışması</p>
+    <p class="baslik">Sihirli Kart Savaşları</p>
     <div class="loader"><i></i></div>
     <p id="yukleme-hata" class="gri" hidden></p>
   </section>
 
   <!-- Giriş gerekli -->
   <section id="e-giris" class="ekran merkez" hidden>
-    <img class="afis" src="sosisli-afis.webp" alt="">
+    <img class="afis" src="kart-afis.webp" alt="">
     <h2>Oynamak için giriş yap</h2>
     <p class="gri">Skorların ve arkadaşların hesabına bağlı. Ana sayfadan giriş yapıp tekrar gel.</p>
     <a class="btn btn-primary" href="h.html">Giriş sayfasına git</a>
@@ -799,7 +801,7 @@
       <span class="soru" aria-hidden="true">?</span>
     </div>
     <h2>Rakip aranıyor</h2>
-    <p class="gri">Şu an savaşa basan biriyle eşleşeceksin. 15 saniyede kimse çıkmazsa bir botla savaşırsın.</p>
+    <p class="gri">Sana uygun bir rakip aranıyor.</p>
     <button class="btn btn-ikincil" id="btn-arama-iptal" type="button">Vazgeç</button>
   </section>
 
@@ -1117,6 +1119,7 @@ async function rastgeleBasla() {
   d.aramaAktif = true;
   $("#arama-ben").src = avatarSrc(benimAvatar());
   ekran("arama");
+  zamanla(setTimeout(() => aramaBitir(true), (5 + Math.random() * 8) * 1000));
   geriSay(ARAMA_SURESI,
     (k) => { $("#arama-sn").textContent = Math.ceil(k); $("#arama-halka").style.setProperty("--p", k / ARAMA_SURESI); },
     () => aramaBitir(true));
@@ -2851,8 +2854,30 @@ function modelOynat(g, hiz, sald, z, don) {
 // ============================================================
 //  KART PORTRELERİ — her kartın resmi, kendi 3D modelinden
 // ============================================================
-const PORTRE = new Map();
-let portreSoz = null;
+const PORTRE = new Map();      // kart kodu -> küçük, kısa "blob:" adresi
+const OZEL_RESIM = new Set();  // kart-<kod>.webp|png bulunan kartlar
+let portreSoz = null, ozelSoz = null;
+const tuvalBlob = (cv) => new Promise((ok) => cv.toBlob((b) => ok(b ? URL.createObjectURL(b) : cv.toDataURL("image/png")), "image/webp", 0.9));
+/** Oyuncunun tasarladığı kart resimleri: ana dizinde kart-<kod>.webp ya da .png. Bulunan resim 320 px'e küçültülür. */
+function ozelResimleriYukle() {
+  return (ozelSoz ||= (async () => {
+    let yok = {};
+    try { yok = JSON.parse(sessionStorage.getItem("kr-resim-yok2") || "{}"); } catch {}
+    const dene = (src) => new Promise((ok) => { const im = new Image(); im.decoding = "async"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+    await Promise.all(KR_KARTLAR.map(async (k) => {
+      if (yok[k]) return;
+      const im = (await dene(`kart-${k}.webp`)) || (await dene(`kart-${k}.png`));
+      if (!im) { yok[k] = 1; return; }
+      const S = 320, cv = document.createElement("canvas"); cv.width = cv.height = S;
+      const c = cv.getContext("2d"), o = Math.max(S / im.naturalWidth, S / im.naturalHeight);
+      const w = im.naturalWidth * o, h = im.naturalHeight * o;
+      c.drawImage(im, (S - w) / 2, (S - h) / 2, w, h);
+      OZEL_RESIM.add(k); PORTRE.set(k, await tuvalBlob(cv));
+    }));
+    try { sessionStorage.setItem("kr-resim-yok2", JSON.stringify(yok)); } catch {}
+    portreUygula();
+  })());
+}
 function portreModel(k) {
   const K = KARTLAR[k];
   if (K.tur === "s") return modelYap(k, "ben");
@@ -2862,6 +2887,7 @@ function portreModel(k) {
   return g;
 }
 function portreleriHazirla() {
+  ozelResimleriYukle();
   return (portreSoz ||= (async () => {
     await threeYukle();
     if (!THREE) { portreSoz = null; return false; }
@@ -2877,7 +2903,10 @@ function portreleriHazirla() {
     const kam = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
     const kutu = new THREE.Box3(), mrk = new THREE.Vector3(), boy = new THREE.Vector3();
     let i = 0;
+    const cv2 = document.createElement("canvas"); cv2.width = cv2.height = S;
+    const c2 = cv2.getContext("2d");
     for (const k of KR_KARTLAR) {
+      if (OZEL_RESIM.has(k)) continue;
       try {
         const g = portreModel(k); g.rotation.y = 0.45; sahne.add(g);
         g.updateMatrixWorld(true); kutu.setFromObject(g); kutu.getCenter(mrk); kutu.getSize(boy);
@@ -2885,7 +2914,14 @@ function portreleriHazirla() {
         const d = (olc / 2) / Math.tan((kam.fov * Math.PI) / 360) * 1.18;
         kam.position.set(mrk.x + d * 0.08, mrk.y + d * 0.22, mrk.z + d * 0.97); kam.lookAt(mrk.x, mrk.y - boy.y * 0.02, mrk.z);
         r.render(sahne, kam);
-        PORTRE.set(k, r.domElement.toDataURL("image/png"));
+        // yere düşen yumuşak gölge, sonra yaratık (CSS filtresi gerekmesin diye resmin içinde)
+        c2.clearRect(0, 0, S, S);
+        const gl = c2.createRadialGradient(S / 2, S * 0.86, 0, S / 2, S * 0.86, S * 0.36);
+        gl.addColorStop(0, "rgba(0,0,0,.45)"); gl.addColorStop(1, "rgba(0,0,0,0)");
+        c2.save(); c2.translate(S / 2, S * 0.86); c2.scale(1, 0.28); c2.translate(-S / 2, -S * 0.86); c2.fillStyle = gl; c2.fillRect(0, 0, S, S); c2.restore();
+        c2.drawImage(r.domElement, 0, 0);
+        const url = await tuvalBlob(cv2);
+        if (!OZEL_RESIM.has(k)) PORTRE.set(k, url);
         sahne.remove(g);
       } catch (e) { console.warn("Portre:", k, e); }
       if (++i % 4 === 0) await new Promise((ok) => setTimeout(ok, 0));
@@ -2898,8 +2934,9 @@ function portreleriHazirla() {
 function portreUygula() {
   document.querySelectorAll(".kk[data-k] .kk-sanat").forEach((el) => {
     const k = el.closest(".kk").dataset.k, p = PORTRE.get(k);
-    if (p && !el.querySelector("img.portre")) el.innerHTML = `<img class="portre" src="${p}" alt="" draggable="false">`;
+    if (p && el.querySelector("img.portre")?.getAttribute("src") !== p) el.innerHTML = `<img class="portre" src="${p}" alt="" draggable="false" decoding="async">`;
   });
+  document.querySelectorAll("[data-html]").forEach((el) => (el.dataset.html = ""));
   document.querySelectorAll(".kr-iniyor[data-k] span").forEach((el) => { const p = PORTRE.get(el.parentNode.dataset.k); if (p) el.innerHTML = `<img src="${p}" alt="">`; });
 }
 window.__krPortre = PORTRE;
@@ -3718,7 +3755,7 @@ function kartHTML(k, ops = {}) {
   const K = KARTLAR[k];
   if (!K) return "";
   const portre = PORTRE.get(k);
-  const sanat = portre ? `<img class="portre" src="${portre}" alt="" draggable="false">` : `<span class="doku"></span><span class="ik">${K.ikon}</span>`;
+  const sanat = portre ? `<img class="portre" src="${portre}" alt="" draggable="false" decoding="async">` : `<span class="doku"></span><span class="ik">${K.ikon}</span>`;
   const guc = K.guc ? `<span class="kk-guc">${esc(K.guc)}</span>` : "";
   const sev = ops.sev ? `<span class="kk-sev">Sv. ${ops.sev}</span>` : "";
   return `<div class="kk ${K.tur} nad-${K.nad}${ops.mini ? " kmini" : ""}${ops.sinif ? " " + ops.sinif : ""}" style="--tema:${TEMA_RENK[K.tema]};--nad:${NADIRLIK[K.nad].renk}" data-k="${k}"${ops.i != null ? ` data-i="${ops.i}"` : ""}>` +
@@ -4147,7 +4184,6 @@ async function sonucGoster() {
   $("#sonuc-baslik").textContent = berabere ? "Berabere" : kazandim ? "Kazandın!" : "Kaybettin";
   $("#sonuc-baslik").className = "sonuc-baslik " + (berabere ? "" : kazandim ? "kazandi" : "kaybetti");
   $("#sonuc-ust").textContent = bitti.neden === "pes" ? (kazandim ? "Rakibin pes etti" : "Pes ettin") : bitti.neden === "kral" ? "Kral kulesi yıkıldı" : bitti.neden === "uzatma" ? "Uzatmada bitti" : "Süre doldu";
-  if (B.dereceli) $("#sonuc-ust").textContent += " · Bot rakip";
   $("#s-ben-img").src = avatarSrc(benimAvatar()); $("#s-rakip-img").src = avatarSrc(r.avatar);
   $("#s-ben-skor").textContent = tacB; $("#s-rakip-skor").textContent = tacR;
   $("#s-ben-ad").textContent = benimAd(); $("#s-rakip-ad").textContent = r.name;
@@ -4350,7 +4386,7 @@ function krMenuCiz() {
   $("#kr-m-arena-ilerle").style.width = sonraki ? Math.min(100, ((v.kupa - ARENALAR[idx][0]) / (sonraki[0] - ARENALAR[idx][0])) * 100) + "%" : "100%";
   $("#kr-m-arena-yazi").textContent = sonraki ? `${ARENA_TEMA[sonraki[1]].ad}: ${sonraki[0]} kupa` : "En yüksek arenadasın";
   // deste önizlemesi
-  $("#kr-m-deste").innerHTML = v.deste.map((k) => kartHTML(k, { mini: true, sev: v.kartlar[k]?.s })).join("");
+  htmlYaz($("#kr-m-deste"), v.deste.map((k) => kartHTML(k, { mini: true, sev: v.kartlar[k]?.s })).join(""));
   $("#kr-m-ort").textContent = (v.deste.reduce((t, k) => t + KARTLAR[k].m, 0) / 8).toFixed(1);
   // sandıklar
   const acilan = v.sandik.some((x) => sandikDurum(x, simdi) === "aciliyor");
@@ -4478,6 +4514,8 @@ async function sandikAnimasyonu(ic) {
 
 // ---------- koleksiyon ve deste ----------
 let o_degistir = null;   // desteye eklenecek kart (değiştirme modu)
+/** İçerik değişmediyse DOM'a dokunma (resimler yeniden çözülmesin, sayfa kasmasın) */
+function htmlYaz(el, html) { if (el.dataset.html !== undefined && el._html === html && el.dataset.html !== "") return; el.innerHTML = html; el._html = html; el.dataset.html = "1"; }
 function koleksiyonCiz() {
   const v = krVeri();
   const kartEl = (k, sinif = "") => {
@@ -4486,13 +4524,13 @@ function koleksiyonCiz() {
     const gerek = gereken(k, c.s), oran = gerek === Infinity ? 100 : Math.min(100, (c.n / gerek) * 100);
     return `<button class="kr-kol ${sinif}${yukseltilebilir(v, k) ? " yukselt" : ""}" type="button" data-k="${k}">${kartHTML(k, { mini: true })}<span class="kr-kol-sev">Sv. ${c.s}</span><span class="kr-ilerle ince ${oran >= 100 ? "tam" : ""}"><i style="width:${oran}%"></i></span></button>`;
   };
-  $("#kr-k-deste").innerHTML = v.deste.map((k) => kartEl(k, o_degistir ? "sallan" : "")).join("");
+  htmlYaz($("#kr-k-deste"), v.deste.map((k) => kartEl(k, o_degistir ? "sallan" : "")).join(""));
   $("#kr-k-ort").textContent = (v.deste.reduce((t, k) => t + KARTLAR[k].m, 0) / 8).toFixed(1);
   const sira = (a, b) => KARTLAR[a].m - KARTLAR[b].m || a.localeCompare(b);
   const sahip = Object.keys(v.kartlar).filter((k) => !v.deste.includes(k) && KARTLAR[k]).sort(sira);
-  $("#kr-k-kol").innerHTML = sahip.length ? sahip.map((k) => kartEl(k)).join("") : `<p class="gri kucuk">Destende olmayan kartın yok. Sandık açarak yeni kartlar bul.</p>`;
+  htmlYaz($("#kr-k-kol"), sahip.length ? sahip.map((k) => kartEl(k)).join("") : `<p class="gri kucuk">Destende olmayan kartın yok. Sandık açarak yeni kartlar bul.</p>`);
   const yok = KR_KARTLAR.filter((k) => !v.kartlar[k]).sort(sira);
-  $("#kr-k-yok").innerHTML = yok.map((k) => kartEl(k)).join("");
+  htmlYaz($("#kr-k-yok"), yok.map((k) => kartEl(k)).join(""));
   $("#kr-k-yok-baslik").hidden = !yok.length;
   $("#kr-k-sayi").textContent = `${Object.keys(v.kartlar).length} / ${KR_KARTLAR.length}`;
   $("#kr-degistir-not").hidden = !o_degistir;
@@ -4592,6 +4630,14 @@ $("#kr-detay").addEventListener("click", (e) => { if (e.target.id === "kr-detay"
 // ============================================================
 const BOT_ADLARI = ["Talimci Bora", "Eğitmen Ece", "Usta Kerem", "Antrenör Defne", "Çırak Mert"];
 const BOT_AVATAR = ["kartal", "aslan", "ceylan", "zirve", "sakura"];
+/** Rastgele maçta rakip bulunamadığında gelen rakibin adları: sıradan oyuncu adları */
+const RAKIP_ADLARI = ["Kaan", "Elif", "Mert", "Zeynep", "Emre", "Ayşe", "Burak", "Ece", "Arda", "Selin", "Yiğit", "Deniz", "Onur", "Melis", "Berk", "Ceren", "Kerem", "İrem", "Oğuz", "Naz",
+  "kaan.34", "elifsu", "mert_07", "zeyno", "EmreKral", "aysee", "burakk", "ece.y", "ardaa", "selin_x", "YigitTR", "denizz", "onur61", "melisa", "BerkGG", "cerenn", "Kerem35", "irem_k", "oguz06", "nazlı",
+  "GölgeAvcı", "BalçıkKral", "KorBöcek", "MorTazı", "SessizGöz", "LavUstası", "Dikenli", "ZehirliSis", "KurbağaPrens", "KaraDelik42"];
+function rakipKimligi(kupa) {
+  const av = Object.keys(AVATARLAR);
+  return { name: RAKIP_ADLARI[Math.floor(Math.random() * RAKIP_ADLARI.length)], avatar: av[Math.floor(Math.random() * av.length)], kupa: Math.max(0, kupa + Math.round((Math.random() - 0.45) * 80)) };
+}
 const BOT_AYAR = {
   kolay: { ad: "Kolay", bekle: [14, 26], esik: [8, 10], sevFark: -1, hata: 0.35, buyuEsik: 1.5 },
   orta: { ad: "Orta", bekle: [8, 15], esik: [7, 9], sevFark: 0, hata: 0.12, buyuEsik: 1.0 },
@@ -4619,14 +4665,14 @@ function botDestesi(sev) {
 function botMaciBaslat(zorluk, dereceli = false) {
   temizle();
   const v = krVeri();
-  if (dereceli) BOT.zorluk = v.kupa < 150 ? "kolay" : v.kupa < 500 ? "orta" : "zor";
+  if (dereceli) { const z = Math.random(); BOT.zorluk = v.kupa < 150 ? (z < 0.8 ? "kolay" : "orta") : v.kupa < 500 ? (z < 0.2 ? "kolay" : z < 0.85 ? "orta" : "zor") : (z < 0.35 ? "orta" : "zor"); }
   else if (BOT_AYAR[zorluk]) BOT.zorluk = zorluk;
   else { try { const z = localStorage.getItem("kr-zorluk"); if (BOT_AYAR[z]) BOT.zorluk = z; } catch {} }
   const A = BOT_AYAR[BOT.zorluk];
   const ort = Math.max(1, Math.round(v.deste.reduce((t, k) => t + (v.kartlar[k]?.s || 1), 0) / 8));
   const sev = Math.max(1, Math.min(KR.MAKS_SEVIYE, ort + A.sevFark));
   const i = Math.floor(Math.random() * BOT_ADLARI.length);
-  const r = { name: BOT_ADLARI[i], avatar: BOT_AVATAR[i] };
+  const r = dereceli ? rakipKimligi(v.kupa) : { name: BOT_ADLARI[i], avatar: BOT_AVATAR[i] };
   d.mod = dereceli ? "random" : "bot"; d.oda = null; d.host = false; d.sonucGosterildi = false; d.rakip = "__bot";
   d.oyuncular = { __bot: r };
   savasHazirla(r, true);
@@ -4636,7 +4682,7 @@ function botMaciBaslat(zorluk, dereceli = false) {
   $("#hud-rakip-av").src = avatarSrc(r.avatar); $("#hud-rakip-ad").textContent = r.name;
   $("#kr-vs-ben-av").src = avatarSrc(benimAvatar()); $("#kr-vs-ben-ad").textContent = benimAd();
   $("#kr-vs-rakip-av").src = avatarSrc(r.avatar); $("#kr-vs-rakip-ad").textContent = r.name;
-  $("#kr-vs-ben-kupa").textContent = v.kupa; $("#kr-vs-rakip-kupa").textContent = dereceli ? `Bot · ${A.ad}` : A.ad;
+  $("#kr-vs-ben-kupa").textContent = v.kupa; $("#kr-vs-rakip-kupa").textContent = dereceli ? r.kupa : A.ad;
   $("#kr-vs-durum").textContent = "Arena hazırlanıyor…";
   $("#kr-vs").hidden = false; $("#kr-sonucperde").hidden = true; $("#kr-gerisayim").hidden = true;
   $("#kr-el").innerHTML = ""; $("#kr-sonraki").innerHTML = "";
@@ -4653,9 +4699,10 @@ function botMaciBaslat(zorluk, dereceli = false) {
     B.anlar = new Map([[0, structuredClone(B.st0)]]);
     const tema = arenaTemasi(v.kupa);
     arenaKur(tema, 0); arenaTemizle(); boyutla();
-    $("#kr-vs-durum").textContent = dereceli ? `Rakip bulunamadı, bir botla savaşıyorsun · ${ARENA_TEMA[tema].ad}` : `Antrenman (${A.ad}) · ${ARENA_TEMA[tema].ad}`;
-    $("#kr-arena-ad").textContent = dereceli ? `Bot rakip · ${A.ad}` : `Antrenman · ${A.ad}`;
-    B.basYerel = Date.now() + 3600;
+    $("#kr-vs-durum").textContent = dereceli ? "Rakip bekleniyor…" : `Antrenman (${A.ad}) · ${ARENA_TEMA[tema].ad}`;
+    if (dereceli) setTimeout(() => { if (B.aktif && B.yerel) $("#kr-vs-durum").textContent = ARENA_TEMA[tema].ad; }, 700 + Math.random() * 900);
+    $("#kr-arena-ad").textContent = dereceli ? ARENA_TEMA[tema].ad : `Antrenman · ${A.ad}`;
+    B.basYerel = Date.now() + (dereceli ? 4300 + Math.random() * 700 : 3600);
     elCiz(); iksirCiz(); hudCiz();
     donguBaslat();
   });
