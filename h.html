@@ -307,6 +307,12 @@ dl, dd { margin: 0; }
 #sheet-oyuncu .tablo { margin-top: 18px; }
 #so-eylem:not(:empty) { margin-top: 20px; }
 #so-eylem .btn-tehlike { margin-top: 0; }
+.btn-hesap-sil { margin-top: 12px; background: none; color: var(--gri); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.btn-hesap-sil:active { color: var(--kirmizi-yazi); }
+.sil-liste { margin: 14px 0 0; padding-left: 18px; color: #cfcfcf; font-size: 14px; line-height: 1.55; }
+#sheet-sil .btn-tehlike { margin-top: 18px; background: var(--kirmizi); border-color: var(--kirmizi); color: #fff; }
+#sheet-sil .btn-tehlike:disabled { background: none; border-color: var(--cizgi-2); color: var(--gri); }
+#sheet-sil .btn-ikincil { margin-top: 10px; }
 
 .avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; margin: 22px 0 24px; }
 .av-opt { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; color: var(--gri); }
@@ -523,6 +529,7 @@ dl, dd { margin: 0; }
           <div><dt>Üyelik</dt><dd id="pr-uye">—</dd></div>
         </dl>
         <button class="btn btn-tehlike" id="btn-cikis" type="button">Çıkış yap</button>
+        <button class="btn btn-hesap-sil" id="btn-hesap-sil" type="button">Hesabımı sil</button>
       </section>
     </main>
 
@@ -571,6 +578,35 @@ dl, dd { margin: 0; }
           <input id="in-yeni-ad" type="text" maxlength="24" autocomplete="nickname" required>
         </label>
         <button class="btn btn-primary" type="submit">Kaydet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= HESABI SİL ================= -->
+  <div class="sheet" id="sheet-sil" hidden>
+    <div class="sheet-backdrop" data-kapat></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ss-baslik">
+      <div class="sheet-grip"></div>
+      <h3 id="ss-baslik">Hesabını sil</h3>
+      <p class="gri">Bu işlem geri alınamaz. Şunlar kalıcı olarak silinir:</p>
+      <ul class="sil-liste">
+        <li>Profilin, seviyen, XP'n ve istatistiklerin</li>
+        <li>Maç geçmişin ve oyunlardaki ilerlemen (kartlar, mağaza eşyaları, altınlar)</li>
+        <li>Oyun kimliğin ve arkadaş listen</li>
+        <li>Giriş bilgilerin</li>
+      </ul>
+      <form id="form-sil" autocomplete="off">
+        <label class="field">
+          <span>Onaylamak için SİL yaz</span>
+          <input id="in-sil-onay" type="text" maxlength="8" autocapitalize="characters" spellcheck="false" required>
+        </label>
+        <label class="field" id="sil-sifre-alan" hidden>
+          <span>Şifren</span>
+          <input id="in-sil-sifre" type="password" autocomplete="current-password">
+        </label>
+        <p class="gri kucuk" id="sil-google-not" hidden style="margin-top:12px">Silmeden önce Google hesabınla bir kez daha giriş yapman istenecek.</p>
+        <button class="btn btn-tehlike" id="btn-sil-onay" type="submit" disabled>Hesabımı kalıcı olarak sil</button>
+        <button class="btn btn-ikincil" type="button" data-kapat>Vazgeç</button>
       </form>
     </div>
   </div>
@@ -852,6 +888,7 @@ const HATALAR = {
   "auth/invalid-credential": "E-posta veya şifre hatalı.",
   "auth/invalid-login-credentials": "E-posta veya şifre hatalı.",
   "auth/wrong-password": "Şifre hatalı.",
+  "auth/requires-recent-login": "Güvenlik için çıkış yapıp tekrar giriş yap, sonra yeniden dene.",
   "auth/user-not-found": "Bu e-postayla kayıtlı hesap yok.",
   "auth/invalid-email": "Geçerli bir e-posta adresi gir.",
   "auth/missing-email": "E-posta adresini gir.",
@@ -1023,6 +1060,95 @@ $("#btn-cikis").addEventListener("click", async () => {
   await A.signOut(auth);
   history.replaceState(null, "", location.pathname + location.search);
 });
+
+// ------------------------------------------------------------
+//  Hesabı silme
+// ------------------------------------------------------------
+const silYontemi = () => (durum.user?.providerData || []).some((p) => p.providerId === "password") ? "password" : "google";
+$("#btn-hesap-sil").addEventListener("click", () => {
+  $("#form-sil").reset();
+  const sifreli = silYontemi() === "password";
+  $("#sil-sifre-alan").hidden = !sifreli;
+  $("#in-sil-sifre").required = sifreli;
+  $("#sil-google-not").hidden = sifreli;
+  $("#btn-sil-onay").disabled = true;
+  sheetAc($("#sheet-sil"));
+});
+$("#in-sil-onay").addEventListener("input", (e) => {
+  $("#btn-sil-onay").disabled = e.target.value.trim().toLocaleUpperCase("tr") !== "SİL";
+});
+$("#form-sil").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if ($("#in-sil-onay").value.trim().toLocaleUpperCase("tr") !== "SİL") return;
+  mesgul($("#btn-sil-onay"), hesabiSil);
+});
+
+async function hesabiSil() {
+  const user = auth.currentUser;
+  if (!user) return;
+  // 1) Güvenlik için kimliği yeniden doğrula (Firebase son girişi ister)
+  try {
+    if (silYontemi() === "password") {
+      const sifre = $("#in-sil-sifre").value;
+      if (!sifre) { toast("Şifreni yaz.", "hata"); return; }
+      await A.reauthenticateWithCredential(user, A.EmailAuthProvider.credential(user.email, sifre));
+    } else {
+      const saglayici = new A.GoogleAuthProvider();
+      saglayici.setCustomParameters({ prompt: "select_account" });
+      await A.reauthenticateWithPopup(user, saglayici);
+    }
+  } catch (err) {
+    if (["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(err.code)) return;
+    if (err.code === "auth/user-mismatch") { toast("Bu hesapla değil, silmek istediğin hesapla giriş yapmalısın.", "hata"); return; }
+    toast(hataMesaji(err), "hata"); return;
+  }
+  const uid = user.uid;
+  // 2) Dinleyicileri kapat, sonra verileri sil
+  durum.dinleyiciler.forEach((kapat) => kapat()); durum.dinleyiciler = [];
+  durum.arkDinle.forEach((kapat) => kapat()); durum.arkDinle.clear();
+  try {
+    const [arkadaslar, istekler, maclar] = await Promise.all([
+      F.getDocs(F.collection(db, "users", uid, "friends")),
+      F.getDocs(F.collection(db, "users", uid, "requests")),
+      F.getDocs(F.collection(db, "users", uid, "matches")),
+    ]);
+    const islemler = [];
+    maclar.forEach((m) => islemler.push(F.doc(db, "users", uid, "matches", m.id)));
+    arkadaslar.forEach((a) => {
+      islemler.push(F.doc(db, "users", a.id, "friends", uid));
+      islemler.push(F.doc(db, "users", uid, "friends", a.id));
+    });
+    istekler.forEach((r) => islemler.push(F.doc(db, "users", uid, "requests", r.id)));
+    durum.gonderilen.forEach((alici) => islemler.push(F.doc(db, "users", alici, "requests", uid)));
+    islemler.push(F.doc(db, "queue", uid));
+    if (durum.profil?.playerId) islemler.push(F.doc(db, "playerIds", durum.profil.playerId));
+    // profil en son, son paketle birlikte gider
+    for (let k = 0; k < islemler.length; k += 400) {
+      const b = F.writeBatch(db);
+      islemler.slice(k, k + 400).forEach((ref) => b.delete(ref));
+      if (k + 400 >= islemler.length) b.delete(F.doc(db, "users", uid));
+      await b.commit();
+    }
+  } catch (err) {
+    console.error(err);
+    toast(err?.code === "permission-denied"
+      ? "Silinemedi: Firestore kurallarının güncellenmesi gerekiyor."
+      : "Hesap verileri silinemedi: " + hataMesaji(err), "hata");
+    location.reload();
+    return;
+  }
+  // 3) Giriş hesabını sil
+  try {
+    await A.deleteUser(user);
+  } catch (err) {
+    console.error(err);
+    await A.signOut(auth).catch(() => {});
+  }
+  try { Object.keys(localStorage).filter((k) => /^(kr-|gemi-|bilardo|park)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
+  sheetKapat($("#sheet-sil"));
+  history.replaceState(null, "", location.pathname);
+  toast("Hesabın silindi. Görüşmek üzere!");
+}
 
 // ------------------------------------------------------------
 //  Oturum değişince
@@ -1928,7 +2054,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('playerId', '') == kod;
-      allow update, delete: if false;
+      allow update: if false;
+      // Hesabını silen kişi kendi kimliğini bırakır
+      allow delete: if girisYapti() && resource.data.uid == request.auth.uid;
     }
 
     // ---------- Kullanıcı profilleri ----------
@@ -1952,7 +2080,8 @@ service cloud.firestore {
         && (('playerId' in resource.data && request.resource.data.get('playerId', '') == resource.data.playerId)
             || (!('playerId' in resource.data) && yeniKimlikGecerli(uid, request.resource.data)));
 
-      allow delete: if false;
+      // Kullanıcı kendi hesabını silebilir
+      allow delete: if kendisi(uid);
 
       // ---------- Maç geçmişi ----------
       match /matches/{macId} {
@@ -1963,7 +2092,8 @@ service cloud.firestore {
           && request.resource.data.gameId.matches('^[a-z0-9_-]{1,40}$')
           && request.resource.data.result in ['win', 'loss', 'draw']
           && request.resource.data.playedAt == request.time;
-        allow update, delete: if false;
+        allow update: if false;
+        allow delete: if kendisi(uid);
       }
 
       // ---------- Gelen arkadaşlık istekleri: users/{alıcı}/requests/{gönderen} ----------
