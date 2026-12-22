@@ -824,9 +824,17 @@ const OYUNLAR = [
     etiket: "Yeni",
   },
   {
+    id: "penalti",
+    ad: "Penaltı Düellosu",
+    aciklama: "3D birebir penaltı: şutunu çek, kalede uç",
+    ikon: "penalti-kapak.webp",
+    url: "penalti.html",
+    etiket: "Yeni",
+  },
+  {
     id: "park",
     ad: "Car Park",
-    aciklama: "Tek kişilik park etme, 48 seviye",
+    aciklama: "Tek kişilik park etme, 64 seviye",
     ikon: "park-kapak.webp",
     url: "park.html",
     tekKisilik: true,
@@ -1144,7 +1152,7 @@ async function hesabiSil() {
     console.error(err);
     await A.signOut(auth).catch(() => {});
   }
-  try { Object.keys(localStorage).filter((k) => /^(kr-|gemi-|bilardo|park)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
+  try { Object.keys(localStorage).filter((k) => /^(kr-|gemi-|bilardo|park|penalti)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
   sheetKapat($("#sheet-sil"));
   history.replaceState(null, "", location.pathname);
   toast("Hesabın silindi. Görüşmek üzere!");
