@@ -1204,7 +1204,7 @@ const NADIRLIK = {
   efsanevi: { ad: "Efsanevi", renk: "#ffd84d" },
 };
 const ELDIVENLER = [
-  { id: "klasik", ad: "Klasik", fiyat: 0, nadir: "siradan", yazi: "Beyaz sırt, gri lateks avuç. Sade ve güvenilir.", desen: "degrade", sirt: "#f2f2ee", sirt2: "#c9d0c9", avuc: "#7e857f", bant: "#23292a", kenar: "#23292a" },
+  { id: "klasik", ad: "Klasik", fiyat: 0, nadir: "siradan", yazi: "Beyaz sırt, açık gri lateks avuç. Sade ve güvenilir.", desen: "degrade", sirt: "#f2f2ee", sirt2: "#c9d0c9", avuc: "#d6dbd4", bant: "#23292a", kenar: "#23292a" },
   { id: "gece", ad: "Gece", fiyat: 60, nadir: "siradan", yazi: "Lacivert sırt, mavi bileklik ve şeritler.", desen: "serit", sirt: "#22305a", sirt2: "#111a33", avuc: "#cfd5df", bant: "#3f86ff", kenar: "#3f86ff" },
   { id: "limon", ad: "Limon", fiyat: 90, nadir: "siradan", yazi: "Fosforlu sarıdan turuncuya akan renk.", desen: "degrade", sirt: "#e2ff3a", sirt2: "#ff8a1c", avuc: "#e8eadb", bant: "#ff6a10", kenar: "#ff6a10" },
   { id: "simsek", ad: "Şimşek", fiyat: 130, nadir: "nadir", yazi: "Kırmızı sırtta sarı yıldırım.", desen: "simsek", sirt: "#d9202b", sirt2: "#7e0d15", avuc: "#f0f0f0", bant: "#ffd23f", kenar: "#ffd23f" },
@@ -1681,10 +1681,10 @@ function kitUygula() {
   S3.atan = insanYap(urunBul("fo", at.fo), null, k.ten.atan, false, null, { ad: k.ad.atan, no: at.no }); sahne.add(S3.atan);
   S3.top = topYap(urunBul("top", at.top)); sahne.add(S3.top);
   // kalecinin şeffaf gölgesi (nişan alırken)
-  const hg = { govde: new THREE.MeshBasicMaterial({ color: 0xbfeaff, transparent: true, opacity: 0.3, depthTest: false, depthWrite: false }), eldiven: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false, side: THREE.DoubleSide }) };
+  const hg = { govde: new THREE.MeshBasicMaterial({ color: 0xbfeaff, transparent: true, opacity: 0.3, depthTest: false, depthWrite: false }), eldiven: new THREE.MeshBasicMaterial({ color: 0xeefaff, transparent: true, opacity: 0.78, depthTest: false, depthWrite: false, side: THREE.DoubleSide }) };
   S3.hayalet = insanYap(urunBul("fo", ka.fo), urunBul("el", ka.el), 0, true, hg);
   S3.hayalet.traverse((o) => { if (o.isMesh) o.renderOrder = 20; });
-  S3.hayalet.userData.kollar.forEach((k) => k.el.scale.multiplyScalar(1.45));
+
   const isik = new THREE.Sprite(new THREE.SpriteMaterial({ map: isikDokusu(), color: 0x9fe6ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false }));
   isik.scale.set(1.1, 1.1, 1); isik.renderOrder = 19; S3.hayalet.userData.isik = isik; S3.hayalet.add(isik);
   S3.hayalet.visible = false; sahne.add(S3.hayalet);
@@ -1811,6 +1811,7 @@ function kaleciHazir(t) {
   const poz = { phi: 0, kalca: [sal, 0.86 + zip], el: [[sal - 0.5, 1.0], [sal + 0.5, 1.0]], comel: 0.32 };
   kaleciGiydir(S3.kaleci, poz, 0.42);
   S3.kaleci.userData.govde.rotation.x = 0.12;
+  kollarHazir(S3.kaleci);
   golgeAyarla(S3.kaleciGolge, sal, 0.42, 1.0, 0.7);
   return poz;
 }
@@ -1909,6 +1910,7 @@ function animAdim(dt) {
     }
     kaleciGiydir(S3.kaleci, poz, 0.42);
     S3.kaleci.userData.govde.rotation.x = 0;
+    kollarKaristir(S3.kaleci, kolay.cikis(Math.min(1, p * 1.7)));
     golgeAyarla(S3.kaleciGolge, poz.kalca[0], 0.42, 0.9 + Math.abs(Math.sin(poz.phi)) * 1.2, 0.6);
   }
   // top
@@ -2226,13 +2228,36 @@ function insanYap(fo, el, ten, kaleci, saydam = null, yazi = {}) {
   if (kaleci) {
     is.kollar.forEach((k) => {
       const e = eldivenYap(el, saydam?.eldiven || null);
-      e.rotation.x = Math.PI; e.position.set(0, 0.045, 0);
-      if (k.s > 0) e.scale.x = -1;
+      e.rotation.x = Math.PI; e.position.set(0, 0.05, 0);
+      e.scale.setScalar(1.2); if (k.s > 0) e.scale.x = -1.2;
       k.el.add(e); k.eldiven = e;
     });
   }
   grup.userData = { govde: is.govde, kafa: is.kafa, kollar: is.kollar, bacaklar: is.bacaklar, kaleci, mesh };
+  if (kaleci && !saydam) {
+    // bekleyiş duruşundaki kol açıları: dalışa geçerken buradan yumuşakça ayrılır
+    is.govde.rotation.x = 0.12; kollarHazir(grup);
+    grup.userData.hazirQ = is.kollar.map((k) => [k.omuz.quaternion.clone(), k.dirsek.quaternion.clone(), k.el.quaternion.clone()]);
+    is.govde.rotation.x = 0;
+  }
   return grup;
+}
+/** Kalecinin bekleyişi: dirsekler aşağıda, eller önde, avuçlar karşıya, parmaklar yukarı */
+function kollarHazir(kok) {
+  const { kollar, govde } = kok.userData;
+  for (const k of kollar) {
+    k.omuz.rotation.set(-0.42, 0, 0.5 * k.s);
+    k.dirsek.rotation.set(-1.45, 0, -0.12 * k.s);
+    const ust = govde.quaternion.clone().multiply(k.omuz.quaternion).multiply(k.dirsek.quaternion);
+    const hedef = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.1, 0, Math.PI - 0.18 * k.s));
+    k.el.quaternion.copy(ust.invert().multiply(hedef));
+  }
+}
+/** Kolları bekleyiş duruşundan (oran 0) şu anki dalış duruşuna (oran 1) karıştır */
+function kollarKaristir(kok, oran) {
+  const hq = kok.userData.hazirQ;
+  if (!hq || oran >= 1) return;
+  kok.userData.kollar.forEach((k, i) => ["omuz", "dirsek", "el"].forEach((b, j) => k[b].quaternion.slerpQuaternions(hq[i][j], k[b].quaternion.clone(), Math.max(0, oran))));
 }
 /** İki eklemli kol çözümü: omuzdan ele (kökün düzleminde 2D) */
 function kolAyarla(kol, hx, hy) {
@@ -2255,6 +2280,11 @@ function kaleciGiydir(kok, poz, z = 0.42) {
   const c = Math.cos(poz.phi), s = Math.sin(poz.phi), hx0 = poz.kalca[0], hy0 = poz.kalca[1];
   const yerel = ([x, y]) => { const dx = x - hx0, dy = y - hy0; return [dx * c - dy * s, dx * s + dy * c]; };
   kollar.forEach((k, i) => { const [lx, ly] = yerel(poz.el[i]); kolAyarla(k, lx, ly); });
+  // iki eldiven de kolların uzandığı ortak yöne baksın (biri yukarı biri aşağı dönmesin)
+  const e0 = yerel(poz.el[0]), e1 = yerel(poz.el[1]);
+  const mx = (e0[0] + e1[0]) / 2 - (kollar[0].kx + kollar[1].kx) / 2, my = (e0[1] + e1[1]) / 2 - (kollar[0].ky + kollar[1].ky) / 2;
+  const yonA = Math.atan2(mx, -my);
+  kollar.forEach((k) => k.el.rotation.set(0, 0, yonA - k.omuz.rotation.z - k.dirsek.rotation.z));
   const cm = poz.comel || 0, ucus = Math.abs(poz.phi) > 0.7;
   bacaklar.forEach((b) => bacakAyarla(b, -cm * 1.15 - (ucus ? 0.15 : 0), cm * 1.9 + (ucus ? 0.35 : 0), ucus ? 0.18 : 0.12 + cm * 0.18));
   kok.userData.kafa.rotation.set(0, 0, 0);
