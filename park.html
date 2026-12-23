@@ -558,6 +558,25 @@
       .s-bildirim { top: calc(var(--safe-t) + 60px); }
     }
 
+    /* ---------- Sürüş tuşlarını düzenleme ---------- */
+    .oyun.trafik.duzenleme::before { content: ""; position: absolute; inset: 0; z-index: 4; background: rgba(10,12,16,.42); pointer-events: none; }
+    .oyun.trafik.duzenleme .hud-aday { outline: 2px dashed rgba(255,210,31,.95); outline-offset: 4px; border-radius: 14px; cursor: grab; touch-action: none; pointer-events: auto !important; }
+    .oyun.trafik.duzenleme .hud-aday.secili { outline-style: solid; outline-width: 3px; }
+    .oyun.trafik.duzenleme .tkontrol { z-index: 7; }
+    .t-duzen { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 8px); z-index: 40; display: flex; justify-content: center; padding: 0 10px; pointer-events: none; }
+    .t-duzen-kutu { pointer-events: auto; width: min(460px, 100%); display: grid; gap: 6px; padding: 12px 14px; border-radius: 16px; background: rgba(18,21,27,.94); color: #eef1f5; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+    .t-duzen-kutu b { font-weight: 800; font-size: 16px; }
+    .t-duzen-kutu > span { font-size: 13px; color: #a3acb9; line-height: 1.35; }
+    .td-boyut { display: grid; grid-template-columns: auto 1fr 48px; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+    .td-boyut input { width: 100%; accent-color: #ffd21f; }
+    .td-boyut output { text-align: right; font-variant-numeric: tabular-nums; }
+    .td-butonlar { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; margin-top: 2px; }
+    .td-butonlar button { height: 40px; padding: 0 8px; border-radius: 11px; background: #262b33; color: #eef1f5; font-weight: 700; font-size: 13px; box-shadow: inset 0 0 0 1px #363c46; }
+    .td-butonlar button.ana { background: #ffd21f; color: #15161a; box-shadow: none; }
+    .oyun.trafik.yatay .t-duzen { top: calc(var(--safe-t) + 6px); }
+    .oyun.trafik.yatay .t-duzen-kutu { width: min(560px, 70vw); padding: 10px 12px; }
+    .oyun.trafik.yatay .t-duzen-kutu > span { display: none; }
+
     /* ---------- Online ---------- */
     .o-baslik { margin-top: 22px; font-weight: 800; font-stretch: 112%; font-size: 20px; }
     .o-kart .mod-yol { background: none; }
@@ -1000,10 +1019,23 @@
     </div>
     <canvas class="t-gosterge" id="t-gosterge" aria-label="Hız göstergesi"></canvas>
     <div class="t-sag">
-    <div class="t-pedallar">
+    <div class="t-pedallar" id="t-pedal">
       <div class="pedal fren" id="t-fren" role="button" aria-label="Fren"><span>Fren</span></div>
       <div class="pedal gaz" id="t-gaz" role="button" aria-label="Gaz"><span>Gaz</span></div>
     </div>
+    </div>
+  </div>
+
+  <div class="t-duzen" id="t-duzen" hidden>
+    <div class="t-duzen-kutu">
+      <b id="td-baslik">Tuşları düzenle</b>
+      <span id="td-yazi">Bir tuşu sürükleyip istediğin yere taşı. Dokunduğun tuşun boyutunu aşağıdan ayarla.</span>
+      <label class="td-boyut" id="td-boyut-kap" hidden><span>Boyut</span><input type="range" id="td-boyut" min="60" max="180" step="5" value="100"><output id="td-boyut-y">%100</output></label>
+      <div class="td-butonlar">
+        <button type="button" id="td-sol">Korna ve selektör solda</button>
+        <button type="button" id="td-sifirla">Sıfırla</button>
+        <button type="button" class="ana" id="td-bitti">Bitti</button>
+      </div>
     </div>
   </div>
 
@@ -1013,6 +1045,7 @@
       <div class="ayar-grup"><div class="ayar"><span>Ses</span><button class="anahtar" id="t-ses" role="switch" aria-checked="true" type="button" aria-label="Ses"></button></div></div>
       <div class="butonlar">
         <button class="btn btn-primary" id="t-devam" type="button">Devam et</button>
+        <button class="btn btn-ikincil" id="t-duzenle" type="button">Tuşları düzenle</button>
         <button class="btn btn-ikincil" id="t-yeniden" type="button">Baştan başla</button>
         <button class="btn btn-ikincil" id="t-cik" type="button">Mod seçimine dön</button>
       </div>
@@ -6421,6 +6454,7 @@ function trafikBoyutla() {
   const yatay = ek.width > ek.height * 1.1;
   if (yatay !== T.yatay) { gostergeYuz = null; T.yatay = yatay; }
   $("#e-trafikoyun").classList.toggle("yatay", yatay);
+  hudUygula();
   const r = T.cv.parentElement.getBoundingClientRect();
   T.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   T.cw = Math.max(1, r.width); T.ch = Math.max(1, r.height);
@@ -6428,6 +6462,114 @@ function trafikBoyutla() {
   if (T.cv.width !== T.W || T.cv.height !== T.H) { T.cv.width = T.W; T.cv.height = T.H; }
 }
 addEventListener("resize", () => { if (d.ekran === "trafikoyun") trafikBoyutla(); });
+
+// ---------- Sürüş tuşları: yer ve boyut oyuncuya göre (yatay ve dikey ayrı) ----------
+const HUD_OGELER = [
+  { id: "t-korna", ad: "Korna" }, { id: "t-selektor", ad: "Selektör" }, { id: "t-gosterge", ad: "Hız göstergesi" },
+  { id: "t-vites", ad: "Vites" }, { id: "t-yon", ad: "Sağ ve sol" }, { id: "t-pedal", ad: "Gaz ve fren" },
+];
+const HUD = { duzen: false, secili: null, surukle: null };
+const hudYon = () => (T.yatay ? "yatay" : "dikey");
+const hudKayit = () => ((P.ayar.hud = P.ayar.hud || {})[hudYon()] = P.ayar.hud[hudYon()] || {});
+/** Kayıtlı yer ve boyutları uygula: konum bütün ekranın oranı, boyut ölçek */
+function hudUygula() {
+  const ek = $("#e-trafikoyun"), kayit = (P.ayar.hud || {})[hudYon()] || {};
+  const els = HUD_OGELER.map((o) => [$("#" + o.id), kayit[o.id]]);
+  for (const [el, k] of els) {
+    if (!k) { if (el.classList.contains("hud-ozel")) { el.style.cssText = ""; el.classList.remove("hud-ozel"); } continue; }
+    el.classList.add("hud-ozel");
+    el.style.position = "absolute"; el.style.margin = "0"; el.style.right = "auto"; el.style.bottom = "auto"; el.style.zIndex = "8";
+  }
+  const er = ek.getBoundingClientRect();
+  for (const [el, k] of els) {
+    if (!k) continue;
+    const ebeveyn = (el.offsetParent || ek).getBoundingClientRect();
+    el.style.left = `${er.left + k.x * er.width - ebeveyn.left}px`;
+    el.style.top = `${er.top + k.y * er.height - ebeveyn.top}px`;
+    el.style.transform = `translate(-50%, -50%) scale(${k.s || 1})`;
+    el.style.transformOrigin = "50% 50%";
+  }
+}
+function hudDuzenle(ac) {
+  HUD.duzen = ac;
+  const ek = $("#e-trafikoyun");
+  ek.classList.toggle("duzenleme", ac);
+  $("#t-duzen").hidden = !ac;
+  for (const o of HUD_OGELER) $("#" + o.id).classList.toggle("hud-aday", ac);
+  if (ac) { $("#tp-duraklat").hidden = true; hudSec(null); }
+  else {
+    for (const o of HUD_OGELER) $("#" + o.id).classList.remove("secili");
+    kaydet(true);
+    $("#tp-duraklat").hidden = false;
+  }
+}
+function hudSec(el) {
+  HUD.secili = el;
+  for (const o of HUD_OGELER) $("#" + o.id).classList.toggle("secili", !!el && el.id === o.id);
+  $("#td-boyut-kap").hidden = !el;
+  if (!el) { $("#td-baslik").textContent = "Tuşları düzenle"; return; }
+  const o = HUD_OGELER.find((x) => x.id === el.id), k = hudKayit()[el.id];
+  $("#td-baslik").textContent = o.ad;
+  const yuzde = Math.round(((k && k.s) || 1) * 100);
+  $("#td-boyut").value = yuzde; $("#td-boyut-y").textContent = `%${yuzde}`;
+}
+/** Bir öğenin şu anki merkezi (ekranın oranı) */
+function hudMerkez(el) {
+  const er = $("#e-trafikoyun").getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { x: (r.left + r.width / 2 - er.left) / er.width, y: (r.top + r.height / 2 - er.top) / er.height };
+}
+// düzenlerken tuşların kendi işi çalışmasın: olayları yakala, sürükleme yap
+for (const tur of ["pointerdown", "pointermove", "pointerup", "pointercancel", "click", "touchstart", "contextmenu"]) {
+  $("#e-trafikoyun").addEventListener(tur, (e) => {
+    if (!HUD.duzen) return;
+    const el = e.target.closest(".hud-aday");
+    if (!el && tur !== "pointermove" && tur !== "pointerup" && tur !== "pointercancel") return;
+    if (e.target.closest("#t-duzen")) return;
+    if (tur === "pointerdown") {
+      e.preventDefault();
+      const kayit = hudKayit(), m = kayit[el.id] ? { x: kayit[el.id].x, y: kayit[el.id].y } : hudMerkez(el);
+      HUD.surukle = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, m, s: (kayit[el.id] && kayit[el.id].s) || 1 };
+      hudSec(el);
+    } else if (tur === "pointermove" && HUD.surukle && HUD.surukle.id === e.pointerId) {
+      const er = $("#e-trafikoyun").getBoundingClientRect(), S = HUD.surukle;
+      const x = sinirla(S.m.x + (e.clientX - S.x0) / er.width, 0.03, 0.97), y = sinirla(S.m.y + (e.clientY - S.y0) / er.height, 0.03, 0.97);
+      hudKayit()[S.el.id] = { x: +x.toFixed(4), y: +y.toFixed(4), s: S.s };
+      hudUygula();
+    } else if ((tur === "pointerup" || tur === "pointercancel") && HUD.surukle && HUD.surukle.id === e.pointerId) {
+      HUD.surukle = null;
+      trafikBoyutla();
+    }
+    if (el || HUD.surukle) e.stopPropagation();
+  }, true);
+}
+$("#td-boyut").addEventListener("input", (e) => {
+  const el = HUD.secili;
+  if (!el) return;
+  const s = +e.target.value / 100, kayit = hudKayit();
+  kayit[el.id] = { ...(kayit[el.id] || hudMerkez(el)), s };
+  $("#td-boyut-y").textContent = `%${e.target.value}`;
+  hudUygula(); trafikBoyutla();
+});
+$("#td-sol").addEventListener("click", () => {
+  const kayit = hudKayit(), er = $("#e-trafikoyun").getBoundingClientRect();
+  let kx, ky, sy;
+  if (T.yatay) {
+    // yatay: hız göstergesinin sağında, üst üste (direksiyon ve vites tuşlarının üstünde kalır)
+    const g = $("#t-gosterge").getBoundingClientRect();
+    kx = (g.right + 46 - er.left) / er.width; ky = 0.25; sy = 0.43;
+  } else {
+    // dikey: yolun sol alt köşesi, kontrol panelinin hemen üstünde
+    const pan = $(".tkontrol").getBoundingClientRect();
+    kx = 50 / er.width; sy = (pan.top - 44 - er.top) / er.height; ky = (pan.top - 116 - er.top) / er.height;
+  }
+  const s = (id) => (kayit[id] && kayit[id].s) || 1;
+  kayit["t-korna"] = { x: +kx.toFixed(4), y: +ky.toFixed(4), s: s("t-korna") };
+  kayit["t-selektor"] = { x: +kx.toFixed(4), y: +sy.toFixed(4), s: s("t-selektor") };
+  hudUygula(); trafikBoyutla();
+});
+$("#td-sifirla").addEventListener("click", () => { if (P.ayar.hud) delete P.ayar.hud[hudYon()]; hudSec(null); hudUygula(); trafikBoyutla(); });
+$("#td-bitti").addEventListener("click", () => hudDuzenle(false));
+$("#t-duzenle").addEventListener("click", () => hudDuzenle(true));
 
 // ---------- Mod seçme ekranı ----------
 function trafikEkrani() {
@@ -6518,6 +6660,7 @@ function trafikBaslat(mod) {
 
 function trafikKapat() {
   if (typeof onlineKapat === "function") onlineKapat();
+  if (typeof HUD !== "undefined" && HUD.duzen) { HUD.duzen = false; $("#e-trafikoyun").classList.remove("duzenleme"); $("#t-duzen").hidden = true; for (const o of HUD_OGELER) $("#" + o.id).classList.remove("hud-aday", "secili"); }
   cancelAnimationFrame(T.raf);
   Ses.kornaBitir(); sirenAyarla(null);
   Ses.surtunme(0, 0);
@@ -6536,6 +6679,7 @@ function trafikDuraklat() {
   $("#tp-duraklat").hidden = false;
 }
 function trafikDevam() {
+  if (HUD.duzen) hudDuzenle(false);
   if (T.online) { $("#tp-duraklat").hidden = true; return; }
   if (T.durum !== "duraklat") return;
   $("#tp-duraklat").hidden = true;
