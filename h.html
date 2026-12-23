@@ -834,7 +834,7 @@ const OYUNLAR = [
   {
     id: "park",
     ad: "Car Park",
-    aciklama: "Tek kişilik park etme, 64 seviye",
+    aciklama: "Park etme, trafik, arkadaşınla online yarış",
     ikon: "park-kapak.webp",
     url: "park.html",
     tekKisilik: true,
@@ -1195,6 +1195,7 @@ A.onAuthStateChanged(auth, async (user) => {
   istekleriCiz();
   ekranGoster("main");
   davetLinkiniIsle();
+  if (await odaLinkiniIsle()) return;
   sayfaGoster();
   if (yeniKullanici) setTimeout(() => avatarSeciciAc(true), 450);
 });
@@ -1808,6 +1809,21 @@ $("#btn-kimlik-paylas").addEventListener("click", async () => {
 });
 
 // Davet linkiyle gelindiyse (?ekle=KİMLİK) o oyuncuyu bul
+/** Başka bir oyunun sayfasından gelen oyun daveti (?oda=): odanın oyununa yönlendir */
+async function odaLinkiniIsle() {
+  const oda = new URLSearchParams(location.search).get("oda");
+  if (!oda) return false;
+  history.replaceState(null, "", location.pathname);
+  try {
+    const s = await F.getDoc(F.doc(db, "rooms", oda));
+    const oyun = s.exists() ? String(s.data().game || "") : "";
+    const url = oyun.startsWith("park") ? "park.html" : oyunBul(oyun)?.url;
+    if (url) { location.href = `${url}?oda=${encodeURIComponent(oda)}`; return true; }
+  } catch (e) { console.warn(e); }
+  toast("Bu davetin süresi dolmuş.", "hata");
+  return false;
+}
+
 function davetLinkiniIsle() {
   const params = new URLSearchParams(location.search);
   const kod = kimlikTemizle(params.get("ekle"));
@@ -2018,6 +2034,21 @@ service cloud.firestore {
         allow update: if girisYapti()
           && resource.data.by == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['result']);
+        allow delete: if false;
+      }
+
+      // Canlı sürüş (Car Park online): WebRTC el sıkışması ({uid}) ve bağlantı kurulamazsa aktarma ({uid}_0..4)
+      match /canli/{belge} {
+        allow read: if girisYapti()
+          && request.auth.uid in get(/databases/$(database)/documents/rooms/$(odaId)).data.players;
+        allow create, update: if girisYapti()
+          && (belge == request.auth.uid || belge.matches(request.auth.uid + '_[0-4]'))
+          && request.auth.uid in get(/databases/$(database)/documents/rooms/$(odaId)).data.players
+          && request.resource.data.keys().hasOnly(['tur', 'sdp', 'n', 'd'])
+          && request.resource.data.n is int
+          && (!('tur' in request.resource.data) || request.resource.data.tur in ['offer', 'answer'])
+          && (!('sdp' in request.resource.data) || (request.resource.data.sdp is string && request.resource.data.sdp.size() < 20000))
+          && (!('d' in request.resource.data) || (request.resource.data.d is string && request.resource.data.d.size() < 200000));
         allow delete: if false;
       }
 
