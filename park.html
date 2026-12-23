@@ -5720,6 +5720,16 @@ $("#tp-sonuc").addEventListener("click", (e) => {
 document.addEventListener("visibilitychange", () => { if (document.hidden && (T.durum === "surus" || T.durum === "sayac")) trafikDuraklat(); });
 
 // ---------- Trafik araçları ----------
+/** Oyuncu c'nin gireceği şeritte mi ya da o şeride doğru mu geliyor (şoför aynaya bakar) */
+function oyuncuSeridde(c, serit) {
+  const p = T.p, sx = seritX(serit);
+  const yanal = sinirla(p.vx || 0, -5, 5), tahmin = p.x + yanal * 0.8;
+  const icinde = Math.abs(p.x - sx) < (T.ar.W + c.W) / 2 + 0.3;
+  const giriyor = Math.abs(tahmin - sx) < 2.2 && Math.abs(yanal) > 0.4 && Math.sign(sx - p.x) === Math.sign(yanal);
+  if (!icinde && !giriyor) return false;
+  const dy = p.y - c.y, yaklas = dy < 0 ? p.v - c.v : c.v - p.v;
+  return Math.abs(dy) < (T.ar.L + c.L) / 2 + 2.5 + Math.max(0, yaklas) * 1.1;
+}
 function seritBos(serit, y, aralik, haric) {
   const sx = seritX(serit);
   return !T.araclar.some((o) => o !== haric && Math.abs(o.x - sx) < 2.4 && Math.abs(o.y - y) < aralik);
@@ -5962,8 +5972,9 @@ function kovalamaBaslat(r, fazla) {
   if (!pc) { cezaKes(10 + fazla * 0.6, "Radar"); return; }
   pc.omuz = 0; pc.durdu = false; pc.siren = true; pc.tepeLamba = "polis"; pc.kovalama = true; pc.hayalet = false; pc.insan = null;
   pc.serit = -1; pc.hedefSerit = -1;
-  pc.v = Math.max(8, T.p.v * 0.6);
-  T.kovala = { arac: pc, t: 0, sure: 40, durT: 0, ceza: Math.round(40 + fazla * 0.8), bitti: false, taraf: T.p.x > 0 ? -1 : 1, dal: 0, sonDal: -9, kacma: 0 };
+  pc.v = 0;
+  // önce emniyet şeridinde hızlanır, sağdaki şeritte boşluk bulunca yola katılır
+  T.kovala = { arac: pc, t: 0, sure: 40, durT: 0, ceza: Math.round(40 + fazla * 0.8), bitti: false, taraf: T.p.x > 0 ? -1 : 1, dal: 0, sonDal: -9, kacma: 0, faz: "cikis" };
   trafikUyari("Polis peşinde! Durmak için sağ emniyet şeridine çek");
 }
 /** Polisin önündeki engel (kendi hizasında, yakın) */
@@ -5975,6 +5986,20 @@ function polisOnundeki(c, mesafe) {
     if (dy > 0 && dy < ed && Math.abs(o.x - c.x) < (o.W + c.W) / 2 + 0.25) { ed = dy; en = o; }
   }
   return en ? { o: en, d: ed } : null;
+}
+/** Polis yana kayarsa (hx'e) yanındaki bir araca sürtecek mi: aynanı kontrol eden şoför gibi */
+function polisYanBos(c, hx, oyuncuDahil = true) {
+  if (Math.abs(hx - c.x) < 0.3) return true;
+  const x0 = Math.min(c.x, hx) - c.W / 2 + 0.2, x1 = Math.max(c.x, hx) + c.W / 2 - 0.2;
+  const dolu = (ox, oy, oL, oW, ov) => {
+    if (ox + oW / 2 < x0 || ox - oW / 2 > x1) return false;            // geçeceği şeritte değil
+    if (Math.abs(ox - c.x) < (oW + c.W) / 2 - 0.3) return false;        // zaten önünde/arkasında: o ayrı bakılır
+    const dy = oy - c.y, bagil = dy < 0 ? ov - c.v : c.v - ov;          // arkadan yaklaşan ya da öndekine yetişen
+    return Math.abs(dy) < (oL + c.L) / 2 + 3 + Math.max(0, bagil) * 0.8;
+  };
+  for (const o of T.araclar) if (o !== c && !o.hayalet && dolu(o.x, o.y, o.L, o.W, (o.v || 0) * (o.yon || 1))) return false;
+  if (oyuncuDahil && dolu(T.p.x, T.p.y, T.ar.L, T.ar.W, T.p.v)) return false;
+  return true;
 }
 /** Kovalama bitti: polis ya kaza yaptı ya da çok geride kaldı */
 function polisAtlatildi(neden) {
@@ -6032,6 +6057,22 @@ function kovalamaAdim(dt) {
   const omuzda = omuzdaMi(p.x) && p.x > 0;
   let hx, hy, hv = null;
   const yanOfset = (T.ar.W + c.W) / 2 - 0.3;
+  // emniyet şeridinden çıkış: önce şeritte hızlan, boşluk bulunca katıl
+  if (K.faz === "cikis" || K.faz === "katil") {
+    const seritHedef = c.x > 0 ? seritX(3) : seritX(0);
+    let hxC = c.x, hvC = null;
+    if (K.faz === "cikis" && c.v > Math.min(T.p.v, 20) - 4 && polisYanBos(c, seritHedef)) K.faz = "katil";
+    if (K.faz === "katil") { hxC = polisYanBos(c, seritHedef) ? seritHedef : c.x; if (Math.abs(c.x - seritHedef) < 0.4) K.faz = "takip"; }
+    const eng = polisOnundeki(c, 12 + c.v * 0.9);
+    if (eng) hvC = Math.max(0, (eng.o.v || 0) * (eng.o.yon || 1) - 1 + (eng.d - (eng.o.L + c.L) / 2 - 4) * 0.5);
+    const hedefV = Math.min(T.perf.vmax + 4, hvC ?? 99);
+    c.v = sinirla(c.v + sinirla((hedefV - c.v) * 3, -9, 4.5) * dt, 0, T.perf.vmax + 4);
+    c.y += c.v * dt;
+    const vl = sinirla((hxC - c.x) * 2, -3, 3);
+    c.x += vl * dt; c.vl = vl;
+    if (c.v > 0.5) c.a = Math.atan2(c.v, vl);
+    return;
+  }
   // hangi taraftaysa o taraftan çalışır (önünden geçip çarpmasın); bariyerde yer yoksa öbür yana
   if (Math.abs(c.x - p.x) > 1.6 && K.dal <= 0) K.taraf = Math.sign(c.x - p.x);
   if (Math.abs(p.x + K.taraf * yanOfset) > RAY_X - 1.3) K.taraf = -K.taraf;
@@ -6045,12 +6086,11 @@ function kovalamaAdim(dt) {
   } else {
     // önce yan şeritten öne geç, sonra önüne kır ve yavaşla
     const ara = c.y - p.y, temas = (T.ar.L + c.L) / 2;
-    if (!K.kesti && ara > temas + 1.5 && Math.abs(c.x - p.x) < 1.2) K.kesti = true;
-    if (K.kesti && (ara < temas + 0.2 || ara > temas + 25)) K.kesti = false;
-    const onde = ara > temas + 1.5;
-    hy = p.y + temas + 4;
-    hx = onde || K.kesti ? p.x : p.x + K.taraf * 3.6;
-    if (K.kesti) hv = Math.max(0, p.v - 4);
+    if (!K.kesti && ara > temas + 3.5) K.kesti = true;               // yeterince öne geçti: önüne kır
+    if (K.kesti && (ara < temas - 0.3 || ara > temas + 25)) K.kesti = false;
+    hy = p.y + temas + 5;
+    hx = K.kesti ? p.x : p.x + K.taraf * 3.6;
+    if (K.kesti && Math.abs(c.x - p.x) < 1.2) hv = Math.max(0, p.v - 4 * sinirla((ara - temas - 1.5) / 3, 0, 1));   // önüne yerleşince yavaşla (dibine girdiysen sert frene basmaz)
   }
   // önündeki araca karşı: kaçabilirse yan şeride, kaçamazsa frene
   const eng = polisOnundeki(c, 16 + c.v * 0.5);
@@ -6058,9 +6098,11 @@ function kovalamaAdim(dt) {
     const bos = (x) => Math.abs(x) < YOL_G / 2 + 1 && !T.araclar.some((o) => o !== c && Math.abs(o.x - x) < 2.1 && o.y > c.y - 6 && o.y < c.y + 18);
     const sol = eng.o.x - 3.4, sag = eng.o.x + 3.4;
     const secim = bos(c.x < eng.o.x ? sol : sag) ? (c.x < eng.o.x ? sol : sag) : bos(c.x < eng.o.x ? sag : sol) ? (c.x < eng.o.x ? sag : sol) : null;
-    if (secim != null && eng.d > 5) hx = secim;
-    else hv = Math.min(hv ?? 99, Math.max(0, (eng.o.v || 0) - 2));
+    if (secim != null && eng.d > 5 && polisYanBos(c, secim)) hx = secim;
+    else hv = Math.min(hv ?? 99, Math.max(0, (eng.o.v || 0) * (eng.o.yon || 1) - 2 + (eng.d - (eng.o.L + c.L) / 2 - 4) * 0.5));
   }
+  // yana kayacağı yer doluysa (kasıtlı vuruş dışında) bekler
+  if (!(K.dal > 0) && !polisYanBos(c, hx, !K.kesti)) hx = c.x;
   // hız ve direksiyon (polis de bir şoför: tepkisi sınırlı)
   const ey = hy - c.y;
   // hedef noktaya taşmadan yaklaş: kalan mesafede durabileceği hız
@@ -6266,7 +6308,7 @@ function trafikAracGuncelle(c, dt) {
     if (c.sinyal > 0) {
       c.sinyal -= dt;
       if (c.sinyal <= 0) {
-        if (seritBos(c.hedefSerit, c.y, c.selektorlendi ? 11 : 16, c)) { if (c.selektorlendi) c.yolVerdi = T.zaman; c.serit = c.hedefSerit; c.hedefX = seritX(c.serit); c.selektorlendi = false; }
+        if (seritBos(c.hedefSerit, c.y, c.selektorlendi ? 11 : 16, c) && !oyuncuSeridde(c, c.hedefSerit)) { if (c.selektorlendi) c.yolVerdi = T.zaman; c.eskiSerit = c.serit; c.serit = c.hedefSerit; c.hedefX = seritX(c.serit); c.selektorlendi = false; }
         else { c.hedefSerit = c.serit; if (c.selektorlendi) c.yolVer = Math.max(c.yolVer || 0, 2); }
         c.sinyalYon = 0;
       }
@@ -6283,8 +6325,23 @@ function trafikAracGuncelle(c, dt) {
       }
     }
   }
+  if (c.eskiSerit != null) {
+    const yeniX = seritX(c.serit), eskiX = seritX(c.eskiSerit);
+    const gecti = (c.x - eskiX) / (yeniX - eskiX);   // 0: eski şeritte, 1: yeni şeritte
+    if (Math.abs(c.x - yeniX) < 0.2 || c.dyn || c.tepki) c.eskiSerit = null;
+    else if (c.yon > 0 && gecti < 0.8 && c.hedefSerit === c.serit && oyuncuSeridde(c, c.serit) && !oyuncuSeridde(c, c.eskiSerit) && seritBos(c.eskiSerit, c.y, 8, c)) {
+      c.serit = c.hedefSerit = c.eskiSerit; c.hedefX = eskiX; c.eskiSerit = null;
+      c.panikT = 1.1; c.yolVer = 0; c.selektorlendi = false; c.sinyal = 0; c.sinyalYon = 0; c.degisT = 6 + T.rng() * 6;
+      T.yazilar.push({ yazi: "Panik!", kucuk: true, x: c.x, y: c.y + c.L / 2 + 1, t: 0 });
+      if (T.rng() < 0.6) aiKorna(c, 0.3 + T.rng() * 0.3);
+    }
+  }
+  const panik = c.panikT > 0;
+  if (panik) { c.panikT -= dt; c.fren = true; if (c.v > c.v0 * 0.7) c.v = Math.max(c.v - 2.5 * dt, c.v0 * 0.7); }
+  // yanal hız gidiş hızına bağlı: yavaş araç yerinde dönüyormuş gibi yana kaymaz
+  const vlMax = panik ? Math.min(2.8, 0.6 + c.v * 0.22) : Math.min(1.7, 0.5 + c.v * 0.12);
   const dx = c.hedefX - c.x;
-  c.vl = sinirla(dx * 1.4, -1.7, 1.7);
+  c.vl = sinirla(dx * (panik ? 2.4 : 1.4), -vlMax, vlMax);
   if (Math.abs(dx) < 0.01) c.vl = 0;
   c.x += c.vl * dt;
   if (c.v > 0.5) c.a = Math.atan2(c.v * c.yon, c.vl);
@@ -6638,7 +6695,7 @@ function trafikDyn(c) {
   if (c.dyn) return c.dyn;
   const G = govdeYap(c.x, c.y, c.a, c.L, c.W, c.H, 0, 0, c.vl || 0, c.v * c.yon, c.sekil);
   G.id = "t" + (T.dynSay = (T.dynSay || 0) + 1); G.arac = c;
-  c.dyn = G; c.durdu = true; c.sinyal = 0; c.sinyalYon = 0;
+  c.dyn = G; c.durdu = true; c.sinyal = 0; c.sinyalYon = 0; c.eskiSerit = null; c.panikT = 0;
   T.dyn.push(G);
   return G;
 }
