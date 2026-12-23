@@ -784,6 +784,7 @@
           <button type="button" role="radio" data-tvites="otomatik" aria-checked="true">Otomatik</button>
           <button type="button" role="radio" data-tvites="manuel" aria-checked="false">Manuel</button>
         </div></div>
+      <div class="ayar"><span>Tuş düzeni<small>Korna ve selektörü sola al, tuşları büyüt ya da küçült</small></span><button class="mini" data-tus-duzen="trafik" type="button">Düzenle</button></div>
     </div>
     <div class="mod-kart">
       <svg class="mod-yol" viewBox="0 0 82 96" aria-hidden="true" style="fill:none;stroke:none">
@@ -890,6 +891,9 @@
     </div>
     <h1 class="baslik">Ayarlar</h1>
     <div class="ayar-kutu"></div>
+    <div class="ayar-grup">
+      <div class="ayar"><span>Trafik tuşları<small>Korna, selektör, hız göstergesi, vites ve pedalların yerini ve boyutunu ayarla. Yatay ve dikey ekran ayrı kaydedilir.</small></span><button class="mini" data-tus-duzen="ayarlar" type="button">Düzenle</button></div>
+    </div>
     <p class="kisayol-liste">Klavye: <kbd>W</kbd> veya <kbd>↑</kbd> gaz, <kbd>S</kbd> veya <kbd>↓</kbd> fren, <kbd>A</kbd> <kbd>D</kbd> veya <kbd>←</kbd> <kbd>→</kbd> direksiyon, <kbd>C</kbd> düzelt, <kbd>M</kbd> harita.
       Otomatik: <kbd>P</kbd> park, <kbd>R</kbd> geri, <kbd>N</kbd> boş, <kbd>E</kbd> ileri (D). Manuel: <kbd>Shift</kbd> debriyaj, <kbd>1</kbd> <kbd>2</kbd> <kbd>N</kbd> <kbd>R</kbd>, <kbd>H</kbd> el freni, <kbd>K</kbd> çalıştır.</p>
   </section>
@@ -1029,7 +1033,7 @@
   <div class="t-duzen" id="t-duzen" hidden>
     <div class="t-duzen-kutu">
       <b id="td-baslik">Tuşları düzenle</b>
-      <span id="td-yazi">Bir tuşu sürükleyip istediğin yere taşı. Dokunduğun tuşun boyutunu aşağıdan ayarla.</span>
+      <span id="td-yazi">Bir tuşu sürükleyip istediğin yere taşı. Dokunduğun tuşun boyutunu aşağıdan ayarla. Telefonu çevirince öbür yönün düzenini ayarlarsın.</span>
       <label class="td-boyut" id="td-boyut-kap" hidden><span>Boyut</span><input type="range" id="td-boyut" min="60" max="180" step="5" value="100"><output id="td-boyut-y">%100</output></label>
       <div class="td-butonlar">
         <button type="button" id="td-sol">Korna ve selektör solda</button>
@@ -6373,7 +6377,7 @@ const dikeyMi = () => matchMedia("(orientation: portrait)").matches;
 const surusEkrani = () => !$("#e-oyun").hidden || !$("#e-trafikoyun").hidden;
 let dikeyIzin = false, yatayIstendi = false;
 async function yatayaGec() {
-  if (!dokunmatikMi() || yatayIstendi) return;
+  if (!dokunmatikMi() || yatayIstendi || (typeof HUD !== "undefined" && HUD.ayarModu)) return;
   yatayIstendi = true;
   const kok = document.documentElement;
   try { if (!document.fullscreenElement && kok.requestFullscreen) await kok.requestFullscreen({ navigationUI: "hide" }); } catch {}
@@ -6387,7 +6391,7 @@ function yatayBirak() {
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
 }
 function donDurum() {
-  const goster = dokunmatikMi() && surusEkrani() && dikeyMi() && !dikeyIzin;
+  const goster = dokunmatikMi() && surusEkrani() && dikeyMi() && !dikeyIzin && !(typeof HUD !== "undefined" && HUD.ayarModu);
   const el = $("#don-uyari");
   if (el.hidden === !goster) return;
   el.hidden = !goster;
@@ -6490,6 +6494,23 @@ function hudUygula() {
     el.style.transformOrigin = "50% 50%";
   }
 }
+/** Ayarlardan: oyun başlamadan, durgun bir yol üstünde tuşları düzenle */
+function hudAyarAc(geri) {
+  trafikBaslat("tek");
+  HUD.ayarModu = geri || "ayarlar";
+  T.faz = "yol"; T.p = { x: seritX(1), y: 400, v: 0, vx: 0, a: Math.PI / 2 }; T.kamX = 0;
+  T.araclar = []; T.omuzSonraki = 1e9; T.levhalar = []; T.radarlar = []; T.edsler = []; T.kapanmalar = []; T.dubalar = []; T.isciler = []; T.yavaslamalar = [];
+  for (let y = 380; y < 560; y += 9) if (T.rng() < 0.55) trafikDogur(y + T.rng() * 4, Math.floor(T.rng() * 4));
+  T.durum = "duraklat"; T.onceki = "surus";
+  $("#t-ipucu").hidden = true;
+  // vites kolu da yerleştirilebilsin (otomatikte oyunda görünmez)
+  if (!T.kolu) T.kolu = vitesKolu($("#t-kolu"), [{ ust: "1", alt: "2" }, { ust: "3", alt: "4" }, { ust: "5", alt: "6" }], trafikVitesSec);
+  $("#t-vites").hidden = false;
+  $("#don-uyari").hidden = true;
+  trafikBoyutla();
+  hudDuzenle(true);
+}
+$$("[data-tus-duzen]").forEach((b) => b.addEventListener("click", () => hudAyarAc(b.dataset.tusDuzen)));
 function hudDuzenle(ac) {
   HUD.duzen = ac;
   const ek = $("#e-trafikoyun");
@@ -6500,6 +6521,14 @@ function hudDuzenle(ac) {
   else {
     for (const o of HUD_OGELER) $("#" + o.id).classList.remove("secili");
     kaydet(true);
+    const geri = HUD.ayarModu;
+    if (geri) {
+      HUD.ayarModu = null;
+      trafikKapat();
+      if (geri === "trafik") trafikEkrani(); else ayarEkrani();
+      toast("Tuş düzeni kaydedildi.");
+      return;
+    }
     $("#tp-duraklat").hidden = false;
   }
 }
@@ -6660,7 +6689,7 @@ function trafikBaslat(mod) {
 
 function trafikKapat() {
   if (typeof onlineKapat === "function") onlineKapat();
-  if (typeof HUD !== "undefined" && HUD.duzen) { HUD.duzen = false; $("#e-trafikoyun").classList.remove("duzenleme"); $("#t-duzen").hidden = true; for (const o of HUD_OGELER) $("#" + o.id).classList.remove("hud-aday", "secili"); }
+  if (typeof HUD !== "undefined" && HUD.duzen) { HUD.duzen = false; HUD.ayarModu = null; $("#e-trafikoyun").classList.remove("duzenleme"); $("#t-duzen").hidden = true; for (const o of HUD_OGELER) $("#" + o.id).classList.remove("hud-aday", "secili"); }
   cancelAnimationFrame(T.raf);
   Ses.kornaBitir(); sirenAyarla(null);
   Ses.surtunme(0, 0);
