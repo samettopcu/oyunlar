@@ -162,7 +162,7 @@
     .vitrin-bilgi p { margin-top: 4px; font-size: 15px; color: #d0dccd; }
     .vitrin-bilgi .vt-kim { font-size: 13px; color: var(--soluk); margin-top: 2px; }
     .vitrin-bilgi .btn { margin-top: 12px; height: 50px; }
-    .sekmeler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 18px; padding: 4px; border-radius: 8px; background: rgba(0,0,0,.3); }
+    .sekmeler { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 18px; padding: 4px; border-radius: 8px; background: rgba(0,0,0,.3); }
     .sekmeler button { height: 40px; border-radius: 5px; font-weight: 700; font-size: 15px; color: var(--soluk); }
     .sekmeler button[aria-selected="true"] { background: var(--tebesir); color: #10230f; }
     .urunler { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
@@ -228,7 +228,52 @@
        ============================================================ */
     .oyun { position: fixed; inset: 0; z-index: 10; overflow: hidden; background: #050b12; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     #pn-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    .pn-dokun { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 92px); bottom: calc(var(--safe-b) + 96px); z-index: 3; }
+    .pn-dokun { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 92px); bottom: calc(var(--safe-b) + 104px); z-index: 3; }
+    .pn-cizim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+
+    /* güçler: domates lekesi */
+    .pn-domates { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+    .dm-l { position: absolute; width: calc(190px * var(--s)); overflow: visible; transform: translate(-50%, -38%); animation: dm-carp .3s cubic-bezier(.2, 1.7, .4, 1) both; animation-delay: calc(var(--i) * 80ms); filter: drop-shadow(0 3px 2px rgba(60, 0, 0, .45)); }
+    .dm-l path, .dm-l circle, .dm-l ellipse { fill: #c41a0e; stroke: none; }
+    .dm-l .dm-ic { fill: #e3361d; }
+    .dm-l .dm-c { fill: #f3dd94; }
+    .dm-l .dm-akis { fill: none; stroke: #b3160b; stroke-width: 10; stroke-linecap: round; stroke-dasharray: 130; stroke-dashoffset: 130; animation: dm-ak 3.2s ease-in forwards; animation-delay: calc(.35s + var(--g)); }
+    .pn-domates.ak .dm-l { transition: opacity 1.1s ease-in, transform 1.1s ease-in; opacity: 0; transform: translate(-50%, -20%); }
+    @keyframes dm-carp { from { transform: translate(-50%, -38%) scale(.2, .2); opacity: 0; } 60% { transform: translate(-50%, -38%) scale(1.12, .9); opacity: 1; } }
+    @keyframes dm-ak { to { stroke-dashoffset: 0; } }
+
+    /* güçler: balkabağının içinden bakış */
+    .pn-kabak { position: absolute; inset: 0; z-index: 5; pointer-events: none; animation: kb-in .45s cubic-bezier(.3, 1.45, .5, 1) both; }
+    .pn-kabak svg { width: 100%; height: 100%; display: block; stroke: none; animation: kb-sallan 1.6s ease-in-out .45s infinite alternate; transform-origin: 50% 0; }
+    .pn-kabak.kalk { animation: kb-out .42s ease-in forwards; }
+    @keyframes kb-in { from { transform: translateY(-105%); } }
+    @keyframes kb-out { to { transform: translateY(-105%); } }
+    @keyframes kb-sallan { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+
+    /* güç düğmeleri */
+    .pn-guclar { display: flex; justify-content: center; gap: 8px; margin-top: 10px; pointer-events: none; }
+    .pn-guclar:empty { display: none; }
+    .pg-b { pointer-events: auto; position: relative; display: grid; justify-items: center; gap: 2px; width: 76px; padding: 7px 4px 6px; border-radius: 10px;
+      background: rgba(6, 23, 14, .78); box-shadow: inset 0 0 0 1px var(--cizgi-2); font-size: 11.5px; font-weight: 700; color: #e6eee2; line-height: 1.1; transition: transform .12s, opacity .2s; }
+    .pg-b svg { width: 32px; height: 32px; stroke: none; }
+    .pg-b span { white-space: nowrap; max-width: 70px; overflow: hidden; text-overflow: ellipsis; }
+    .pg-b:active { transform: scale(.94); }
+    .pg-say { position: absolute; top: -6px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: grid; place-items: center;
+      background: var(--projektor); color: #10230f; font-size: 13px; font-weight: 800; box-shadow: 0 0 0 2px #06170e; }
+    .pg-b.yok { opacity: .5; }
+    .pg-b.yok .pg-say { background: rgba(238, 242, 232, .2); color: var(--tebesir); }
+    .pg-b.kapali { opacity: .45; }
+    .pg-b.kul { box-shadow: inset 0 0 0 2px var(--yesil); }
+    .pg-b.kul .pg-say { background: var(--yesil); }
+
+    .pn-olay { position: absolute; left: 50%; top: calc(var(--safe-t) + 214px); z-index: 7; display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border-radius: 20px;
+      background: rgba(2, 10, 6, .82); box-shadow: inset 0 0 0 1px var(--cizgi-2); font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
+    .pn-olay svg { width: 28px; height: 28px; stroke: none; flex: none; }
+    .pn-olay.domates { box-shadow: inset 0 0 0 1.5px #ff6a52; }
+    .pn-olay.kabak { box-shadow: inset 0 0 0 1.5px #ffa13a; }
+    .pn-olay.dev { box-shadow: inset 0 0 0 1.5px #bff2ff; }
+    .pn-olay.ates { box-shadow: inset 0 0 0 1.5px #ff7a1a; }
+    @media (prefers-reduced-motion: reduce) { .pn-kabak svg, .dm-l, .dm-l .dm-akis { animation: none; } .dm-l .dm-akis { stroke-dashoffset: 0; } }
     .pn-ust { position: absolute; left: 0; right: 0; top: 0; z-index: 6; padding: calc(var(--safe-t) + 8px) 10px 0; pointer-events: none;
       background: linear-gradient(rgba(2, 8, 5, .82), rgba(2, 8, 5, .4) 70%, rgba(2, 8, 5, 0)); }
     .pn-tabela { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; max-width: 520px; margin: 0 auto; }
@@ -270,7 +315,8 @@
     .pn-sure { height: 4px; margin-top: 0; border-radius: 2px; background: rgba(238,242,232,.16); overflow: hidden; }
     .pn-sure i { display: block; height: 100%; background: var(--tebesir); transform-origin: left; transform: scaleX(1); }
     .pn-alt.kritik .pn-sure i { background: var(--kirmizi); }
-    .pn-guc { margin-top: 12px; }
+    .pn-guc { position: absolute; left: 50%; top: calc(var(--safe-t) + 252px); z-index: 6; width: min(300px, 78vw); transform: translateX(-50%); pointer-events: none;
+      padding: 8px 12px 12px; border-radius: 10px; background: rgba(2, 10, 6, .72); }
     .pg-ust { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #cfdacb; }
     .pg-ust b { font-family: "Big Shoulders Display", sans-serif; font-size: 20px; font-weight: 800; letter-spacing: .02em; color: var(--tebesir); }
     .pn-guc.dur.ideal .pg-ust b { color: #7dff9a; }
@@ -387,6 +433,8 @@
       .pn-rol { left: 14px; top: calc(var(--safe-t) + 86px); transform: none; font-size: 20px; }
       .pn-ipucu { left: 14px; top: calc(var(--safe-t) + 122px); transform: none; max-width: min(240px, 28vw); text-align: left; }
       .pn-rakip-hazir { left: 14px; top: calc(var(--safe-t) + 190px); transform: none; }
+      .pn-olay { top: calc(var(--safe-t) + 70px); }
+      .pn-guc { left: auto; right: 14px; top: calc(var(--safe-t) + 70px); transform: none; width: min(260px, 32vw); }
       .pn-dokun { top: calc(var(--safe-t) + 70px); bottom: calc(var(--safe-b) + 84px); }
       .pn-alt { padding-top: 10px; }
       .pn-kilit { height: 48px; }
@@ -444,7 +492,7 @@
     </div>
     <button class="magaza-giris" id="btn-magaza" type="button">
       <b>Mağaza</b>
-      <small id="magaza-ozet">Eldiven, top ve forma</small>
+      <small id="magaza-ozet">Eldiven, top, forma ve güçler</small>
       <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
       <span class="menu-kit" id="menu-kit"></span>
     </button>
@@ -452,15 +500,19 @@
     <div class="kurallar">
       <div class="kural">
         <svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="13"/><path d="M17 11l5 3.6-1.9 5.9h-6.2L12 14.6z"/><path d="M17 4v7M22 14.6l7.4-2.4M20.1 20.5l4.6 6.3M13.9 20.5l-4.6 6.3M12 14.6l-7.4-2.4"/></svg>
-        <p><b>Şut sende:</b> kaleye dokun ya da parmağını kaydırıp nişan al. Köşeye ne kadar yakın vurursan top o kadar riskli gider. Sonra hareket eden güç çubuğunu yeşil bölgede durdur: fazla sert vurursan top havalanır, zayıf vurursan kaleci yetişir.</p>
+        <p><b>Şut sende:</b> topa dokun ve kaleye doğru bir çizgi çek, top çizginin bittiği yere gider. Çizgiyi kıvırırsan top falso alır. Çizgiyi ne kadar hızlı çekersen o kadar sert vurursun: tok ve hızlı çizgi yeşil bölgedir, fazla sert vurursan top havalanır, yavaş çizersen kaleci yetişir.</p>
       </div>
       <div class="kural">
         <svg viewBox="0 0 34 34"><path d="M10 30v-6l-4-6.5a2 2 0 013.4-2.1L12 19V7a2 2 0 014 0v8-11a2 2 0 014 0v11-9a2 2 0 014 0v10-6a2 2 0 014 0v12c0 5-3 9-8 9h-4"/><path d="M10 30h12"/></svg>
-        <p><b>Kaledesin:</b> şeffaf eldiveni topun geleceğini düşündüğün yere çek. Kaleci o noktaya uçar, gövdesi ve kolları da topu çelebilir.</p>
+        <p><b>Kaledesin:</b> kalecinin arkasındasın. Kaleciden atlamak istediğin yere doğru çizgi çek, parmağını kaldırınca kaleci oraya uçar. Gövdesi ve kolları da topu çelebilir.</p>
       </div>
       <div class="kural">
         <svg viewBox="0 0 34 34"><path d="M4 15h12l8-6h4v12c0 4-3 7-7 7h-6a11 11 0 01-11-11z"/><circle cx="20" cy="18" r="2.5"/><path d="M8 9l3 3"/></svg>
         <p>İkiniz de aynı anda seçersiniz, kimse rakibinin seçimini göremez. <b>5'er penaltı</b> atılır, eşitlikte seri penaltılara geçilir.</p>
+      </div>
+      <div class="kural">
+        <svg viewBox="0 0 34 34"><circle cx="17" cy="19" r="11"/><path d="M17 8l-4-3M17 8l4-3M17 8V4"/></svg>
+        <p><b>Güçler:</b> mağazadan aldığın güçleri seçim sırasında alttaki düğmelerle kullanırsın. Domates ve balkabağı rakibinin ekranını kapatır, dev eldiven kaledeyken, ateş topu şut çekerken işe yarar.</p>
       </div>
     </div>
     <h3 class="bolum">Bu oyundaki skorun</h3>
@@ -479,7 +531,7 @@
       <span class="altin-rozet"><i class="coin" aria-hidden="true"></i><b class="altin-yaz">0</b></span>
     </div>
     <h1 class="baslik">Mağaza</h1>
-    <p class="gri" style="margin-top:6px">Aldığın eldiveni, topu ve formayı maçta rakibin de görür. Altını maç kazanarak toplarsın.</p>
+    <p class="gri" style="margin-top:6px">Aldığın eldiveni, topu ve formayı maçta rakibin de görür. Güçleri maçta kullanırsın. Altını maç kazanarak toplarsın.</p>
     <div class="vitrin">
       <canvas id="vitrin-3d"></canvas>
       <p class="vitrin-yukle" id="vitrin-yukle">Önizleme hazırlanıyor…</p>
@@ -495,6 +547,7 @@
       <button type="button" role="tab" data-sekme="el" aria-selected="true">Eldivenler</button>
       <button type="button" role="tab" data-sekme="top" aria-selected="false">Toplar</button>
       <button type="button" role="tab" data-sekme="fo" aria-selected="false">Formalar</button>
+      <button type="button" role="tab" data-sekme="gu" aria-selected="false">Güçler</button>
     </div>
     <div class="magaza-no" id="magaza-no" hidden>
       <div><b>Forma numaran</b><span id="magaza-no-yaz"></span></div>
@@ -557,6 +610,30 @@
 <!-- Oyun sahnesi -->
 <section id="e-oyun" class="oyun" hidden>
   <canvas id="pn-3d"></canvas>
+  <canvas class="pn-cizim" id="pn-cizim" aria-hidden="true"></canvas>
+  <div class="pn-domates" id="pn-domates" hidden aria-hidden="true"></div>
+  <div class="pn-kabak" id="pn-kabak" hidden aria-hidden="true">
+    <svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="kb-ic" cx="50%" cy="46%" r="62%"><stop offset="0" stop-color="#ffb54a"/><stop offset=".45" stop-color="#e8741c"/><stop offset=".8" stop-color="#9c400c"/><stop offset="1" stop-color="#3d1503"/></radialGradient>
+        <mask id="kb-maske">
+          <rect x="-50" y="-50" width="200" height="300" fill="#fff"/>
+          <path d="M14 98 L44 98 L31 72 Z" fill="#000"/>
+          <path d="M56 98 L86 98 L69 72 Z" fill="#000"/>
+          <path d="M22 124 L30 132 L38 125 L46 134 L54 125 L62 134 L70 125 L78 131 C70 150 30 150 22 124 Z" fill="#000"/>
+        </mask>
+      </defs>
+      <g mask="url(#kb-maske)">
+        <rect x="-50" y="-50" width="200" height="300" fill="url(#kb-ic)"/>
+        <path d="M50 -10 C30 60 30 140 50 210 M50 -10 C70 60 70 140 50 210 M20 -10 C0 60 0 140 20 210 M80 -10 C100 60 100 140 80 210" stroke="#7a2e06" stroke-width="2.2" fill="none" opacity=".55"/>
+        <g fill="#f6d27a" opacity=".55"><ellipse cx="10" cy="40" rx="3" ry="1.6"/><ellipse cx="84" cy="54" rx="3" ry="1.6" transform="rotate(30 84 54)"/><ellipse cx="18" cy="168" rx="3" ry="1.6" transform="rotate(-20 18 168)"/><ellipse cx="78" cy="176" rx="3" ry="1.6"/></g>
+      </g>
+      <g fill="none" stroke="#ffd27a" stroke-width="1.4" opacity=".9">
+        <path d="M14 98 L44 98 L31 72 Z"/><path d="M56 98 L86 98 L69 72 Z"/>
+        <path d="M22 124 L30 132 L38 125 L46 134 L54 125 L62 134 L70 125 L78 131 C70 150 30 150 22 124 Z"/>
+      </g>
+    </svg>
+  </div>
   <div class="pn-dokun" id="pn-dokun"></div>
   <div class="pn-ust">
     <div class="pn-tabela">
@@ -583,15 +660,17 @@
   </div>
   <div class="pn-rol atan" id="pn-rol" hidden>Şut sende</div>
   <div class="pn-rakip-hazir" id="pn-rakip-hazir" hidden></div>
+  <div class="pn-olay" id="pn-olay" hidden></div>
+  <div class="pn-guc" id="pn-guc" hidden>
+    <div class="pg-ust"><span>Şut gücü</span><b id="pn-guc-yazi">Güç</b></div>
+    <div class="pg-cubuk"><span class="pg-ideal"></span><i class="pg-imlec" id="pn-guc-imlec"></i></div>
+  </div>
   <div class="pn-duyuru" id="pn-duyuru" hidden></div>
   <p class="pn-ipucu" id="pn-ipucu"></p>
   <div class="pn-alt" id="pn-alt" hidden>
     <div class="pn-sure"><i id="pn-sure-i"></i></div>
-    <div class="pn-guc" id="pn-guc" hidden>
-      <div class="pg-ust"><span>Güç</span><b id="pn-guc-yazi">Güç</b></div>
-      <div class="pg-cubuk"><span class="pg-ideal"></span><i class="pg-imlec" id="pn-guc-imlec"></i></div>
-    </div>
-    <button class="pn-kilit" id="btn-kilit" type="button">Şutu çek</button>
+    <div class="pn-guclar" id="pn-guclar" aria-label="Güçler"></div>
+    <button class="pn-kilit" id="btn-kilit" type="button" hidden>Şutu çek</button>
   </div>
   <button class="btn btn-primary pn-sonuca" id="btn-sonuca" type="button" hidden>Sonuca geç</button>
   <div class="pn-giris" id="pn-giris" hidden>
@@ -1100,10 +1179,25 @@ function tuzYap() {
 }
 
 // ---------- seçim sınırları (cm, tam sayı: ağda böyle gider) ----------
-const NISAN_SINIR = { x: 361, yMin: 11, yMax: 239 };   // şutçu: top merkezi
+const NISAN_SINIR = { x: 540, yMin: 11, yMax: 400 };   // şutçu: top merkezi (çizgi kalenin dışına da çekilebilir)
 const ELDIVEN_SINIR = { x: 352, yMin: 18, yMax: 238 }; // kaleci: eldiven merkezi
 const nisanKis = (x, y) => [Math.round(kis(x, -NISAN_SINIR.x, NISAN_SINIR.x)), Math.round(kis(y, NISAN_SINIR.yMin, NISAN_SINIR.yMax))];
 const eldivenKis = (x, y) => [Math.round(kis(x, -ELDIVEN_SINIR.x, ELDIVEN_SINIR.x)), Math.round(kis(y, ELDIVEN_SINIR.yMin, ELDIVEN_SINIR.yMax))];
+
+const EGRI_SINIR = 170;     // falso: top yolunun ortasında yana en çok bu kadar kavis (cm)
+const egriKis = (e) => Math.round(kis(Number(e) || 0, -EGRI_SINIR, EGRI_SINIR));
+
+/**
+ * Çizginin hızından şut gücü (0–100). hiz: saniyede kaç ekran boyu.
+ * Yavaş çizgi zayıf şut, tok ve hızlı çizgi yeşil bölge, çok hızlı fırlatma fazla sert.
+ */
+const CIZGI_GUC = [[0, 4], [0.35, 22], [0.75, 50], [1.1, 70], [2.6, 88], [3.6, 100]];
+function gucHizdan(hiz) {
+  const h = Math.max(0, Number(hiz) || 0), T = CIZGI_GUC;
+  if (h >= T[T.length - 1][0]) return 100;
+  for (let i = 1; i < T.length; i++) if (h <= T[i][0]) { const [a0, g0] = T[i - 1], [a1, g1] = T[i]; return Math.round(g0 + ((g1 - g0) * (h - a0)) / (a1 - a0)); }
+  return 100;
+}
 
 /** Köşeye yaklaştıkça şut riskli: topun sapabileceği yarıçap (m) */
 function sapmaYaricap(xcm, ycm) {
@@ -1150,10 +1244,11 @@ function parcaUzaklik(px, py, a, b) {
   const t = L2 ? kis(((px - a[0]) * dx + (py - a[1]) * dy) / L2, 0, 1) : 0;
   return Math.hypot(px - (a[0] + dx * t), py - (a[1] + dy * t));
 }
-/** Top (bx, by) kalecinin vücuduna değiyor mu? Değiyorsa hangi yeri */
-function kaleciDegdi(poz, bx, by) {
-  for (const e of poz.el) if (Math.hypot(bx - e[0], by - e[1]) < 0.34) return "el";
-  for (let k = 0; k < 2; k++) if (parcaUzaklik(bx, by, poz.omuz[k], poz.el[k]) < 0.25) return "kol";
+/** Top (bx, by) kalecinin vücuduna değiyor mu? Değiyorsa hangi yeri. dev: dev eldiven takılı */
+const DEV_ELDIVEN = { yaricap: 0.68, kol: 0.3, olcek: 2.6 };
+function kaleciDegdi(poz, bx, by, dev = false) {
+  for (const e of poz.el) if (Math.hypot(bx - e[0], by - e[1]) < (dev ? DEV_ELDIVEN.yaricap : 0.34)) return "el";
+  for (let k = 0; k < 2; k++) if (parcaUzaklik(bx, by, poz.omuz[k], poz.el[k]) < (dev ? DEV_ELDIVEN.kol : 0.25)) return "kol";
   if (parcaUzaklik(bx, by, poz.kalca, poz.bas) < 0.36) return "govde";
   for (const a of poz.ayak) if (parcaUzaklik(bx, by, poz.kalca, a) < 0.26) return "bacak";
   return null;
@@ -1175,12 +1270,15 @@ function gucEtkisi(g) {
 
 /**
  * Bir penaltının sonucu. Girdiler cm cinsinden tam sayılar, tohum iki tarafın tuzundan.
+ * nisan: { x, y, g (güç), e (falso, cm), b (1: ateş topu) }, eldiven: { x, y, b (1: dev eldiven) }
  * tur: gol | direkgol | kurtaris | direk | aut
  */
 function penaltiSonucu(nisan, eldiven, tohumYazi) {
   const R = tohum(tohumYazi);
   const etki = gucEtkisi(nisan.g);
-  const r = sapmaYaricap(nisan.x, nisan.y) * etki.carpan;
+  const ates = nisan.b === 1, dev = eldiven.b === 1, egri = egriKis(nisan.e) / 100;
+  // çok kıvrık şut biraz daha sapar; ateş topu dümdüz gider
+  const r = sapmaYaricap(nisan.x, nisan.y) * etki.carpan * (1 + Math.abs(egri) * 0.22) * (ates ? 0.6 : 1);
   const u = R(), v = R();
   const rho = r * Math.sqrt(u), th = v * Math.PI * 2;
   let bx = nisan.x / 100 + rho * Math.cos(th), by = nisan.y / 100 + rho * Math.sin(th) + etki.dy;
@@ -1190,16 +1288,17 @@ function penaltiSonucu(nisan, eldiven, tohumYazi) {
   const direkYan = Math.abs(Math.abs(bx) - (W + PR)) < BR + PR && by <= H + PR;
   const direkUst = Math.abs(by - (H + PR)) < BR + PR && Math.abs(bx) <= W + PR;
   const icerde = Math.abs(bx) < W && by < H;
-  const sonuc = { bx, by, sapma: r, direk: direkYan ? "yan" : direkUst ? "ust" : null, gx: eldiven.x / 100, gy: eldiven.y / 100, guc: etki.tur, hiz: etki.hiz };
+  const sonuc = { bx, by, sapma: r, direk: direkYan ? "yan" : direkUst ? "ust" : null, gx: eldiven.x / 100, gy: eldiven.y / 100, guc: etki.tur, hiz: etki.hiz * (ates ? 1.3 : 1), egri, ates, dev };
   if (!icerde) { sonuc.tur = direkYan || direkUst ? "direk" : "aut"; return sonuc; }
   // refleks: kaleci son anda eldivenini topa doğru biraz uzatabilir
   let gx = eldiven.x / 100, gy = eldiven.y / 100;
   const dx = bx - gx, dy = by - gy, L = Math.hypot(dx, dy);
-  const azami = Math.max(0.2, REFLEKS.azami + etki.refleks), menzil = REFLEKS.menzil + Math.max(0, etki.refleks) * 1.5;
-  if (L > 0 && L < menzil) { const k = Math.min(azami, L * (etki.oran || 0.55)) / L; gx += dx * k; gy = Math.max(0.15, gy + dy * k); }
+  // falsolu top kaleciyi şaşırtır; ateş topuna son anda uzanılamaz
+  const azami = ates ? 0 : Math.max(0.12, REFLEKS.azami + etki.refleks - Math.abs(egri) * 0.12), menzil = REFLEKS.menzil + Math.max(0, etki.refleks) * 1.5;
+  if (azami > 0 && L > 0 && L < menzil) { const k = Math.min(azami, L * (etki.oran || 0.55)) / L; gx += dx * k; gy = Math.max(0.15, gy + dy * k); }
   sonuc.gx = gx; sonuc.gy = gy;
   const poz = kaleciPoz(gx, gy);
-  const yer = kaleciDegdi(poz, bx, by);
+  const yer = kaleciDegdi(poz, bx, by, dev);
   if (yer) { sonuc.tur = "kurtaris"; sonuc.yer = yer; return sonuc; }
   sonuc.tur = direkYan || direkUst ? "direkgol" : "gol";
   return sonuc;
@@ -1272,9 +1371,18 @@ const FORMALAR = [
   { id: "sari-lacivert", ad: "Sarı-Lacivert", grup: "ozel", fiyat: 50, nadir: "nadir", yazi: "Sarı lacivert çubuklar, sarı yaka.", desen: "dikey", r1: "#f5d70e", r2: "#14214f", seritSay: 12, yaka: "#f5d70e", yaka2: "#14214f", kolSag: "#14214f", kolSol: "#14214f", mansetSag: "#f5d70e", mansetSol: "#f5d70e", sort: "#14214f", corap: "#f5d70e", no: "#ffffff", noKenar: "#14214f", arma: ["#14214f", "#f5d70e"] },
   { id: "sari-kirmizi", ad: "Sarı-Kırmızı", grup: "ozel", fiyat: 50, nadir: "nadir", yazi: "Yarısı sarı yarısı kırmızı, kollar ters renkte.", desen: "yarim", r1: "#f4a300", r2: "#8e1720", yaka: "#8e1720", yaka2: "#f4a300", kolSag: "#8e1720", kolSol: "#f4a300", mansetSag: "#f4a300", mansetSol: "#8e1720", sort: "#8e1720", corap: "#f4a300", no: "#ffffff", noKenar: "#5a0c12", arma: ["#8e1720", "#f4a300"] },
 ];
+// Güçler: maç sırasında kullanılan, adetle satılan eşyalar. rol: yalnızca o roldeyken kullanılır
+const GUCLER = [
+  { id: "domates", ad: "Domates", fiyat: 15, rol: null, nadir: "siradan", sure: 4.5, kisa: "Rakibin ekranına domates fırlat", yazi: "Rakibinin ekranına domates fırlatırsın. Birkaç saniye kaleyi göremez, çizgisini körlemesine çeker." },
+  { id: "kabak", ad: "Balkabağı Kask", fiyat: 25, rol: null, nadir: "nadir", sure: 5, kisa: "Rakibin kafasına balkabağı geçir", yazi: "Rakibinin kafasına balkabağı geçirirsin. Önünü göremez, sadece iki göz deliğinden bakar." },
+  { id: "dev", ad: "Dev Eldiven", fiyat: 40, rol: "kaleci", nadir: "destansi", kisa: "Kaledeyken eldivenlerin devleşir", yazi: "Kaledeyken eldivenlerin devleşir, topa çok daha kolay yetişirsin. Şutçu da görür, köşeyi daha iyi seçmesi gerekir." },
+  { id: "ates", ad: "Ateş Topu", fiyat: 40, rol: "atan", nadir: "destansi", kisa: "Şutta top alev alır", yazi: "Şut çekerken top alev alır: daha hızlı ve dümdüz gider, kaleci son anda uzanamaz." },
+];
+const gucBul = (id) => GUCLER.find((u) => u.id === id);
 const FORMA_GRUP = { duz: "Düz renk", ozel: "Özel takım formaları" };
 const KATALOG = { el: ELDIVENLER, top: TOPLAR, fo: FORMALAR };
 const KATEGORI = {
+  gu: { ad: "Güçler", tekil: "Güç", kim: "Maçta bir kez kullanınca biter. Her penaltıda her güçten bir tane kullanabilirsin." },
   el: { ad: "Eldivenler", tekil: "Eldiven", kim: "Kaledeyken rakibin görür" },
   top: { ad: "Toplar", tekil: "Top", kim: "Şut çekerken rakibin görür" },
   fo: { ad: "Formalar", tekil: "Forma", kim: "Sırtında adın ve numaranla, iki rolde de giyersin" },
@@ -1371,6 +1479,26 @@ function sesCal(ad) {
       case "sira": tonCal({ f0: 660, sure: 0.12, tip: "triangle", ses: 0.15 }); tonCal({ f0: 990, sure: 0.16, tip: "triangle", ses: 0.15, gecikme: 0.11 }); break;
       case "zafer": [523, 659, 784, 1047].forEach((f, k) => tonCal({ f0: f, sure: 0.35, tip: "triangle", ses: 0.2, gecikme: k * 0.13 })); break;
       case "yenilgi": [392, 330, 262, 196].forEach((f, k) => tonCal({ f0: f, sure: 0.4, tip: "triangle", ses: 0.18, gecikme: k * 0.16 })); break;
+      case "splat":
+        gurultuCal({ sure: 0.22, filtre: "lowpass", f0: 900, f1: 180, q: 1.4, ses: 0.8 });
+        tonCal({ f0: 210, f1: 70, sure: 0.18, ses: 0.45 });
+        gurultuCal({ sure: 0.5, filtre: "bandpass", f0: 1600, f1: 500, q: 2, ses: 0.18, gecikme: 0.08 });
+        break;
+      case "firlat": gurultuCal({ sure: 0.32, filtre: "bandpass", f0: 500, f1: 2400, q: 1.5, ses: 0.3 }); break;
+      case "kabak":
+        tonCal({ f0: 120, f1: 55, sure: 0.3, tip: "triangle", ses: 0.7 });
+        gurultuCal({ sure: 0.16, filtre: "lowpass", f0: 700, f1: 200, q: 1, ses: 0.5 });
+        [392, 370, 330].forEach((f, k) => tonCal({ f0: f, f1: f * 0.97, sure: 0.22, tip: "square", ses: 0.04, gecikme: 0.25 + k * 0.17 }));
+        break;
+      case "dev":
+        tonCal({ f0: 110, f1: 330, sure: 0.45, tip: "sawtooth", ses: 0.12 });
+        tonCal({ f0: 220, f1: 660, sure: 0.45, tip: "triangle", ses: 0.12 });
+        gurultuCal({ sure: 0.4, filtre: "bandpass", f0: 300, f1: 1400, q: 1.2, ses: 0.25 });
+        break;
+      case "ates":
+        gurultuCal({ sure: 0.9, filtre: "bandpass", f0: 300, f1: 1100, q: 0.6, ses: 0.5, atak: 0.05 });
+        tonCal({ f0: 90, f1: 160, sure: 0.6, tip: "sawtooth", ses: 0.08 });
+        break;
       case "satin": [784, 1047, 1319].forEach((f, k) => tonCal({ f0: f, sure: 0.22, tip: "triangle", ses: 0.14, gecikme: k * 0.07 })); break;
     }
   } catch {}
@@ -1419,6 +1547,9 @@ const S3 = {
   file: null, flas: null, led: null,
   kit: { atan: VARSAYILAN_KIT, kaleci: VARSAYILAN_KIT, ten: { atan: 0, kaleci: 1 }, ad: { atan: "", kaleci: "" } },
   anim: null, sars: 0, kamPoz: null, kamBak: null,
+  kamRol: "atan",
+  // güç görselleri (her penaltıda sıfırlanır)
+  dev: false, devK: 0, topAtes: false, kabak: { atan: false, kaleci: false }, leke: { atan: false, kaleci: false }, mermiler: [],
 };
 const kolay = { cikis: (t) => 1 - Math.pow(1 - t, 3), giris: (t) => t * t * t, gc: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -1631,6 +1762,7 @@ function stadyumKur(sahne) {
   const yanM = new THREE.MeshBasicMaterial({ map: tYan, color: 0xe4e4e4, fog: false });
   for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(30, panoBoy), yanM); p.position.set(s * 23, 0.5, 9); p.rotation.y = -s * Math.PI / 2; sahne.add(p); }
   const panoArka = new THREE.Mesh(new THREE.BoxGeometry(34.4, 1.05, 0.3), new THREE.MeshStandardMaterial({ color: 0x0a0d12 })); panoArka.position.set(0, 0.5, -5.38); sahne.add(panoArka);
+  S3.kaleArkasi = [pano, panoArka];   // kaleci kamerası bunların arkasında kalır
   // projektörler
   const isik = isikDokusu();
   for (const [x, y, z, s] of [[-30, 30, -30, 26], [30, 30, -30, 26], [-48, 30, 22, 22], [48, 30, 22, 22]]) {
@@ -1707,7 +1839,7 @@ async function sahneKurulum() {
   const ig = new THREE.BufferGeometry(); ig.setAttribute("position", new THREE.BufferAttribute(ip, 3)); ig.setAttribute("color", new THREE.BufferAttribute(ir, 3));
   S3.iz = new THREE.Points(ig, new THREE.PointsMaterial({ size: 0.34, map: isikDokusu(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   S3.iz.frustumCulled = false; S3.iz.userData = { gecmis: [], renk: null }; sahne.add(S3.iz);
-  const KV = 90, kp = new Float32Array(KV * 3), kr = new Float32Array(KV * 3);
+  const KV = 220, kp = new Float32Array(KV * 3), kr = new Float32Array(KV * 3);
   const kg = new THREE.BufferGeometry(); kg.setAttribute("position", new THREE.BufferAttribute(kp, 3)); kg.setAttribute("color", new THREE.BufferAttribute(kr, 3));
   S3.kivilcim = new THREE.Points(kg, new THREE.PointsMaterial({ size: 0.12, map: isikDokusu(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   S3.kivilcim.frustumCulled = false; S3.kivilcim.userData = { parca: [] }; sahne.add(S3.kivilcim);
@@ -1751,6 +1883,7 @@ function kitUygula() {
   // şeffaf top işareti şutçunun topuyla aynı desende
   if (S3.nisan) { S3.nisan.top.material.dispose(); S3.nisan.top.material = topMalzeme(urunBul("top", at.top), true); }
   sahneSifirla();
+  kafaSuslerAyarla();
 }
 function kitAyarla({ atan, kaleci, tenAtan = 0, tenKaleci = 1, adAtan = "", adKaleci = "" }) {
   S3.kit = { atan: kitTemizle(atan), kaleci: kitTemizle(kaleci), ten: { atan: tenAtan, kaleci: tenKaleci }, ad: { atan: adAtan, kaleci: adKaleci } };
@@ -1778,8 +1911,8 @@ function nisanKur(sahne) {
   sahne.add(g, yol);
   S3.nisan = { g, top, halka, sapma, sapmaK, isaret, yol };
 }
-/** rol: "atan" | "kaleci" | null. x, y metre (kale düzlemi) */
-function nisanGoster(rol, x, y) {
+/** rol: "atan" | "kaleci" | null. x, y metre (kale düzlemi), egri: falso (m) */
+function nisanGoster(rol, x, y, egri = 0) {
   if (!S3.hazir) return;
   const n = S3.nisan;
   n.g.visible = rol === "atan"; n.yol.visible = rol === "atan";
@@ -1795,7 +1928,7 @@ function nisanGoster(rol, x, y) {
     const p = n.yol.geometry.attributes.position, N = p.count;
     for (let k = 0; k < N; k++) {
       const t = k / (N - 1);
-      p.setXYZ(k, x * t + Math.sin(Math.PI * t) * 0, lerp(KALE.BR, y, t) + Math.sin(Math.PI * t) * (0.22 + 0.1 * (1 - y / KALE.H)), lerp(KALE.NOKTA, 0.05, t));
+      p.setXYZ(k, x * t + Math.sin(Math.PI * t) * egri, lerp(KALE.BR, y, t) + Math.sin(Math.PI * t) * topKemer(y), lerp(KALE.NOKTA, 0.05, t));
     }
     p.needsUpdate = true; n.yol.computeLineDistances();
   } else if (rol === "kaleci") {
@@ -1808,14 +1941,15 @@ function nisanGoster(rol, x, y) {
 }
 function nisanGizle() { if (!S3.hazir) return; S3.nisan.g.visible = false; S3.nisan.yol.visible = false; S3.hayalet.visible = false; }
 
-/** Ekrandaki noktayı kale düzlemine (z = 0) çevirir */
-function ekrandanKale(cx, cy) {
+/** Ekrandaki noktayı kale düzlemine (z = z0, normalde kale çizgisi) çevirir */
+function ekrandanKale(cx, cy, z0 = 0) {
   if (!S3.hazir) return null;
   const r = S3.tuval.getBoundingClientRect();
   const v = new THREE.Vector3(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1, 0.5).unproject(S3.kam);
   const o = S3.kam.position, d = v.sub(o).normalize();
   if (Math.abs(d.z) < 1e-6) return null;
-  const t = -o.z / d.z;
+  const t = (z0 - o.z) / d.z;
+  if (t <= 0) return null;
   return { x: o.x + d.x * t, y: o.y + d.y * t };
 }
 function kaleEkranda(x, y, z = 0) {
@@ -1829,7 +1963,18 @@ function kaleOlcek() {
 }
 
 // ---------- kamera ----------
-const KAMERA = { poz: [0.3, 2.45, 16.0], bak: [0, 1.25, 0], yatay: 3.95 };
+const KAMERA = { poz: [0.3, 2.45, 16.0], bak: [0, 1.25, 0], yatay: 3.95, duzlem: 0.2 };
+// kaleci: kalenin arkasından, kalecinin sırtından şutçuya bakar
+const KAMERA_KALECI = { poz: [0, 4.1, -9.4], bak: [0, 0.55, 9], yatay: 4.05, duzlem: 0.42 };
+const kameraAyari = () => (S3.kamRol === "kaleci" ? KAMERA_KALECI : KAMERA);
+/** Bu cihazdaki oyuncu şutçu mu kaleci mi: kamera ona göre konur */
+function kameraRol(rol) {
+  const r = rol === "kaleci" ? "kaleci" : "atan";
+  if (S3.kamRol === r) return;
+  S3.kamRol = r;
+  for (const o of S3.kaleArkasi || []) o.visible = r !== "kaleci";
+  boyutla();
+}
 function boyutla() {
   if (!S3.hazir) return;
   const t = S3.tuval, w = t.clientWidth || 1, h = t.clientHeight || 1;
@@ -1837,15 +1982,19 @@ function boyutla() {
   S3.r.setPixelRatio(dpr); S3.r.setSize(w, h, false);
   const a = w / h, k = S3.kam;
   k.aspect = a;
-  // kale genişliği (±4.5 m) yatayda her zaman sığsın
-  const yatayTan = (KAMERA.yatay || 4.05) / (KAMERA.poz[2] - 0.2);
+  // kale genişliği yatayda her zaman sığsın
+  const KA = kameraAyari(), yatayTan = KA.yatay / Math.abs(KA.poz[2] - KA.duzlem);
   k.fov = Math.max(30, (2 * Math.atan(yatayTan / a) * 180) / Math.PI);
   k.updateProjectionMatrix();
 }
 function kameraAyarla(dt) {
-  const k = S3.kam, a = S3.anim;
-  let px = KAMERA.poz[0], py = KAMERA.poz[1], pz = KAMERA.poz[2], bx = KAMERA.bak[0], by = KAMERA.bak[1], bz = KAMERA.bak[2];
-  if (a) {
+  const k = S3.kam, a = S3.anim, KA = kameraAyari();
+  let px = KA.poz[0], py = KA.poz[1], pz = KA.poz[2], bx = KA.bak[0], by = KA.bak[1], bz = KA.bak[2];
+  if (a && S3.kamRol === "kaleci") {
+    // top kaleye gelirken kamera hafifçe topun tarafına döner
+    const ileri = kolay.gc(kis((a.t - 0.6) / 1.2, 0, 1));
+    bx = lerp(bx, a.hx * 0.25, ileri); by = lerp(by, by + (a.hy - 1) * 0.15, ileri);
+  } else if (a) {
     const t = a.t, ileri = kolay.gc(kis((t - 0.5) / 1.4, 0, 1)) * (a.sonuc ? 1 : 0);
     pz -= ileri * 0.55; py -= ileri * 0.05;
     bx = lerp(bx, a.hx * 0.3, ileri); by = lerp(by, KAMERA.bak[1] + (a.hy - 0.9) * 0.2, ileri);
@@ -1894,6 +2043,7 @@ function golgeAyarla(m, x, z, sx, sz) { m.position.set(x, 0.012, z); m.scale.set
 
 // ---------- atış animasyonu ----------
 const ZAMAN = { kos: 0.95, ucus: 0.6, son: 2.1 };
+const topKemer = (by) => 0.18 + 0.22 * (1 - kis(by, 0, KALE.H) / KALE.H);
 /**
  * Sonucu (penaltiSonucu çıktısı) oynatır. olay(ad) sesleri ve yazıları tetikler.
  * Bitince söz çözülür.
@@ -1907,8 +2057,8 @@ function atisOynat(sonuc, olay) {
     S3.anim = {
       t: 0, sonuc, olay, coz, poz1, kutla: false,
       hx: sonuc.bx, hy: sonuc.by, bitis,
-      egri: (Math.random() - 0.5) * 0.5 * (Math.abs(sonuc.bx) > 1.5 ? Math.sign(sonuc.bx) : 1),
-      kemer: 0.18 + 0.22 * (1 - sonuc.by / KALE.H),
+      egri: Number.isFinite(sonuc.egri) ? sonuc.egri : 0,
+      kemer: topKemer(sonuc.by),
       faz: "kos", fizik: null, ucusAcisi, olaylar: new Set(),
       U: ZAMAN.ucus / (sonuc.hiz || 1),
     };
@@ -2064,11 +2214,11 @@ function izCiz() {
 function kivilcimPatlat(x, y, z, renk, n) {
   const c = new THREE.Color(renk), L = S3.kivilcim.userData.parca;
   for (let k = 0; k < n; k++) L.push({ p: [x, y, z + 0.1], v: [(Math.random() - 0.5) * 5, Math.random() * 4, Math.random() * 3], o: 1, c });
-  if (L.length > 90) L.splice(0, L.length - 90);
+  if (L.length > 220) L.splice(0, L.length - 220);
 }
 function kivilcimAdim(dt) {
   const L = S3.kivilcim.userData.parca, p = S3.kivilcim.geometry.attributes.position, r = S3.kivilcim.geometry.attributes.color;
-  for (const q of L) { q.v[1] -= 6 * dt; q.p[0] += q.v[0] * dt; q.p[1] += q.v[1] * dt; q.p[2] += q.v[2] * dt; q.o -= dt * 1.3; }
+  for (const q of L) { q.v[1] -= (q.g ?? 6) * dt; q.p[0] += q.v[0] * dt; q.p[1] += q.v[1] * dt; q.p[2] += q.v[2] * dt; q.o -= dt * (q.sonum ?? 1.3); }
   S3.kivilcim.userData.parca = L.filter((q) => q.o > 0);
   const M = S3.kivilcim.userData.parca;
   for (let k = 0; k < p.count; k++) {
@@ -2088,6 +2238,7 @@ function kare(now) {
 function sahneAdim(dt) {
   S3.saat += dt;
   animAdim(dt);
+  gucGorselAdim(dt);
   fileGuncelle(dt);
   izCiz(); kivilcimAdim(dt);
   if (Math.floor(S3.saat * 20) !== Math.floor((S3.saat - dt) * 20)) flasGuncelle();
@@ -2110,6 +2261,189 @@ function secimleriGoster(nisan, eldiven) {
 }
 
 window.__pnKare = (dt = 1 / 30) => sahneAdim(dt);
+
+// ============================================================
+//  GÜÇ GÖRSELLERİ: dev eldiven, ateş topu, balkabağı kask, domates
+// ============================================================
+function gucGorselSifirla() {
+  S3.dev = false; S3.topAtes = false;
+  S3.kabak = { atan: false, kaleci: false }; S3.leke = { atan: false, kaleci: false };
+  for (const m of S3.mermiler) { S3.sahne?.remove(m.o); }
+  S3.mermiler = [];
+  kafaSuslerAyarla();
+}
+/** Modelin kafa kemiğine göre kafanın ortası ve boyu (bir kez hesaplanır) */
+let KAFA_OLCU = null;
+function kafaOlcu() {
+  if (KAFA_OLCU) return KAFA_OLCU;
+  const { geo, meta } = oyuncuGeo(), p = geo.attributes.position, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+  const b = meta.j.boyun, mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < p.count; i++) {
+    if (!((si.getX(i) === 2 && sw.getX(i) > 0.6) || (si.getY(i) === 2 && sw.getY(i) > 0.6))) continue;
+    const v = [p.getX(i) - b[0], p.getY(i) - b[1], p.getZ(i) - b[2]];
+    for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], v[k]); mx[k] = Math.max(mx[k], v[k]); }
+  }
+  if (mn[0] > mx[0]) return (KAFA_OLCU = { m: [0, 0.14, 0.01], r: 0.14 });
+  return (KAFA_OLCU = { m: [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2], r: Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 2 });
+}
+let KABAK_DOKU = null;
+function kabakDokusu() {
+  if (KABAK_DOKU) return KABAK_DOKU;
+  const W = 512, H = 256, c = tuvalYap(W, H), g = c.getContext("2d"), e = tuvalYap(W, H), ge = e.getContext("2d");
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, "#c2540c"); gr.addColorStop(0.5, "#f08a24"); gr.addColorStop(1, "#b54a0a");
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // dilimler arası koyu oluklar
+  for (let k = 0; k < 10; k++) { const x = (k / 10) * W; const l = g.createLinearGradient(x - 18, 0, x + 18, 0); l.addColorStop(0, "rgba(90,30,0,0)"); l.addColorStop(0.5, "rgba(90,30,0,.45)"); l.addColorStop(1, "rgba(90,30,0,0)"); g.fillStyle = l; g.fillRect(x - 18, 0, 36, H); }
+  ge.fillStyle = "#000"; ge.fillRect(0, 0, W, H);
+  // oyulmuş yüz: modelin önü (+z) dokunun dörtte birinde
+  const cx = W * 0.25, yuz = (ctx, renk) => {
+    ctx.fillStyle = renk;
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + s * 22, 104); ctx.lineTo(cx + s * 62, 104); ctx.lineTo(cx + s * 40, 70); ctx.closePath(); ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(cx, 112); ctx.lineTo(cx - 9, 128); ctx.lineTo(cx + 9, 128); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - 70, 140);
+    const dis = [[-52, 156], [-40, 146], [-26, 162], [-12, 150], [0, 166], [12, 150], [26, 162], [40, 146], [52, 156], [70, 140]];
+    for (const [dx, y] of dis) ctx.lineTo(cx + dx, y);
+    ctx.quadraticCurveTo(cx + 40, 196, cx, 198); ctx.quadraticCurveTo(cx - 40, 196, cx - 70, 140); ctx.fill();
+  };
+  yuz(g, "#2a1004"); yuz(ge, "#ffb020");
+  KABAK_DOKU = { map: dokuYap(c), em: dokuYap(e) };
+  return KABAK_DOKU;
+}
+function kabakYap() {
+  const geo = new THREE.SphereGeometry(1, 40, 24), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x);
+    const k = 1 - 0.07 * Math.pow(Math.abs(Math.cos(a * 5)), 0.6) * (1 - y * y);
+    p.setXYZ(i, x * k, y * 0.8 * (1 - 0.12 * Math.max(0, y) ** 6), z * k);
+  }
+  geo.computeVertexNormals();
+  const d = kabakDokusu();
+  const govde = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: d.map, emissive: 0xffffff, emissiveMap: d.em, emissiveIntensity: 0.9, roughness: 0.55 }));
+  const sap = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.12, 0.32, 7), new THREE.MeshStandardMaterial({ color: 0x4d6b1f, roughness: 0.8 }));
+  sap.position.y = 0.88; sap.rotation.z = 0.25;
+  const g = new THREE.Group(); g.add(govde, sap); g.name = "kabak";
+  return g;
+}
+function lekeYap() {
+  // yüzde ezilmiş domates
+  const g = new THREE.Group(); g.name = "leke";
+  const m = new THREE.MeshStandardMaterial({ color: 0xc81e10, roughness: 0.35, emissive: 0x300000 });
+  for (let k = 0; k < 7; k++) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.22 + Math.random() * 0.2, 10, 8), m);
+    const a = (k / 7) * Math.PI * 2;
+    b.position.set(Math.cos(a) * 0.45 * Math.random(), Math.sin(a) * 0.45 * Math.random(), 0);
+    b.scale.z = 0.35; g.add(b);
+  }
+  const t = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshStandardMaterial({ color: 0xf2e6a0, roughness: 0.6 }));
+  t.position.set(0.15, -0.1, 0.12); g.add(t);
+  return g;
+}
+/** Kafadaki balkabağı ve domates lekesi: kit değişince yeniden takılır */
+function kafaSuslerAyarla() {
+  if (!S3.hazir || !S3.atan || !S3.kaleci) return;
+  const ol = kafaOlcu();
+  for (const rol of ["atan", "kaleci"]) {
+    const kafa = S3[rol].userData.kafa;
+    for (const ad of ["kabak", "leke"]) {
+      let o = kafa.getObjectByName(ad);
+      const ister = S3[ad][rol];
+      if (ister && !o) {
+        o = ad === "kabak" ? kabakYap() : lekeYap();
+        if (ad === "kabak") { o.scale.setScalar(ol.r * 1.55); o.position.set(ol.m[0], ol.m[1] + ol.r * 0.12, ol.m[2]); o.userData.dogus = 0; }
+        else { o.scale.setScalar(ol.r * 0.55); o.position.set(ol.m[0], ol.m[1] - ol.r * 0.05, ol.m[2] + ol.r * 0.95); }
+        kafa.add(o);
+      } else if (!ister && o) { kafa.remove(o); malzemeBirak(o); }
+    }
+  }
+}
+/** Bir karakterin kafasının dünyadaki yeri */
+function kafaDunya(rol) {
+  const ol = kafaOlcu(), v = new THREE.Vector3(...ol.m);
+  S3[rol].updateMatrixWorld(true);
+  return S3[rol].userData.kafa.localToWorld(v);
+}
+function domatesYap() {
+  const g = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd8261a, roughness: 0.28 }));
+  top.scale.y = 0.86; g.add(top);
+  const yaprak = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.03, 5), new THREE.MeshStandardMaterial({ color: 0x2f7a1e, roughness: 0.7 }));
+  yaprak.position.y = 0.075; g.add(yaprak);
+  return g;
+}
+/** Domates kameranın önünden rakibin kafasına uçar */
+function domatesFirlat(hedefRol) {
+  if (!S3.hazir) return;
+  const o = domatesYap(), bas = S3.kam.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 1.2, -1.1, 0).applyQuaternion(S3.kam.quaternion));
+  o.position.copy(bas); S3.sahne.add(o);
+  S3.mermiler.push({ o, bas, rol: hedefRol, t: 0, T: 0.5 + Math.random() * 0.08 });
+}
+/** Alev parçacıkları: kendi noktaları, kıvılcımlardan iri */
+function atesKur() {
+  const N = 140, pos = new Float32Array(N * 3), renk = new Float32Array(N * 3);
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(renk, 3));
+  S3.ates = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.3, map: isikDokusu(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  S3.ates.frustumCulled = false; S3.ates.renderOrder = 6; S3.ates.userData = { L: [] }; S3.sahne.add(S3.ates);
+}
+function atesAdim(dt) {
+  if (!S3.ates) atesKur();
+  const L = S3.ates.userData.L, top = S3.top;
+  if (S3.topAtes && top) {
+    const p = top.position, ucuyor = S3.anim && S3.anim.t > ZAMAN.kos && S3.anim.t < ZAMAN.kos + S3.anim.U + 0.5;
+    const say = ucuyor ? 6 : 3;
+    for (let k = 0; k < say; k++) {
+      const a = Math.random() * Math.PI * 2, r = 0.07 + Math.random() * 0.06;
+      L.push({ p: [p.x + Math.cos(a) * r, p.y - 0.04 + Math.random() * 0.08, p.z + Math.sin(a) * r], v: [(Math.random() - 0.5) * 0.4, 0.9 + Math.random() * 1.1, ucuyor ? 3 + Math.random() * 3 : (Math.random() - 0.5) * 0.3], o: 1, t: 0, s: 0.6 + Math.random() * 0.6 });
+    }
+    if (L.length > 140) L.splice(0, L.length - 140);
+  }
+  for (const q of L) { q.t += dt; q.p[0] += q.v[0] * dt; q.p[1] += q.v[1] * dt; q.p[2] += q.v[2] * dt; q.v[0] *= 0.96; q.o -= dt * 2.1; }
+  S3.ates.userData.L = L.filter((q) => q.o > 0);
+  const M = S3.ates.userData.L, pa = S3.ates.geometry.attributes.position, ra = S3.ates.geometry.attributes.color;
+  for (let k = 0; k < pa.count; k++) {
+    const q = M[k];
+    if (q) {
+      // sarıdan turuncuya, sonra kızıla döner
+      const f = q.o, r = 1, g = 0.18 + 0.6 * f * f, b = 0.04 + 0.25 * f * f * f;
+      pa.setXYZ(k, ...q.p); ra.setXYZ(k, r * f * 0.9, g * f * 0.9, b * f);
+    } else { pa.setXYZ(k, 0, -10, 0); ra.setXYZ(k, 0, 0, 0); }
+  }
+  pa.needsUpdate = true; ra.needsUpdate = true;
+}
+function gucGorselAdim(dt) {
+  if (!S3.hazir) return;
+  // dev eldiven: yaylanarak büyür
+  S3.devK += ((S3.dev ? 1 : 0) - S3.devK) * Math.min(1, dt * 7);
+  {
+    const k = S3.devK, yay = k < 0.999 && S3.dev ? Math.sin(k * Math.PI) * 0.18 : 0;
+    const o = 1.2 * (1 + (DEV_ELDIVEN.olcek - 1) * k + yay);
+    for (const ki of [S3.kaleci, S3.hayalet]) if (ki) for (const kol of ki.userData.kollar) if (kol.eldiven) { kol.eldiven.scale.set(kol.s > 0 ? -o : o, o, o); kol.eldiven.position.set(0, 0.05 + 0.07 * k, 0); }
+  }
+  if (!S3.alev) { S3.alev = new THREE.Sprite(new THREE.SpriteMaterial({ map: isikDokusu(), color: 0xff6a10, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); S3.alev.renderOrder = 5; S3.sahne.add(S3.alev); }
+  S3.alev.visible = S3.topAtes && !!S3.top;
+  if (S3.alev.visible) { S3.alev.position.copy(S3.top.position); S3.alev.position.y += 0.05; S3.alev.scale.setScalar(1.0 + Math.random() * 0.25); }
+  // ateş topu: topun etrafında alev, uçarken arkasında kuyruk
+  atesAdim(dt);
+  // kafa süsleri: balkabağı geçirilirken yukarıdan iner
+  for (const rol of ["atan", "kaleci"]) {
+    const kb = S3[rol]?.userData.kafa.getObjectByName("kabak");
+    if (kb && kb.userData.dogus < 1) { kb.userData.dogus = Math.min(1, kb.userData.dogus + dt * 3.2); const ol = kafaOlcu(), e = kolay.cikis(kb.userData.dogus); kb.position.y = ol.m[1] + ol.r * 0.12 + (1 - e) * 0.9; kb.rotation.y = (1 - e) * 2.5; }
+  }
+  // uçan domatesler
+  for (const m of S3.mermiler) {
+    m.t += dt;
+    const u = Math.min(1, m.t / m.T), h = kafaDunya(m.rol);
+    m.o.position.lerpVectors(m.bas, h, u); m.o.position.y += Math.sin(Math.PI * u) * 0.9;
+    m.o.rotation.x += dt * 9; m.o.rotation.z += dt * 6;
+    if (u >= 1 && !m.bitti) {
+      m.bitti = true; S3.sahne.remove(m.o); malzemeBirak(m.o);
+      kivilcimPatlat(h.x, h.y, h.z - 0.1, "#e02a14", 26);
+      S3.leke[m.rol] = true; kafaSuslerAyarla();
+      sesCal("splat");
+    }
+  }
+  S3.mermiler = S3.mermiler.filter((m) => !m.bitti);
+}
 
 const OYUNCU_VERI = "pwQAAHsibiI6IDExODYsICJ0IjogMjI0NCwgImciOiBbWyJmb3JtYSIsIDAsIDUwOF0sIFsia29sTCIsIDUwOCwgMzldLCBbImtvbFIiLCA1NDcsIDM5XSwgWyJtYW5zZXRMIiwgNTg2LCAzMF0sIFsibWFuc2V0UiIsIDYxNiwgMzBdLCBbIm9ua29sTCIsIDY0NiwgMTE1XSwgWyJvbmtvbFIiLCA3NjEsIDExNV0sIFsiZWwiLCA4NzYsIDE3MF0sIFsidGVuIiwgMTA0NiwgMzk0XSwgWyJzYWMiLCAxNDQwLCAxMzZdLCBbInNvcnQiLCAxNTc2LCAxNjRdLCBbImNvcmFwIiwgMTc0MCwgMjAwXSwgWyJheWFra2FiaSIsIDE5NDAsIDMwNF1dLCAiaiI6IHsib211eiI6IFstMC4yMjc5OTg3OTQ1Nzk2MDA5MywgMC41MTUxNTczNDcyMzY5Njc2LCAtMC4wNjQxOTEwMzAwMTQ1OTg1OF0sICJkaXJzZWsiOiBbLTAuMzU0NjM0MTcyMjAxMDIyOCwgMC4yMzU3OTE5OTM1NzEyMzAxNSwgLTAuMDYyMTc3MDc2OTUwNzk4NzE1XSwgImJpbGVrIjogWy0wLjQ2OTY4OTQyNjAzNTE2MjUsIDAuMDEwMDQzNzg1MDIyMTM3OTg1LCAwLjA4ODg1MTU1MDQwOTMxNTYxXSwgImVsdWMiOiBbLTAuNTE0NzY2NDExMDIyNjA2OSwgLTAuMTE3ODI3NzcxNDM0ODYyLCAwLjE0ODI0MzY2MzIyOTkwOTddLCAia2FsY2EiOiBbLTAuMTEsIC0wLjAyMDAwMDAwMDAwMDAwMDAxOCwgLTAuMDAwNjQ2OTYxOTA1NjEyNzgwN10sICJkaXoiOiBbLTAuMjE3OTk5MDYzMjI2ODY5NjUsIC0wLjQzMTA5NDkwMzE2NjA1NTUsIC0wLjA0Mzc3NjI0NjQ2NjE0Njk3XSwgImF5YWtiaWxlayI6IFstMC4yOTIzOTMyODMyNjkyNDE2LCAtMC44MzU3NDQ1MDMyMDc5MjE2LCAtMC4wNzU2MjEzNjU2NTgzNTkwM10sICJrb2siOiBbMC4wLCAwLjAsIDAuMF0sICJiZWwiOiBbMC4wLCAwLjEyNTI2NDM2NzI2MDEwMjI2LCAwLjBdLCAiYm95dW4iOiBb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xHf//wBg//8AIP//AGD///l5//8AYP//AGD//wAgfvwAYP//Mn7//wAg///3av//J3P//0pq//8ta///OHqF6tZsmfXtaP//dQn//7l9h+/yDv//hwNA/UkGM97eEP//fg3//4xz//8AYP//sHz//wAg///7af//SRD//wIQKrAfcyKzrHR/kcp0kj7pcNsicHYJaXwXaYj9Dk4WRBBEXzoQSjmqffxZF3xjXxB6l0wJeRpSt3GU4qV/g45FfGCgx3iZeBl3iooMAZ07v37YRMR8NCIoe2orAAQAAEYDAABQAwAAmwIAACoHAAAJBgAAsgQAAMsFAACkBAAAOwcAACIFAADnAgAAmUMAAJhFAAASRAAAiUIAAORDAAACRQAAWUYAALlGAAA1SgAArkgAABJGAAAXSAAAM0EAABxBAABWRwAASUYAADBHAAD/SQAA6EQAAPQ/AAD3PAAAjzkAAORIAABgRgAArUMAAHFKAADYQgAAiDoAADc7AABONAAAalIAAPNIAAAlTgAA1kEAAMM0AABnRAAA90QAADlCAAAjSAAAPEoAAG5HAACXSAAAz0QAACFEAABlQwAAnEMAADdHAABpRgAAmUQAABdIAACSRQAAvTwAADc+AACyPQAAmDkAAPQ3AACdOgAAhDcAACI6AABYPgAAEEIAAPpBAACdPwAAmz8AAI9EAABpSAAAe0UAAL48AADVOgAA5zcAAEY/AAAVOQAAgzcAABpHAAD5PQAAXUYAABcp4BLbRQQg2kDjDFsomjvQQ4w9AGBSNRQ/2SwAIK0mUCgBZIFDqGYAYA1Xfj5mUAAgVFOiKO2yH0jxrABgiILIQaKVACAJeQBgQK2WP2R0ACCCn6ZFAYszJN6I1jLz2wBg//8ANK/7eESy5ABgsdfqQtDCACCyxwAgAAAAYAAAACAAAKMqAAAAYI4RrVcAAApAGe7bRv//ACBk8/NMvPTURF/pACAv4wBgd/IaSf//8FD//wBgLf+9SCD6NS3//wBg///5T///ACD//wAg//+vKf//AGD//4xO//8AIP//bkP//wBg//8AIP//Dyj//4JJ//8AYP//ikL//wAg///TJv//10v//7Va//9DV///Alv//+Va//8yUf//j1X//3tR//8gWkv2r1v//29W//8CVbz8XkkP8OhA//9HRrPxAzv//2ZF0f7/P2T2ADP//105///2PoneGTzd5gA5//+9PP//AzD///0w//+dO///i1L//0NI//+BU///tEb//wBg//+HRP//ACD//29V//9qL///KTr//15b//9hJ///pE3//2k7dqswNS7H/lRJuuBUSJW4U1ZABVezJdRThWoyTFGiIU22MJpKRH1WSs1TxjZ2hiE5vRm+N8VhlDfoOmcsSpxlMMwnwS9HTBEs13OgMQAASFCFAXdBP3QuQ7BcrUnelaFN28riR1JufUZYTyJESVNxRb9Y00Pif4NGmGIPS4+2ZUZ1ldpDjoMtSJKBQEJylzdAO0AhRM8mBUHpLgNDITiORGU3jEDMSnpCHlLYRcI+YDwAAA09AABXPAAADj0AANtAuAR0P6wBRj17FNY+ihejRHPFyEmN5oFBopp3VEPoXkOgv2g5AADCOgAAgjkAAJ86AADEOgAATzoAAL47AAA9PQAA/TsAAM04AABqOgAALjwAAD48AADxOwAA3DkAAAw6AABmfAAAaHoAAO17AAB3fQAAHHwAAP16AACmeQAARnkAAMp1AABRdwAA7XkAAOh3AADMfgAA434AAKl4AAC2eQAAz3gAAAB2AAAYewAADAAAAAgDAABxBgAAG3cAAJ95AABSfAAAj3UAACd9AAB4BQAAyQQAALILAACVbQAADHcAANtxAAApfgAAPAsAAJl7AAAIewAAxn0AANx3AADDdQAAkXgAAGh3AAAxewAA33sAAJp8AABkfAAAyHgAAJZ5AABnewAA6HcAAG16AABCAwAAyQEAAE4CAABoBgAADAgAAGIFAAB8CAAA3QUAAKgBAADvfQAABn4AAGMAAABlAAAAcHsAAJZ3AACFegAAQgMAACsFAAAZCAAAugAAAOsGAAB9CAAA5ngAAAcCAACjeQAA6RbgEiV6BCAlf+MMpReaOy98jD3sANksrxcBZH58qGaCAWZQXhftsuF38aw3fqKVaQBkdFl6AYvNG96IKg3z2wAMr/uHe7LkFX3Qwl0VAABSaAAA9X8Z7iR5//8Mc7z0K3tf6eV2//8Pb///Qncg+ssS//8GcP//URb//3Nx//+RfP//8Bf//312//91ff//LRn//yl0//9LZf//vWj///1k//8aZf//zW7//3Bq//+Ebv//32VL9lBk//+Qaf///mq8/KJ2D/AXf///uHmz8f0E//+ZetH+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AQD/AQD/AQD/AQD/AQD/AwT/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AgGuAQL8AAH/AAH/AQLFAQD/AgHuAQKoAQKLAgHuAgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgGKAgH/AgH/AgH/AgH/AgH/AgH/AgH/AQO/AQK1AgHOAgH/AQLtAgHcAgGRAQD/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AQD/AQD/AQD/AQD/AQCOAQD/AQD/AAG3AQD/AQD/AwT/AwTsAwS/AwSeAQD/AwT/AwT/AwT/AwT/BAX/BAX/BAX/BAX/BAXrBAWxBAXLBQSGBQT/BQT/BQT/BQT/BQT/BQT/BQT/BQT/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/CwyEDAuEDAuECwyEDAv/DAv/DAv/DAv/CwD/CwD/CwD/CwD/CwD/CwD/CwD/CwD/AAH/AAuAAAuAAAH/CwD/CwDiCwD/CwD/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/AAHKAAGBAAHrAQD/AQD/AQD0AQDFAQCjAQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AgH/AgGCAQD/AQD/AQaiAQD/AAH/AAH/AAH/AAumAAHRAAH/AQL6AgH/AQLJAQK9AQD/AQD/AQLSAgHrAgG+AgGiAQKLAgH9AgH/AgH/AgGxAgH/AgH/AgH/AgH/AgG8AgH/AgH/AgH/AgGzAgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AQKvAgHeAgH/AgGMAQLoAgH/AQLZAgH/AgGfAQKuAgHzAgHOAQD/AQD/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AQD/AQD/AQD/AQD/AQD/AQCeAQD/AQD/AQDbAQD/AQD/AQD/AAGkAQD/AQD/AQD/AQCpAQD/AQD/AAH/AAH/Bgf/Bgf9Bgf/AQa/Bgf/BgevBgfnBgfFBgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bwj/Bwj/Bwj/Bwj/BwbBBwbbBwbABwalBwjOBwiuBwjbBwihBwj/Bwj/Bwj/Bwj/BgHAAQa/Bgf/AQD/BgHGCAf/CAf/CAf/CAf/CAf/CAfKCAf/CAf/CAf/CAf/CAf/CAf/CAf/CAf/CAf/CAf/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/CQqECgmECgmECQqECgn/Cgn/Cgn/Cgn/CQD/CQD/CQD/CQD/CQD/CQD/CQD/CQD/AAH/AAmAAAmAAAH/CQD/CQDiCQD/CQD/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/AAHKAAGBAAHrAQD/AQD/AQDFAQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AgGCAQD/AQOiAAmmAAH/AQL6AgH/AQK9AQD/AgHrAgG+AQKLAgH9AgH/AgH/AgH/AgH/AgGzAgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AQKvAgHeAgH/AgGMAQLoAgH/AQLZAgH/AgGfAQKuAgHzAgHOAQD/AQD/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AQD/AQD/AQD/AQD/AQD/AQCeAQD/AQD/AQDbAQD/AQD/AQD/AAGkAQD/AQD/AQD/AQCpAQD/AQD/AAH/AAH/AwT/AwT9AwT/AQO/AwT/AwSvAwTnAwTFAwT/AwT/AwT/AwT/AwT/AwT/AwT/BAX/BAX/BAX/BAX/BAPBBAPbBAPABAOlBAXOBAWuBAXbBAWhBAX/BAX/BAX/BAX/AwHAAQO/AwT/AQD/AwHGBQT/BQT/BQT/BQT/BQT/BQTKBQT/BQT/BQT/BQT/BQT/BQT/BQT/BQT/BQT/BQT/DAv/DAv/DAv/DAv/DAv/DAv/CwD/DAv/DAv/DAv/CwD/CwD/CwD/CwD/CwD/CwD/CwD/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/DAv/AAH/AQD/AQCmAQDQAQD/AQD/AQD/AQD/AQD/AQD/AQD/AAH/AAH/AgGAAQD/AgH7AQK7AgH/AgG/AgH/AgH/AgHYAgH/AgH/AgH/AgH/AgH/AgH/AgH/AgGXAQL4AQKcAgH/AgHcAQD/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AQD/AQD/AQDnAQD/AQD/AQD/AQC3AQD/AQD/AAH/AQD/Bgf/BwbOBgf/Bgf/BgHUBgf/Bgf/Bgf/Bwj/BwayBwazBwbNCAf/Bwj/Bwj/Bwj/Bgf/AQaYCAf/CAf/CAf/CAf/CAf/CAf/CAfvCAfxAAH/AAH9Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/CQD/Cgn/Cgn/Cgn/CQD/CQD/CQD/CQD/CQD/CQD/CQD/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/AAH/AQD/AQCmAQDQAQD/AQD/AQD/AQD/AQD/AQD/AQD/AAH/AAH/AgGAAQD/AgH7AQK7AgH/AgG/AgH/AgH/AgHYAgH/AgH/AgH/AgH/AgH/AgH/AgH/AgGXAQL4AQKcAgH/AgHcAQD/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AgH/AQD/AQD/AQDnAQD/AQD/AQD/AQC3AQD/AQD/AAH/AQD/AwT/BAPOAwT/AwT/AwHUAwT/AwT/AwT/BAX/BAOyBAOzBAPNBQT/BAX/BAX/BAX/AwT/AQOYBQT/BQT/BQT/BQT/BQT/BQT/BQTvBQTxAAH/AAH9AAH/AAH/AAH/AAH/AAH/Bwj/Bwj/Bwj/Bwj/AAH/AAH/AAH/BAX/BAX/BAX/BAX/AAH/AAH/AAH/Bwj/Bwj/Bwj/Bwj/AAH/AAH/AAH/AAH/AAH/BAX/BAX/BAX/BAX/AAH/AAH/CwD/CwD/CwD/CwD/CQD/CQD/CQD/CQD/CwD/CwD/CwD/CwD/CQD/CQD/CQD/CQD/DAvrDAvrDAvrDAvrCgnrCgnrCgnrCgnrDAvrDAvrDAvrDAvrCgnrCgnrCgnrCgnrDAv/DAv/DAv/DAv/DAv/DAv/Cgn/Cgn/Cgn/Cgn/Cgn/Cgn/DAv/DAv/DAv/DAv/Cgn/Cgn/Cgn/Cgn/AgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAgGJAwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/AwT/BAWABAWHBAWABAWaBAWZBAWABQSABAWPBAWZBAWRBgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/Bgf/BwiABwiHBwiABwiaBwiZBwiACAeABwiPBwiZBwiRAQD/AQD/AQD/AQD/AQDFAAGRAQD/AQDFAQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQK7AQKuAQKuAgGJAQKuAQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AAGkAAH/AAH/AAH/AAGRAQD/AQD/AQDFAQD/AQD/AQD/AQD/AQD/AQK7AQKuAQKuAQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AQD/AAGkAAGRAAH/vgPxAjwBzgO3AfEC8QJJADsBPAE7AScAPgFFASgAPgGtAfICrQFDAfIC8gIpAEUBOgFBAZEATADzAjoB8wJOAD0BQQE9AZQAOwFAAScAOwGrAfQC9AJIAD4B9AIoAEABlAD1AkYBPQG0AfUC9QJNAEIBRgFCAZcAUAFOAZ4ASwD2AlABsgFHAfYC9gKaAE4BTwFKASsARwD3Ak8BqgFIAfcC9wIqAEoBQwFNASkASgD4AkMBrAFPAfgC+AIrAE0BlwD5AksBQgG1AfkC+QJLAFABSwFQAZ4AoAD6AmMBUQGQAfoC+gI7AF4BYwFeAaYARwFXAZoARQD7AkcBpAFRAfsC+wKgAFcBYQFoAS4AVAFiASwAVAGHAf8ChwFhAf8C/wIuAGIBpgABA2ABXgGMAQEDYAFTAakAGASDASEEgwEVBCEEOAAPA4MB2AGHATcAUwAPA9gBZAHaAaIAgwFkAagAjAEiBBkEOwAQA4wBiQFoARADEAMWBCIEkAGJATsAPgATA5ABjwFiARMDEwMuAIkBPgAeA48BpAGjAR4DHgMqAFYBjwFWASwARgAfA6UBqgGmAR8DHwOcAEwBpQFMAZsAqwGnAUgASQAgA6sBIAOSAD8BIAOVAKcBrAGmAUcASgAhA6wBIQOYAEkBpgFJAZwArQGpAUoASAAiA60BIgOVAEQBqQFEAZgARQAjA6MBsgGuASMDIwMrAEoBowFKASoAswGxAU4AswGvASQDrwFAASQDJAMoALEBTQAlA7ABtAGxASUDJQMoAEUBsAFFASkAtQGuAUsATQAmA7UBJgMpAE0BrgFNASsAzwPQAycDrwE8AScAmwAoA6UBVQHaASgDKANTALsBpQG7AUYA2AHCAVMANwAtA9gBSAG6AS4DRgAvA7oBVgHbASwANwA6A9cBLAA6A1QBSQBEA6gBqAFcAZIAxwNqA9cDOgI5AmoDagPPAJcC1wOXAskDZAQ8AmUEZgRrA2cEPwKNAmsDPAKNAs4AQQE4ApEAQQE7AmwDbAPUAJMCbAPSADgCaAQ5AmkEagRtA2sEbQPOAIsCOQKLAs8AlABuAzsCRgE+Am4DbgPTAJQCOwKUAtQATgFGAp4AmgBvA04BQQKSAm8DbwPRAEYCQwJFAp0AmQBwA0MCQgKKAnADcAPNAEUCbAQ/Am0EnQBxA24ERQKMAnEDcQPQAD8ClwByAz4CSwFGAnIDcgPRAJUCPgKVAtMAoABzA0cCbwRNAnAEcQS/AHIERwJyAsIAVwFBApoAoAB0A1cBRwKEAnQDdAPLAEECUwJPAqUAUAJJAp8ApQB4A1ACTwJpAngDSQJpArsAcwR0BE0CYAFIAnoDTQJ1BL8AFQRlAiYEHARlArwAvACIA2kCZAFlAqgAugJkAaIA2QCIA7oCaQK4ArsAJwR2BHcEGwSJAycEUwJrAokDiQO/AHgEawJ5BL8ApQCMA2sCUAJ6BIwDjAN7BHwEwgCXA4QCfQRKAn4EfwSZAIAEhAKDAssAzACYA4oChQJMAZgDmAOcAIYCigKGAs0AhwKLAs4AlQCZA4cCmQOSAIgCmQPPAIsChgKMAs0AhgJJAZoDmgOYAIkCmgPQAIwCiQKNAtAAiQJEAZsDmwOVAIcCmwPOAI0CywCcA5ICgQRDAoIEgwSdAIQEkgKOAtEAkQKTAtQAkwCdA5ECPQKPAp0DkwKPAtIA0wCeA5QCkAJAAp4DngOTAJEClAKRAtQAjgKVAtEAjgJEAp8DnwOWAJACnwPTAJUChQQ6AoYE2QOgA9gDmwChA1UBhQKbAqEDoQPZALoCVQG6AqIAogK4AtkApgO7ALgCmQCnA0ICQgKaAswAzACoA5sCmwKiAtkAuwJKAp8AnwCzA7sCuwCzA0kCzwC9A5cCiAJcAb0DlwLfA8kDjwKgA9kDOALIA94DOgKHBIgEtwHWA0QDzwMnA68BOgHBA0wARAPAA1wBvQPAA98DkQDVAzoBkQDeA78D0AM8AScDJAQcBLwAGwR3A1MCHQR6AxoEOAAeBP4C/gIWBGgBFAQBAxkEvgPOA/ECzgPCA7cB8QK3AUkAPAHxAjsBPgHyAkUBPgFIAK0BrQFKAEMB8gJDASkAOgHzAkEBTACzAfMC8wKzAU4AQQHzAj0BOwH0AkABOwFJAKsB9AKrAUgA9AI+ASgAlAA9AfUCPQFOALQB9QK0AU0ARgH1AkIBUAH2Ak4BSwCyAfYCsgFFAEcB9gJHAZoATwH3AkoBRwCqAfcCqgFGAEgB9wJIASoAQwH4Ak0BSgCsAfgCrAFHAE8B+AJPASsAlwBCAfkCQgFNALUB+QK1AUsASwH5AlABoABRAfoCUQE+AJAB+gKQATsAYwH6Al4BRwH7AlcBRQCkAfsCpAE+AFEB+wJRAaAAYQH+AmgBVAH/AmIBVAE3AIcBhwE4AGEB/wJhAS4ApgBeAQEDXgE7AIwBYAEBA1MBGAQ4AIMBgwGoABUEOACHAQ8D2AEPA4cBUwDaAQ8DZAEPA9oBgwEPA2QBjAEQAyIEOwCJARADiQEuAGgBEANoARYEkAETA4kBPgCPARMDjwEsAGIBEwNiAS4APgCkAR4DpAFFAKMBHgOjASoAjwEeA1YBRgCqAR8DqgFHAKYBHwOmAZwApQEfA0wBqwEgA6cBSQCoASADIAOoAZIAIAM/AZUArAEhA6YBSgCpASEDIQOpAZgApgEhA0kBrQEiA6kBSACnASIDIgOnAZUAqQEiA0QBRQCyASMDsgFLAK4BIwOuASsAowEjA0oBswEkA7EBswFMAK8BrwEnAEABJANAASgATQC0ASUDtAFOALEBJQOxASgAsAElA0UBtQEmA64BTQCwASYDJgOwASkArgEmA00BrwEnAzwBmwBVASgDVQGiANoBKAPaAVMApQEoA7sBKgBIAS4DSAFGALoBRgC7AS8DuwFTAMIBNwBUAToDLADbAToDSQC3AUQDqAFEA1wBxwM6AmoDOgKJBDkCagM5As8A1wNqA5cCigRrAzwCiwQ/AmsDPwLQAI0CPAJrA40CQQFsAzgCQQGUADsCbAM7AtQAbAOTAtIAjARtAzkCjQQ8Am0DbQM8As4AOQJtA4sClABGAW4DRgGXAD4CbgM+AtMAOwJuA5QCTgFvA0YCmgBBAm8DQQLLAJICbwOSAtEAQwJwA0UCmQBCAnADQgLMAIoCcAOKAs0AjgRxAz8CnQBFAnEDRQLNAIwCcQOMAtAAlwBLAXIDSwGeAEYCcgNGAtEAPgJyA5UCoABjAXMDjwSQBE0CkQRNAr8ARwJzA3ICVwF0A0ECoABHAnQDRwLCAIQCdAOEAssAUwJ3A08CUAJ4A0kCpQBPAngDTwK8AGkCSQJ4A2kCpgBgAXoDYAGpAEgCTQKSBJMEFQSoAGUCHAQmBGUCvABlAogDZAGIA2UCugKIA2QB2QC4AogDaQKIA7gCJwSJA5QEGwRTAokDUwKlAGsCiQNrAr8AawKMA5UEpQBQAowDUAKfAJYEjAOXBJgEwgBxApcDmQSfAEoCmgRKApkAhAKXA4MCzACFApgDhQKbAEwBmANMAZwAigKYA4YChwKZA4sClQA/AZkDmQM/AZIAmQOIAs8AhgKaA4wChgKcAEkBmgNJAZgAmgOJAtAAiQKbA40CiQKYAEQBmwNEAZUAmwOHAs4AywCDApwDmwSZAEMCnARDAp0AkgKcA44CkQKdA5MCkwA9Ap0DPQKQAI8CkwKdA48C0wCQAp4DkAKWAEACngNAApMAlAKeA5ECjgKfA5UCnQSdAJ4EnwNEApYAnwOQAtMAnwSgBDoCmwCFAqEDhQLMAJsCoQObAtkAVQGhA7oCQgKnA5oCzACaAqgDnwBJArMDuwC3ArMDzwCIAr0DiAKSAFwBlwK9A98DyAPSANkD0gCPAtkDOALSAMgDOgLHA6EEtwHCA9YDrwFMAM8DTADBA88DOgHVA8EDRAPWA8ADvQNcAcADkQC/A9UDkQA4At4D0AO+AzwBvABPAncDdwMkBLwAbgJ6Ax0EegNIAhoE/gJhATgAOAAYBB4EUwEBAxQEAQOMARkELQQqBN0AogKjAqYDpgPbALcCuQKkAqcDKASmAjEEpgIrBDEE2wCyA7sCpgK5ArIDsgOZAEoCuwK3AtsA3QCoAy0EpAIuBCwEowIrBNsA3QAvBKMCmgIsBCkEmgIwBKgDKASkAtoAogKmA7gCogLdAKMCpgOjAtsApgO3ArsAmQC5AqcDuQLaAKQCmwKoA6ICKATaAKYCpgLbACsEuwKyA0oC2wCmArIDpgLaALkCsgO5ApkAuwKzA7cCogKoA90AqAMwBC0EowIvBCsE3QAqBC8EmgKnAywEpwOkAiwEmgIpBDAEKAQuBKQCSwRXAEgELQNVAMMBwgHDAVcAKgAuA9kB2QHEAVQAuwHCAS8DSQTGAU8ERgTGAVQAKgA5A1YB2QHGATkDOQNVANsB1wHbAVUASwQvA1cAxAFKBEwEwwFJBE0EVwBNBEgEugFHBEoEugFOBEcExAFGBFQA2AEtA8IBNwDXAS0DLQPXAVUAwgEtA8MB2QEuA8QBSQRVAMYBRgRPBMYBVgE5A9sBKgDZATkD2QFUAMYBOQPGAVUA1wE6A9sBTgQvA0sELwPCAVcAwwFVAEkEVwDDAU0ExAEuA0oELgO6AUoEugEvA04ExAFMBEYEOQQ0BKACKQQsBNwA3AAwBCkEMASlAi0EMgSpAzsEOwSgAjQEqQMrBKACmAIxBKkDKwQ5BKACNwQ4BC4ENQSlAtwANQTcACwEMwQvBCoEMwQqBC0EmAIyBDcE3AClAjAEMgSYAqkDOwSpA6ACqQMxBCsEmAIoBDEEKwQvBDkELwQ6BDkELgQoBDcEKASYAjcENQQ2BKUCLAQuBDgEOAQ1BCwEMwQ6BC8ELQSlAjYENgQzBC0EWATAAVIESgRHBFYATgRLBMUBTgRWAEcEUAQwA7gBWQTAATADMANJBE8EuAFPBEYESQTAAVgETARVBFYExQFTBFYAVQRKBFMETQRRBEgESwRRBFQEuAFWBFAETgTFAVYAUARZBDADWQRSBMABMAPAAUkEuAEwA08EVwRNBFgETQRJBFgEuAFGBFYERgRMBFYExQFUBFMETARKBFUESgRWAFMETQRXBFEEVATFAUsESwRIBFEEoQI2BDUE1wCiA6ECnQKcAqID1QCjA54CrAKpAqMDqQKrAqMDowPXAJ4COAQ3BKQD1QCkAzcEngKhAqQDpAM1BDgEMwSlAzoEnAKfAqUDOgSlAzkEtAKoAuAA5ADaA8sDqAKzAuEA2ACrA58CrgKqAqsDqgKtAqsDqwPWAJ8C1wCsA50CqwKoAqwDqAKuAqwDrAPYAJ0C1gCtA5kCrQKnAq0DpwKsAq0DrQPVAJkCtQKpAt4AzAOxAtsD2wPkAMsDqQK0AuAAtgKnAt8AzQOvAtwD3APiAMwDpwK1At4AswKqAuEAsgLNA90DqgK2At8AtgLcA7AD3QO2ArEDtQLbA68DsAPMA7UCywOqA7QCrwPLA7QC2gOzAqoDygOxA7MCNgScAjME1gA0BDkEmQI0BNYA1QA7BJkCsQJBBOQA4wBEBK8CRATiAK8C4gBFBLECPQSyAt0DsAI+BMoDoQKiAzYE1wCdAqIDnQLYAJwC1QCsAqMDrALeAKkCqQLgAKsCowOrAtcANwQyBNUA1QCeAqQDngLXAKECpAOhAjUEMwScAqUDnALYAJ8CtAKqA6gC5ACwAtoDqAKqA7MC2ACuAqsDrgLhAKoCqgLfAK0CqwOtAtYA1wCrAqwDqwLgAKgCqALhAK4CrAOuAtgA1gCtAq0DrQLfAKcCpwLeAKwCrQOsAtUAtQKvA6kCzAPiALEC2wOxAuQAqQKvA7QCtgKwA6cCzQPjAK8C3AOvAuIApwKwA7UCswKxA6oCsgLjAM0DqgKxA7YCtgLNA9wD3QPNA7YCtQLMA9sDsAPcA8wDywPaA6oDrwPbA8sD2gPKA7MCygPdA7EDNgSiA5wCOQSlA9YApQOfAtYAmQI7BDQE1QAyBDsERAQ/BOIA4gA/BEUE3QPKAz4EPgQ9BN0DygPaA7ACVATBAVMEvAG9ASkDKQNRAMEBTwAqA8wBUQAqA74BywHJASoDzAHJAVgAVgRVBCsDUwQrA1UEwQG+ASsDKwO+AU8AUQQsA7wBVwRYBCwDvAG/AVIAyAHUAVoAyAHTATED0QNeAMQDUgAyA84BUAAyA78BzQHKATIDzgHKAVsAUQAzA8sBUgAzA70BzgHIATMDywHIAVoAUAA0A80BTwA0A7kBzAHHATQDzQHHAVkAyQHVAVgAyQHUATYD0gNeANEBxQPRAVwAxwHWAVkAxwHVATcD0wNcAM8BxgPPAV0AygHTAVsAygHWATgDxgPSAdQD1gHTA8YD1gHUAzgD1QHSA8UDNwPFA9MDMQPEA9QBNgPEA9ID0wHRAzEDOAPDA9MBVAS8ASkDWARSBFAAuQFSBFkETwBZBFAEXABiBM8BXABjBF0E1ANbBFwEVAQpA8EBvAFSAL0BKQO9AVEATwC+ASoDUQDLASoDywFaAMkBzAEqA8kBUwTBASsDwQFRAL4BUARWBE8AVgQrA08AUQRXBCwDvAEsA78ByAExA9QByAFbANMB0QPQAV4AUgC/ATIDUADNATIDzQFZAMoBzgEyA8oBUQC9ATMDUgDOATMDzgFbAMgBywEzA8gBUAC5ATQDTwDMATQDzAFYAMcBzQE0A8cByQE2A9UByQFaANQB0gPEA14AxQPSA9EBxwE3A9YBxwFYANUB0wPFA1wAxgPTA88BygE4A9MBygFZANYBxgNdANIB1gE3A9MD1gHGA9QD1QE2A9IDNwPVAcUDMQPRA8QDNgPUAcQD0wHDA9EDOAPUA8MDVARRBLwBvwEsA1AALANYBFAAuQFQAFIETwC5AVkE0QFeAF8EXQDPAWIEXABdBGIEXADRAWMEXATDA9QD1APSAVsE0AHRA8MDwwNcBNABWgRcBF8A6wHlAWUAZAA1A+sB4AHeATUDNQNgAOUBXARbBF8AYwA7A94B3QHfATsDOwNhANwB3gHcAWAAZgA8A+YB6gHlATwDPANgANwB5gHcAWEAZwA9A+cB6QHmAT0DPQNhAN8BPQNiAOcB6AHgAWQA6AHnAT4DPgNiAN0BPgNjAOABYATkAV8EXwDjAT8D4wHoAT8DPwNkAOQBWwTSAWEEXgRAA2EE4gHpAUAD4wHpAWcAXgRBA+IBXQRBA2IE4QHqAUED4gHqAWYAXQRCA+EBYwTkAUIDQgNkAOsB4QHrAWUAPgQ8BOUAxQLLAusA5gCuA8UCvgLAAq4DrgPqAMsCPgTlAD0E6QC0A70CvgK8ArQDtAPnAL8CvQK/AugA7AC1A8oCxgK8ArUDtQPmAMUCygLFAusA7QC2A8kC6AC2A8cCtgPnAMYCyQLGAuwAwALIAuoA6QC3A8ACtwPoAMcCyALHAu0AxAJCBEEE6gC4A8QCyALDArgDuAPlADwEPQRDBLICwwLJArkDyQLCArkDuQNABEMEQAS6A0QEwgLKAroDygLBAroDugM/BEQEPwS7A0UEwQLLArsDuwPqAMQCRQTEAkEEQQSwAuQAQwTjALICuQNDBD0EsAJCBDwE0AFfBF4A0QFfBGMEXQBhBNIBXQBiBF4EWwRhBEADXARaBNAB0AFaBGAE6wE1A+UBZADgATUD4AFjAN4BNQPeAWAAYwDdATsD3QFiAN8BOwPfAWEA3gE7A9wBZgDqATwD6gFlAOUBPAPlAWAA5gE8A9wBZwDpAT0D6QFmAOYBPQPmAWEAPQPfAWIA6AE+A+AB6AFnAOcBPgPnAWIAPgPdAWMAYAQ/A+QBYARaBD8DWgRfAD8D4wFnAOgBPwPoAWQAXgTiAUAD4gFmAOkB4wFAA+kBXgRiBEEDXQThAUED4QFlAOoB4gFBA+oBXQRjBEIDYwRfBOQBQgPkAWQA4QFCA+sBxQKuA8sC5gC+Aq4DvgLpAMACrgPAAuoA6QC+ArQDvgLmALwCtAO8AucAvQK0A78C7ADGArUDxgLnALwCtQO8AuYAygK1A8UC7QDHArYD6AC/ArYDtgO/AucAyQK2A8YCwAK3A8gC6QC9ArcDtwO9AugAyAK3A8cCxAK4A0IE6gDIArgDyALtAMMCPARCBLgDuAPDAuUAwwLtAMkCyQLsAMICuQPCAkAEQATCAroDwgLsAMoCygLrAMECugPBAj8EPwTBArsDwQLrAMsCuwPLAuoARQS7A8QCQQRCBLACsQJFBEEEQwRABOMA4wBABEQEPQTlALkD5QDDArkDsAI8BD4E0AFgBF8EXQBeBGEE4wFfAEADXwBbBEAD8AP8APgD+AMLAPED/AAHAQsACgDSAvwA+QMIAPoA8wP6AAkA+gMLAP0A8gP9AAgA8wP7APsD+wMKAPADCQDXAgkB+gAIAdcCCADYAggBCwDYAv0ACgDZAgYBCQDZAvsAHgQYBIYBZgEeBDkAHwQtABYELQAAA2UBZgGFAQADAAM1AGsBZQFrATAAFAQZBD0AogGbAUIAFwQDA2wBAwMUBI4BjgFpAQMDAwOnAGwBoQGcAcgARAAFA6EBpwAGA3EBaQGNAQYDBgM8AHUBcQF1AbMAMAAHA18BNQAHA2sBgAF2AQcDBwMvAF8BdQF0AbMAPAAIA3UBkwF6AQgDCAO2AHQBdgFyAS8ANAAJA3YBcgGZATIAgAF9ATQANQAKA4ABfgFzAQoDCgOyAH0BggF9AQwDDAOyAHcBNQANA34BhQGEAQ0DDQOqAFIBfgFSAa0AOQAOA4QBhAFnAaoAjQGKATwAOgARA40BiAFfAREDEQMvAIoBjgGIAToAPQASA44BiwFlARIDEgMwAIgBPwAUA5EBkwGKARQDFAMvAHIBkQFyATIARAAVA58BngGRARUDFQMyAHgBnwF4AUIAmQF7ATIANAAZA5kBlAGfARoDGgNCAJsBegF5AbYAPwAcA3oBngGhARwDHAPIAHkBewF4ATIAHQNCAHgBcwD8A/UD+gH0A/wDBQL6AXMASwNyAPoB9wP4Af0D/QNwAPYD9gP7Af4D/gNzAPUDcgD/A/QD+QH3A/8DcQBQA/gB+AEGAnAAcABRA/sBUQNzAPsBcgBSA/kBUgNxAPkBoQAjBBsEvQBoAiQEHAQkBGgCoQB5A1ICUQJVAnkDeQO5AGcCUgJnAr0AHQQaBMEAfAKCAscAFwR8AyUEpwB8A2wBVAJwAnwDcALBABoEnAGBAsgAfgPKAIECpwB/A1QCcQFZAn8DfwPAAG8CVAJvAr4ArACAA1UCqwCAA04CWgJiAoADgAO5AFUCdAFZArMAtgCBA3QBXAJ1AoEDgQPAAFkCWAJaAqsAewJYArUAuACCA3sCXwJiArgAsgCDA18CcwFgAoMDgwO5AGIChQOyAF8CZAJfArgAuQCGA2cCYAJSAYYDhgOqAGYCZwJmAr0AvQCHA2gCZgJnAYcDbAJvAsAAqwCKA2wCTgJqAooDigO+AG8CagJwAr4ArACLA2oCUQJtAosDiwPBAHACwwCNA3UCcwJYAo0DjQOrAGwCdQJsAsAAygCOA34CfwJbAo4DjgO1AHMCfgJzAsMAXQJ7ArUAuACSA2QCkwPHAH8CdgJ/AsoAeQFcArYAyACVA3kBgQJ+ApUDlQPDAFwCWwJdArUAxwCWA1sCBwLtA1AD7wMHAlIDUAPmAwYCBgLuA1ED5QNLAwUC7gMFAlED7AMEAksDBALvA1IDCQHpA+MDCQHrA9kC1wLiA+kDCAHqA+ID0gLhAwcBBwHqA9gCBgHoA9ICBgHrA+ADdwMjBCQE/gIeBB8EbQIdBMEAaAImBBwEoQAnBG0CSAIlBBoEGQSLAT0AhgEhBA4DqQAgBBcEqQAlBEgCIgQtAIsBIQRnAQ4DZwEmBIcDUwEUBCAE8AMKAPwA+AP8AAsA/ADSAgcBCgAGAdIC+QPyAwgA8wP5A/oA+gPxAwsA8gP6A/0A8wMJAPsA+wP7AAoACQD6ANcC+gAIAAgBCAD9ANgCCwAHAdgCCgD7ANkCCQAJAdkCHwQeBGYBHgSGATkAHwRmAS0ALQBmAQADZgE5AIUBAAOFATUAZQEAA2sBogECA5sBFwQgBAMDIAQUBAMDFAQ9AI4BjgE6AGkBAwNpAacAoQEFA5wBRACUAQUDpwBpAQYDaQE6AI0BBgONATwAcQEGA3UBMABrAQcDNQCAAQcDgAE0AHYBBwN2AS8AdQEIA3QBPACTAQgDkwE/AHoBCAN6AbYAdgEJA3IBNACZAQkDcgEJA5kBgAEKA30BNQB+AQoDfgGtAHMBCgNzAbIAggE0AH0BDAN9AbIANQCFAQ0DhQE5AIQBDQOEAaoAfgENA1IBOQCGAQ4DhAEOA2cBjQERA4oBOgCIAREDiAEwAF8BEQNfAS8AjgESA4gBPQCLARIDiwEtAGUBEgNlATAAPwCTARQDkwE8AIoBFAOKAS8AkQEUA3IBRACeARUDngE/AJEBFQORATIAnwEVA3gBmQEZA3sBNACCARkDlAFEAJ8BGgOfAUIAegEcA3kBPwCeARwDngFEAKEBHAOhAcgAewEdA3gBHQOiAUIAcwD6AfwD+gFyAPQDBQJLA/oBSwMEAnIA9wNxAPgB/QP4AXAA9gNwAPsB/gP7AXMAcgD5Af8D+QFxAPcDcQAHAlAD+AFQAwYCcAAGAlEDUQMFAnMAcgAEAlIDUgMHAnEAoQBSAiMEJAQjBFICUgK9ACQEoQBRAnkDUQKsAFUCeQNVArkAUgJ5A2cCfAJ7A4ICFwRsAXwDpwBUAnwDVAK+AHACGgQlBHwDfANwAhoEnAF+A4ECfgN2AsoApwBxAX8DcQGzAFkCfwNZAsAAVAJ/A28CrABOAoADqwBaAoADWgK4AGICgANiArkAdAGBA1kCtgBcAoEDXALDAHUCgQN1AsAAWAKCA1oCewKCA1gCuABaAoIDXwKDA2ICsgBzAYMDcwGtAGACgwNgArkAhQN3AbIAZAKFA18CuQBgAoYDYAKtAFIBhgNSAaoAZwKGA2YCvQBmAocDZgKqAGcBbAKKA28CqwBOAooDTgKsAGoCigNqAr4AagKLA3ACrABRAosDUQKhAG0CiwNtAsEAwwBzAo0DcwK1AFgCjQNYAqsAdQKNA2wCygB/Ao4DfwLHAFsCjgNbArUAfgKOA3MCXQKSA3sCuAB7ApIDkwN8AscAdgKTA38CeQGVA1wCyACBApUDgQLKAH4ClQN+AsMAWwKWA10CxwCCApYDBwLnA+0D7wPnAwcCUAPtA+YDBgLmA+4D5QPsA0sD7gPlAwUC7APkAwQCBALkA+8DCQHXAukDCQHjA+sD1wIIAeIDCAHYAuoD0gLoA+EDBwHhA+oDBgHgA+gDBgHZAusDbQInBB0EaAKHAyYEGwQjBHcDoQAbBCcEGQQiBIsBhgEYBCEEqQBTASAEqQAXBCUE/gIfBBYEIgQWBC0AIQQVBGcBZwEVBCYEogGBAQIDAgMzAHABAgMxAJsBrwAEA28BQQAEA5gBBAMzAHwBbwF8AbEAlAFuAQUDBQOuAJwBQwALA6ABnQF/AQsDCwO0AJoBoAGaAcYANgAMA38BfwF3AbQAlgFwATMAQQAWA5YBMQAWA5cBMQAXA5IBQQAXA5cBkgGVAUAAQQAYA5UBrwAYA5gBbQFuARgDGANAAJUBewGCATYAQAAaA5IBkgGbATEAgQF8ATMAQwAbA4EBoAFqARsDGwOxAHwBNgAdA3sBnQGiAR0DsAB7A3wCewO3AGMCggJjAskArwB9A3oCbwFeAn0DfQO3AHgCfQPFAHoCrgB+A5wBVgJ2An4DyQCEA30CgAKaAYQDhAO0AGECfQJhAroAugCFA2QCYQJ3AYUDVwJ4ArcAsACPA1cCxQCPA3kCsACQA3kCdwJ0AsQAxQCQA3cCxQCRA3oCxACRA3cCVgJtAZEDkQOvAHoCZAJdAroAxACTA3YCdAJ8ApMDXgJjArcAsQCUA14CagGAApQDlAPJAGMCggJ9ApYDlgO6AF0CogFDAIEBAgOBATMAAgNwATEArwCYAQQDQQCWAQQDBAOWATMAbwEEA3wBlAFAAG4BBQNuAa4AQwCdAQsDnQE2AH8BCwN/AbQAoAELA5oBNgCCAQwDfwEMA3cBlgEWA3ABQQCXARYDMQBwARYDMQCXARcDQQCVARcDkgEXA5UBQQCYARgDrwBtARgDbQGuAG4BGANuAUAAewEZA4IBQACUARoDkgEaA5sBgQEbA3wBQwCgARsDoAHGAGoBGwNqAbEANgCdAR0DnQFDAKIBsABXAnsDewNXArcAggJ7A2MCrwBvAX0DbwGxAF4CfQNeArcAfQN4AsUArgBWAn4DVgLEAHYCyQCAAoQDgALGAJoBhAOaAbQAfQKEA2ECugBhAoUDYQK0AHcBVwKPA3gCsAB5Ao8DxQB4Ao8DsAB0ApADdwKQA3QCxQB5ApADxQB3ApEDxABWApEDVgKuAG0BkQNtAa8AZAKSA10CxAB0ApMDdAKwAHwCXgKUA2MCsQBqAZQDagHGAIAClAOAAskAggLJAH0ClgN9AroA4AMEAegD6AMPAOEDBQEPAQwADwDWAgUB1gISAA0BDwENARAA6QMMAAIB4wMCAQ0A4QMFAeoD4gMFAQwA4wMDAesD4AMDAQ4ADgDaAhEBAwEQAdoCEAELAdoCEQELAXoABAEOAQ8ADgDbAgQB2wJ6AAwBDgEMARIADQDcAhABAgEPAdwCDwEKAdwC3AIRABABWwELAREAowD8AlsBCwFYAXoApAD9AlkBEgD9Al0BWQEMAXoAwQO2Ac8D0AMQAL4DvwNDA9UDWgFbAUMDQwMRALYB1QO2AcEDwgNdAdYD1gOkAMADdwDsA+UDAgLkA+wDDQIDAnQADQILAk8DTwN7AAwCTwN3AAMC5wMAAu0D7QN0AOYD5gMDAu4DAwLlA+4D5AMBAu8DAQLnA+8DdgBTAwECDwIJAlMDCQIOAlMDAQIOAnUADAICAncADAIKAlQDVAN6AA8CVAN2AAICdQBVAwACeQBVAw4CCAINAlUDAAINAnQACQJLAnkAWAEJAnoAowB1A1gBpAB2A0wCCgJZAXoAewB2AwoCyAPZA5YC2AN4AAgCvwO8A1oB3gOWArwDvAN5AEsCWgFLAqMA3wOkAEwCyQNMAnsA2QPYAwgCCgHQA88DCwLJA3sAeADXAwsCDQHCA84DEADOA74D4AMOAAQB6AMEAQ8ABQHWAg8BDwAOAdYC1gIOARIADwHWAg0B6QPiAwwA4wPpAwIB4QMPAAUB4gPqAwUB4wMNAAMB4APrAwMBDgADAdoCAwENABABEAERAAsBEQHaAgsBBAHbAg4BDgARAdsC2wIRAXoADgHbAgwBDQACAdwCAgEMAA8BDwEQAAoB3AIKAREAWwH8AgsBowBYAfwCCwH8AlgBpABdAf0CEgAMAf0CWQH9AgwB0AMKARAAvwNaAUMDWgGjAFsBQwNbAREA1QNDA7YBwgMSAF0B1gNdAaQAdwACAuwDAgJ2AOQDDQJPAwMCDQJ4AAsCTwMLAnsATwMMAncA5wN1AAAC7QMAAnQA5gN0AAMCAwJ3AOUD5AN2AAECAQJ1AOcDdgAPAlMDDwJ6AAkCCQJ5AA4CAQJTAw4CDAJUAwICDAJ7AAoCVAMKAnoAVAMPAnYAdQAOAlUDeQAIAlUDCAJ4AA0CAAJVAw0CCQJ1A0sCWAF1AwkCowBLAnUDpABZAXYDCgJ2A1kBewBMAnYD2APHA3gAvwPeA7wD3gPIA5YCvAOWAnkAWgG8A0sC3wPAA6QAyQPfA0wCeQCWAggClgLZAwgCzwO2AQoBtgERAAoBCwLXA8kDeADHA9cDDQESAMIDEAANAc4DEwDMAhkB7wDwAMwCzAIDABMBGQETARQAEwEYARQAAwDNAhMB8wAUAc0CzQIVABgBFAEXARUAFAH2AM4CzgIFABUBzgIWABcBFgDPAhYBFQH5AM8CzwIBAO8AFgHvABMA9gD/AAUABwDRAvYAAwDTAgEB8AAAAdMC+QAAAQEA+QD/ANQC8wD+AAcAAwDVAvMA9wAWAd0C3QITABIBDAQSAQQE9AANBAEEFQDeAvQAFwH3AN4C3gL3AAQA8QAOBAAEFADfAvEAGAH0AN8C3wIBBA4EEgEPBAQEEwDgAhIBGQHxAOAC4AIABA8EAgQEAAUEfABFA+0BFwIRAkUDRQNrAO4B7QHuAWkAFgIRAn0AfgBGAxYCEgLxAUYDRgNrABECFQISAn4AfwBHAxUCRwNtAPQBEgL0AW8AfwBIAxMCFALtAUgDSANpAPcBEwL3AW0A/QH0AW0ASgNvAPQBawBMA+4B7gH+AWkA/gH3AWkA9wH9AW0A/AHxAW8ATgNrAPEBEAQQAlYDVgN8ABQC9QEUAn8AEQTyAQcEbABXAxEE9QEVAlcDVwN+APIBEgTvAQYEBwRYAxIE8gEWAlgDWAN9AO8BEwQQAgoEBgRZAxME7wEXAlkDWQN8ABACCAQLBGwA/wH9A0wD/wP/AU4DTAP2A/4B9gNNA/4B9QNKA/0BTQP1A/0B/AP8AUoD9ANOA/wBAQH5A/MDAQH7A9UC0wLyA/kD1ALyAwAB0QLxA/8A1ALxA/oD/gD4A9EC1QLwA/4AVgNsABAEbAALBAkE3QIMBAQABAADBAUEEwDvAMwC7wABAPAAzALwAAMAGQHMAhMBEwHNAhgBAwDzAM0C8wAHABQBzQIUARUAFAHOAhcBFAEHAPYAzgL2AAUAzgIVARYAFgAVAc8CFQEFAPkAzwL5AAEAFgHPAu8A9gDRAv8ABwD+ANECAwDwANMC8AABAAAB+QDUAgAB+QAFAP8A8wDVAv4AAwABAdUC9wAWABYB3QIWARMADATdAhIB9ADeAg0EFQAXAd4CFwEWAPcAAgQNBAQADQTeAgQA8QDfAg4EFAAYAd8CGAEVAPQA3wL0AAEEEgHgAg8EEwAZAeACGQEUAPEA4ALxAAAEfAAXAkUDFwJ9ABECRQMRAmsA7QFFA+4BFgJGAxECfgASAkYDEgJvAPEBRgPxAWsAFQJHAxICfwATAkcDRwMTAm0AEgJHA/QBfwAUAkgDFAJ8AO0BSAPtAWkAEwJIA/cB/QFKA/QBSgP8AW8AawD/AUwD7gFMA/4B/gFNA/cB9wFNA/0B/AFOA/EBTgP/AWsAEAQKBBACVgMQAnwA9QFWAxQCEQRXA/IBEQQIBGwAbAD1AVcD9QF/ABUCVwMVAn4AEgRYA+8BBwTyAVgD8gF+ABYCWAMWAn0AEwRZAxACBgTvAVkD7wF9ABcCWQMXAnwA/wH3A/0D/wP3A/8BTAP9A/YD9gP+A00D9QP8A0oDTQP+A/UD/AP0A/wB9AP/A04DAQHTAvkDAQHzA/sD0wIAAfID1AL6A/ID0QL4A/ED1AL/APED/gDwA/gD1QL7A/AD9QFsAFYDbAAJBBAEAwQEAAwEBAD3AN0COQEvASIAIQDQAjkBHgEdAdAC0AIaAC8BAwQMBPgAFwDhAhoBGwEcAeEC4QIaAB0BGgEdARgAIwDiAjgBIAEpAeIC4gIgACcBOAEnASUAGwEpARkAFwDjAhsBIQElAeMC4wIgACkBNwEgASMAIgDkAjcBLwEcAeQC5AIZACABNgEzASYAJQDlAjYBJwElAeUC5QIeADMBJADmAiYBNQEzAeYC5gIeACQBJgEkAR8AIQDnAjQBLgErAecC5wIcADEBNAExASQAAgDoAi0B8gAqAegC6AIdACMBLQEjARsA7gArAQAAAgDpAu4ALQEiAekC6QIcACsBFwDqAiEBGgEsAeoC6gIfACQBIQEkAR4AHgEsARgAIQDrAh4BNAEmAesC6wIfACwBIgExARwAGwDsAiIBKAE1AewC7AIkADEBGwDtAigBIwEyAe0C7QIlADYBKAE2ASYABgDuAjAB7gIiADcBMAE3ASMAMAEqAQYAIwDvAjABOAEyAe8C7wIdACoB+ADwAh8BAADwAvgALgE5AfAC8AIiAB8BLQI3AosAgwBJAy0CGwIcAkkDSQOKADcCCQT2ARAEgABaAxkCGAIbAloDWgODABoCGQIaAoIAjABbAx4CNgIlAlsDWwOJACcCHgInAoIAJwIZAoIAiQBcAycCIwIfAlwDXAOAABkCHgI1AowAggBdAx4CGgItAl0DXQOLADUCMQI0Ao8AhwBeAzECIwIlAl4DXgOOADQCjQBfAzMCJAIiAl8DXwOHADECMwIxAo8AigBgAywCMgIvAmADYAOFACkCLAIpAmgAagBhA/ABKwIhAmEDYQOGACgC8AEoAm4AKQLsAWgAhQBiAykCIAIrAmIDYgNqAOwBgABjAxgCHwIiAmMDYwOIACoCGAIqAoEAKgIcAoEAiABkAyoCJAIyAmQDZAOKABwCLwIgAoUAjQBlAy8CMwImAmUDZQOEACAChABmAyECJgI0AmYDZgOOADACIQIwAoYAbgBnA/MBLgI1AmcDZwOLAB0CKAIuAm4AhgBoAygCMAI2AmgDaAOMAC4CHQL2AQkEiwBpAx0CNwIsAmkDaQNoAPYB9gEKBBAE7AEKBGgA8wEIBBEEHQILBAgE8wEHBG4A8AEHBBIEagASBAYEagATBOwB+AAEBAAABATuAAAA9QANBAIEAgQFBB8BAQT1AAYA8gABBAYAAgAOBPIADwQCAO4AOQHQAi8BIQAeAdACHgEYAB0B0AIdARoAFwAbAeECGwEZABwB4QIcARoAGgHhAh0BIwAgAeICIAEZACkB4gIpASAAOAHiAicBGwHjAikBFwAhAeMCIQEeACUB4wIlASAANwHkAiABIgAvAeQCLwEaABwB5AIcARkANgHlAjMBJQAnAeUCJwEgACUB5QIlAR4AJAA1AeYCNQEmADMB5gIzAR4AJgHmAiQBIQAuAecCLgEAACsB5wIrARwANAHnAjEBAgDyAOgC8gAGACoB6AIqAR0ALQHoAiMB7gDpAisBAgAtAekCLQEbACIB6QIiARwAFwAaAeoCGgEYACwB6gIsAR8AIQHqAiQBHgHrAiwBIQA0AesCNAEkACYB6wImAR8AIgHsAjEBGwAoAewCKAEmADUB7AI1ASQAGwAjAe0CIwEdADIB7QIyASUAKAHtAjYBBgD1AO4C7gIfASIAMAHuAjcBMAHvAioBIwA4Ae8COAElADIB7wIyAR0ABQQDBB8BAwT4AB8BAAAuAfACLgEhADkB8AI5ASIALQJJAzcCgwAbAkkDGwKBABwCSQMcAooAgAAYAloDGAKBABsCWgMbAoMAGQJaAxoCjAA2AlsDNgKOACUCWwMlAokAHgJbAycCJwJcAxkCiQAjAlwDIwKHAB8CXAMfAoAAHgJdAzUCggAaAl0DGgKDAC0CXQMtAosAMQJeAzQChwAjAl4DIwKJACUCXgMlAo4AjQAkAl8DJAKIACICXwMiAocAMwJfAzECigAyAmADMgKNAC8CYAMvAoUALAJgAykCagArAmEDKwKEACECYQMhAoYA8AFhAygCKQJiA+wBhQAgAmIDIAKEACsCYgMrAmoAgAAfAmMDHwKHACICYwMiAogAGAJjAyoCKgJkAxwCiAAkAmQDJAKNADICZAMyAooALwJlAyACjQAzAmUDMwKPACYCZQMmAoQAhAAmAmYDJgKPADQCZgM0Ao4AIQJmAzACbgAuAmcDLgKMADUCZwM1AosAKAJoAy4ChgAwAmgDMAKOADYCaAM2AowACQQLBB0CHQJpA/YBiwA3AmkDNwKKACwCaQMsAmgA9gFoAAoE7AETBAoECATzAR0C8wFnAx0C8wERBAcE8AFuAAcEagDwARIEagAGBBME+AAMBAQEBAQPBO4A7gL1AB8B9QACBB8BAQQNBPUA8gAOBAEEAgAABA4EDwQABAIA";
 const ELDIVEN_VERI = "JAAAAHsibiI6IDgzNiwgInQiOiA3MzYsICJvbGNlayI6IDVlLTA1fRIFhACz/j8FdAOz/j8F1wKz/vcENQSz/kcF2QSz/kcFSgSz/vsF/waz/lIGmA+z/oUGrQ6z/lIGmA+z/lwFbxCz/u0FRBCz/swEPRCz/mAE9Q+z/mAELhCz/kIEdQ+z/jsE9Q+z/lEEtxGz/mAEKRGz/gkERhKz/gkERhKz/qACVRKz/iIDahKz/m0ClBGz/nwCIxKz/kIC9xCz/ggCgBKz/kICvhGz/sAB+RKz/nQAJBOz/iEBJBOz/uP/vhGz/vH/RhKz/vH/oRCz/vX+MRKz/qn/xhGz/k7+KhKz/lL99xCz/pr9+BGz/hX+YQuz/mf95g6z/ir+Nguz/kf+0gqz/jL+BAuz/nr+bwqz/lb+mQqz/oH+bwqz/nP+NQqz/vr6vguz/k7+bwqz/hP6mwuz/hP6mwuz/vb5SQmz/nv5NQqz/lb+Rgaz/gr/ywSz/mT+sAWz/j3/gwSz/i7/UQSz/qb+WgSz/sn+igSz/qb+GQSz/qL+DASz/qH+2QOz/qH+AQSz/qT+wQOz/qL+zAOz/qb+nAOz/qT+pwOz/qf+FQOz/qb+IgOz/qz+/QKz/q7+5wKz/qz+8gKz/q/+2gKz/rH+zQKz/rT+eQKz/rH+hAKz/rb+CQKz/rP+iwGz/rP+/AGz/rP+iwGz/q7+dQGz/q/+gAGz/q7+WwGz/qn+QwGz/p/+MAGz/qT+OgGz/pf+GgGz/pf+JwGz/pn+DwGz/qr+AQGz/p/+BQGz/tH+5ACz/tz+zwCz/tb+2QCz/uT+xwCz/vD+xACz/v3+wQCz/h3/sgCz/ir/nwCz/iL/pwCz/jP/mQCz/j//lgCz/kj/kQCz/k3/gACz/kf/aACz/kf/dACz/lL/iwCz/j//UwCz/kL/XgCz/jj/PQCz/jr/SACz/kP/KQCz/jj/MACz/l3/IwCz/lD/JgCz/nX/IwCz/oz/HQCz/oH/HgCz/pf/GwCz/q//FgCz/qP/FgCz/rkAEwCz/rv/EwCz/rkAEwCz/tMAEgCz/sYAEgCz/uAAEACz/vYACwCz/usADQCz/jUBCwCz/k8BCgCz/kABCgCz/l0BCACz/vsBBQCz/moBBQCz/ioCAwCz/gcCAwCz/lECAgCz/jcCAgCz/rkCAACz/l4CAACz/sYCAgCz/sYCAgCz/vgCAwCz/uoCAgCz/gMDBgCz/i0DCACz/h8DBgCz/jwDCwCz/kkDDgCz/osDEACz/n4DDgCz/pYDEgCz/qMDEwCz/r0DFQCz/rADEwCz/soDFgCz/usDGwCz/gQEHQCz/vgDGwCz/h8EIgCz/hEEHQCz/iwEJQCz/jkEOACz/jQELQCz/jwERQCz/kYEWwCz/kEEUACz/m4EcACz/roEcQCz/q0EcACz/sUEdACz/tIEeACz/t0EeQCz/ugEfgCz/vUEgACz/g0FhACz/gIFgACz/vcENQSz/nP+NQqz/sH8nQez/qr+CgOz/rb+bQKz/qz+UAGz/rT++gCz/r7+9ACz/gj/vwCz/hP/ugCz/nX/IwCz/q//FgCz/pf/GwCz/mMEbgCz/lcEaQCz/vH/oRCz/oH+bwqz/rb+CQKz/r7+9ACz/k4EZACz/kIC9xCz/vH/oRCz/oH+bwqz/j3/gwSz/j3/gwSz/oH+bwqz/j3/gwSz/j8F1wJNAT8FdANNARIFhABNAUcFSgRNAUcF2QRNAfcENQRNAfsF/wZNAYUGrQ5NAVIGmA9NAe0FRBBNAVwFbxBNAVIGmA9NAWAELhBNAWAE9Q9NAcwEPRBNAUIEdQ9NAWAEKRFNAVEEtxFNATsE9Q9NAQkERhJNASIDahJNAaACVRJNAQkERhJNAXwCIxJNAW0ClBFNAUICvhFNAQgCgBJNAUIC9xBNAcAB+RJNASEBJBNNAXQAJBNNAfH/RhJNAeP/vhFNAan/xhFNAfX+MRJNAfH/oRBNAU7+KhJNAZr9+BFNAVL99xBNAU7+KhJNAWf95g5NARX+YQtNATL+BAtNAUf+0gpNASr+NgtNAVb+mQpNAXr+bwpNAYH+bwpNAU7+bwpNAfr6vgtNAXP+NQpNARP6mwtNAXv5NQpNAfb5SQlNARP6mwtNAWT+sAVNAQr/ywRNAVb+RgZNAT3/gwRNAcn+igRNAab+WgRNAS7/UQRNAab+GQRNAaL+DARNAaH+AQRNAaH+2QNNAaL+zANNAaT+wQNNAaT+pwNNAab+nANNAab+IgNNAaf+FQNNAaz+8gJNAa7+5wJNAaz+/QJNAa/+2gJNAbH+zQJNAbH+hAJNAbT+eQJNAbP+/AFNAbP+iwFNAbb+CQJNAa/+gAFNAa7+dQFNAa7+WwFNAaT+OgFNAZ/+MAFNAan+QwFNAZf+JwFNAZf+GgFNAZn+DwFNAZ/+BQFNAar+AQFNAdb+2QBNAdz+zwBNAdH+5ABNAeT+xwBNAfD+xABNAf3+wQBNASL/pwBNASr/nwBNAR3/sgBNATP/mQBNAT//lgBNAUj/kQBNAUf/dABNAUf/aABNAU3/gABNAVL/iwBNAUL/XgBNAT//UwBNATr/SABNATj/PQBNATj/MABNAUP/KQBNAVD/JgBNAV3/IwBNAYH/HgBNAYz/HQBNAXX/IwBNAZf/GwBNAaP/FgBNAa//FgBNAZf/GwBNAbv/EwBNAbkAEwBNAcYAEgBNAdMAEgBNAesADQBNAfYACwBNAeAAEABNATUBCwBNAUABCgBNAU8BCgBNAWoBBQBNAfsBBQBNAV0BCABNAQcCAwBNASoCAwBNAfsBBQBNATcCAgBNAVECAgBNAV4CAABNAbkCAABNAbkCAABNAcYCAgBNAVECAgBNAeoCAgBNAfgCAwBNAcYCAgBNAR8DBgBNAS0DCABNAQMDBgBNATwDCwBNAX4DDgBNAYsDEABNAUkDDgBNAZYDEgBNAbADEwBNAb0DFQBNAaMDEwBNAcoDFgBNAfgDGwBNAQQEHQBNAesDGwBNAREEHQBNAR8EIgBNASwEJQBNATQELQBNATkEOABNAUEEUABNAUYEWwBNATwERQBNAa0EcABNAboEcQBNAW4EcABNAcUEdABNAdIEeABNAd0EeQBNAegEfgBNAfUEgABNAQIFgABNAQ0FhABNAfcENQRNAfH/oRBNAXP+NQpNAcH8nQdNAar+CgNNAbb+bQJNAaz+UAFNAbT++gBNAb7+9ABNAQj/vwBNARP/ugBNAVL/iwBNAXX/IwBNAa//FgBNASoCAwBNAWMEbgBNAVcEaQBNAYH+bwpNAbkAEwBNAU4EZABNAUYEWwBNAQkERhJNAUIC9xBNAfcENQRNAfH/oRBNAYH+bwpNAT3/gwRNAcYCAgBNAcYCAgBNAT3/gwRNAT8F1wKz/j8FdANNAT8F1wJNAT8FdAOz/vcENQRNAT8FdAOz/vcENQSz/vcENQRNAfcENQSz/kcFSgRNAfcENQRNAUcFSgSz/kcFSgSz/kcF2QRNAUcFSgRNAUcF2QSz/vsF/wZNAfsF/waz/oUGrQ5NAYUGrQ6z/lIGmA9NAVIGmA+z/lIGmA+z/u0FRBBNAVIGmA9NAe0FRBCz/lwFbxBNAVwFbxCz/swEPRBNAcwEPRCz/mAELhBNAWAELhCz/mAELhCz/mAE9Q9NAWAELhBNAWAE9Q+z/kIEdQ9NAUIEdQ+z/kIEdQ+z/jsE9Q9NAUIEdQ9NATsE9Q+z/mAEKRFNAWAEKRGz/lEEtxFNAVEEtxGz/gkERhJNAVEEtxGz/gkERhKz/gkERhJNASIDahJNASIDahKz/qACVRJNAaACVRKz/nwCIxJNAXwCIxKz/m0ClBFNAW0ClBGz/kIC9xBNAUIC9xCz/kIC9xCz/kICvhFNAUIC9xBNAUICvhGz/ggCgBJNAQgCgBKz/sAB+RJNAcAB+RKz/iEBJBNNASEBJBOz/nQAJBNNAXQAJBOz/vH/RhJNAfH/RhKz/uP/vhFNAeP/vhGz/vH/oRBNAfH/oRCz/vH/oRCz/qn/xhFNAfH/oRBNAan/xhGz/vX+MRJNAfX+MRKz/k7+KhJNAfX+MRKz/k7+KhKz/k7+KhJNAZr9+BFNAZr9+BGz/lL99xBNAVL99xCz/mf95g5NAWf95g6z/hX+YQtNARX+YQuz/ir+NgtNASr+Nguz/jL+BAtNATL+BAuz/kf+0gpNAUf+0gqz/lb+mQpNAVb+mQqz/nr+bwpNAXr+bwqz/oH+bwpNAYH+bwqz/oH+bwqz/nP+NQpNAYH+bwpNAXP+NQqz/nP+NQqz/k7+bwpNAXP+NQpNAU7+bwqz/vr6vgtNAfr6vguz/hP6mwtNARP6mwuz/hP6mwuz/nv5NQpNARP6mwtNAXv5NQqz/vb5SQlNAfb5SQmz/sH8nQdNAcH8nQez/lb+RgZNAVb+Rgaz/mT+sAVNAWT+sAWz/gr/ywRNAQr/ywSz/j3/gwRNAT3/gwSz/j3/gwSz/i7/UQRNAT3/gwRNAS7/UQSz/i7/UQSz/sn+igRNAS7/UQRNAcn+igSz/sn+igSz/qb+WgRNAcn+igRNAab+WgSz/qb+GQRNAab+GQSz/qL+DARNAaL+DASz/qH+AQRNAaH+AQSz/qH+2QNNAaH+2QOz/qL+zANNAaL+zAOz/qT+wQNNAaT+wQOz/qT+pwNNAaT+pwOz/qb+nANNAab+nAOz/qb+IgNNAab+IgOz/qf+FQNNAaf+FQOz/qr+CgNNAar+CgOz/qz+/QJNAaz+/QKz/qz+8gJNAaz+8gKz/q7+5wJNAa7+5wKz/q/+2gJNAa/+2gKz/rH+zQJNAbH+zQKz/rH+hAJNAbH+hAKz/rT+eQJNAbT+eQKz/rb+bQJNAbb+bQKz/rb+CQJNAbb+CQKz/rP+/AFNAbP+/AGz/rP+iwFNAbP+iwGz/q/+gAFNAa/+gAGz/q7+dQFNAa7+dQGz/q7+WwFNAa7+WwGz/qz+UAFNAaz+UAGz/qn+QwFNAan+QwGz/qT+OgFNAaT+OgGz/p/+MAFNAZ/+MAGz/pf+JwFNAZf+JwGz/pf+GgFNAZf+GgGz/pn+DwFNAZn+DwGz/p/+BQFNAZ/+BQGz/qr+AQFNAZ/+BQGz/qr+AQGz/qr+AQFNAbT++gBNAbT++gCz/r7+9ABNAb7+9ACz/tH+5ABNAdH+5ACz/tb+2QBNAdb+2QCz/tz+zwBNAdz+zwCz/uT+xwBNAeT+xwCz/vD+xABNAfD+xACz/v3+wQBNAf3+wQCz/gj/vwBNAQj/vwCz/hP/ugBNARP/ugCz/h3/sgBNAR3/sgCz/iL/pwBNASL/pwCz/ir/nwBNASr/nwCz/jP/mQBNATP/mQCz/j//lgBNAT//lgCz/kj/kQBNAUj/kQCz/lL/iwBNAVL/iwCz/lL/iwCz/k3/gABNAVL/iwBNAU3/gACz/kf/dABNAUf/dACz/kf/aABNAUf/aACz/kL/XgBNAUL/XgCz/j//UwBNAT//UwCz/jr/SABNATr/SACz/jj/PQBNATj/PQCz/jj/MABNATj/MACz/jj/MACz/kP/KQBNATj/MABNAUP/KQCz/lD/JgBNAVD/JgCz/l3/IwBNAV3/IwCz/nX/IwBNAXX/IwCz/nX/IwCz/oH/HgBNAXX/IwBNAYH/HgCz/oz/HQBNAYz/HQCz/pf/GwBNAZf/GwCz/qP/FgBNAaP/FgCz/q//FgBNAa//FgCz/rv/EwBNAbv/EwCz/rkAEwBNAbkAEwCz/sYAEgBNAbkAEwCz/sYAEgCz/sYAEgBNAdMAEgBNAdMAEgCz/uAAEABNAeAAEACz/usADQBNAesADQCz/vYACwBNAfYACwCz/jUBCwBNATUBCwCz/kABCgBNAUABCgCz/k8BCgBNAU8BCgCz/l0BCABNAV0BCACz/moBBQBNAWoBBQCz/vsBBQBNAfsBBQCz/gcCAwBNAQcCAwCz/ioCAwBNASoCAwCz/jcCAgBNATcCAgCz/lECAgBNAVECAgCz/l4CAABNAV4CAACz/rkCAABNAbkCAACz/sYCAgBNAcYCAgCz/sYCAgCz/uoCAgBNAcYCAgBNAeoCAgCz/vgCAwBNAfgCAwCz/gMDBgBNAQMDBgCz/h8DBgBNAR8DBgCz/i0DCABNAS0DCACz/jwDCwBNATwDCwCz/kkDDgBNAUkDDgCz/n4DDgBNAX4DDgCz/osDEABNAYsDEACz/pYDEgBNAZYDEgCz/qMDEwBNAaMDEwCz/rADEwBNAbADEwCz/r0DFQBNAb0DFQCz/soDFgBNAcoDFgCz/usDGwBNAesDGwCz/vgDGwBNAfgDGwCz/gQEHQBNAQQEHQCz/hEEHQBNAREEHQCz/h8EIgBNAR8EIgCz/iwEJQBNASwEJQCz/jQELQBNATQELQCz/jkEOABNATkEOACz/jwERQBNATwERQCz/kEEUABNAUEEUACz/kYEWwBNAUYEWwCz/k4EZABNAU4EZACz/lcEaQBNAVcEaQCz/mMEbgBNAWMEbgCz/m4EcABNAW4EcACz/q0EcABNAa0EcACz/roEcQBNAboEcQCz/sUEdABNAcUEdACz/tIEeABNAdIEeACz/t0EeQBNAd0EeQCz/ugEfgBNAegEfgCz/vUEgABNAfUEgACz/gIFgABNAQIFgACz/g0FhABNAQ0FhACz/hIFhABNARIFhACz/hIFhACz/hIFhABNAQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAgQAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAAfwAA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sACvAKoAsQCwALEAsgCzALIAAQAAAAMABwAGALQACgAJAAoADwAMAA8AEwAQABQAFwAVABkAHQAcABkAHwAdACEAJQAkACEAJwAlACkALgAqALUANAAzALUAtgA0ALUANgC2ADoAPwA+ADoAQQA/ADoAQwBBAEMAtwBFAEsAuABMAFUAWwBaALkAWwBVAFQAWwC5AFEAWwBUAFEAugBbALsAYgBdALsAvABiAL0AaABjAL0AbABoAGoAbwBtAGoAcQBvAHEAvgBzAL4AvwDAAH4AgwCAAH4AhACDAIQAhwCGAIkAjwCLAIcAjwCJAJAAkwCRAJMAlwCWAJcAmwCaAJsAnwCeAJ8ApACgAKQApwClAKoAsgCxAKoAAQCyAMEAAQCqAMIAAQDBALQADwAKALQAEwAPABQAGQAXABkAwwAfACEAKQAnAMQANgC1AMQAOQA2ADoAtwBDADoARwC3AMUAugBRAMUAxgC6ALgAxgDFALsAvQC8AGwAcQBqAGwAvgBxAL4AfQC/AH4AhwCEAH4AjwCHAJAAlwCTAJcAnwCbAJ8ApwCkAMcAAQDCAKgAAQDHALQAyAATALQAyQDIACEALgApADoASwBHADoAuABLADoAxgC4AGwAfQC+AL0AfQBsAH0AjwB+AJcApwCfAJcAqACnAKgAAwABALQAygDJAMsAxgA6AMwAvQC7AL0AjwB9AJAAqACXAKgAzQADAMwAjwC9AM4AqACQAM4AzQCoAM8A0ADRANIA0wDUANMA1QDUANYA1wDVANgA2QDaANsA3ADdANwA3gDdAN8A4ADhAOAA4gDhAOMA5ADlAOYA5wDkAOgA6QDqAOkA6wDqAOwA7QDrAO4A7wDtAPAA8QDyAPEA8wDyAPQA9QD2APcA+AD1APkA+gD7APwA/QD6AP0A/gD6AP8AAAEBAQABAgEBAQMBBAEFAQYBBwEIAQcBCQEIAQoBCwEMAQsBDQEMAQ0BDgEMAQ8BEAEOAREBEgEQARMBFAESARUBFgEUARcBGAEZARgBGgEZARoBGwEZARwBHQEbAR4BHwEgASEBIgEfASIBIwEfASQBJQEmAScBKAElASUBKAEmASgBKQEmASoBKwEpASwBLQEuAS0BLwEuAS8BMAEuATABMQEuATIBMwE0ATMBNQE0ATUBNgE0ATYBNwE0ATgBOQE6AToBOQE7ATwBPQE5AT4BPwE9AUABQQE/AUIBQwFBAUQBRQFGAUUBRwFGAUgBSQFKAUsBTAFJAU0BTgFMAU8BUAFRAVABUgFRAVMBVAFSAVUBVgFXAVgBWQFaAVsBXAFZAV0BXgFcAV8BYAFhAWIBYwFkAWUBZgFnAWYBaAFnAWkBagFrAWoBbAFrAW0BbgFvAW4BcAFvAXEBcgFzAXQBdQFyAXUBdgFyAXcBeAF2AXkBegF7AXwBfQF+AX0BfwF+AX8BgAF+AYABgQF+AYEBggF+AYIBgwF+AYQBhQGDAdEA0ACFAdUA1wDUANoA2QCGAd0A3gDZAOEA4gDeAOQA5wDlAOsA7QDqAO0A7wDqAPYA9QCHAfUA+ACHAfoA/gD7AAUBBAGIAQQBiQGIAYkBCAGIAQ4BEAEMARABEgEMARIBFAEMARYBigEUAR0BiwEbASkBKwEmASYBKwGMAYwBKwEjASMBKwEfASsBjQEfAS4BMQGOATEBjwGOATQBNwGQATcBkQGQAT0BPwE5AT8BQQE5AUMBkgFBAUcBkwFGAVEBUgFOAVIBVAFOAVcBVgFUAWEBYAGUAZQBYAFWAWMBZwFkAWgBawFnAWwBbwFrAXABcwFvAXIBdgFzAXgBewF2AYMBhQF+AYUB0AB+AX4B0ACVAZUB0ACWAdkA3gCGAd4A4gCGAecA6gDlAO8A8gDqAPgA+wCHAYgBCAGXAQgBCQGXARQBigEMAYoBGQEMAR8BjQEgAY0BjgEgASABjgGLAY8BkAGOATkBQQE7AUEBkgE7AZMBmAFGAVQBVgFOAVYBYAFOAWcBawFkAW8BcwFrAXYBewFzAZYB0ACZAZkB0ACaAZsBnAGdAZwBngGdAfsA/gCHARkBGwEMARsBiwEMAYsBjgEMAUYBmAGRAZEBmAGQAU4BYAFMAXMBewFrAXsBegFrAdAAnQGaAZ4BnwGdAQwBjgGgAY4BkAGgAZgBoQGQAWsBegFkAZ0BnwGaAZABoQGgAaIBmgGjAZoBnwGjAaQBpQGmAaQBpwGlAacBqAGlAakBqgGrAawBrQGuAawBrwGtAbABsQGyAbABswGxAbMBtAGxAbMBtQG0AbUBtgG0AbUBtwG2AbcBuAG2AbcBuQG4AboBuwG8AboBvQG7Ab0BvgG7Ab0BvwG+Ab8BwAG+Ab8BwQHAAcEBwgHAAcEBwwHCAcQBxQHGAcQBxwHFAccByAHFAccByQHIAcoBywHMAcoBzQHLAc0BzgHLAc0BzwHOAc8B0AHOAc8B0QHQAdEB0gHQAdMB1AHVAdQB1gHVAdQB1wHWAdcB2AHWAdcB2QHYAdkB2gHYAdkB2wHaAdsB3AHaAdsB3QHcAd0B3gHcAd0B3wHeAeAB4QHiAeAB4wHhAeMB5AHhAeMB5QHkAeUB5gHkAeUB5wHmAecB6AHmAecB6QHoAekB6gHoAekB6wHqAesB7AHqAesB7QHsAe0B7gHsAe0B7wHuAe8B8AHuAe8B8QHwAfIB8wH0AfIB9QHzAfUB9gHzAfUB9wH2AfcB+AH2AfkB+gH7AfoB/AH7AfoB/QH8Af0B/gH8Af0B/wH+Af8BAAL+Af8BAQIAAgECAgIAAgECAwICAgMCBAICAgMCBQIEAgUCBgIEAgUCBwIGAgcCCAIGAgcCCQIIAgkCCgIIAgkCCwIKAgsCDAIKAgsCDQIMAg0CDgIMAg0CDwIOAhACEQISAhACEwIRAhQCFQIWAhQCFwIVAhcCGAIVAhcCGQIYAhkCGgIYAhkCGwIaAhwCHQIeAhwCHwIdAh8CIAIdAh8CIQIgAiECIgIgAiECIwIiAiMCJAIiAiMCJQIkAiUCJgIkAiUCJwImAicCKAImAicCKQIoAikCKgIoAikCKwIqAiwCLQIuAiwCLwItAjACMQIyAjACMwIxAjQCNQI2AjQCNwI1AjcCOAI1AjcCOQI4AjkCOgI4AjkCOwI6AjsCPAI6AjsCPQI8Aj0CPgI8Aj0CPwI+Aj8CQAI+Aj8CQQJAAkECQgJAAkECQwJCAkMCRAJCAkMCRQJEAkUCRgJEAkUCRwJGAkcCSAJGAkcCSQJIAkkCSgJIAkkCSwJKAksCTAJKAksCTQJMAk0CTgJMAk0CTwJOAk8CUAJOAk8CUQJQAlECUgJQAlECUwJSAlMCVAJSAlMCVQJUAlUCVgJUAlUCVwJWAlcCWAJWAlcCWQJYAlkCWgJYAlkCWwJaAlsCXAJaAlsCXQJcAl0CXgJcAl0CXwJeAl8CYAJeAl8CYQJgAmECYgJgAmECYwJiAmMCZAJiAmMCZQJkAmUCZgJkAmUCZwJmAmcCaAJmAmcCaQJoAmkCagJoAmkCawJqAmsCbAJqAmsCbQJsAm0CbgJsAm0CbwJuAm8CcAJuAm8CcQJwAnECcgJwAnECcwJyAnMCdAJyAnMCdQJ0AnUCdgJ0AnUCdwJ2AncCeAJ2AncCeQJ4AnkCegJ4AnsCfAJ9AnwCfgJ9AnwCfwJ+An8CgAJ+An8CgQKAAoECggKAAoECgwKCAoMChAKCAoMChQKEAoUChgKEAoUChwKGAocCiAKGAocCiQKIAokCigKIAokCiwKKAosCjAKKAosCjQKMAo0CjgKMAo0CjwKOAo8CkAKOAo8CkQKQApECkgKQApECkwKSApMClAKSApMClQKUApUClgKUApUClwKWApcCmAKWApcCmQKYApkCmgKYApkCmwKaApsCnAKaApsCnQKcAp0CngKcAp0CnwKeAqACoQKiAqACowKhAqMCpAKhAqMCpQKkAqUCpgKkAqUCpwKmAqcCqAKmAqcCqQKoAqkCqgKoAqkCqwKqAqsCrAKqAqsCrQKsAq0CrgKsAq0CrwKuAq8CsAKuAq8CsQKwArICswK0ArICtQKzArUCtgKzArUCtwK2ArcCuAK2ArcCuQK4ArkCugK4ArkCuwK6ArwCvQK+ArwCvwK9Ar8CwAK9Ar8CwQLAAsECwgLAAsECwwLCAsMCxALCAsMCxQLEAsUCxgLEAsUCxwLGAscCyALGAscCyQLIAskCygLIAskCywLKAssCzALKAs0CzgLPAs4C0ALPAs4C0QLQAtEC0gLQAtEC0wLSAtMC1ALSAtMC1QLUAtUC1gLUAtUC1wLWAtcC2ALWAtcC2QLYAtkC2gLYAtkC2wLaAtsC3ALaAtsC3QLcAt0C3gLcAt0C3wLeAt8C4ALeAt8C4QLgAuEC4gLgAuEC4wLiAuMC5ALiAuMC5QLkAuUC5gLkAuUC5wLmAucC6ALmAucC6QLoAukC6gLoAukC6wLqAusC7ALqAusC7QLsAu0C7gLsAu0C7wLuAu8C8ALuAu8C8QLwAvIC8wL0AvIC9QLzAvUC9gLzAvUC9wL2AvcC+AL2AvcC+QL4AvkC+gL4AvkC+wL6AvsC/AL6AvsC/QL8Av0C/gL8Av0C/wL+Av8CAAP+Av8CAQMAAwEDAgMAAwEDAwMCAwMDBAMCAwMDBQMEAwUDBgMEAwUDBwMGAwcDCAMGAwcDCQMIAwkDCgMIAwkDCwMKAwsDDAMKAwsDDQMMAw0DDgMMAw0DDwMOAw8DEAMOAw8DEQMQAxEDEgMQAxEDEwMSAxMDFAMSAxMDFQMUAxUDFgMUAxUDFwMWAxcDGAMWAxcDGQMYAxkDGgMYAxkDGwMaAxsDHAMaAxsDHQMcAx0DHgMcAx0DHwMeAx8DIAMeAx8DIQMgAyEDIgMgAyEDIwMiAyMDJAMiAyMDJQMkAyUDJgMkAyUDJwMmAycDKAMmAycDKQMoAykDKgMoAykDKwMqAysDLAMqAysDLQMsAy0DLgMsAy0DLwMuAy8DMAMuAy8DMQMwAzEDMgMwAzEDMwMyAzMDNAMyAzMDNQM0AzUDNgM0AzUDNwM2AzcDOAM2AzcDOQM4AzkDOgM4AzkDOwM6AzsDPAM6AzsDPQM8Az0DPgM8Az0DPwM+Az8DQAM+Az8DQQNAA0IDpgFDA0IDpAGmAQ==";
@@ -2596,6 +2930,7 @@ function gYeni(mod) {
     rol: null, nokta: { x: 0, y: 110 }, kilit: false, turBas: 0, bitti: null, hile: false,
     kit: { ben: benimKit(), rakip: { ...VARSAYILAN_KIT } }, ten: { ben: tenSec(benimId()), rakip: 1 },
     bot: null, surukle: null, oynuyor: false, sonSonuc: null, kurtarisBen: 0, kurtarisRakip: 0,
+    egri: 0, guc: null, klavye: false, turGuc: null, gucKul: {}, bekleyen: {}, rakipGucKul: {},
   });
 }
 const tenSec = (s) => { let h = 7; for (const ch of String(s || "")) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0; return h % TENLER.length; };
@@ -2721,12 +3056,14 @@ function kitleriSahneyeKoy(n) {
 // ---------- tur ----------
 function turBaslat(n) {
   if (G.bitti || d.ekran !== "oyun") return;
-  G.n = n; G.faz = "sec"; G.kilit = false; G.surukle = null; G.adim = "nisan"; G.guc = null;
-  gucGizle();
+  G.n = n; G.faz = "sec"; G.kilit = false; G.surukle = null; G.guc = null; G.egri = 0; G.klavye = false;
+  G.turGuc = null; G.gucKul = {}; G.rakipGucKul = {};
   G.rol = benimAtisim(n) ? "atan" : "kaleci";
   G.nokta = G.rol === "atan" ? { x: 0, y: 110 } : { x: 0, y: 100 };
+  gucGizle(); ekranGucleriKapat(true); cizimTemizle();
+  kameraRol(G.rol);
   kitleriSahneyeKoy(n);
-  sahneSifirla();
+  sahneSifirla(); gucGorselSifirla();
   nisanGuncelle();
   G.turBas = Date.now();
   const rol = $("#pn-rol");
@@ -2736,10 +3073,13 @@ function turBaslat(n) {
   rol.getAnimations().forEach((a) => a.cancel());
   rol.animate([{ scale: ".6", opacity: 0 }, { scale: "1", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2,.9,.3,1.3)" });
   $("#pn-alt").hidden = false;
-  $("#pn-ipucu").textContent = G.rol === "atan" ? "Kaleye dokun ya da parmağını kaydır, sonra Şutu çek. Köşeye yaklaştıkça şut riskli." : "Şeffaf eldiveni topun geleceği yere çek.";
+  $("#pn-ipucu").textContent = G.rol === "atan"
+    ? "Topa dokun ve kaleye doğru çizgi çek. Çizgiyi kıvırırsan top falso alır, hızlı çekersen sert vurursun."
+    : "Kaleciden atlamak istediğin yere doğru çizgi çek.";
   kilitDugme();
   turYazisi();
   $("#pn-duyuru").hidden = true;
+  gucDugmeleri();
   sesCal("sira");
   if (G.mod === "bot") botSecsin(n);
   ilerle();
@@ -2748,105 +3088,219 @@ function turYazisi() {
   const n = G.n, cift = Math.floor(n / 2) + 1;
   $("#pn-tur").textContent = n < ILK_SERI * 2 ? `${cift}. penaltı` : "Seri penaltılar";
 }
+/** Nişan yalnızca çizerken ve seçim kilitlenince görünür */
 function nisanGuncelle() {
-  if (G.faz !== "sec" || G.kilit) { nisanGizle(); return; }
-  nisanGoster(G.rol, G.nokta.x / 100, G.nokta.y / 100);
+  if (G.faz !== "sec" || (!G.surukle && !G.kilit && !G.klavye)) { nisanGizle(); return; }
+  nisanGoster(G.rol, G.nokta.x / 100, G.nokta.y / 100, G.rol === "atan" ? G.egri / 100 : 0);
 }
 function kilitDugme() {
   const b = $("#btn-kilit");
   b.disabled = G.faz !== "sec" || G.kilit;
   b.className = "pn-kilit " + (G.rol || "");
-  b.classList.toggle("vur", G.adim === "guc" && !G.kilit);
-  b.textContent = G.faz !== "sec" ? "…" : G.kilit ? "Rakip bekleniyor" : G.rol === "atan" ? (G.adim === "guc" ? "VUR!" : "Şutu çek") : "Buraya atla";
+  b.textContent = G.faz !== "sec" ? "…" : G.kilit ? "Rakip bekleniyor" : G.rol === "atan" ? "Şutu çek" : "Buraya atla";
 }
 
-// ---------- güç çubuğu: nişandan sonra, yeşil bölgede durdur ----------
-const GC = { dongu: 0, bas: 0 };
-function gucKonum(t) { const f = ((t - GC.bas) / 1000) / GUC.tur, m = f % 2; return Math.round((m < 1 ? m : 2 - m) * 100); }
-function gucBaslat() {
-  if (G.faz !== "sec" || G.kilit || G.rol !== "atan" || G.adim !== "nisan") return;
-  G.adim = "guc"; G.surukle = null;
-  sesCal("tik");
-  $("#pn-guc").hidden = false; $("#pn-guc").className = "pn-guc";
-  $("#pn-guc-yazi").textContent = "Yeşilde durdur";
-  $("#pn-ipucu").textContent = "Çubuk yeşil bölgedeyken vur. Fazla güç topu yükseltir, zayıf şutu kaleci kurtarır.";
-  kilitDugme();
-  GC.bas = performance.now() - Math.random() * GUC.tur * 1000;
-  const imlec = $("#pn-guc-imlec");
-  const adim = (t) => {
-    if (G.adim !== "guc" || G.kilit) { GC.dongu = 0; return; }
-    imlec.style.left = gucKonum(t) + "%";
-    GC.dongu = requestAnimationFrame(adim);
-  };
-  cancelAnimationFrame(GC.dongu); GC.dongu = requestAnimationFrame(adim);
-}
-function gucDurdur(zorla = null) {
-  if (G.faz !== "sec" || G.kilit || G.adim !== "guc") return;
-  const g = zorla ?? gucKonum(performance.now());
-  cancelAnimationFrame(GC.dongu); GC.dongu = 0;
+// ---------- güç göstergesi: çizginin hızından ----------
+function gucGoster(g) {
+  const tur = gucEtkisi(g).tur, el = $("#pn-guc");
+  el.hidden = false; el.className = "pn-guc dur " + tur;
   $("#pn-guc-imlec").style.left = g + "%";
-  const tur = gucEtkisi(g).tur;
-  const el = $("#pn-guc");
-  el.className = "pn-guc dur " + tur;
   $("#pn-guc-yazi").textContent = { ideal: "Tam isabet!", sert: "Çok sert", orta: "Biraz zayıf", zayif: "Zayıf" }[tur];
   sesCal(tur === "ideal" ? "sira" : "tik"); titret(tur === "ideal" ? [15, 40, 15] : 25);
-  G.guc = g;
-  kilitle();
 }
-function gucGizle() { cancelAnimationFrame(GC.dongu); GC.dongu = 0; const el = document.getElementById("pn-guc"); if (el) el.hidden = true; }
+function gucGizle() { const el = document.getElementById("pn-guc"); if (el) el.hidden = true; }
+const gucRengi = (g) => (g > GUC.idealUst ? "#ff6a4d" : g >= GUC.idealAlt ? "#6dff97" : g >= 45 ? "#ffe36b" : "#cfe6ff");
 
-// ---------- dokunma: kaleye dokun ya da kaydır ----------
+// ---------- çizgi katmanı ----------
+const CZ = { iz: [], aktif: false, solma: 0, dongu: 0, w: 0, h: 0, dpr: 1, renk: "#ffffff", kaleci: null };
+function cizimBoyut() {
+  const cv = $("#pn-cizim"), w = cv.clientWidth || 1, h = cv.clientHeight || 1, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  CZ.w = w; CZ.h = h; CZ.dpr = dpr;
+}
+function cizimTemizle() { CZ.iz = []; CZ.aktif = false; CZ.solma = 0; CZ.kaleci = null; cizimCiz(); }
+function cizimNokta(e) { const r = $("#pn-cizim").getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, cx: e.clientX, cy: e.clientY, t: performance.now() }; }
+/** Son ~120 ms'deki hız (saniyede ekran boyu) */
+function anlikHiz(iz) {
+  if (iz.length < 2) return 0;
+  const son = iz[iz.length - 1];
+  let L = 0, k = iz.length - 1;
+  while (k > 0 && son.t - iz[k - 1].t < 120) { L += Math.hypot(iz[k].x - iz[k - 1].x, iz[k].y - iz[k - 1].y); k--; }
+  const dt = Math.max(16, son.t - iz[k].t) / 1000;
+  return L / dt / Math.max(320, CZ.h);
+}
+function cizimCiz() {
+  const cv = document.getElementById("pn-cizim");
+  if (!cv) return;
+  cizimBoyut();
+  const g = cv.getContext("2d");
+  g.setTransform(CZ.dpr, 0, 0, CZ.dpr, 0, 0);
+  g.clearRect(0, 0, CZ.w, CZ.h);
+  const iz = CZ.iz;
+  if (!iz.length) return;
+  const a = CZ.aktif ? 1 : CZ.solma;
+  if (a <= 0) return;
+  g.globalAlpha = a; g.lineCap = "round"; g.lineJoin = "round";
+  if (CZ.kaleci) {
+    // kaleciden parmağa ok
+    const s = CZ.kaleci, e = iz[iz.length - 1], dx = e.x - s.x, dy = e.y - s.y, L = Math.hypot(dx, dy);
+    if (L < 6) return;
+    const ux = dx / L, uy = dy / L;
+    g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 13; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(e.x, e.y); g.stroke();
+    g.strokeStyle = "#bff2ff"; g.lineWidth = 7; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(e.x - ux * 14, e.y - uy * 14); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#bff2ff"; g.beginPath(); g.moveTo(e.x + ux * 6, e.y + uy * 6); g.lineTo(e.x - ux * 20 - uy * 13, e.y - uy * 20 + ux * 13); g.lineTo(e.x - ux * 20 + uy * 13, e.y - uy * 20 - ux * 13); g.closePath(); g.fill();
+    g.globalAlpha = 1;
+    return;
+  }
+  const yol = () => { g.beginPath(); g.moveTo(iz[0].x, iz[0].y); for (let k = 1; k < iz.length - 1; k++) { const mx = (iz[k].x + iz[k + 1].x) / 2, my = (iz[k].y + iz[k + 1].y) / 2; g.quadraticCurveTo(iz[k].x, iz[k].y, mx, my); } g.lineTo(iz[iz.length - 1].x, iz[iz.length - 1].y); };
+  g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 14; yol(); g.stroke();
+  g.shadowColor = CZ.renk; g.shadowBlur = 16;
+  g.strokeStyle = CZ.renk; g.lineWidth = 8; yol(); g.stroke();
+  g.shadowBlur = 0;
+  g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2.5; yol(); g.stroke();
+  const e = iz[iz.length - 1];
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(e.x, e.y, 7, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 1;
+}
+function cizimDongu() {
+  if (CZ.dongu) return;
+  let son = performance.now();
+  const adim = (t) => {
+    const dt = (t - son) / 1000; son = t;
+    if (!CZ.aktif) CZ.solma = Math.max(0, CZ.solma - dt * 1.6);
+    cizimCiz();
+    if (CZ.aktif || CZ.solma > 0) CZ.dongu = requestAnimationFrame(adim); else CZ.dongu = 0;
+  };
+  CZ.dongu = requestAnimationFrame(adim);
+}
+
+/** Şutçunun çizgisinden şut: hedef (bitiş noktası), falso (çizginin kavisi), güç (hız) */
+function sutHesapla(iz) {
+  if (iz.length < 2) return null;
+  const S = iz[0], E = iz[iz.length - 1];
+  let uzun = 0;
+  for (let k = 1; k < iz.length; k++) uzun += Math.hypot(iz[k].x - iz[k - 1].x, iz[k].y - iz[k - 1].y);
+  if (uzun < 40) return { hata: "kisa" };
+  if (E.y > S.y - 30) return { hata: "yukari" };
+  const p = ekrandanKale(E.cx, E.cy, 0);
+  if (!p) return { hata: "yukari" };
+  const [x, y] = nisanKis(p.x * 100, p.y * 100);
+  // kavis: çizginin kirişe en uzak noktası, uçuşun ortasındaki metreye çevrilir
+  const cx = E.x - S.x, cy = E.y - S.y, cL = Math.hypot(cx, cy) || 1, nx = -cy / cL, ny = cx / cL;
+  let dmax = 0;
+  for (const q of iz) { const dd = (q.x - S.x) * nx + (q.y - S.y) * ny; if (Math.abs(dd) > Math.abs(dmax)) dmax = dd; }
+  const olu = cL * 0.05, dEtkin = Math.sign(dmax) * Math.max(0, Math.abs(dmax) - olu);
+  const yOrta = (KALE.BR + y / 100) / 2 + topKemer(y / 100);
+  const a = kaleEkranda(-1, yOrta, KALE.NOKTA / 2), b = kaleEkranda(1, yOrta, KALE.NOKTA / 2);
+  const pxm = Math.max(8, Math.hypot(b.x - a.x, b.y - a.y) / 2);
+  const e = egriKis(((dEtkin * nx) / pxm) * 100 * 1.15);
+  // hız: ilk belirgin hareketten parmağı kaldırana kadar
+  let i0 = iz.findIndex((q) => Math.hypot(q.x - S.x, q.y - S.y) > 10);
+  if (i0 < 0) i0 = 0;
+  let L2 = 0;
+  for (let k = i0 + 1; k < iz.length; k++) L2 += Math.hypot(iz[k].x - iz[k - 1].x, iz[k].y - iz[k - 1].y);
+  const sure = Math.max(0.05, (E.t - iz[i0].t) / 1000);
+  const hiz = L2 / sure / Math.max(320, CZ.h);
+  return { x, y, e, g: gucHizdan(hiz), hiz };
+}
+/** Kalecinin parmağı: kalecinin önündeki düzleme düşen nokta */
+function kaleciHedef(nk) {
+  const p = ekrandanKale(nk.cx, nk.cy, 0.42);
+  if (!p) return null;
+  const [x, y] = eldivenKis(p.x * 100, p.y * 100);
+  return { x, y };
+}
+
+// ---------- dokunma: çizgi çek ----------
 (() => {
   const el = $("#pn-dokun");
-  const kisla = (x, y) => (G.rol === "atan" ? nisanKis(x, y) : eldivenKis(x, y));
   el.addEventListener("pointerdown", (e) => {
     if (G.faz !== "sec" || G.kilit) return;
     e.preventDefault(); sesBaslat();
-    if (G.adim === "guc") { gucDurdur(); return; }
-    const p = ekrandanKale(e.clientX, e.clientY);
-    const olcek = kaleOlcek();
-    const kaledeMi = p && Math.abs(p.x) < KALE.W + 0.7 && p.y > -0.35 && p.y < KALE.H + 0.6;
-    G.surukle = { id: e.pointerId, mutlak: kaledeMi, sx: e.clientX, sy: e.clientY, x0: G.nokta.x, y0: G.nokta.y, pxm: Math.max(20, olcek.pxm) };
-    if (kaledeMi) { const [x, y] = kisla(p.x * 100, p.y * 100); G.nokta = { x, y }; nisanGuncelle(); sesCal("tik"); }
+    const nk = cizimNokta(e);
+    G.surukle = { id: e.pointerId }; G.klavye = false;
+    CZ.iz = [nk]; CZ.aktif = true; CZ.solma = 1; CZ.renk = "#ffffff";
+    if (G.rol === "kaleci") {
+      const k = kaleEkranda(S3.kaleci?.position.x || 0, 1.0, 0.42), r = $("#pn-cizim").getBoundingClientRect();
+      CZ.kaleci = { x: k.x - r.left, y: k.y - r.top };
+      const h = kaleciHedef(nk); if (h) G.nokta = h;
+      nisanGuncelle();
+    } else CZ.kaleci = null;
+    cizimDongu();
     try { el.setPointerCapture(e.pointerId); } catch {}
   });
   el.addEventListener("pointermove", (e) => {
     const s = G.surukle;
-    if (!s || s.id !== e.pointerId || G.faz !== "sec" || G.kilit || G.adim !== "nisan") return;
-    let x, y;
-    if (s.mutlak) { const p = ekrandanKale(e.clientX, e.clientY); if (!p) return; x = p.x * 100; y = p.y * 100; }
-    else { const k = 100 * 1.35 / s.pxm; x = s.x0 + (e.clientX - s.sx) * k; y = s.y0 - (e.clientY - s.sy) * k; }
-    [x, y] = kisla(x, y);
-    G.nokta = { x, y }; nisanGuncelle();
+    if (!s || s.id !== e.pointerId || G.faz !== "sec" || G.kilit) return;
+    const nk = cizimNokta(e), son = CZ.iz[CZ.iz.length - 1];
+    if (son && Math.hypot(nk.x - son.x, nk.y - son.y) < 2.5) return;
+    CZ.iz.push(nk);
+    if (CZ.iz.length > 400) CZ.iz.splice(1, 1);
+    if (G.rol === "kaleci") { const h = kaleciHedef(nk); if (h) { G.nokta = h; nisanGuncelle(); } return; }
+    CZ.renk = gucRengi(gucHizdan(anlikHiz(CZ.iz)));
+    const sh = sutHesapla(CZ.iz);
+    if (sh && !sh.hata) { G.nokta = { x: sh.x, y: sh.y }; G.egri = sh.e; nisanGuncelle(); }
   });
-  const birak = (e) => { if (G.surukle?.id === e.pointerId) G.surukle = null; };
+  const birak = (e) => {
+    const s = G.surukle;
+    if (!s || s.id !== e.pointerId) return;
+    G.surukle = null; CZ.aktif = false;
+    if (G.faz !== "sec" || G.kilit) { nisanGuncelle(); return; }
+    if (e.type === "pointercancel") { nisanGuncelle(); return; }
+    const nk = cizimNokta(e), son = CZ.iz[CZ.iz.length - 1];
+    if (!son || Math.hypot(nk.x - son.x, nk.y - son.y) >= 1) CZ.iz.push(nk);
+    if (G.rol === "kaleci") {
+      const h = kaleciHedef(nk);
+      if (!h) { nisanGuncelle(); return; }
+      G.nokta = h; kilitle();
+      return;
+    }
+    const sh = sutHesapla(CZ.iz);
+    if (!sh || sh.hata) {
+      nisanGuncelle();
+      $("#pn-ipucu").textContent = sh?.hata === "yukari" ? "Çizgiyi toptan kaleye doğru, yukarı çek." : "Biraz daha uzun bir çizgi çek.";
+      CZ.solma = 0.6;
+      return;
+    }
+    G.nokta = { x: sh.x, y: sh.y }; G.egri = sh.e; G.guc = sh.g; CZ.renk = gucRengi(sh.g);
+    kilitle();
+  };
   el.addEventListener("pointerup", birak); el.addEventListener("pointercancel", birak);
+  window.addEventListener("resize", () => { if (d.ekran === "oyun") cizimCiz(); });
 })();
 document.addEventListener("keydown", (e) => {
   if (d.ekran !== "oyun" || G.faz !== "sec" || G.kilit) return;
   const adim = e.shiftKey ? 40 : 15, k = { ArrowLeft: [-adim, 0], ArrowRight: [adim, 0], ArrowUp: [0, adim], ArrowDown: [0, -adim] }[e.key];
-  if (k && G.adim === "nisan") { e.preventDefault(); const [x, y] = (G.rol === "atan" ? nisanKis : eldivenKis)(G.nokta.x + k[0], G.nokta.y + k[1]); G.nokta = { x, y }; nisanGuncelle(); }
+  if (k) {
+    e.preventDefault();
+    const yon = G.rol === "kaleci" ? -1 : 1;   // kaleci arkadan bakar: ekranda sağ, sahada sol
+    const [x, y] = (G.rol === "atan" ? nisanKis : eldivenKis)(G.nokta.x + k[0] * yon, G.nokta.y + k[1]);
+    G.nokta = { x, y }; G.klavye = true; nisanGuncelle();
+  }
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); kilitDugmesi(); }
 });
 function kilitDugmesi() {
-  if (G.rol === "atan") { if (G.adim === "nisan") gucBaslat(); else gucDurdur(); }
-  else kilitle();
+  if (G.rol === "atan" && G.guc == null) { G.guc = 60; G.egri = 0; }
+  kilitle();
 }
-$("#btn-kilit").addEventListener("pointerdown", (e) => { if (G.adim === "guc") { e.preventDefault(); sesBaslat(); gucDurdur(); } });
-$("#btn-kilit").addEventListener("click", () => { sesBaslat(); if (G.adim !== "guc") kilitDugmesi(); });
+$("#btn-kilit").addEventListener("click", () => { sesBaslat(); kilitDugmesi(); });
 
+const hamleYazisi = (n, v) => `${n}|${v.x}|${v.y}|${v.g}|${v.e}|${v.b}|${v.tuz}`;
 async function kilitle() {
   if (G.faz !== "sec" || G.kilit) return;
-  const n = G.n, s = secim(n);
+  const n = G.n, s = secim(n), atan = G.rol === "atan";
   G.kilit = true; G.surukle = null;
-  const [x, y] = (G.rol === "atan" ? nisanKis : eldivenKis)(G.nokta.x, G.nokta.y);
-  const g = G.rol === "atan" ? Math.round(kis(G.guc ?? 50, 0, 100)) : 0;
+  const [x, y] = (atan ? nisanKis : eldivenKis)(G.nokta.x, G.nokta.y);
+  G.nokta = { x, y };
+  const g = atan ? Math.round(kis(G.guc ?? 45, 0, 100)) : 0;
+  const e = atan ? egriKis(G.egri) : 0;
+  const b = G.turGuc === (atan ? "ates" : "dev") ? 1 : 0;
   const tuz = tuzYap();
-  s.ben = { x, y, g, tuz, h: null };
-  nisanGizle(); kilitDugme();
-  if (G.rol !== "atan") { sesCal("kilit"); titret(15); }
-  $("#pn-ipucu").textContent = G.rol === "atan" ? "Şutun hazır. Kaleci ne yapacak?" : "Yerini aldın. Şutçu koşuya hazırlanıyor.";
-  s.ben.h = await ozet(`${n}|${x}|${y}|${g}|${tuz}`);
+  s.ben = { x, y, g, e, b, tuz, h: null };
+  nisanGuncelle(); kilitDugme(); gucDugmeleri();
+  if (atan) gucGoster(g); else { sesCal("kilit"); titret(15); }
+  $("#pn-ipucu").textContent = atan ? "Şutun hazır. Kaleci ne yapacak?" : "Yerini aldın. Şutçu koşuya hazırlanıyor.";
+  s.ben.h = await ozet(hamleYazisi(n, s.ben));
   if (G.mod === "online") hamleYaz(`s-${n}-${benimId()}`, { a: "sec", n, h: s.ben.h });
   ilerle();
 }
@@ -2857,13 +3311,19 @@ function ilerle() {
   const n = G.n, s = secim(n);
   if (!s.ben?.h) return;
   if (G.mod === "online") {
-    if (s.rakH && !s.acGitti) { s.acGitti = true; s.acZaman = Date.now(); hamleYaz(`a-${n}-${benimId()}`, { a: "ac", n, x: s.ben.x, y: s.ben.y, g: s.ben.g, t: s.ben.tuz }); }
+    if (s.rakH && !s.acGitti) { s.acGitti = true; s.acZaman = Date.now(); hamleYaz(`a-${n}-${benimId()}`, { a: "ac", n, x: s.ben.x, y: s.ben.y, g: s.ben.g, e: s.ben.e, b: s.ben.b, t: s.ben.tuz }); }
     if (!s.rakAc || s.dogrulaniyor) return;
     s.dogrulaniyor = true;
-    ozet(`${n}|${s.rakAc.x}|${s.rakAc.y}|${s.rakAc.g}|${s.rakAc.tuz}`).then((h) => {
-      const sinir = benimAtisim(n) ? eldivenKis(s.rakAc.x, s.rakAc.y) : nisanKis(s.rakAc.x, s.rakAc.y);
-      const gOk = benimAtisim(n) ? s.rakAc.g === 0 : s.rakAc.g >= 0 && s.rakAc.g <= 100;
-      if (h !== s.rakH || sinir[0] !== s.rakAc.x || sinir[1] !== s.rakAc.y || !gOk) { G.hile = true; bitir("ben", "hile"); return; }
+    const v = s.rakAc;
+    // eski sürüm (falsosuz, güçsüz) seçimlerini de kabul et
+    Promise.all([ozet(hamleYazisi(n, v)), ozet(`${n}|${v.x}|${v.y}|${v.g}|${v.tuz}`)]).then(([h, hEski]) => {
+      const rakipAtan = !benimAtisim(n);
+      const sinir = rakipAtan ? nisanKis(v.x, v.y) : eldivenKis(v.x, v.y);
+      const gOk = rakipAtan ? v.g >= 0 && v.g <= 100 : v.g === 0;
+      const eOk = rakipAtan ? v.e === egriKis(v.e) : v.e === 0;
+      const bOk = v.b === 0 || v.b === 1;
+      const hOk = h === s.rakH || (hEski === s.rakH && v.e === 0 && v.b === 0);
+      if (!hOk || sinir[0] !== v.x || sinir[1] !== v.y || !gOk || !eOk || !bOk) { G.hile = true; bitir("ben", "hile"); return; }
       penaltiOynat(n);
     });
   } else {
@@ -2877,11 +3337,14 @@ async function penaltiOynat(n) {
   G.faz = "oyna";
   const s = secim(n), ben = benimAtisim(n);
   const nisan = ben ? s.ben : s.rakAc, eldiven = ben ? s.rakAc : s.ben;
-  const sonuc = penaltiSonucu({ x: nisan.x, y: nisan.y, g: nisan.g }, { x: eldiven.x, y: eldiven.y }, `${n}|${nisan.tuz}|${eldiven.tuz}`);
+  const sonuc = penaltiSonucu({ x: nisan.x, y: nisan.y, g: nisan.g, e: nisan.e || 0, b: nisan.b || 0 }, { x: eldiven.x, y: eldiven.y, b: eldiven.b || 0 }, `${n}|${nisan.tuz}|${eldiven.tuz}`);
   s.sonuc = sonuc;
   // bot oyuncunun alışkanlıklarını öğrenir
   if (G.bot) { if (ben) G.bot.oyuncuSut.push({ x: nisan.x, y: nisan.y }); else G.bot.oyuncuKale.push({ x: eldiven.x, y: eldiven.y }); }
   kilitDugme(); gucGizle();
+  nisanGizle(); cizimTemizle(); ekranGucleriKapat();
+  // güç görselleri seçimlerle aynı olsun
+  S3.dev = !!sonuc.dev; S3.topAtes = !!sonuc.ates;
   $("#pn-alt").classList.add("sessiz");
   $("#pn-ipucu").textContent = "";
   sesCal("duduk");
@@ -2936,6 +3399,10 @@ function sonucDuyur(s, ben, nisan, eldiven) {
     else if (s.tur === "direk") { baslik = "Direk!"; renk = "gol"; alt = "Şans senden yana"; }
     else { baslik = "Dışarı!"; renk = "gol"; alt = `${rakipAd} kaleyi tutturamadı`; }
   }
+  // güçler ve falso
+  if (s.ates && gol) alt = (ben ? "Ateş topu! " : "Ateş topuna yetişemedin. ") + alt;
+  else if (s.dev && s.tur === "kurtaris") alt = ben ? `${rakipAd} dev eldivenle çeldi` : "Dev eldiven işe yaradı!";
+  else if (Math.abs(s.egri || 0) > 0.7 && gol) alt = (ben ? "Falsolu vuruş! " : "Falso seni yanılttı. ") + alt;
   // güç çubuğunun etkisi
   if (ben && s.guc === "sert" && (s.tur === "aut" || s.tur === "direk")) alt = s.tur === "aut" ? "Çok sert vurdun, top havalandı" : "Çok sert vurdun, top direğe çarptı";
   else if (ben && (s.guc === "zayif" || s.guc === "orta") && s.tur === "kurtaris") alt = s.guc === "zayif" ? "Zayıf vurdun, kaleci rahat yetişti" : alt + ", şut biraz yavaştı";
@@ -2983,8 +3450,9 @@ function sayac() {
   $("#pn-alt").classList.toggle("kritik", !G.kilit && kalan < 3);
   if (!G.kilit && kalan <= 0) {
     toast("Süre doldu, seçimin olduğu gibi kilitlendi.");
-    if (G.rol === "atan") { if (G.adim === "nisan") { G.guc = 45; kilitle(); } else gucDurdur(); }
-    else kilitle();
+    if (G.rol === "atan") { G.guc = 40; G.egri = 0; G.nokta = { x: 0, y: 110 }; }
+    G.surukle = null; CZ.aktif = false;
+    kilitle();
   }
   if (G.mod === "online") {
     const s = secim(G.n);
@@ -3012,10 +3480,15 @@ function hamleIsle(id, v) {
   const n = s.n;
   if (!Number.isInteger(n) || n < 0 || n > AZAMI_ATIS) return;
   if (id === `s-${n}-${d.rakip}` && typeof s.h === "string") { const q = secim(n); if (!q.rakH) { q.rakH = s.h; if (n === G.n) rakipSecti(); ilerle(); } }
-  if (id === `a-${n}-${d.rakip}` && Number.isInteger(s.x) && Number.isInteger(s.y) && Number.isInteger(s.g) && typeof s.t === "string") { const q = secim(n); if (!q.rakAc) { q.rakAc = { x: s.x, y: s.y, g: s.g, tuz: s.t }; ilerle(); } }
+  if (id === `a-${n}-${d.rakip}` && Number.isInteger(s.x) && Number.isInteger(s.y) && Number.isInteger(s.g) && typeof s.t === "string") {
+    const q = secim(n);
+    if (!q.rakAc) { q.rakAc = { x: s.x, y: s.y, g: s.g, e: Number.isInteger(s.e) ? s.e : 0, b: Number.isInteger(s.b) ? s.b : 0, tuz: s.t }; ilerle(); }
+  }
+  if (id.startsWith(`u-${n}-`) && id.endsWith(`-${d.rakip}`) && s.a === "guc" && gucBul(s.id)) rakipGucu(s.id, n);
 }
 function rakipSecti() {
   if (G.faz !== "sec") return;
+  gucDugmeleri();
   const el = $("#pn-rakip-hazir");
   el.hidden = false; el.textContent = G.rol === "atan" ? "Kaleci yerini seçti" : "Şutçu kararını verdi";
   el.getAnimations().forEach((a) => a.cancel());
@@ -3108,20 +3581,203 @@ $("#pn-3d-menu").addEventListener("click", () => menuGoster());
 $("#pn-3d-tekrar").addEventListener("click", () => location.reload());
 
 // ============================================================
+//  GÜÇLER: domates, balkabağı kask, dev eldiven, ateş topu
+//  Sayılar users/{uid}.games.penalti.guc içinde. Antrenmanda harcanmaz.
+// ============================================================
+const GUC_IKON = {
+  domates: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="11" fill="#e0301e" stroke="none"/><ellipse cx="12" cy="14" rx="3.5" ry="2.2" fill="#ff8a70" stroke="none"/><path d="M16 8l-4-3M16 8l4-3M16 8l-5 1M16 8l5 1M16 8V4" stroke="#3f9a2a" stroke-width="2.2"/></svg>`,
+  kabak: `<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="19" rx="13" ry="10" fill="#f08a24" stroke="none"/><path d="M16 9c-3 3-3 17 0 20M16 9c3 3 3 17 0 20M9 11c-3 4-3 13 0 16M23 11c3 4 3 13 0 16" stroke="#b85412" stroke-width="1.4"/><path d="M10 16l3.5 0-1.75-3zM18.5 16l3.5 0-1.75-3z" fill="#2a1004" stroke="none"/><path d="M10 21c3 3 9 3 12 0l-2 1.5-2-1-2 1-2-1-2 1z" fill="#2a1004" stroke="none"/><path d="M16 9V5" stroke="#4d6b1f" stroke-width="2.4"/></svg>`,
+  dev: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 29v-6l-3-6a2 2 0 013.4-2L11 18V6a2 2 0 014 0v8V4a2 2 0 014 0v10V6a2 2 0 014 0v9-5a2 2 0 014 0v11c0 5-3 8-7 8z" fill="#eef2e8" stroke="#06170e" stroke-width="1.6"/><path d="M8 25h14" stroke="#06170e" stroke-width="1.6"/></svg>`,
+  ates: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c2 5 8 7 8 15a8 8 0 01-16 0c0-4 2-6 3-8 1 3 2 4 3 4 0-4 0-8 2-11z" fill="#ff7a1a" stroke="none"/><path d="M16 12c1 3 4 4 4 8a4 4 0 01-8 0c0-2 1-3 2-4 .5 1.5 1 2 1.5 2 0-2 0-4 .5-6z" fill="#ffd84d" stroke="none"/><circle cx="16" cy="22" r="6" fill="#f4f4f0" stroke="#161616" stroke-width="1.2"/><path d="M16 18.5l2.6 1.9-1 3h-3.2l-1-3z" fill="#161616" stroke="none"/></svg>`,
+};
+const gucSayisi = (id) => Math.max(0, (penaltiVeri().guc?.[id] || 0) - (G.bekleyen?.[id] || 0));
+const gucHarcanir = () => d.mod !== "bot";
+const rakipRolu = () => (G.rol === "atan" ? "kaleci" : "atan");
+/** Rakip bu penaltıda seçimini yaptı mı (yaptıysa ekranını kapatmanın anlamı yok) */
+function rakipSecmis() { const q = secim(G.n); return G.mod === "online" ? !!q.rakH : !!q.rakAc; }
+
+function gucDugmeleri() {
+  const kutu = document.getElementById("pn-guclar");
+  if (!kutu) return;
+  if (G.faz !== "sec" || !G.rol) { kutu.innerHTML = ""; return; }
+  const liste = GUCLER.filter((u) => !u.rol || u.rol === G.rol);
+  const imza = liste.map((u) => u.id).join();
+  if (kutu.dataset.imza !== imza) {
+    kutu.dataset.imza = imza;
+    kutu.innerHTML = liste.map((u) => `<button class="pg-b" type="button" data-guc="${u.id}" aria-label="${esc(u.ad)}">${GUC_IKON[u.id]}<b class="pg-say"></b><span>${esc(u.ad)}</span></button>`).join("");
+  }
+  for (const b of kutu.querySelectorAll("[data-guc]")) {
+    const id = b.dataset.guc, n = gucSayisi(id), kendi = id === "dev" || id === "ates";
+    const kul = !!G.gucKul[id];
+    const kapali = kul || (kendi ? G.kilit : rakipSecmis());
+    b.classList.toggle("yok", n === 0 && !kul);
+    b.classList.toggle("kul", kul);
+    b.classList.toggle("kapali", !kul && n > 0 && kapali);
+    b.querySelector(".pg-say").textContent = kul ? "✓" : n === 0 ? "+" : n;
+    b.title = kul ? "Bu penaltıda kullandın" : n === 0 ? "Mağazadan alabilirsin" : kapali ? (kendi ? "Seçimini yaptın" : "Rakibin çoktan seçti") : gucBul(id).kisa;
+  }
+}
+document.getElementById("pn-guclar").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-guc]");
+  if (!b) return;
+  sesBaslat();
+  gucKullan(b.dataset.guc);
+});
+
+function gucKullan(id) {
+  const u = gucBul(id);
+  if (!u || G.faz !== "sec" || G.bitti) return;
+  if (u.rol && u.rol !== G.rol) return;
+  if (G.gucKul[id]) { toast("Bu gücü bu penaltıda zaten kullandın."); return; }
+  if (gucSayisi(id) <= 0) { toast(`${u.ad} sende yok. Mağazadan alabilirsin.`); sesCal("tik"); return; }
+  const kendi = id === "dev" || id === "ates";
+  if (kendi && G.kilit) { toast("Seçimini yaptın, bu güç için geç kaldın."); return; }
+  if (!kendi && rakipSecmis()) { toast("Rakibin seçimini yaptı, şimdi atmanın faydası yok."); return; }
+  G.gucKul[id] = true;
+  const n = G.n, hedef = rakipRolu();
+  if (id === "domates") { sesCal("firlat"); domatesFirlat(hedef); olayYaz("Domatesi fırlattın!", "domates"); }
+  else if (id === "kabak") { sesCal("kabak"); S3.kabak[hedef] = true; kafaSuslerAyarla(); olayYaz("Rakibin kafasına balkabağı geçirdin!", "kabak"); }
+  else if (id === "dev") { G.turGuc = "dev"; S3.dev = true; sesCal("dev"); titret([20, 30, 40]); olayYaz("Eldivenlerin devleşti!", "dev"); }
+  else if (id === "ates") { G.turGuc = "ates"; S3.topAtes = true; sesCal("ates"); titret([20, 30, 40]); olayYaz("Top alev aldı!", "ates"); }
+  if (G.mod === "online") hamleYaz(`u-${n}-${id}-${benimId()}`, { a: "guc", n, id });
+  if (G.bot && !kendi) G.bot.kor = n;   // bilgisayar rakip de bir süre göremez
+  if (gucHarcanir()) gucHarca(id);
+  else if (!G.antNot) { G.antNot = true; toast("Antrenmanda güçlerin harcanmaz."); }
+  gucDugmeleri();
+}
+/** Gücü hesaptan düş: önce ekranda düşer, kayıt arkadan gelir */
+function gucHarca(id) {
+  G.bekleyen[id] = (G.bekleyen[id] || 0) + 1;
+  const ref = F.doc(db, "users", benimId());
+  F.runTransaction(db, async (tx) => {
+    const s = await tx.get(ref);
+    const g = { ...((s.data()?.games || {})[OYUN_ID] || {}) };
+    const say = g.guc?.[id] || 0;
+    if (say <= 0) return false;
+    g.guc = { ...(g.guc || {}), [id]: say - 1 };
+    tx.update(ref, { [`games.${OYUN_ID}`]: g });
+    return true;
+  }).catch((e) => console.warn("Güç düşülemedi", e)).finally(() => {
+    G.bekleyen[id] = Math.max(0, (G.bekleyen[id] || 0) - 1);
+    if (d.ekran === "oyun") gucDugmeleri();
+  });
+}
+/** Rakip bir güç kullandı (ağdan ya da bilgisayar rakipten) */
+function rakipGucu(id, n) {
+  if (n !== G.n || G.faz !== "sec" || G.bitti || G.rakipGucKul[id]) return;
+  G.rakipGucKul[id] = true;
+  const ad = d.oyuncular[d.rakip]?.name || "Rakibin", ben = G.rol, u = gucBul(id);
+  if (id === "domates") { S3.leke[ben] = true; kafaSuslerAyarla(); domatesEkran(u.sure); olayYaz(`${ad} sana domates fırlattı!`, "domates"); }
+  else if (id === "kabak") { S3.kabak[ben] = true; kafaSuslerAyarla(); kabakEkran(u.sure); olayYaz(`${ad} kafana balkabağı geçirdi!`, "kabak"); }
+  else if (id === "dev") { S3.dev = true; sesCal("dev"); olayYaz(`${ad} dev eldiven taktı!`, "dev"); }
+  else if (id === "ates") { S3.topAtes = true; sesCal("ates"); olayYaz(`${ad} ateş topu kullanıyor!`, "ates"); }
+  gucDugmeleri();
+}
+function olayYaz(metin, tur) {
+  const el = $("#pn-olay");
+  el.className = "pn-olay " + (tur || "");
+  el.innerHTML = `${GUC_IKON[tur] || ""}<span>${esc(metin)}</span>`;
+  el.hidden = false;
+  el.getAnimations().forEach((a) => a.cancel());
+  const a = el.animate([{ opacity: 0, transform: "translate(-50%, -8px) scale(.9)" }, { opacity: 1, transform: "translate(-50%, 0) scale(1)", offset: 0.1 }, { opacity: 1, transform: "translate(-50%, 0) scale(1)", offset: 0.85 }, { opacity: 0, transform: "translate(-50%, 0) scale(1)" }], { duration: 2600, easing: "ease-out" });
+  a.onfinish = () => (el.hidden = true);
+}
+
+// ---------- ekran katmanları: domates lekesi ve balkabağının içi ----------
+const EK = { domates: 0, kabak: 0 };
+function lekeYolu(R) {
+  // yuvarlağımsı, kenarları sıçramış bir leke
+  const N = 14, n = [];
+  for (let k = 0; k < N; k++) { const a = (k / N) * Math.PI * 2, r = R * (0.72 + Math.random() * 0.4) * (k % 3 === 0 ? 1.25 : 1); n.push([Math.cos(a) * r, Math.sin(a) * r]); }
+  let p = `M${((n[0][0] + n[1][0]) / 2).toFixed(1)} ${((n[0][1] + n[1][1]) / 2).toFixed(1)}`;
+  for (let k = 1; k <= N; k++) { const a = n[k % N], b = n[(k + 1) % N]; p += ` Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`; }
+  return p + "Z";
+}
+function domatesEkran(sure = 4.5) {
+  const el = $("#pn-domates");
+  clearTimeout(EK.domates); clearTimeout(EK.domates2);
+  let h = "";
+  const say = 4 + Math.floor(Math.random() * 2);
+  for (let k = 0; k < say; k++) {
+    // ilk leke kalenin ortasına, diğerleri çevresine
+    const x = k === 0 ? 40 + Math.random() * 20 : 14 + Math.random() * 72, y = k === 0 ? 44 + Math.random() * 8 : 28 + Math.random() * 38, olc = (k === 0 ? 1.15 : 0.8) + Math.random() * 0.6;
+    const damla = Array.from({ length: 3 }, () => { const dx = -30 + Math.random() * 60; return `<path class="dm-akis" d="M${dx.toFixed(0)} 10 q4 ${(40 + Math.random() * 50).toFixed(0)} 0 ${(60 + Math.random() * 60).toFixed(0)}" style="--g:${(Math.random() * 0.6).toFixed(2)}s"/>`; }).join("");
+    const serpinti = Array.from({ length: 6 }, () => { const a = Math.random() * Math.PI * 2, r = 62 + Math.random() * 30; return `<circle cx="${(Math.cos(a) * r).toFixed(0)}" cy="${(Math.sin(a) * r).toFixed(0)}" r="${(3 + Math.random() * 7).toFixed(1)}"/>`; }).join("");
+    const cekirdek = Array.from({ length: 6 }, () => `<ellipse class="dm-c" cx="${(-30 + Math.random() * 60).toFixed(0)}" cy="${(-25 + Math.random() * 50).toFixed(0)}" rx="3.2" ry="1.9" transform="rotate(${(Math.random() * 180).toFixed(0)})"/>`).join("");
+    h += `<svg class="dm-l" viewBox="-110 -110 220 300" style="left:${x}%;top:${y}%;--s:${olc.toFixed(2)};--i:${k}">
+      <g class="dm-g"><path d="${lekeYolu(60)}"/>${serpinti}${damla}<path class="dm-ic" d="${lekeYolu(34)}"/>${cekirdek}</g></svg>`;
+  }
+  el.innerHTML = h;
+  el.hidden = false; el.classList.remove("ak");
+  sesCal("splat"); titret([40, 30, 60]);
+  EK.domates2 = setTimeout(() => el.classList.add("ak"), Math.max(500, sure * 1000 - 1300));
+  EK.domates = setTimeout(() => { el.hidden = true; el.innerHTML = ""; }, sure * 1000);
+}
+function kabakEkran(sure = 5) {
+  const el = $("#pn-kabak");
+  clearTimeout(EK.kabak); clearTimeout(EK.kabak2);
+  el.classList.remove("kalk"); el.hidden = false;
+  el.getAnimations().forEach((a) => a.cancel());
+  sesCal("kabak"); titret([60, 40, 30]);
+  EK.kabak2 = setTimeout(() => el.classList.add("kalk"), Math.max(500, sure * 1000 - 450));
+  EK.kabak = setTimeout(() => { el.hidden = true; el.classList.remove("kalk"); }, sure * 1000);
+}
+/** Tur bitince ekran katmanları kalkar (hemen: yeni tur başlarken) */
+function ekranGucleriKapat(hemen = false) {
+  const dm = $("#pn-domates"), kb = $("#pn-kabak");
+  clearTimeout(EK.domates); clearTimeout(EK.domates2); clearTimeout(EK.kabak); clearTimeout(EK.kabak2);
+  if (hemen) { dm.hidden = true; dm.innerHTML = ""; kb.hidden = true; kb.classList.remove("kalk"); return; }
+  if (!dm.hidden) { dm.classList.add("ak"); EK.domates = setTimeout(() => { dm.hidden = true; dm.innerHTML = ""; }, 700); }
+  if (!kb.hidden) { kb.classList.add("kalk"); EK.kabak = setTimeout(() => { kb.hidden = true; kb.classList.remove("kalk"); }, 450); }
+}
+
+// ============================================================
 //  BİLGİSAYAR RAKİP
 // ============================================================
 function botSecsin(n) {
   const b = G.bot, z = b.zorluk;
   const sure = b.gizli ? (Math.random() < 0.15 ? 6.5 + Math.random() * 1.8 : 1.6 + Math.random() * 4.6) : 0.8 + Math.random() * 1.8;
+  const atan = !benimAtisim(n);
+  // güçler: gizli bilgisayar mağazadan almış biri gibi ara sıra kullanır; kolay antrenör hiç kullanmaz
+  b.turGuc = null;
+  const istek = b.gizli ? 1 : { kolay: 0, orta: 0.45, zor: 0.8 }[z];
+  if (istek && (b.gucSay || 0) < 4) {
+    if (Math.random() < 0.11 * istek) { b.turGuc = atan ? "ates" : "dev"; zamanla(setTimeout(() => botGucKullan(n, b.turGuc), Math.min(sure * 1000 - 150, R(250, 1300)))); }
+    if (Math.random() < 0.15 * istek) zamanla(setTimeout(() => botGucKullan(n, Math.random() < 0.6 ? "domates" : "kabak"), R(700, 3400)));
+  }
   zamanla(setTimeout(() => {
     if (G.n !== n || G.faz !== "sec" || G.bitti) return;
-    const atan = !benimAtisim(n);
-    const [x, y] = atan ? botSut(z) : botKale(z);
-    const s = secim(n);
-    s.rakAc = { x, y, g: atan ? botGuc(z) : 0, tuz: tuzYap() };
-    rakipSecti();
-    ilerle();
+    // oyuncu domates ya da balkabağı attıysa bilgisayar biraz bekler ve daha kötü seçer
+    if (b.kor === n && !b.korBekledi) { b.korBekledi = true; zamanla(setTimeout(() => { b.korBekledi = false; botSecimYap(n, atan, true); }, R(900, 1800))); return; }
+    botSecimYap(n, atan, false);
   }, sure * 1000));
+}
+function botSecimYap(n, atan, kor) {
+  if (G.n !== n || G.faz !== "sec" || G.bitti) return;
+  const b = G.bot, z = b.zorluk;
+  let [x, y] = atan ? botSut(z) : botKale(z);
+  if (kor) [x, y] = atan ? nisanKis(x + R(-70, 70), y + R(-40, 50)) : eldivenKis(R(-300, 300), R(30, 200));
+  const s = secim(n);
+  const kendi = b.turGuc && G.rakipGucKul[b.turGuc] ? 1 : 0;
+  s.rakAc = { x, y, g: atan ? botGuc(z) : 0, e: atan ? botEgri(z, x) : 0, b: kendi, tuz: tuzYap() };
+  rakipSecti();
+  gucDugmeleri();
+  ilerle();
+}
+function botGucKullan(n, id) {
+  if (G.n !== n || G.faz !== "sec" || G.bitti || !G.bot) return;
+  const kendi = id === "dev" || id === "ates";
+  if (!kendi && (secim(n).ben?.h || G.kilit)) return;   // oyuncu çoktan seçti
+  if (kendi && secim(n).rakAc) return;
+  G.bot.gucSay = (G.bot.gucSay || 0) + 1;
+  rakipGucu(id, n);
+}
+/** Bilgisayarın falsosu: çoğu zaman düz, bazen direğe doğru kıvrık */
+function botEgri(z, x) {
+  const r = Math.random(), p = { kolay: 0.2, orta: 0.35, zor: 0.5 }[z] ?? 0.35;
+  if (r > p) return 0;
+  const yon = Math.abs(x) > 120 ? -Math.sign(x) : Math.random() < 0.5 ? -1 : 1;
+  return egriKis(yon * R(30, 130));
 }
 const R = (a, b) => a + Math.random() * (b - a);
 function botSut(z) {
@@ -3172,7 +3828,7 @@ function botKale(z) {
 Object.defineProperty(window, "__pn", { get: () => G });
 window.__pnSahne = S3;
 window.__pnKale = (x, y) => (S3.hazir ? kaleEkranda(x, y) : null);
-window.__pnDebug = { sahneDur, sahneBasla, penaltiSonucu, atisOynat, kaleciPoz, nisanGoster, kitAyarla, sahneSifirla, KAMERA, boyutla };
+window.__pnDebug = { sahneDur, sahneBasla, penaltiSonucu, atisOynat, kaleciPoz, nisanGoster, kitAyarla, sahneSifirla, KAMERA, KAMERA_KALECI, boyutla, kameraRol, gucKullan, rakipGucu, sutHesapla, domatesEkran, kabakEkran, kaleEkranda, ekrandanKale, ilerle };
 
 // ============================================================
 //  ALTIN VE MAĞAZA
@@ -3212,6 +3868,7 @@ function menuEk() {
   const toplam = ["el", "top", "fo"].reduce((a, t) => a + KATALOG[t].filter((u) => sahibim(t, u.id)).length, 0);
   $("#magaza-ozet").textContent = `${toplam}/${ELDIVENLER.length + TOPLAR.length + FORMALAR.length} ürün sende`;
   if (d.ekran === "magaza") magazaCiz();
+  if (d.ekran === "oyun") gucDugmeleri();
   eskiIade();
   if (d.ekran === "menu" && d.profil && !benimNo() && !formaKur.acik) formaKurAc("ilk");
 }
@@ -3246,7 +3903,8 @@ async function eskiIade() {
 }
 
 // ---------- mağaza ekranı ----------
-let magazaSekme = "el", magazaSecili = { el: null, top: null, fo: null }, alOnay = null;
+let magazaSekme = "el", magazaSecili = { el: null, top: null, fo: null, gu: null }, alOnay = null;
+const gucSayim = (id) => Math.max(0, penaltiVeri().guc?.[id] || 0);
 function magazaGoster() {
   temizle();
   altinCiz();
@@ -3270,10 +3928,12 @@ $("#urunler").addEventListener("click", (e) => {
   magazaCiz(); vitrinModel();
   document.querySelector(".vitrin")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
-const goruneUrun = () => magazaSecili[magazaSekme] || seciliId(magazaSekme);
+const goruneUrun = () => magazaSecili[magazaSekme] || (magazaSekme === "gu" ? GUCLER[0].id : seciliId(magazaSekme));
+const sekmeUrunu = (tur, id) => (tur === "gu" ? gucBul(id) || GUCLER[0] : urunBul(tur, id));
 
 function magazaCiz(ilk = false) {
   document.querySelectorAll("[data-sekme]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.sekme === magazaSekme)));
+  if (magazaSekme === "gu") { gucMagazaCiz(ilk); return; }
   const tur = magazaSekme, liste = KATALOG[tur], a = altinim(), kus = seciliId(tur), gor = goruneUrun();
   const kutu = $("#urunler");
   $("#magaza-no").hidden = tur !== "fo";
@@ -3311,7 +3971,62 @@ function magazaCiz(ilk = false) {
   else if (alOnay === u.id) { b.innerHTML = `Onayla: <i class="coin"></i>${f}`; b.classList.add("btn-onay"); }
   else { b.innerHTML = `Satın al <i class="coin"></i>${f}`; b.classList.add("btn-primary"); if (f > a) { b.disabled = true; b.innerHTML = `${f - a} altın eksik`; } }
 }
+/** Güçler sekmesi: adetle satılır, kullandıkça biter */
+function gucMagazaCiz(ilk) {
+  const kutu = $("#urunler"), a = altinim(), gor = goruneUrun();
+  $("#magaza-no").hidden = true;
+  if (ilk || kutu.dataset.tur !== "gu") {
+    kutu.dataset.tur = "gu";
+    kutu.innerHTML = `<h3 class="urun-baslik">Maçta kullanılan güçler<span>Kullandıkça biter</span></h3>` + GUCLER.map((u, i) => `<button class="urun nd-${u.nadir}" type="button" data-id="${u.id}" style="--i:${i}">
+      <canvas class="urun-res" width="168" height="168" data-res="gu:${u.id}"></canvas>
+      <b>${esc(u.ad)}</b><span class="urun-alt"></span></button>`).join("");
+    kutu.dataset.no = "";
+  }
+  if (kutu.dataset.no !== "gu") { kutu.dataset.no = "gu"; kucukResimler("gu"); }
+  if (VT.r && d.ekran === "magaza") vitrinModel();
+  kutu.querySelectorAll("[data-id]").forEach((b) => {
+    const u = gucBul(b.dataset.id), n = gucSayim(u.id);
+    b.classList.toggle("sahip", n > 0); b.classList.remove("kusanik"); b.classList.toggle("gorunen", u.id === gor);
+    b.querySelector(".urun-alt").innerHTML = `${n ? `<span class="adet">${n} tane</span> · ` : ""}<i class="coin"></i>${u.fiyat}`;
+    b.classList.toggle("pahali", u.fiyat > a);
+  });
+  const u = gucBul(gor), n = gucSayim(u.id);
+  $("#vt-nadir").textContent = u.rol === "kaleci" ? "Kaledeyken" : u.rol === "atan" ? "Şut çekerken" : "İki rolde de";
+  $("#vt-nadir").style.color = NADIRLIK[u.nadir].renk;
+  $("#vt-ad").textContent = u.ad; $("#vt-yazi").textContent = u.yazi;
+  $("#vt-kim").textContent = (n ? `Elinde ${n} tane. ` : "") + KATEGORI.gu.kim;
+  const b = $("#vt-btn");
+  b.disabled = false; b.className = "btn btn-primary";
+  if (u.fiyat > a) { b.disabled = true; b.textContent = `${u.fiyat - a} altın eksik`; }
+  else b.innerHTML = `${n ? "Bir tane daha al" : "Satın al"} <i class="coin"></i>${u.fiyat}`;
+}
+async function gucSatinAl(id) {
+  const u = gucBul(id), ref = F.doc(db, "users", benimId());
+  return F.runTransaction(db, async (tx) => {
+    const s = await tx.get(ref);
+    const v = s.exists() ? s.data() : {};
+    const g = { ...((v.games || {})[OYUN_ID] || {}) };
+    const altin = g.altin ?? BASLANGIC_ALTIN;
+    if (altin < u.fiyat) return { durum: "yok" };
+    const yeni = Math.max(0, g.guc?.[id] || 0) + 1;
+    g.altin = altin - u.fiyat;
+    g.guc = { ...(g.guc || {}), [id]: yeni };
+    tx.update(ref, { [`games.${OYUN_ID}`]: g });
+    return { durum: "tamam", adet: yeni };
+  });
+}
 $("#vt-btn").addEventListener("click", (e) => {
+  if (magazaSekme === "gu") {
+    const u = gucBul(goruneUrun());
+    mesgul(e.currentTarget, async () => {
+      try {
+        const s = await gucSatinAl(u.id);
+        if (s.durum === "tamam") { sesCal("satin"); titret([20, 30, 20]); toast(`${u.ad} aldın. Elinde ${s.adet} tane var.`); vitrinKutla(); }
+        else toast("Altının yetmiyor.", "hata");
+      } catch (err) { toast(hataMesaji(err), "hata"); }
+    }).then(() => magazaCiz());
+    return;
+  }
   const tur = magazaSekme, u = urunBul(tur, goruneUrun());
   if (sahibim(tur, u.id)) {
     mesgul(e.currentTarget, () => F.updateDoc(F.doc(db, "users", benimId()), { [`games.${OYUN_ID}.secili.${tur}`]: u.id })
@@ -3390,6 +4105,7 @@ function vitrinSahnesi(r) {
 /** Bir ürünün 3D modeli ve ona uygun kamera mesafesi */
 function urunModeli(tur, u) {
   const g = new THREE.Group();
+  if (tur === "gu") return gucModeli(u);
   if (tur === "top") { const m = topYap(u); m.scale.setScalar(4.2); g.add(m); g.userData = { mesafe: 2.6, y: 0 }; }
   else if (tur === "el") {
     const a = eldivenYap(u), b = eldivenYap(u);
@@ -3404,9 +4120,34 @@ function urunModeli(tur, u) {
   }
   return g;
 }
+/** Güçlerin vitrin modelleri */
+function gucModeli(u) {
+  const g = new THREE.Group();
+  if (u.id === "domates") { const m = domatesYap(); m.scale.setScalar(5.6); m.rotation.x = 0.35; g.add(m); g.userData = { mesafe: 2.5, y: 0 }; }
+  else if (u.id === "kabak") { const m = kabakYap(); m.scale.setScalar(0.5); m.position.y = -0.04; g.add(m); g.userData = { mesafe: 2.7, y: 0.02 }; }
+  else if (u.id === "dev") {
+    const el = urunBul("el", seciliId("el")), m = eldivenYap(el);
+    m.scale.setScalar(4.3); m.position.set(-0.05, -0.5, 0); m.rotation.set(0, 0, 0.12); g.add(m);
+    const k = eldivenYap(el); k.scale.setScalar(1.3); k.position.set(0.5, -0.45, 0.25); k.rotation.set(0, Math.PI, -0.1); g.add(k);
+    g.userData = { mesafe: 3.4, y: 0.02 };
+  } else {
+    const t = topYap(urunBul("top", seciliId("top"))); t.scale.setScalar(3.5); t.position.y = -0.2; g.add(t);
+    const isik = isikDokusu();
+    // alev dilleri: toptan yukarı doğru incelen ışıklar
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2, h = (k * 7) % 5 / 5;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: isik, color: new THREE.Color().setHSL(0.015 + h * 0.07, 1, 0.42 + h * 0.08), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const r = 0.3 * (1 - h * 0.7);
+      sp.position.set(Math.cos(a) * r, 0.05 + h * 0.75, Math.sin(a) * r); sp.scale.setScalar(0.75 - h * 0.4); g.add(sp);
+    }
+    const ana = new THREE.Sprite(new THREE.SpriteMaterial({ map: isik, color: 0xff5a10, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); ana.scale.setScalar(1.5); ana.position.y = 0.05; g.add(ana);
+    g.userData = { mesafe: 3.2, y: 0.12 };
+  }
+  return g;
+}
 function vitrinModel() {
   if (!VT.r) return;
-  const tur = magazaSekme, u = urunBul(tur, goruneUrun()), anahtar = tur + ":" + u.id + (tur === "fo" ? ":" + benimNo() : "");
+  const tur = magazaSekme, u = sekmeUrunu(tur, goruneUrun()), anahtar = tur + ":" + u.id + (tur === "fo" ? ":" + benimNo() : "");
   if (VT.anahtar === anahtar) return;
   VT.anahtar = anahtar;
   if (VT.model) { VT.sahne.remove(VT.model); malzemeBirak(VT.model); }
@@ -3445,7 +4186,7 @@ function kucukResimler(tur) {
   for (const cv of document.querySelectorAll(`[data-res^="${tur}:"]`)) {
     const id = cv.dataset.res.split(":")[1], anahtar = tur + ":" + id + (tur === "fo" ? ":" + benimNo() + benimAd() : "");
     if (!VT.resim.has(anahtar)) {
-      const m = urunModeli(tur, urunBul(tur, id));
+      const m = urunModeli(tur, sekmeUrunu(tur, id));
       m.rotation.y = tur === "fo" ? Math.PI + 0.35 : tur === "el" ? 0.25 : 0.6;
       K.sahne.add(m);
       K.kam.position.set(0, m.userData.y + 0.25, m.userData.mesafe * 0.92); K.kam.lookAt(0, m.userData.y, 0);
