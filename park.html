@@ -12254,16 +12254,29 @@ function onlineEkranCiz(c, ekran, yMin, yMax) {
     c.strokeText(yazi, kx, ky); c.fillStyle = "#fff"; c.fillText(yazi, kx, ky);
   }
   if (!U || !U.ilk || !U.yolda) return;
-  // isim etiketi ya da ekran dışındaysa kenarda ok
+  // isim: aracın biraz üstünde, sadece yazı (aracı kapatmasın). Ekran dışındaysa kenarda işaret
   const ic = U.y > yMin + 2 && U.y < yMax - 2;
-  let [ex, ey] = ekran(U.x, U.y + U.L / 2 + 1.4);
   const ileri = U.y >= T.p.y;
-  const metin = ic ? U.ad : `${U.ad} ${ileri ? "+" : "−"}${Math.round(Math.abs(U.y - T.p.y))} m`;
-  if (!ic) {
-    if (T.yatay) { ex = ileri ? T.cw - 70 : 70; ey = sinirla(ey, 70, T.ch - 70); }
-    else { ey = ileri ? 108 : T.ch - 40; ex = sinirla(ex, 70, T.cw - 70); }
+  c.textAlign = "center"; c.textBaseline = "middle";
+  if (ic) {
+    // aracın ekrandaki köşelerinden en üst nokta
+    const fx = Math.cos(U.a), fy = Math.sin(U.a), sx = -fy, sy = fx;
+    let ust = Infinity, ort = 0;
+    for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const [kx, ky] = ekran(U.x + fx * U.L / 2 * i + sx * U.W / 2 * j, U.y + fy * U.L / 2 * i + sy * U.W / 2 * j);
+      ust = Math.min(ust, ky); ort += kx / 4;
+    }
+    const ey = Math.max(14, ust - 12);
+    c.font = "800 13px Archivo, system-ui, sans-serif";
+    c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "rgba(0,0,0,.65)";
+    c.strokeText(U.ad, ort, ey); c.fillStyle = "#fff"; c.fillText(U.ad, ort, ey);
+    return;
   }
-  c.font = "800 13px Archivo, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+  let [ex, ey] = ekran(U.x, U.y + U.L / 2 + 1.4);
+  const metin = `${U.ad} ${ileri ? "+" : "−"}${Math.round(Math.abs(U.y - T.p.y))} m`;
+  if (T.yatay) { ex = ileri ? T.cw - 70 : 70; ey = sinirla(ey, 70, T.ch - 70); }
+  else { ey = ileri ? 108 : T.ch - 40; ex = sinirla(ex, 70, T.cw - 70); }
+  c.font = "800 13px Archivo, system-ui, sans-serif";
   const w = c.measureText(metin).width + 16;
   c.fillStyle = "rgba(29,95,214,.92)"; yuvarlak(c, ex - w / 2, ey - 11, w, 22, 11); c.fill();
   c.fillStyle = "#fff"; c.fillText(metin, ex, ey + 0.5);
