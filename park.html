@@ -7115,14 +7115,30 @@ function polisDurdurdu(kat, yazi) {
   cezaKes(K.ceza * kat, yazi);
   T.yazilar.push({ yazi: "Polis ceza yazdı, devam edebilirsin", kucuk: true, x: sinirla(T.p.x, -3.5, 3.5), y: T.p.y + 6, t: 0 });
 }
+/**
+ * Takip bitince polis normal trafiğe döner: şeridinde gider, öndekine uyar, çarpılabilir.
+ * Oyuncuya ya da bir araca değiyorsa ayrılana kadar kısa süre içinden geçilir.
+ */
+function polisTrafigeKatil(c) {
+  const izin = T.mod === "cift" ? [2, 3] : [0, 1, 2, 3];
+  let en = izin[izin.length - 1], ed = Infinity;
+  for (const s of izin) {
+    const d = Math.abs(seritX(s) - c.x) + (seritBos(s, c.y, 12, c) ? 0 : 40);
+    if (d < ed) { ed = d; en = s; }
+  }
+  Object.assign(c, {
+    kovalama: false, siren: false, tepeLamba: false, omuz: 0, durdu: false, yon: 1, tepki: null,
+    serit: en, hedefSerit: en, hedefX: seritX(en), eskiSerit: null, sinyal: 0, sinyalYon: 0, selektorlendi: false, yolVer: 0, panikT: 0,
+    degisT: 8 + T.rng() * 8, v0: 15 + T.rng() * 2.5, odul: true, hayalet: true, gecisHayalet: true,
+  });
+}
 function kovalamaAdim(dt) {
   const K = T.kovala, c = K.arac, p = T.p;
   if (K.bitti) {
     if (c.dyn || c.enkaz) { T.kovala = null; return; }
-    // ceza yazıldı ya da kaçtın: polis sireni kapatıp yoluna devam eder
-    c.v = Math.min(c.v + 4 * dt, Math.max(p.v + 6, 20)); c.y += c.v * dt; c.x += (seritX(T.mod === "cift" ? 2 : 1) - c.x) * Math.min(1, dt * 0.8);
-    c.a = Math.atan2(c.v, 0.0001);
-    if (c.y - p.y > 260 || p.y - c.y > 200) { T.araclar = T.araclar.filter((o) => o !== c); T.kovala = null; }
+    // ceza yazıldı ya da kaçtın: polis sireni kapatır, sıradan bir araç gibi trafiğe karışır
+    polisTrafigeKatil(c);
+    T.kovala = null;
     return;
   }
   K.t += dt;
@@ -7354,6 +7370,12 @@ function omuzYonet() {
 
 function trafikAracGuncelle(c, dt) {
   if (c.omuz || c.sabit || c.kovalama) return;
+  // takipten dönen polis: kimseye değmiyorsa artık gerçek bir araç
+  if (c.gecisHayalet) {
+    const ust = (o, L, W) => Math.abs(o.x - c.x) < (W + c.W) / 2 + 0.3 && Math.abs(o.y - c.y) < (L + c.L) / 2 + 0.8;
+    const degiyor = (T.kisiler || [T.p]).some((k) => ust(k, kisiL(k), kisiW(k))) || T.araclar.some((o) => o !== c && ust(o, o.L, o.W));
+    if (!degiyor) { c.hayalet = false; c.gecisHayalet = false; }
+  }
   // öndeki araç (kendi gidiş yönünde)
   let lider = null, ld = 1e9;
   for (const o of T.araclar) {
@@ -8484,7 +8506,7 @@ addEventListener("blur", () => { T.kl = { sol: false, sag: false, gaz: false, fr
 
 Object.defineProperty(window, "__trafik", { get: () => ({ T, trafikBaslat, trafikEkrani, oyuncuCarpti, agirlik: (y) => agirlik(y) }) });
 Object.defineProperty(window, "__online", { get: () => ({ ON, T, onlineOdayaGir, onlineDavetEt }) });
-Object.defineProperty(window, "__kaza", { get: () => ({ govdeYap, savrulAdim, efektYap, TAKLA, Ses, MOTOR_PROFIL, trafikSelektor, taklaCiz, spriteAl, yanDokuAl, altDokuAl, SEKILLER, atlasSoz, olayDogur, olaySec, OLAY_AGIRLIK, kovalamaBaslat }) });
+Object.defineProperty(window, "__kaza", { get: () => ({ govdeYap, savrulAdim, efektYap, TAKLA, Ses, MOTOR_PROFIL, trafikSelektor, taklaCiz, spriteAl, yanDokuAl, altDokuAl, SEKILLER, atlasSoz, olayDogur, olaySec, OLAY_AGIRLIK, kovalamaBaslat, polisAtlatildi, polisDurdurdu }) });
 
 
 // ============================================================
