@@ -7386,7 +7386,8 @@ function refujBlok(k) {
   const cift = T.mod === "cift", r = (i) => refujRnd(k, i + (cift ? 100 : 0));
   if (k * REFUJ.BLOK >= REFUJ.BAS && r(0) < (cift ? 0.62 : 0.5)) {
     const x = cift ? (r(1) < 0.75 ? 0 : r(2) < 0.5 ? -TRF.SERIT : TRF.SERIT) : [-TRF.SERIT, 0, TRF.SERIT][Math.floor(r(1) * 3)];
-    const bariyer = r(3) < 0.38;
+    // beton bariyer yalnızca gidiş-geliş yolunun ortasında; tek yönde ve kesik çizgilerde sadece duba
+    const bariyer = cift && x === 0 && r(3) < 0.45;
     const L = bariyer ? 16 + r(4) * 30 : 42 + r(4) * 90;
     const y0 = k * REFUJ.BLOK + 20 + r(5) * (REFUJ.BLOK - L - 40);
     seg = { k, x, y0, y1: y0 + L, tur: bariyer ? "bariyer" : "duba", dubalar: [] };

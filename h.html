@@ -832,6 +832,14 @@ const OYUNLAR = [
     etiket: "Yeni",
   },
   {
+    id: "lokanta",
+    ad: "Lokanta Ustası",
+    aciklama: "Lokantanı büyüt, arkadaşınla servis kapışması yap",
+    ikon: "lokanta-kapak.webp",
+    url: "lokanta.html",
+    etiket: "Yeni",
+  },
+  {
     id: "park",
     ad: "Car Park",
     aciklama: "Park etme, trafik, arkadaşınla online yarış",
@@ -1152,7 +1160,7 @@ async function hesabiSil() {
     console.error(err);
     await A.signOut(auth).catch(() => {});
   }
-  try { Object.keys(localStorage).filter((k) => /^(kr-|gemi-|bilardo|park|penalti)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
+  try { Object.keys(localStorage).filter((k) => /^(kr-|gemi-|bilardo|park|penalti|lokanta)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
   sheetKapat($("#sheet-sil"));
   history.replaceState(null, "", location.pathname);
   toast("Hesabın silindi. Görüşmek üzere!");
