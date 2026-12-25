@@ -807,6 +807,20 @@
     .kk-arma-sec { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; background: var(--panel); }
     .kk-arma-sec span { font-size: 10.5px; font-weight: 700; }
     @media (max-width: 380px) { .kk-armalar { grid-template-columns: repeat(4, 1fr); } .kk-desenler { grid-template-columns: repeat(3, 1fr); } }
+    .ku-gel { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 11.5px; font-weight: 700; color: var(--soluk); white-space: nowrap; }
+    .ku-gel > span { min-width: 30px; }
+    .ku-gel .ku-xp { flex: 1; min-width: 40px; margin: 0; height: 5px; }
+    .ku-gel em { font-style: normal; padding: 0 5px; border-radius: 5px; font-size: 10.5px; }
+    .ku-gel em.arti { background: rgba(47, 174, 91, .2); color: #7fe0ac; }
+    .ku-gel em.hiz { background: var(--panel-3); color: #cfd8e3; }
+    .ku-gel em.hiz.cok, .ku-gel em.hiz.hizli { background: rgba(47, 174, 91, .16); color: #9ee8bf; }
+    .ku-gel em.hiz.yavas, .ku-gel em.hiz.dur { background: rgba(240, 166, 58, .14); color: #f5c27a; }
+    .tk-gel { position: absolute; left: 6px; right: 6px; bottom: -6px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #4fe08a calc(var(--o) * 100%), rgba(10, 14, 20, .7) 0); }
+    .lp-bilgi small b.gz-calisiyor { display: inline; color: #7fe0ac; font-weight: 800; font-size: inherit; }
+    .gz-kov { color: #f0a8a0; }
+    .gz-kov.onay { background: #b8352a; color: #fff; }
+    .gz-baslik { grid-column: 1 / -1; font-size: 12px; font-weight: 800; color: var(--soluk); }
+    .gz-iade { padding: 10px 12px; border-radius: 12px; background: rgba(47, 174, 91, .14); color: #bfeed3; }
 
   </style>
 </head>
@@ -2075,6 +2089,11 @@ function gozlemciPazarUret(K, rnd = Math.random) {
   for (const tur of ["transfer", "genc"]) for (let i = 0; i < 3; i++) l.push(gozlemciUret(tur, Math.max(1, Math.min(ust, 1 + Math.floor(rnd() * ust))), rnd));
   return l;
 }
+/** Gözlemci piyasasında her türden en az iki aday kalsın */
+function gozPazarDoldur(K, rnd = Math.random) {
+  const ust = Math.min(5, 2 + Math.floor(K.lig.seviye / 1.5) + (K.populerlik > 40 ? 1 : 0));
+  for (const tur of ["transfer", "genc"]) while (K.gozPazar.liste.filter((g) => g.tur === tur).length < 2) K.gozPazar.liste.push(gozlemciUret(tur, Math.max(1, Math.min(ust, 1 + Math.floor(rnd() * ust))), rnd));
+}
 /** Oyuncunun gözlem raporu: potansiyel aralığı gözlemcinin yıldızına göre */
 function raporYaz(o, yildiz, rnd = Math.random) {
   const h = GOZ_HATA[yildiz] || 8, alt = Math.max(o.ovr, o.pot - Math.round(rnd() * h)), ust = Math.min(95, alt + h);
@@ -2112,7 +2131,7 @@ function gelisimEkle(o, puan) {
   if (o.ovr >= o.pot) { o.xp = Math.min(o.xp || 0, GELISIM_ESIK - 1); return false; }
   o.xp = (o.xp || 0) + puan;
   let artti = false;
-  while (o.xp >= GELISIM_ESIK && o.ovr < o.pot) { o.xp -= GELISIM_ESIK; o.ovr++; artti = true; }
+  while (o.xp >= GELISIM_ESIK && o.ovr < o.pot) { o.xp -= GELISIM_ESIK; o.ovr++; o.artis = (o.artis || 0) + 1; artti = true; if (typeof W !== "undefined" && W.K?.istat) W.K.istat.gelisim = (W.K.istat.gelisim || 0) + 1; }
   return artti;
 }
 /** Yaşa göre gelişim hızı */
@@ -2146,7 +2165,7 @@ function yeniKayit() {
     personel: { menajer: 0, kasiyer: 0, antrenor: 0, altyapiHoca: 0 },
     lig: { seviye: 0, sezon: 1, hafta: 0, takimlar: ligTakimlariUret(0, rnd), tablo: null, istat: {} },
     stil: { ad: "MAHALLESPOR", renk: "kirmiziBeyaz", r1: "#d7262e", r2: "#ffffff", r3: "#1a1a1a", desen: "duz", logo: { sekil: "kalkan", simge: "yildiz" }, sahip: [] },
-    biletKat: 2, gozlemciler: [], gozPazar: { gun: 0, liste: [] }, raporlar: [], adaylar: [], gozlemciIlk: 1,
+    biletKat: 2, gozlemciler: [], gozPazar: { gun: 0, liste: [] }, raporlar: [], adaylar: [], gozlemciIlk: 1, gozIade: 1,
     gorev: { i: 0, ilerleme: 0 }, gunGorev: null,
     istat: { mac: 0, galibiyet: 0, beraberlik: 0, maglubiyet: 0, gol: 0, yenilen: 0, kazanc: 0, topla: 0, transfer: 0, satis: 0, enPahali: 0, sampiyon: 0, yukselme: 0, enCokSeyirci: 0, gun: 0, forma: 0 },
     sonMac: null, sonGiris: 0, sonGunNet: 0, gunluk: null,
@@ -2210,7 +2229,7 @@ function kayitDuzelt(k) {
   if ((k.v || 1) < KAYIT_SURUM) k = eskiKayitCevir(JSON.parse(JSON.stringify(k)));
   const o = { ...y, ...k };
   const dizi = (v) => (Array.isArray(v) ? v : v && typeof v === "object" ? Object.values(v) : []);
-  const oyuncu = (x) => ({ ...x, xp: +x.xp || 0, asist: x.asist | 0, sari: x.sari | 0, kirmizi: x.kirmizi | 0, ceza: x.ceza | 0, sariB: x.sariB | 0, gozlendi: x.gozlendi ? 1 : 0, listede: !!x.listede, m: MEVKI[x.m] ? x.m : "MO", ovr: kis(Math.round(+x.ovr || 45), 30, 99), pot: kis(Math.round(+x.pot || x.ovr || 45), +x.ovr || 30, 99), yas: kis(Math.round(+x.yas || 24), 15, 45), form: kis(Math.round(+x.form || 0), -2, 2), ten: (x.ten | 0) % TENLER.length, sac: (x.sac | 0) % SACLAR.length, sacTip: (x.sacTip | 0) % 3, no: x.no | 0, mac: x.mac | 0, gol: x.gol | 0, pTop: +x.pTop || 0, tohum: x.tohum || 1, uyruk: x.uyruk || "Türkiye", kulup: x.kulup && x.kulup.ad ? { ad: String(x.kulup.ad), ulke: ulkeBul(x.kulup.ulke).id, seviye: x.kulup.seviye | 0 } : null, gecen: x.gecen && typeof x.gecen === "object" ? { mac: x.gecen.mac | 0, gol: x.gecen.gol | 0, ort: +x.gecen.ort || 0 } : null });
+  const oyuncu = (x) => ({ ...x, xp: +x.xp || 0, artis: x.artis | 0, asist: x.asist | 0, sari: x.sari | 0, kirmizi: x.kirmizi | 0, ceza: x.ceza | 0, sariB: x.sariB | 0, gozlendi: x.gozlendi ? 1 : 0, listede: !!x.listede, m: MEVKI[x.m] ? x.m : "MO", ovr: kis(Math.round(+x.ovr || 45), 30, 99), pot: kis(Math.round(+x.pot || x.ovr || 45), +x.ovr || 30, 99), yas: kis(Math.round(+x.yas || 24), 15, 45), form: kis(Math.round(+x.form || 0), -2, 2), ten: (x.ten | 0) % TENLER.length, sac: (x.sac | 0) % SACLAR.length, sacTip: (x.sacTip | 0) % 3, no: x.no | 0, mac: x.mac | 0, gol: x.gol | 0, pTop: +x.pTop || 0, tohum: x.tohum || 1, uyruk: x.uyruk || "Türkiye", kulup: x.kulup && x.kulup.ad ? { ad: String(x.kulup.ad), ulke: ulkeBul(x.kulup.ulke).id, seviye: x.kulup.seviye | 0 } : null, gecen: x.gecen && typeof x.gecen === "object" ? { mac: x.gecen.mac | 0, gol: x.gecen.gol | 0, asist: x.gecen.asist | 0, ort: +x.gecen.ort || 0, artis: x.gecen.artis | 0 } : null });
   o.kadro = dizi(k.kadro).filter((x) => x && x.id).slice(0, KADRO_AZAMI).map(oyuncu);
   o.pazar = k.pazar ? { gun: k.pazar.gun | 0, liste: dizi(k.pazar.liste).filter((x) => x && x.id).slice(0, 10).map((x) => ({ ...oyuncu(x), fiyat: +x.fiyat || 0, ret: x.ret | 0, gozlendi: 0 })) } : { gun: 0, liste: [] };
   o.raporlar = dizi(k.raporlar).filter((x) => x && x.id).slice(0, 16).map((x) => ({ ...oyuncu(x), fiyat: +x.fiyat || 0, ret: x.ret | 0, gozlendi: 1, rgun: x.rgun | 0 }));
@@ -2277,6 +2296,13 @@ function kayitDuzelt(k) {
   // gözlemcisi olmayan (eski) kulübe bir gözlemci
   if (!o.gozlemciler.length && !k.gozlemciIlk) { ilkGozlemci(o); o.gozlemciIlk = 1; }
   if (!o.gozPazar.liste.length) o.gozPazar = { gun: o.gun, liste: gozlemciPazarUret(o) };
+  // "Gönder" düğmesi yanlış anlaşılıp gözlemcisini çıkaranlara bir kerelik birer gözlemci
+  if (!k.gozIade && o.gun > 1 && !o.gozlemciler.length) {
+    for (const tur of ["transfer", "genc"]) { const g = gozlemciUret(tur, 2); g.gorev.ulke = o.ulke; o.gozlemciler.push(g); }
+    o.gozIadeNot = 1;
+  }
+  o.gozIade = 1;
+  gozPazarDoldur(o);
   return o;
 }
 
@@ -2781,8 +2807,11 @@ function dunyaZemin(g) {
   const yazi = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 0.6), new THREE.MeshBasicMaterial({ map: dokuYap(yaziDokusu(stadAdi(W.K).toLocaleUpperCase("tr"), 680, 60, W.K.sponsor?.stad ? "#1c2f6b" : "#6b737d", "#ffffff")) }));
   yazi.position.set(0, 2.95, 17.16); g.add(yazi);
   for (const sx of [-1, 1]) { const ar = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), armaDokusu(W.K)); ar.position.set(sx * 4.35, 3.0, 17.2); g.add(ar); }
-  // ağaçlar
-  for (const [x, z, b] of [[-22, 14, 1], [22, 13, 1.1], [-19, 6, 1], [21, 4, 0.9], [-24, -6, 1.1], [24, -9, 1], [-14, 15.4, 0.8], [14, 15.4, 0.85], [-28, 18.3, 0.9], [28, 18.3, 1], [0, 30.5, 1]]) g.add(agac(x, z, b));
+  // ağaçlar: tribün, otopark ya da tesis kurulan yerdekiler kalkar, yerlerine boş yerdekiler dikilir
+  const adaylar = [[-22, 14, 1], [22, 13, 1.1], [-19, 6, 1], [21, 4, 0.9], [-24, -6, 1.1], [24, -9, 1], [-14, 15.4, 0.8], [14, 15.4, 0.85], [-28, 18.3, 0.9], [28, 18.3, 1], [0, 30.5, 1],
+    [30, 1, 1], [-30, 1, 1.05], [31, -12, 1], [-31, -12, 0.95], [19, -17, 0.9], [-19, -17, 1], [12, 31, 0.9], [-12, 31, 1.05], [38, 4, 1], [-38, 4, 1]];
+  let dikilen = 0;
+  for (const [x, z, b] of adaylar) { if (dikilen >= 11) break; if (agacYeriBos(x, z, W.K)) { g.add(agac(x, z, b)); dikilen++; } }
   // uzakta şehir
   if (modelVar("binaA")) {
     const l = ["binaA", "binaE", "binaB", "binaF", "binaC", "binaG", "binaD", "binaH", "binaE", "binaA", "binaF", "binaB", "binaC", "binaG"];
@@ -3141,6 +3170,21 @@ function tesisKur(g, lvl, rk) {
     y.position.set(-36.2, 3.3, 15.12); g.add(y);
   }
   g.add(lamba(-23, 16.4), lamba(-29.5, 16.4));
+}
+/** Ağaç dikilebilir mi: kurulu tribün, otopark ve tesisin üstüne gelmesin */
+function agacYeriBos(x, z, K) {
+  const kutular = [];
+  for (const tr of TRIBUNLER) {
+    const l = K.tribun[tr.id] || 0;
+    if (!l) continue;
+    const G = tribunGeom(tr, l), d = G.n * 0.86 + 1.4, y = G.uzun / 2 + 1;
+    if (G.eksen === "x") kutular.push([-y - 1, y + 1, G.on - d, G.on + 0.5]);
+    else if (G.yon < 0) kutular.push([G.on - d, G.on + 0.5, -y, y]);
+    else kutular.push([G.on - 0.5, G.on + d, -y, y]);
+  }
+  if (K.tesis.otopark) { kutular.push([16.5, 33.5, 8.6, 17]); if (K.tesis.otopark >= 3) kutular.push([33, 42, 7.6, 17.6]); }
+  if (K.tesis.tesis) { kutular.push([-33.5, -16.5, 8.6, 17]); if (K.tesis.tesis >= 2) kutular.push([-40, -32.5, 11, 16.2]); }
+  return !kutular.some(([x0, x1, z0, z1]) => x >= x0 - 1.2 && x <= x1 + 1.2 && z >= z0 - 1.2 && z <= z1 + 1.2);
 }
 /** Meydanda akşam yanan lambalar */
 function meydanLambalari(g) {
@@ -4166,8 +4210,8 @@ function sezonSonuOyuncular(K) {
     else if (o.yas <= 28) pd = oynadi && mac >= 5 && ort >= 7.3 ? 1 : oynadi && mac < 3 ? -1 : 0;
     else pd = -1 - (o.yas >= 32 ? 1 : 0);
     o.pot = kis(o.pot + pd, o.ovr, 95);
-    if (oynadi) o.gecen = { mac: o.mac | 0, gol: o.gol | 0, ort: o.mac ? Math.round((o.pTop / o.mac) * 10) / 10 : 0 };
-    o.mac = 0; o.gol = 0; o.pTop = 0; o.form = 0;
+    if (oynadi) o.gecen = { mac: o.mac | 0, gol: o.gol | 0, asist: o.asist | 0, ort: o.mac ? Math.round((o.pTop / o.mac) * 10) / 10 : 0, artis: o.artis | 0 };
+    o.mac = 0; o.gol = 0; o.asist = 0; o.sari = 0; o.kirmizi = 0; o.pTop = 0; o.form = 0; o.artis = 0;
     return o.ovr - once;
   };
   for (const o of K.kadro) { const f = gelis(o, true); if (f) ozet.push(`${o.ad} ${f > 0 ? "+" : ""}${f}`); }
@@ -5998,7 +6042,6 @@ function bedel(tur, id) {
   const K = W.K;
   switch (tur) {
     case "transfer": { const o = pazarBul(id); return o ? o.fiyat : null; }
-    case "antrenman": { const o = K.kadro.find((x) => x.id === id); return o && o.ovr < o.pot ? antrenmanBedel(o, K) : null; }
     case "tribun": { const t = tribunBul(id), l = K.tribun[id] || 0; return l < TRIBUN_AZAMI ? guzelYuvarla(t.bedel[l + 1] * tesisIndirim(K)) : null; }
     case "tesis": { const t = TESISLER[id], l = K.tesis[id]; return l < t.bedel.length - 1 ? guzelYuvarla(t.bedel[l + 1] * tesisIndirim(K)) : null; }
     case "personel": { const t = PERSONEL[id], l = K.personel[id]; return l < t.bedel.length - 1 ? t.bedel[l + 1] : null; }
@@ -6019,7 +6062,6 @@ function satinAlAdi(tur, id) {
   const K = W.K;
   switch (tur) {
     case "transfer": return pazarBul(id)?.ad || "Oyuncu";
-    case "antrenman": { const o = K.kadro.find((x) => x.id === id); return `${o?.ad}: özel antrenman`; }
     case "tribun": { const l = K.tribun[id] || 0; return l ? `${tribunBul(id).ad} (Sv ${l + 1})` : `${tribunBul(id).ad} aç`; }
     case "tesis": { const t = TESISLER[id]; return t.adlar[K.tesis[id] + 1]; }
     case "personel": { const l = K.personel[id]; return l ? `${PERSONEL[id].ad} (Sv ${l + 1})` : `${PERSONEL[id].ad} tut`; }
@@ -6043,7 +6085,7 @@ function satinAlAciklama(tur, id) {
       if (id === "isik") return `Akşam maçları ışıl ışıl: maça %${Math.round(t.cekim[l] * 100)} daha çok taraftar gelir.`;
       if (id === "ekran") return `Skor tribünden görünür: maça %${Math.round(t.cekim[l] * 100)} daha çok taraftar gelir.`;
       if (id === "otopark") return `${t.yer[l]} araçlık otopark. Araba başı ${euro(Math.round(t.ucret[l] * ligCarpani(K)))} park ücreti, maça %${Math.round(t.cekim[l] * 100)} daha çok taraftar gelir.`;
-      if (id === "tesis") return `Antrenman %${Math.round(t.indirim[l] * 100)} ucuzlar, gençler sezon sonunda daha çok gelişir, oyuncular %${Math.round(t.gelir[l] * 100)} daha çok kazanır.`;
+      if (id === "tesis") return `Günlük antrenmanlar verimli geçer: oyuncular %${l * 18} daha hızlı gelişir ve %${Math.round(t.gelir[l] * 100)} daha çok kazanır.`;
       if (id === "altyapi") return `Her sezon altyapıdan ${t.sayi[l]} genç çıkar, potansiyelleri daha yüksek olur. Devre arasında da bir genç gelir.`;
       return "";
     }
@@ -6069,7 +6111,6 @@ function satinAl(tur, id) {
   const ad = satinAlAdi(tur, id);
   K.para -= b;
   switch (tur) {
-    case "antrenman": K.kadro.find((x) => x.id === id).ovr++; K.istat.antrenman = (K.istat.antrenman || 0) + 1; break;
     case "tribun": K.tribun[id] = (K.tribun[id] || 0) + 1; K.populerlik = kis(K.populerlik + 0.4, 0, 100); break;
     case "tesis": K.tesis[id]++; K.populerlik = kis(K.populerlik + 0.4, 0, 100); break;
     case "personel": K.personel[id]++; break;
@@ -6104,8 +6145,17 @@ function islemUygula(tur, a) {
     case "yer": yerDegistir(K, a[0], a[1]); break;
     case "teklifVer": transferTeklif(a[0], +a[1]); return;
     case "incelet": incelet(a[0]); return;
-    case "gozAl": gozlemciAl(a[0]); return;
-    case "gozKov": K.gozlemciler = K.gozlemciler.filter((g) => g.id !== a[0]); for (const o of K.pazar.liste) if (o.incele === a[0]) { delete o.incele; delete o.hazir; } break;
+    case "gozAl": delete K.gozIadeNot; gozlemciAl(a[0]); return;
+    case "gozKov": {
+      const g = K.gozlemciler.find((x) => x.id === a[0]);
+      delete K.gozIadeNot;
+      K.gozlemciler = K.gozlemciler.filter((x) => x.id !== a[0]);
+      for (const o of K.pazar.liste) if (o.incele === a[0]) { delete o.incele; delete o.hazir; }
+      // çıkarılan gözlemci piyasaya döner, istersen yeniden tutarsın
+      if (g && !K.gozPazar.liste.some((x) => x.id === g.id)) K.gozPazar.liste.unshift({ ...g, sayac: 0 });
+      gozPazarDoldur(K);
+      break;
+    }
     case "gozGorev": { const g = K.gozlemciler.find((x) => x.id === a[0]); if (g && ["ulke", "mevki", "yas"].includes(a[1])) { g.gorev[a[1]] = String(a[2]); g.sayac = 0; } break; }
     case "adayAl": adayAl(a[0]); return;
     case "adayBirak": K.adaylar = K.adaylar.filter((o) => o.id !== a[0]); break;
@@ -6250,6 +6300,7 @@ function gozlemciAl(id) {
   K.gozPazar.liste = K.gozPazar.liste.filter((x) => x !== g);
   g.gorev = { ulke: g.tur === "genc" ? K.ulke : "dunya", mevki: "hepsi", yas: "hepsi" }; g.sayac = 0;
   K.gozlemciler.push(g);
+  gozPazarDoldur(K);
   sesCal("satin");
   satinDuyur(`${g.ad} (${"★".repeat(g.yildiz)}) ${g.tur === "genc" ? "altyapı gözlemcisi" : "gözlemci"} oldu`);
   islemBitti();
@@ -6347,15 +6398,16 @@ function oyuncuKartCiz() {
   <div class="gs-tablo fk-bilgi">
     <div><span>${esc(o.ad)}</span><b>${MEVKI[o.m]}</b></div>
     <div><span>Yaş · uyruk</span><b>${o.yas} · ${bayrak(o.uyruk)} ${esc(o.uyruk)}</b></div>
-    <div><span>Potansiyel</span><b>${kendi ? `${o.pot}${o.pot > o.ovr ? ` <small class="gri">(+${o.pot - o.ovr})</small>` : ""}` : gizli ? "Gözlemci raporu yok" : `${potYazi(o)} <small class="gri">(${"★".repeat(o.raporY || 1)} tahmin)</small>`}</b></div>
+    <div><span>Potansiyel</span><b>${kendi ? `${o.pot}${o.pot > o.ovr ? ` <small class="gri">(${o.pot - o.ovr} OVR daha gelişebilir)</small>` : ""}` : gizli ? "Gözlemci raporu yok" : `${potYazi(o)} <small class="gri">(${"★".repeat(o.raporY || 1)} tahmin)</small>`}</b></div>
     ${gizli ? "" : `<div><span>Piyasa değeri</span><b>${euro(oyuncuDeger(o))}</b></div>`}
-    ${kendi ? `<div class="fk-gel"><span>Gelişim</span><b><i class="ku-xp buyuk" style="--o:${Math.min(1, (o.xp || 0) / GELISIM_ESIK).toFixed(2)}"></i>${o.ovr >= o.pot ? "Potansiyelinde" : `%${Math.floor(((o.xp || 0) / GELISIM_ESIK) * 100)}`}</b></div>` : ""}`;
+    ${kendi ? `<div class="fk-gel"><span>Gelişim</span><b><i class="ku-xp buyuk" style="--o:${o.ovr >= o.pot ? 1 : Math.min(1, (o.xp || 0) / GELISIM_ESIK).toFixed(2)}"></i>${o.ovr >= o.pot ? "Potansiyelinde" : `%${Math.floor(((o.xp || 0) / GELISIM_ESIK) * 100)}`}</b></div>
+    ${o.ovr < o.pot || o.artis ? `<div><span>Gelişim hızı</span><b>${o.ovr < o.pot ? gelisimHizi(o, K)[0] : "Potansiyelinde"}${o.artis ? ` · bu sezon +${o.artis} OVR` : ""}</b></div>` : ""}` : ""}`;
   if (mod === "kadro") h += `
     ${o.sakat > 0 || o.ceza > 0 ? `<div><span>Durum</span><b class="fk-durum">${o.sakat > 0 ? `Sakat: ${o.sakat} gün yok` : `Cezalı: ${o.ceza} maç oynayamaz`}</b></div>` : ""}
     <div><span>Form</span><b>${formOk(o.form || 0)} ${FORM_AD[o.form || 0]}</b></div>
     <div><span>Bu sezon</span><b>${o.mac || 0} maç · ${o.gol || 0} gol · ${o.asist || 0} asist · ort. ${sezonOrt}</b></div>
     ${o.sari || o.kirmizi ? `<div><span>Kartlar</span><b><span class="kart sari"></span>${o.sari || 0} <span class="kart kirmizi"></span>${o.kirmizi || 0}</b></div>` : ""}
-    ${o.gecen ? `<div><span>Geçen sezon</span><b>${o.gecen.mac} maç · ${o.gecen.gol} gol · ort. ${o.gecen.ort || "–"}</b></div>` : ""}
+    ${o.gecen ? `<div><span>Geçen sezon</span><b>${o.gecen.mac} maç · ${o.gecen.gol} gol · ${o.gecen.asist || 0} asist · ort. ${o.gecen.ort || "–"}${o.gecen.artis ? ` · +${o.gecen.artis} OVR` : ""}</b></div>` : ""}
     <div><span>Kazancı</span><b>${euro(oyuncuGelir(o, K))} / ${OYUNCU_DONGU} sn</b></div>
     ${o.gelis ? `<div><span>Geldiği kulüp</span><b>${kulupYazi(o.gelis.kulup)} · ${euro(o.gelis.bedel)}</b></div>` : ""}`;
   if (mod === "pazar") h += `<div><span>Kulübü</span><b>${kulupYazi(o.kulup)}${o.kulup ? ` · ${ligBilgi(o.kulup.ulke, o.kulup.seviye).ad}` : ""}</b></div>
@@ -6363,8 +6415,7 @@ function oyuncuKartCiz() {
   if (mod === "genc") h += `<div><span>Altyapı</span><b>${TESISLER.altyapi.adlar[K.tesis.altyapi]}</b></div>`;
   h += `</div><div class="butonlar">`;
   if (mod === "kadro") {
-    const b = bedel("antrenman", o.id), acik = transferAcik(K), tek = K.teklifler.filter((t) => t.oid === o.id);
-    h += b != null ? `<button class="btn btn-primary" type="button" data-kart="antrenman" ${K.para >= b ? "" : "disabled"}>Özel antrenman (+1 OVR) <i class="coin"></i>${paraYaz(b)}</button>` : `<button class="btn btn-primary" type="button" disabled>Potansiyelinin sonunda</button>`;
+    const acik = transferAcik(K), tek = K.teklifler.filter((t) => t.oid === o.id);
     if (tek.length) h += tek.map((t) => `<p class="fk-teklif">${bayrak(ulkeBul(t.ulke).u)} <b>${esc(t.kulup)}</b> ${euro(t.tutar)} teklif etti. Transfer sekmesinden cevap ver.</p>`).join("");
     h += `<div class="fk-iki"><button class="btn btn-ikincil" type="button" data-kart="liste">${o.listede ? "Listeden çıkar" : "Transfer listesine koy"}</button>`;
     h += acik ? `<button class="btn btn-ikincil" type="button" data-kart="sat">Hemen sat ${euro(satisTeklifi(o, K))}</button>` : `<button class="btn btn-ikincil" type="button" disabled>Satış dönemde</button>`;
@@ -6406,8 +6457,7 @@ $("#lk-oyuncu").addEventListener("click", (e) => {
   const ko = kartOyuncu(), o = ko?.o;
   if (!o) return;
   const ne = b.dataset.kart;
-  if (ne === "antrenman") satinAl("antrenman", o.id);
-  else if (ne === "incelet") islem("incelet", o.id);
+  if (ne === "incelet") islem("incelet", o.id);
   else if (ne === "liste") islem("liste", o.id);
   else if (ne === "sat" || ne === "gencBirak") {
     if (!b.dataset.onay) { b.dataset.onay = "1"; b.textContent = "Emin misin? Tekrar dokun"; return; }
@@ -6458,7 +6508,7 @@ function sekmeTaktik(K) {
   dz.forEach((s, i) => {
     const p = tahtaYeri(s.d), o = s.o, secili = sec && sec.yer === i;
     h += `<button class="tk-oy ${secili ? "secili" : ""} ${o ? kartTuru(o.ovr) : "bos"} ${s.ceza ? "yanlis" : ""}" type="button" data-yer="${i}" style="left:${p.x}%;top:${p.y}%">
-      <b>${o ? o.ovr - s.ceza : ALTYAPI_GUC}</b><span>${MEVKI_KISA[s.d.m]}</span><small>${o ? esc(soyad(o.ad)) : "Altyapı"}</small></button>`;
+      <b>${o ? o.ovr - s.ceza : ALTYAPI_GUC}</b><span>${MEVKI_KISA[s.d.m]}</span><small>${o ? esc(soyad(o.ad)) : "Altyapı"}</small>${o && o.ovr < o.pot ? `<i class="tk-gel" style="--o:${Math.min(1, (o.xp || 0) / GELISIM_ESIK).toFixed(2)}"></i>` : ""}</button>`;
   });
   h += `</div>`;
   const yed = yedekler(K);
@@ -6472,6 +6522,17 @@ function sekmeTaktik(K) {
   h += secim("Pres", "pres", PRES_AD.map((x, i) => [i, x]), ["Takım geride bekler: biraz güçsüz, arkası sağlam.", "Normal pres.", "Önde basar: daha güçlü, ama arkada boşluk kalır."][K.taktik.pres]);
   return h;
 }
+/** Gelişim: çubuk, yüzde, bu sezonki artış ve hız */
+function gelisimHizi(o, K) {
+  const hiz = 1 + K.personel.antrenor * 0.22 + K.tesis.tesis * 0.18 + (K.td ? Math.max(0, K.td.puan - 50) / 60 : 0);
+  const v = yasGelisim(o.yas) * hiz;
+  return o.ovr >= o.pot ? ["Potansiyelinde", "dur"] : v >= 1.5 ? ["Çok hızlı", "cok"] : v >= 1 ? ["Hızlı", "hizli"] : v >= 0.6 ? ["Orta", "orta"] : v >= 0.3 ? ["Yavaş", "yavas"] : ["Çok yavaş", "dur"];
+}
+function gelisimCubuk(o, K) {
+  const y = Math.min(99, Math.floor(((o.xp || 0) / GELISIM_ESIK) * 100)), [ad, sinif] = gelisimHizi(o, K);
+  if (o.ovr >= o.pot) return `<span class="ku-gel"><i class="ku-xp" style="--o:1"></i><span>Potansiyelinde</span>${o.artis ? `<em class="arti">+${o.artis} OVR</em>` : ""}</span>`;
+  return `<span class="ku-gel"><i class="ku-xp" style="--o:${(y / 100).toFixed(2)}"></i><span>%${y}</span>${o.artis ? `<em class="arti">+${o.artis} OVR</em>` : ""}<em class="hiz ${sinif}">${ad}</em></span>`;
+}
 function durumRozet(o) {
   if (o.sakat > 0) return `<em class="sakat">Sakat ${o.sakat} gün</em>`;
   if (o.ceza > 0) return `<em class="ceza">Cezalı ${o.ceza} maç</em>`;
@@ -6480,12 +6541,12 @@ function durumRozet(o) {
 function oyuncuSatiri(o, K) {
   const as = new Set(kadroDiz(K).map((s) => s.o?.id));
   const st = `${o.mac || 0} maç · ${o.gol || 0} gol · ${o.asist || 0} asist${o.sari ? ` · ${o.sari} sarı` : ""}${o.kirmizi ? ` · ${o.kirmizi} kırmızı` : ""}`;
-  return `<button class="lp-satir ku-oyuncu" type="button" data-kartac="${o.id}" data-satir="${o.id}">${ovrRozet(o.ovr)}${mevkiRozet(o.m)}<span class="lp-bilgi"><b>${bayrak(o.uyruk)} ${esc(o.ad)}${as.has(o.id) ? `<em>İlk 11</em>` : ""}${durumRozet(o)}${o.listede ? `<em class="liste">Listede</em>` : ""}</b><small>${o.yas} yaş · POT ${o.pot} · ${st}</small><i class="ku-xp" style="--o:${Math.min(1, (o.xp || 0) / GELISIM_ESIK).toFixed(2)}"></i></span><span class="ku-deger">${euro(oyuncuDeger(o))}</span></button>`;
+  return `<button class="lp-satir ku-oyuncu" type="button" data-kartac="${o.id}" data-satir="${o.id}">${ovrRozet(o.ovr)}${mevkiRozet(o.m)}<span class="lp-bilgi"><b>${bayrak(o.uyruk)} ${esc(o.ad)}${as.has(o.id) ? `<em>İlk 11</em>` : ""}${durumRozet(o)}${o.listede ? `<em class="liste">Listede</em>` : ""}</b><small>${o.yas} yaş · POT ${o.pot} · ${st}</small>${gelisimCubuk(o, K)}</span><span class="ku-deger">${euro(oyuncuDeger(o))}</span></button>`;
 }
 function sekmeKadro(K) {
   const deger = kadroDegeri(K), yasOrt = K.kadro.length ? (K.kadro.reduce((t, o) => t + o.yas, 0) / K.kadro.length).toFixed(1) : "–";
   let h = `<div class="lp-ozet"><div><b>${K.kadro.length}/${KADRO_AZAMI}</b><span>Kadro</span></div><div><b>${euro(deger)}</b><span>Kadro değeri</span></div><div><b>${yasOrt}</b><span>Yaş ortalaması</span></div></div>`;
-  h += `<p class="lp-not">Oyuncular oynadıkça ve her gün antrenmanla gelişir: satırın altındaki çizgi dolunca OVR +1 olur. Potansiyel sabit değil; iyi oynayan gencin potansiyeli artar, az oynayanınki düşer.</p>`;
+  h += `<p class="lp-not">Oyuncular maçlarda ve her günkü antrenmanda kendiliğinden gelişir; gençler ve iyi oynayanlar daha hızlı. Çizgi dolunca OVR +1 olur. Antrenör, antrenman tesisi ve iyi bir hoca gelişimi hızlandırır.</p>`;
   for (const [g, ad] of [["KL", "Kaleciler"], ["DF", "Defans"], ["OS", "Orta saha"], ["FV", "Forvet"]]) {
     const l = K.kadro.filter((o) => MEVKI_GRUP[o.m] === g).sort((a, b) => b.ovr - a.ovr);
     h += `<h4 class="lp-ara">${ad} <small>${l.length}</small></h4>`;
@@ -6591,15 +6652,16 @@ function sekmeEkip(K) {
   const ulkeler = [["dunya", "Dünya"], ...ULKELER.map((u) => [u.id, u.ad])];
   for (const [tur, ad, azami, acik] of [["transfer", "Gözlemciler", GOZLEMCI_AZAMI, "Görev verdiğin ülke, mevki ve yaşta oyuncu bulup rapor getirir. Yıldızı arttıkça daha sık rapor ve daha net potansiyel tahmini."], ["genc", "Altyapı gözlemcileri", GENC_GOZLEMCI_AZAMI, "Gittiği ülkeden 15-17 yaşında aday getirir; Kadro sekmesinden istediğini altyapına alırsın."]]) {
     const l = K.gozlemciler.filter((g) => g.tur === tur);
-    h += `<h4 class="lp-ara">${ad} <small>${l.length}/${azami}</small></h4><p class="lp-not">${acik}</p>`;
+    h += `<h4 class="lp-ara">${ad} <small>${l.length}/${azami}</small></h4><p class="lp-not">${acik} Tuttuğun gözlemci hemen çalışmaya başlar; aşağıdan nereye bakacağını seçebilirsin.</p>`;
     for (const g of l) {
       const sonraki = Math.max(1, (tur === "genc" ? GOZ_ARALIK[g.yildiz] + 1 : GOZ_ARALIK[g.yildiz]) - (g.sayac || 0));
-      h += `<div class="ku-goz"><div class="gz-ust"><div class="lp-bilgi"><b>${bayrak(g.uyruk)} ${esc(g.ad)} ${yildiz(g.yildiz)}</b><small>Günde ${euro(g.maas)} · sıradaki ${tur === "genc" ? "aday" : "rapor"} ${sonraki} gün sonra</small></div><button class="lp-ikinci" type="button" data-gzkov="${g.id}">Gönder</button></div>
-        <div class="gz-gorev">${sec(g, "ulke", ulkeler)}${tur === "transfer" ? sec(g, "mevki", GOZ_MEVKI) + sec(g, "yas", GOZ_YAS) : ""}</div></div>`;
+      h += `<div class="ku-goz"><div class="gz-ust"><div class="lp-bilgi"><b>${bayrak(g.uyruk)} ${esc(g.ad)} ${yildiz(g.yildiz)}</b><small><b class="gz-calisiyor">Çalışıyor</b> · günde ${euro(g.maas)} · sıradaki ${tur === "genc" ? "aday" : "rapor"} ${sonraki} gün sonra</small></div><button class="lp-ikinci gz-kov" type="button" data-gzkov="${g.id}">İşten çıkar</button></div>
+        <div class="gz-gorev"><span class="gz-baslik">Nereye baksın?</span>${sec(g, "ulke", ulkeler)}${tur === "transfer" ? sec(g, "mevki", GOZ_MEVKI) + sec(g, "yas", GOZ_YAS) : ""}</div></div>`;
     }
     const pz = K.gozPazar.liste.filter((g) => g.tur === tur);
     if (l.length < azami && pz.length) h += pz.map((g) => `<div class="lp-satir"><div class="lp-bilgi"><b>${bayrak(g.uyruk)} ${esc(g.ad)} ${yildiz(g.yildiz)}</b><small>Günde ${euro(g.maas)} · ${tur === "genc" ? "aday" : "rapor"} ${tur === "genc" ? GOZ_ARALIK[g.yildiz] + 1 : GOZ_ARALIK[g.yildiz]} günde bir${tur === "transfer" ? ` · potansiyel payı ±${GOZ_HATA[g.yildiz]}` : ""}</small></div><button class="lp-al ${K.para >= gozImza(g) ? "" : "pahali"}" type="button" data-gzal="${g.id}"><i class="coin"></i>${paraYaz(gozImza(g))}</button></div>`).join("");
   }
+  if (K.gozIadeNot) h = `<p class="lp-not gz-iade">Eski "Gönder" düğmesi aslında işten çıkarıyordu, kafa karıştırdı. Telafi olarak 2 yıldızlı birer gözlemci ve altyapı gözlemcisi ekibine katıldı; ikisi de şu an çalışıyor.</p>` + h;
   h += `<p class="lp-not">Gözlemci piyasası 5 günde bir yenilenir; lig ve popülerlik yükseldikçe daha yıldızlı gözlemciler gelir.</p>`;
   h += `<h4 class="lp-ara">Ekip</h4>`;
   for (const [id, P] of Object.entries(PERSONEL)) {
@@ -6740,7 +6802,7 @@ $("#lk-panel").addEventListener("click", (e) => {
   const gzal = e.target.closest("[data-gzal]");
   if (gzal) { islem("gozAl", gzal.dataset.gzal); return; }
   const gzkov = e.target.closest("[data-gzkov]");
-  if (gzkov) { if (!gzkov.dataset.onay) { gzkov.dataset.onay = "1"; gzkov.textContent = "Emin misin?"; return; } islem("gozKov", gzkov.dataset.gzkov); return; }
+  if (gzkov) { if (!gzkov.dataset.onay) { gzkov.dataset.onay = "1"; gzkov.textContent = "Çıkarılsın mı?"; gzkov.classList.add("onay"); return; } islem("gozKov", gzkov.dataset.gzkov); toast("Gözlemci işten çıkarıldı; piyasada yeniden tutabilirsin."); return; }
   const adb = e.target.closest("[data-ad]");
   if (adb) { const [ne, id] = adb.dataset.ad.split(":"); islem(ne, id); return; }
   const isb = e.target.closest("[data-ist]");
@@ -7214,7 +7276,7 @@ const GOREVLER = [
   { tur: "mac", hedef: 1, odul: 50e3, un: 6, yazi: "İlk maçını oyna" },
   { tur: "tesis", id: "bufe", hedef: 1, odul: 80e3, un: 8, yazi: "Büfe aç" },
   { tur: "transfer", hedef: 1, odul: 100e3, un: 8, yazi: "Transfer döneminde bir oyuncu al" },
-  { tur: "antrenman", hedef: 1, odul: 60e3, un: 6, yazi: "Bir oyuncuya özel antrenman yaptır" },
+  { tur: "gelisim", hedef: 1, odul: 60e3, un: 6, yazi: "Bir oyuncun maçla ya da antrenmanla gelişsin (OVR +1)" },
   { tur: "galibiyet", hedef: 1, odul: 100e3, un: 10, yazi: "Bir maç kazan" },
   { tur: "tesis", id: "saha", hedef: 1, odul: 150e3, un: 10, yazi: "Toprak sahayı çime çevir" },
   { tur: "sponsor", hedef: 1, odul: 150e3, un: 10, yazi: "Bir sponsorla anlaş" },
@@ -7269,7 +7331,7 @@ function gorevDeger(g, ilerleme) {
   const K = W.K;
   switch (g.tur) {
     case "transfer": return K.istat.transfer;
-    case "antrenman": return K.istat.antrenman || 0;
+    case "gelisim": return K.istat.gelisim || 0;
     case "taktik": return K.taktik.oto && K.taktik.dizilis === "433" && K.taktik.stil === 1 && K.taktik.pres === 1 ? 0 : 1;
     case "sponsor": return sponsorListe(K).length;
     case "td": return K.td ? 1 : 0;
@@ -7381,7 +7443,7 @@ function gorevAl() {
   const K = W.K, a = aktifGorev();
   if (!a) return;
   if (a.deger < a.g.hedef) {
-    const sekme = { transfer: "transfer", ovr: "transfer", kadro: "transfer", antrenman: "kadro", kadroDegeri: "kadro", taktik: "taktik", sponsor: "sponsor", td: "personel", gozlemci: "personel", forma: "kulup", populerlik: "kulup", tesis: "stad", tribun: "stad", personel: "personel", taraftar: "stad", yukselme: "lig", sampiyon: "lig", galibiyet: "lig", mac: "lig" }[a.g.tur];
+    const sekme = { transfer: "transfer", ovr: "transfer", kadro: "transfer", gelisim: "kadro", kadroDegeri: "kadro", taktik: "taktik", sponsor: "sponsor", td: "personel", gozlemci: "personel", forma: "kulup", populerlik: "kulup", tesis: "stad", tribun: "stad", personel: "personel", taraftar: "stad", yukselme: "lig", sampiyon: "lig", galibiyet: "lig", mac: "lig" }[a.g.tur];
     if (sekme) { panelAc(sekme, a.g.id || null); toast(gorevYazi(a.g)); return; }
     toast(`Kulüp seviyesi ${K.sv} · ün ${K.un}/${seviyeEsik((K.sv || 1) + 1)}. Görev: ${gorevYazi(a.g)} (${Math.min(a.deger, a.g.hedef)}/${a.g.hedef})`);
     return;
