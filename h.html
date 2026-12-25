@@ -463,6 +463,11 @@ dl, dd { margin: 0; }
         <h1 class="sayfa-baslik">Oyunlar</h1>
         <p class="gri sayfa-alt" id="oyun-not">Bir oyun seç ve oyna. Sonuçların profiline kendiliğinden işlenir.</p>
         <div class="grid" id="oyun-grid"></div>
+        <div id="tycoon-bolum" hidden>
+          <h3 class="bolum">Tycoon</h3>
+          <p class="gri sayfa-alt">Kendi işini kur, büyüt. İlerlemen kaydedilir; arkadaşlarınla ortak kurup aynı anda oynayabilirsin.</p>
+          <div class="grid tycoon-grid" id="tycoon-grid"></div>
+        </div>
       </section>
 
       <!-- ---------- ARKADAŞLAR ---------- -->
@@ -834,9 +839,18 @@ const OYUNLAR = [
   {
     id: "lokanta",
     ad: "Lokanta Ustası",
-    aciklama: "Lokantanı büyüt, arkadaşınla servis kapışması yap",
+    aciklama: "Lokantanı büyüt, arkadaşlarınla birlikte işlet",
     ikon: "lokanta-kapak.webp",
     url: "lokanta.html",
+    grup: "tycoon",
+  },
+  {
+    id: "kulup",
+    ad: "Kulüp Başkanı",
+    aciklama: "Mahalle takımını büyüt: oyuncu al, stadını genişlet, ligde yüksel",
+    ikon: "kulup-kapak.webp",
+    url: "kulup.html",
+    grup: "tycoon",
     etiket: "Yeni",
   },
   {
@@ -1160,7 +1174,7 @@ async function hesabiSil() {
     console.error(err);
     await A.signOut(auth).catch(() => {});
   }
-  try { Object.keys(localStorage).filter((k) => /^(kr-|gemi-|bilardo|park|penalti|lokanta)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
+  try { Object.keys(localStorage).filter((k) => /^(kr-|gemi-|bilardo|park|penalti|lokanta|kulup)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
   sheetKapat($("#sheet-sil"));
   history.replaceState(null, "", location.pathname);
   toast("Hesabın silindi. Görüşmek üzere!");
@@ -1417,7 +1431,9 @@ function istatistikYazi(o, g) {
 }
 
 function oyunKarti(o, g) {
-  const ist = g?.played ? istatistikYazi(o, g) : (o.aciklama || "");
+  // tycoon oyunlarında maç sayısı yerine kayıttaki ilerleme
+  const k = g?.kayit;
+  const ist = o.grup === "tycoon" ? (k ? `Seviye ${k.sv || 1} · ${k.gun || 1}. gün` : o.aciklama || "") : g?.played ? istatistikYazi(o, g) : (o.aciklama || "");
   return `<a class="oyun" href="${esc(o.url)}" style="--c:${esc(o.renk || "#141414")}">
     <span class="kapak">${ikonHTML(o.ikon)}</span>
     <b>${esc(o.ad)}</b>
@@ -1432,9 +1448,11 @@ function oyunlariCiz(games = {}) {
     $("#ana-oyunlar").innerHTML = yakindaKart().repeat(3);
     return;
   }
-  const kartlar = OYUNLAR.map((o) => oyunKarti(o, games[o.id]));
-  $("#oyun-grid").innerHTML = kartlar.join("");
-  $("#ana-oyunlar").innerHTML = kartlar.slice(0, 8).join("");
+  const normal = OYUNLAR.filter((o) => o.grup !== "tycoon"), tycoon = OYUNLAR.filter((o) => o.grup === "tycoon");
+  $("#oyun-grid").innerHTML = normal.map((o) => oyunKarti(o, games[o.id])).join("");
+  $("#tycoon-grid").innerHTML = tycoon.map((o) => oyunKarti(o, games[o.id])).join("");
+  $("#tycoon-bolum").hidden = !tycoon.length;
+  $("#ana-oyunlar").innerHTML = OYUNLAR.map((o) => oyunKarti(o, games[o.id])).slice(0, 10).join("");
 }
 
 // ------------------------------------------------------------

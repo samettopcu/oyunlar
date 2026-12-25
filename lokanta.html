@@ -517,6 +517,10 @@
     .og-sil { width: 100%; margin-top: 10px; color: #ffb4a8; box-shadow: inset 0 0 0 2px rgba(226, 64, 47, .5); }
     .dk-grup .og-av img { box-shadow: 0 0 0 2px var(--r, #1a1c22); }
     .dk-grup small { flex: none; font-size: 12px; font-weight: 800; color: var(--soluk); }
+
+    .dk-grup.kopuk { pointer-events: auto; cursor: pointer; box-shadow: inset 0 0 0 1.5px rgba(226, 64, 47, .7); }
+    .dk-grup .og-kopuk { color: #ffb4a8; }
+    .og-uyari { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(226, 64, 47, .14); color: #ffcfc7; font-size: 13.5px; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -568,6 +572,7 @@
     <div class="mn-kart og-kart">
       <h2>Ortak lokanta</h2>
       <p>En fazla 4 arkadaş aynı lokantada aynı anda çalışır: herkes kendi şefini yönetir, kasa ortak. Kaydı senin lokantandan ayrıdır.</p>
+      <p class="og-uyari" id="og-uyari" hidden></p>
       <div class="og-liste" id="og-liste"><p class="og-bos">Yükleniyor…</p></div>
       <button class="btn btn-ikincil" id="btn-og-kur" type="button">Yeni ortak lokanta kur</button>
     </div>
@@ -3700,7 +3705,15 @@ function yeniGunBaslat() {
 const RTDB_ADRESLERI = [
   "https://oyunlar-ed3e7-default-rtdb.europe-west1.firebasedatabase.app",
   "https://oyunlar-ed3e7-default-rtdb.firebaseio.com",
+  "https://oyunlar-ed3e7-default-rtdb.asia-southeast1.firebasedatabase.app",
 ];
+/** Canlı bağlantı hatasını herkesin anlayacağı dile çevir */
+function canliHataYazi(e) {
+  const m = String(e?.code || "") + " " + String(e?.message || "");
+  if (e?.code === "rtdb-yok") return "Firebase'de Realtime Database açılmamış. Konsoldan bir kez açılması gerekiyor.";
+  if (/permission|izin/i.test(m)) return "Realtime Database var ama kuralları yayınlanmamış. database.rules.json içeriği konsoldaki Kurallar sekmesine yapıştırılmalı.";
+  return "Canlı sunucuya bağlanılamadı: " + (e?.message || e);
+}
 const CANLI_AZAMI = 4;
 const CN = {
   R: null, db: null, soz: null, oyun: null, gid: null, kok: null, acik: false,
@@ -4033,10 +4046,12 @@ async function canliBasla(g) {
     });
   } catch (e) {
     if (e?.code === "dolu") { toast(`Lokantada şu an ${CANLI_AZAMI} kişi var, yer açılınca gir.`, "hata"); return null; }
-    if (e?.code === "rtdb-yok") toast("Canlı oyun sunucusu kurulu değil. Lokantayı şimdilik tek başına işletiyorsun; arkadaşların aynı anda giremez.", "hata");
-    else toast("Canlı bağlantı kurulamadı: " + hataMesaji(e), "hata");
+    console.warn("Canlı bağlantı kurulamadı", e);
+    U.canliHata = canliHataYazi(e);
+    toast("Canlı bağlantı yok: arkadaşların seni göremez. " + U.canliHata, "hata");
     return { host: true, kayit: null, tek: true };
   }
+  U.canliHata = null;
   return sonuc;
 }
 /** Hangi kayıt daha yeni: grubun belgesi mi, canlı sunucudaki mi */
@@ -4874,6 +4889,7 @@ const zamanMs = (t) => (t && typeof t.toMillis === "function" ? t.toMillis() : t
 
 // ---------- menüdeki liste ----------
 function grupListesiniDinle() {
+  canliSunucuDenetle();
   if (OG.abone || !d.user) return;
   const q = F.query(F.collection(db, GRUP_KOL), F.where("uyeler", "array-contains", benimId()));
   OG.abone = F.onSnapshot(q, (snap) => {
@@ -5084,7 +5100,19 @@ function grupHud() {
   el.hidden = !g;
   if (!g) return;
   const icerde = canliMi() ? Object.entries(CN.oyuncular) : [[benimId(), { av: benimAvatar() }]];
-  el.innerHTML = `<span class="og-av">${icerde.map(([u, o]) => `<img src="${esc(avatarSrc(o.av))}" alt="" style="--r:${oyuncuRengi(u)}">`).join("")}</span><b class="ellipsis">${esc(g.ad)}</b><small>${icerde.length}/${GRUP_AZAMI}</small>`;
+  el.classList.toggle("kopuk", !canliMi());
+  el.innerHTML = `<span class="og-av">${icerde.map(([u, o]) => `<img src="${esc(avatarSrc(o.av))}" alt="" style="--r:${oyuncuRengi(u)}">`).join("")}</span><b class="ellipsis">${esc(g.ad)}</b>` +
+    (canliMi() ? `<small>${icerde.length}/${GRUP_AZAMI}</small>` : `<small class="og-kopuk">Canlı bağlantı yok</small>`);
+}
+// bağlantı yoksa göstergeye dokununca nedenini söyle
+document.getElementById("dk-grup")?.addEventListener("click", () => { if (U.grup && !canliMi()) toast(U.canliHata || "Canlı bağlantı yok: arkadaşların seni göremez.", "hata"); });
+/** Menüde: canlı sunucu kurulu mu (kurulu değilse ortak kartında uyarı) */
+async function canliSunucuDenetle() {
+  const el = $("#og-uyari");
+  if (!el || OG.denetlendi) return;
+  OG.denetlendi = true;
+  try { await canliModul(); el.hidden = true; }
+  catch (e) { el.hidden = false; el.textContent = "Arkadaşlarınla aynı anda oynamak için canlı sunucu gerekli. " + canliHataYazi(e); }
 }
 
 // ============================================================
