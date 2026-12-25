@@ -3778,7 +3778,7 @@ function tahminiKonum(o) {
 async function canliGir(oyun, gid, ben, cb) {
   const R = await canliModul();
   if (CN.acik) await canliCik();
-  Object.assign(CN, { oyun, gid, cb, acik: true, host: null, benHost: false, kim: {}, konum: {}, oyuncular: {}, abone: [], durumSon: {}, olayKuyruk: [], olayN: 0, olayGorulen: undefined, kayitImza: "", girisBitti: false, sonKayit: null, konumSon: null });
+  Object.assign(CN, { oyun, gid, cb, acik: true, host: null, benHost: false, kim: {}, konum: {}, oyuncular: {}, abone: [], durumSon: {}, olayKuyruk: [], olayN: 0, olayGorulen: undefined, kayitImza: "", kayitParca: null, girisBitti: false, sonKayit: null, konumSon: null });
   const mevcut = (await R.get(yol("kim"))).val() || {};
   if (Object.keys(mevcut).filter((u) => u !== benimId()).length >= CANLI_AZAMI) { CN.acik = false; throw Object.assign(new Error("dolu"), { code: "dolu" }); }
   const kimRef = yol("kim/" + benimId()), konumRef = yol("konum/" + benimId());
@@ -3854,6 +3854,7 @@ function durumSifirla() {
 function benHostOldum() {
   if (CN.benHost) return;
   CN.benHost = true;
+  CN.kayitParca = null;
   CN.R.onDisconnect(yol("host")).remove().catch(() => {});
   if (CN.girisBitti) { durumSifirla(); CN.cb.hostOldum?.(CN.sonKayit); }
 }
@@ -3901,20 +3902,35 @@ function canliDurum(kodla, aralik = 500) {
   if (CN.olayKuyruk.length) { p.e = { n: ++CN.olayN, l: CN.olayKuyruk.splice(0, 40) }; n++; }
   if (n) CN.R.update(yol("durum"), p).catch(() => {});
 }
-/** Ev sahibi: kayıt yalnızca bir şey değişince yayılır (kasa ve saat durumla gidiyor) */
-function canliKayit(K, hemen = false) {
+/**
+ * Ev sahibi: kayıt yalnızca bir şey değişince yayılır (kasa ve saat durumla gidiyor).
+ * Bütün kayıt bir kez gider; sonra yalnızca değişen üst parçalar (ör. yalnızca "tesis") gönderilir.
+ */
+const KAYIT_YOKSAY = { para: 1, saat: 1, sonGiris: 1, rev: 1, gunluk: 1, yazan: 1 };
+function canliKayit(K, hemen = false, acil = false) {
   if (!CN.acik || !CN.benHost) return;
   CN.sonKayit = K;
-  const yaz = () => {
+  const yaz = (tam) => {
     CN.kayitZamanlayici = 0;
-    const v = JSON.parse(JSON.stringify(CN.sonKayit));
-    const imza = JSON.stringify({ ...v, para: 0, saat: 0, sonGiris: 0, rev: 0, gunluk: 0, yazan: 0 });
-    if (imza === CN.kayitImza && !hemen) return;
-    CN.kayitImza = imza;
-    CN.R.set(yol("kayit"), v).catch(() => {});
+    const v = JSON.parse(JSON.stringify(CN.sonKayit)), P = CN.kayitParca;
+    if (tam || !P) {
+      CN.kayitParca = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, JSON.stringify(x)]));
+      CN.R.set(yol("kayit"), v).catch(() => {});
+      return;
+    }
+    const p = {};
+    let anlamli = false;
+    for (const [k, x] of Object.entries(v)) { const j = JSON.stringify(x); if (P[k] !== j) { p[k] = [x, j]; if (!KAYIT_YOKSAY[k]) anlamli = true; } }
+    for (const k of Object.keys(P)) if (!(k in v)) { p[k] = [null, null]; anlamli = true; }
+    if (!anlamli) return;
+    const g = {};
+    for (const [k, [x, j]] of Object.entries(p)) { g[k] = x; if (j == null) delete P[k]; else P[k] = j; }
+    CN.R.update(yol("kayit"), g).catch(() => { CN.kayitParca = null; });
   };
-  if (hemen) { clearTimeout(CN.kayitZamanlayici); yaz(); return; }
-  if (!CN.kayitZamanlayici) CN.kayitZamanlayici = setTimeout(yaz, 600);
+  if (hemen) { clearTimeout(CN.kayitZamanlayici); yaz(true); return; }
+  // oyuncunun yaptığı iş (satın alma, taktik) hemen görünsün; kendiliğinden olan değişiklikler biriksin
+  if (acil && CN.kayitZamanlayici && CN.kayitGec) { clearTimeout(CN.kayitZamanlayici); CN.kayitZamanlayici = 0; }
+  if (!CN.kayitZamanlayici) { CN.kayitGec = !acil; CN.kayitZamanlayici = setTimeout(() => yaz(false), acil ? 250 : 1500); }
 }
 function canliRapor(r) { if (CN.acik && CN.benHost) CN.R.set(yol("rapor"), r || null).catch(() => {}); }
 function canliIstek(v) { if (CN.acik) CN.R.push(yol("istek"), { ...v, by: benimId(), ad: benimAd() }).catch((e) => toast("İstek gönderilemedi: " + (e?.message || e), "hata")); }
@@ -4242,16 +4258,19 @@ function kayitVerisi() {
 /** Kaydet: yerelde hemen; bulutta seyrek (veritabanı kotasını korumak için):
  *  olağan değişiklikler en çok 30 sn'de bir, satın alma gibi acil olanlar birkaç saniyede bir toplanarak,
  *  çıkarken hemen. */
-const KAYIT_ARALIK = 30000, ACIL_ARALIK = 4000;
+// Firestore'a yazma aralıkları (ücretsiz kotada günde 20 bin yazma, her yazma dinleyenlere tüm belgeyi indirir).
+// Ortak oyunda canlı durum zaten anlık sunucudan gidiyor; belgeye seyrek yazmak yeter.
+const KAYIT_ARALIK = 60000, ACIL_ARALIK = 15000, GRUP_ARALIK = 120000, GRUP_ACIL_ARALIK = 60000;
+const kayitAraligi = (acil) => (U.grup && canliMi() ? (acil ? GRUP_ACIL_ARALIK : GRUP_ARALIK) : acil ? ACIL_ARALIK : KAYIT_ARALIK);
 function kaydet(acil = false, hemen = false) {
   if (W.mod !== "dukkan" || !d.user || misafirMi()) return;
   W.K.rev = (W.K.rev || 0) + 1;
   if (U.grup) W.K.yazan = benimId();
   const v = kayitVerisi();
   try { localStorage.setItem(yerelAnahtar(), JSON.stringify(v)); } catch {}
-  if (canliMi()) canliKayit(v);
+  if (canliMi()) canliKayit(v, false, acil);
   const simdi = Date.now();
-  if (!hemen && simdi - U.sonKayit < (acil ? ACIL_ARALIK : KAYIT_ARALIK)) { U.kayitBekliyor = true; U.acilBekliyor ||= acil; return; }
+  if (!hemen && simdi - U.sonKayit < kayitAraligi(acil)) { U.kayitBekliyor = true; U.acilBekliyor ||= acil; return; }
   U.sonKayit = simdi; U.kayitBekliyor = false; U.acilBekliyor = false;
   try {
     if (U.grup) { grupKaydet(v); return; }
@@ -4259,7 +4278,7 @@ function kaydet(acil = false, hemen = false) {
   } catch (e) { console.warn("Kayıt yazılamadı", e); }
 }
 function otomatikKayit() {
-  if (U.kayitBekliyor && Date.now() - U.sonKayit > (U.acilBekliyor ? ACIL_ARALIK : KAYIT_ARALIK)) kaydet(true, true);
+  if (U.kayitBekliyor && Date.now() - U.sonKayit > kayitAraligi(U.acilBekliyor)) kaydet(true, true);
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden && W.hazir && W.mod === "dukkan") kaydet(true, true); });
 window.addEventListener("pagehide", () => { if (W.hazir && W.mod === "dukkan") kaydet(true, true); });
@@ -4267,6 +4286,7 @@ window.addEventListener("pagehide", () => { if (W.hazir && W.mod === "dukkan") k
 // ---------- dükkana gir ----------
 /** grup: ortak lokanta; canli: { host, kayit, tek } canlı oturumun başlangıcı */
 async function dukkanAc(grup = null, canli = null) {
+  grupListesiniKapat();   // oyundayken menüdeki liste dinlenmez; menüye dönünce yeniden açılır
   temizle();
   sesBaslat();
   U.grup = grup;
@@ -4983,6 +5003,12 @@ const grupRef = (id) => F.doc(db, GRUP_KOL, id);
 const zamanMs = (t) => (t && typeof t.toMillis === "function" ? t.toMillis() : typeof t === "number" ? t : 0);
 
 // ---------- menüdeki liste ----------
+/** Menüdeki ortak liste ve "kim içeride" dinleyicileri: oyuna girince kapanır (her kayıtta boşuna okuma olmasın) */
+function grupListesiniKapat() {
+  OG.abone?.(); OG.abone = null;
+  for (const [, kapat] of OG.canliAbone) kapat?.();
+  OG.canliAbone.clear(); OG.canli = {};
+}
 function grupListesiniDinle() {
   canliSunucuDenetle();
   if (OG.abone || !d.user) return;
