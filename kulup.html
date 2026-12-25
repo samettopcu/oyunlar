@@ -742,7 +742,8 @@
     .ul-ulke i { font-style: normal; font-size: 28px; line-height: 1; }
     .ul-ulke b { font: 800 19px var(--baslik-font); }
     .ul-ulke small { font-size: 12px; color: var(--soluk); line-height: 1.3; }
-
+    .mn-sifirla { display: block; margin: 12px auto 0; padding: 6px 10px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--soluk); text-decoration: underline; text-underline-offset: 3px; }
+    .mn-sifirla.onay { color: #ffb4a8; background: rgba(226, 64, 47, .14); text-decoration: none; }
   </style>
 </head>
 <body>
@@ -789,6 +790,7 @@
         <div><b id="mn-taraftar">60</b><span>Taraftar</span></div>
       </div>
       <button class="btn btn-primary" id="btn-dukkan" type="button"><b>Kulübünü kur</b></button>
+      <button class="mn-sifirla" id="btn-sifirla" type="button" hidden>Yeni oyun başlat</button>
     </div>
 
     <div class="mn-kart og-kart">
@@ -813,15 +815,15 @@
       </div>
       <div class="kural">
         <span class="ik"><svg viewBox="0 0 24 24"><path d="M8 3l-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3c-.5 1.7-2 3-4 3s-3.5-1.3-4-3z"/></svg></span>
-        <p><b>Kadro:</b> transfer listesinden oyuncu al. Yıldızı yüksek oyuncu hem daha çok kazandırır hem takımı güçlendirir. Antrenmanla seviyelerini yükselt.</p>
+        <p><b>Kadro ve taktik:</b> transfer döneminde (sezon başı, devre arası, sezon sonu) oyuncu al ya da sat. OVR'ı yüksek oyuncu hem daha çok kazandırır hem takımı güçlendirir. Yönet'teki tahtadan dizilişini ve oyun tarzını seç, teknik direktör tut.</p>
       </div>
       <div class="kural">
         <span class="ik"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V11l7-5 7 5v9"/><path d="M9 20v-5h6v5"/></svg></span>
-        <p><b>Stadyum:</b> tribünleri büyüt, büfe ve forma mağazası aç, projektör ve skorbord kur. Kalabalık arttıkça gişe dolar.</p>
+        <p><b>Stadyum ve sponsor:</b> tribünleri büyüt, büfe, forma mağazası, otopark ve altyapı kur. Forma, stad adı, pano ve kulüp adı için sponsorlarla 1-4 sezonluk anlaşma yap.</p>
       </div>
       <div class="kural">
         <span class="ik"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/></svg></span>
-        <p><b>Maç günü:</b> her gün üç dakika sürer. Akşam taraftarlar gelir, lig maçı oynanır. Kazanınca ödül ve taraftar gelir. Yedi haftalık sezonun sonunda ilk ikiye girersen üst lige çıkarsın.</p>
+        <p><b>Maç günü:</b> her gün üç dakika sürer. Akşam taraftarlar gelir, lig maçı oynanır. 14 haftalık sezonun sonunda ilk ikiye girersen üst lige çıkarsın; 5. ligden başlayıp en üste kadar yüksel. Sezon bitince oyuncular yaşlanır, altyapıdan gençler gelir.</p>
       </div>
       <div class="kural">
         <span class="ik"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 4.5a3 3 0 010 6M18 14c2 .8 3 3 3 6"/></svg></span>
@@ -2057,6 +2059,8 @@ function kayitDuzelt(k) {
   o.sponsorTeklif = { gun: k.sponsorTeklif?.gun | 0, liste: dizi(k.sponsorTeklif?.liste).map(soz).filter(Boolean).slice(0, 12) };
   o.altyapi = dizi(k.altyapi).filter((x) => x && x.id).slice(0, ALTYAPI_AZAMI).map((x) => ({ ...oyuncu(x), genc: 1 }));
   o.maasGun = o.maasGun | 0;
+  // eski sürümün iç içe dizi olarak yazdığı maç puanları
+  if (o.sonMac && typeof o.sonMac === "object") o.sonMac = { ...o.sonMac, puanlar: dizi(o.sonMac.puanlar).map((x) => (Array.isArray(x) ? { i: x[0], p: x[1], g: x[2] } : x)).filter((x) => x && x.i) };
   if (!o.pazar.liste.length) o.pazar = { gun: o.gun, liste: pazarUret(o) };
   if (!o.tdPazar.liste.length) o.tdPazar = { gun: o.gun, liste: tdPazarUret(o) };
   if (!o.sponsorTeklif.liste.length && o.sponsorTeklif.gun !== o.gun) o.sponsorTeklif = { gun: o.gun, liste: sponsorTeklifUret(o) };
@@ -3934,9 +3938,9 @@ function macBitir() {
     p = Math.round(kis(p, 4.5, 10) * 10) / 10;
     o.mac = (o.mac || 0) + 1; o.gol = (o.gol || 0) + g; o.puan = p; o.pTop = (o.pTop || 0) + p;
     if (p >= 7.6) o.form = Math.min(2, (o.form || 0) + 1); else if (p <= 5.8) o.form = Math.max(-2, (o.form || 0) - 1);
-    puanlar.push([o.id, p, g]);
+    puanlar.push({ i: o.id, p, g });
   }
-  puanlar.sort((x, y) => y[1] - x[1]);
+  puanlar.sort((x, y) => y.p - x.p);
   // popülerlik
   const popOnce = K.populerlik;
   K.populerlik = kis(K.populerlik + (sonuc === "g" ? 1 + K.lig.seviye * 0.15 : sonuc === "b" ? 0.2 : -0.5), 0, 100);
@@ -4773,8 +4777,16 @@ function kaydet(acil = false, hemen = false) {
   const simdi = Date.now();
   if (!hemen && simdi - U.sonKayit < (acil ? ACIL_ARALIK : KAYIT_ARALIK)) { U.kayitBekliyor = true; U.acilBekliyor ||= acil; return; }
   U.sonKayit = simdi; U.kayitBekliyor = false; U.acilBekliyor = false;
-  if (U.grup) { grupKaydet(v); return; }
-  F.updateDoc(F.doc(db, "users", benimId()), { [`games.${OYUN_ID}.kayit`]: v }).catch((e) => console.warn("Kayıt yazılamadı", e));
+  try {
+    if (U.grup) { grupKaydet(fsUygun(v)); return; }
+    F.updateDoc(F.doc(db, "users", benimId()), { [`games.${OYUN_ID}.kayit`]: fsUygun(v) }).catch((e) => console.warn("Kayıt yazılamadı", e));
+  } catch (e) { console.warn("Kayıt yazılamadı", e); }
+}
+/** Firestore'a uygun hale getir: dizi içindeki dizi nesneye döner, tanımsızlar atılır */
+function fsUygun(v, diziIci = false) {
+  if (Array.isArray(v)) { const l = v.map((x) => fsUygun(x, true)); return diziIci ? Object.assign({}, l) : l; }
+  if (v && typeof v === "object") { const o = {}; for (const [k, x] of Object.entries(v)) if (x !== undefined) o[k] = fsUygun(x); return o; }
+  return v;
 }
 function otomatikKayit() { if (U.kayitBekliyor && Date.now() - U.sonKayit > (U.acilBekliyor ? ACIL_ARALIK : KAYIT_ARALIK)) kaydet(true, true); }
 document.addEventListener("visibilitychange", () => { if (document.hidden && W.hazir && d.ekran === "dukkan") kaydet(true, true); });
@@ -4880,7 +4892,11 @@ function joystick() {
 function olaylariIsle() {
   const l = W.olaylar.splice(0);
   const ev = canliMi() && !misafirMi();
-  for (const o of l) {
+  for (const o of l) { try { olayIsle(o, ev); } catch (e) { console.error(e); } }
+}
+/** Tek olay: biri hata verse de diğerleri (özellikle gün sonu) kaybolmasın */
+function olayIsle(o, ev) {
+  {
     if (!misafirMi()) gorevOlayIsle(o);
     if (ev) { const k = olayKodla(o); if (k) CN.olayKuyruk.push(k); }
     switch (o.tur) {
@@ -5770,10 +5786,9 @@ function gunSonuGoster() {
   const r = gunSonuHesap();
   U.rapor = r;
   gorevSay("gunKazanc", r.toplam);
-  unEkle(6 + (r.mac?.sonuc === "g" ? 6 : r.mac?.sonuc === "b" ? 2 : 0));
-  kaydet(true, true);
-  canliRapor(r);
-  gunSonuCiz(r);
+  try { unEkle(6 + (r.mac?.sonuc === "g" ? 6 : r.mac?.sonuc === "b" ? 2 : 0)); kaydet(true, true); canliRapor(r); }
+  catch (e) { console.error(e); }
+  try { gunSonuCiz(r); } catch (e) { console.error(e); $("#gs-basla").disabled = false; $("#lk-gunsonu").hidden = false; }
 }
 function gunSonuCiz(r) {
   sesCal("gun");
@@ -5783,10 +5798,10 @@ function gunSonuCiz(r) {
   let mh = "";
   if (m) {
     const ad = (id) => K.kadro.find((o) => o.id === id)?.ad || "";
-    const pl = dz(m.puanlar).map(dz), ilk = pl[0], golcu = pl.filter((x) => x[2] > 0).map((x) => `${ad(x[0])}${x[2] > 1 ? ` (${x[2]})` : ""}`).filter(Boolean);
+    const pl = dz(m.puanlar).map((x) => (Array.isArray(x) ? { i: x[0], p: x[1], g: x[2] } : x || {})), ilk = pl[0], golcu = pl.filter((x) => x.g > 0).map((x) => `${ad(x.i)}${x.g > 1 ? ` (${x.g})` : ""}`).filter(Boolean);
     mh = `<div class="gs-skor ${m.sonuc}"><span>${esc(takimAdi(K))}</span><b>${m.skor[0]} - ${m.skor[1]}</b><span>${esc(m.rakip)}</span></div>
       <p>${sonucAd[m.sonuc]} · Taraftar ${m.taraftarFark >= 0 ? "+" : ""}${sayiYaz(m.taraftarFark)}${m.popFark ? ` · Popülerlik ${m.popFark > 0 ? "+" : ""}${m.popFark}` : ""}</p>
-      ${ilk && ad(ilk[0]) ? `<p class="gs-yildiz">Maçın oyuncusu: <b>${esc(ad(ilk[0]))}</b> ${ilk[1]}</p>` : ""}${golcu.length ? `<p>Goller: ${esc(golcu.join(", "))}</p>` : ""}`;
+      ${ilk && ad(ilk.i) ? `<p class="gs-yildiz">Maçın oyuncusu: <b>${esc(ad(ilk.i))}</b> ${ilk.p}</p>` : ""}${golcu.length ? `<p>Goller: ${esc(golcu.join(", "))}</p>` : ""}`;
   }
   $("#gs-mac").innerHTML = mh;
   const satir = (ad, v, eksi = false) => (v ? `<div class="${eksi ? "eksi" : ""}"><span>${ad}</span><b>${eksi ? "−" : ""}${euro(v)}</b></div>` : "");
@@ -5870,9 +5885,27 @@ function menuEk() {
   $("#mn-para").textContent = paraYaz(k.para);
   $("#mn-taraftar").textContent = sayiYaz(k.taraftar);
   $("#btn-dukkan").querySelector("b").textContent = ilk ? "Kulübünü kur" : "Stadyuma git";
+  $("#btn-sifirla").hidden = ilk;
   grupListesiniDinle();
   grupListesiCiz();
 }
+
+// ---------- yeni oyun: tek kişilik kaydı silip baştan başla (ortak gruplara dokunmaz) ----------
+$("#btn-sifirla").addEventListener("click", (e) => {
+  const b = e.currentTarget, ilkYazi = "Yeni oyun başlat";
+  if (!b.dataset.onay) {
+    b.dataset.onay = "1"; b.classList.add("onay"); b.textContent = "Kulübün silinecek, emin misin? Tekrar dokun";
+    clearTimeout(U.sifirT); U.sifirT = setTimeout(() => { delete b.dataset.onay; b.classList.remove("onay"); b.textContent = ilkYazi; }, 5000);
+    return;
+  }
+  clearTimeout(U.sifirT); delete b.dataset.onay; b.classList.remove("onay"); b.textContent = ilkYazi;
+  try { localStorage.removeItem(yerelAnahtar(null)); } catch {}
+  const g = d.profil?.games?.[OYUN_ID];
+  if (g) g.kayit = null;
+  if (d.user) { try { F.updateDoc(F.doc(db, "users", benimId()), { [`games.${OYUN_ID}.kayit`]: null }).catch((err) => console.warn("Kayıt silinemedi", err)); } catch (err) { console.warn(err); } }
+  toast("Yeni kulüp hazır. Stadyuma gir, ülkeni seçip baştan başla.");
+  menuEk();
+});
 sesDugme();
 
 // ============================================================
@@ -5984,7 +6017,7 @@ $("#og-kur-tamam").addEventListener("click", (e) => mesgul(e.currentTarget, asyn
   kayit.stil.ad = kisaAd;
   const ref = F.doc(F.collection(db, GRUP_KOL));
   try {
-    await F.setDoc(ref, { ad, sahip: benimId(), uyeler, uyeBilgi, kayit: JSON.parse(JSON.stringify(kayit)), olustu: F.serverTimestamp(), guncel: F.serverTimestamp() });
+    await F.setDoc(ref, { ad, sahip: benimId(), uyeler, uyeBilgi, kayit: fsUygun(JSON.parse(JSON.stringify(kayit))), olustu: F.serverTimestamp(), guncel: F.serverTimestamp() });
     $("#og-kur").hidden = true;
     toast(`${ad} kuruldu. Arkadaşların menüsünde görecek.`);
   } catch (err) { toast("Kurulamadı: " + hataMesaji(err), "hata"); }

@@ -521,6 +521,8 @@
     .dk-grup.kopuk { pointer-events: auto; cursor: pointer; box-shadow: inset 0 0 0 1.5px rgba(226, 64, 47, .7); }
     .dk-grup .og-kopuk { color: #ffb4a8; }
     .og-uyari { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(226, 64, 47, .14); color: #ffcfc7; font-size: 13.5px; font-weight: 700; }
+    .mn-sifirla { display: block; margin: 12px auto 0; padding: 6px 10px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--soluk); text-decoration: underline; text-underline-offset: 3px; }
+    .mn-sifirla.onay { color: #ffb4a8; background: rgba(226, 64, 47, .14); text-decoration: none; }
   </style>
 </head>
 <body>
@@ -567,6 +569,7 @@
         <div><b><svg class="yildiz" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2l2 4.3 4.7.5-3.5 3.2 1 4.6L8 11.5l-4.2 2.3 1-4.6L1.3 6l4.7-.5z" fill="currentColor" stroke="none"/></svg><span id="mn-puan">3,2</span></b><span>Puan</span></div>
       </div>
       <button class="btn btn-primary" id="btn-dukkan" type="button"><b>Lokantanı aç</b></button>
+      <button class="mn-sifirla" id="btn-sifirla" type="button" hidden>Yeni oyun başlat</button>
     </div>
 
     <div class="mn-kart og-kart">
@@ -4250,8 +4253,10 @@ function kaydet(acil = false, hemen = false) {
   const simdi = Date.now();
   if (!hemen && simdi - U.sonKayit < (acil ? ACIL_ARALIK : KAYIT_ARALIK)) { U.kayitBekliyor = true; U.acilBekliyor ||= acil; return; }
   U.sonKayit = simdi; U.kayitBekliyor = false; U.acilBekliyor = false;
-  if (U.grup) { grupKaydet(v); return; }
-  F.updateDoc(F.doc(db, "users", benimId()), { [`games.${OYUN_ID}.kayit`]: v }).catch((e) => console.warn("Kayıt yazılamadı", e));
+  try {
+    if (U.grup) { grupKaydet(v); return; }
+    F.updateDoc(F.doc(db, "users", benimId()), { [`games.${OYUN_ID}.kayit`]: v }).catch((e) => console.warn("Kayıt yazılamadı", e));
+  } catch (e) { console.warn("Kayıt yazılamadı", e); }
 }
 function otomatikKayit() {
   if (U.kayitBekliyor && Date.now() - U.sonKayit > (U.acilBekliyor ? ACIL_ARALIK : KAYIT_ARALIK)) kaydet(true, true);
@@ -4879,9 +4884,27 @@ function menuEk() {
   $("#mn-para").textContent = paraYaz(k.para);
   $("#mn-puan").textContent = k.puan.toFixed(1).replace(".", ",");
   $("#btn-dukkan").querySelector("b").textContent = ilk ? "Lokantanı aç" : "Lokantana dön";
+  $("#btn-sifirla").hidden = ilk;
   grupListesiniDinle();
   grupListesiCiz();
 }
+
+// ---------- yeni oyun: tek kişilik kaydı silip baştan başla (ortak gruplara dokunmaz) ----------
+$("#btn-sifirla").addEventListener("click", (e) => {
+  const b = e.currentTarget, ilkYazi = "Yeni oyun başlat";
+  if (!b.dataset.onay) {
+    b.dataset.onay = "1"; b.classList.add("onay"); b.textContent = "Lokantan silinecek, emin misin? Tekrar dokun";
+    clearTimeout(U.sifirT); U.sifirT = setTimeout(() => { delete b.dataset.onay; b.classList.remove("onay"); b.textContent = ilkYazi; }, 5000);
+    return;
+  }
+  clearTimeout(U.sifirT); delete b.dataset.onay; b.classList.remove("onay"); b.textContent = ilkYazi;
+  try { localStorage.removeItem(yerelAnahtar(null)); } catch {}
+  const g = d.profil?.games?.[OYUN_ID];
+  if (g) g.kayit = null;
+  if (d.user) { try { F.updateDoc(F.doc(db, "users", benimId()), { [`games.${OYUN_ID}.kayit`]: null }).catch((err) => console.warn("Kayıt silinemedi", err)); } catch (err) { console.warn(err); } }
+  toast("Yeni lokanta hazır. Baştan başlayabilirsin.");
+  menuEk();
+});
 
 // ---------- stil sekmesi: ad, zemin, renkler, şef kıyafeti, süsler ----------
 const SAPKA_IKON = {
