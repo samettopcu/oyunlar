@@ -1,0 +1,34 @@
+{
+  "rules": {
+    "canli": {
+      "$oyun": {
+        "$gid": {
+          ".read": "auth != null",
+          "host": {
+            ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid)",
+            ".validate": "!newData.exists() || (newData.child('uid').val() === auth.uid && newData.child('ad').isString())"
+          },
+          "oyuncular": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid"
+            }
+          },
+          "durum": {
+            ".write": "auth != null && data.parent().child('host/uid').val() === auth.uid"
+          },
+          "kayit": {
+            ".write": "auth != null && data.parent().child('host/uid').val() === auth.uid"
+          },
+          "rapor": {
+            ".write": "auth != null && data.parent().child('host/uid').val() === auth.uid"
+          },
+          "istek": {
+            "$id": {
+              ".write": "auth != null && ((!data.exists() && newData.child('by').val() === auth.uid) || (!newData.exists() && data.parent().parent().child('host/uid').val() === auth.uid))"
+            }
+          }
+        }
+      }
+    }
+  }
+}
