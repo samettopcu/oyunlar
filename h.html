@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
+  <script src="dil.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -232,6 +233,11 @@ dl, dd { margin: 0; }
 .tablo dt { color: #d6d6d6; flex: none; }
 .tablo dd { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; min-width: 0; }
 .tablo dd .gri { font-weight: 400; }
+.tablo > .dil-satir { align-items: center; padding: 10px 0; }
+.dil-sec { display: inline-flex; border: 1px solid var(--cizgi-2); border-radius: 999px; padding: 3px; gap: 2px; }
+.dil-sec button { height: 34px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; color: var(--gri); background: none; }
+.dil-sec button[aria-checked="true"] { background: var(--beyaz); color: var(--siyah); }
+.dil-sec button:focus-visible { outline: 2px solid var(--beyaz); outline-offset: 2px; }
 
 /* ---------- Listeler ---------- */
 .liste > * { border-bottom: 1px solid var(--cizgi); }
@@ -594,7 +600,7 @@ dl, dd { margin: 0; }
         <div class="kisi kisi-profil">
           <span class="av av-xl"><img id="pr-avatar" alt=""></span>
           <div class="kisi-bilgi">
-            <h2 id="pr-ad" class="ad-buyuk ellipsis">Oyuncu</h2>
+            <h2 id="pr-ad" class="ad-buyuk ellipsis" translate="no">Oyuncu</h2>
             <p class="seviye-satir"><span id="pr-seviye">Seviye 1</span> <span class="gri" id="pr-unvan">Çaylak</span></p>
             <p class="gri kucuk" id="pr-xp">0 XP</p>
           </div>
@@ -616,6 +622,11 @@ dl, dd { margin: 0; }
 
         <h3 class="bolum">Oyun bazında</h3>
         <div class="liste" id="pr-oyunlar"></div>
+
+        <h3 class="bolum">Ayarlar</h3>
+        <dl class="tablo">
+          <div class="dil-satir"><dt>Dil</dt><dd><div class="dil-sec" id="dil-sec" role="radiogroup" aria-label="Dil · Language" translate="no"></div></dd></div>
+        </dl>
 
         <h3 class="bolum">Hesap</h3>
         <dl class="tablo">
@@ -741,7 +752,7 @@ dl, dd { margin: 0; }
         <button class="sh-geri" id="sh-geri" type="button" aria-label="Mesajlara dön"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
         <button class="sh-kim" id="sh-kim" type="button" aria-label="Profilini aç">
           <span class="av av-sm"><img id="sh-av" alt=""></span>
-          <span class="match-info"><b class="ellipsis" id="sh-ad">Oyuncu</b><span id="sh-durum">Arkadaşın</span></span>
+          <span class="match-info"><b class="ellipsis" id="sh-ad" translate="no">Oyuncu</b><span id="sh-durum">Arkadaşın</span></span>
         </button>
       </header>
       <div class="sh-akis" id="sh-akis"></div>
@@ -1220,6 +1231,22 @@ $("#btn-sifremi-unuttum").addEventListener("click", async () => {
     toast("Şifre sıfırlama bağlantısı e-postana gönderildi.");
   } catch (err) { toast(hataMesaji(err), "hata"); }
 });
+
+// ------------------------------------------------------------
+//  Dil (Profil → Ayarlar): seçim bu cihazda saklanır, bütün oyunlar o dilde açılır
+// ------------------------------------------------------------
+(function dilSeciciKur() {
+  const kutu = $("#dil-sec");
+  if (!kutu || !window.DIL) return;
+  for (const [kod, ad] of Object.entries(DIL.diller)) {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.dil = kod; b.textContent = ad;
+    b.setAttribute("role", "radio"); b.setAttribute("lang", kod);
+    b.setAttribute("aria-checked", String(kod === DIL.kod));
+    b.addEventListener("click", () => { if (kod !== DIL.kod) DIL.ayarla(kod); });
+    kutu.appendChild(b);
+  }
+})();
 
 $("#btn-cikis").addEventListener("click", async () => {
   await A.signOut(auth);
@@ -1734,7 +1761,7 @@ function oyuncuSatiri(uid, p, eylemHTML) {
   return `<div class="oyuncu" data-profil="${esc(uid)}">
     <span class="av av-oy"><img src="${esc(av.src)}" alt=""></span>
     <span class="match-info">
-      <b class="ellipsis">${esc(p?.displayName || "Oyuncu")}</b>
+      <b class="ellipsis" translate="no">${esc(p?.displayName || "Oyuncu")}</b>
       <span>#${esc(p?.playerId || "—")}, seviye ${lv.seviye}</span>
     </span>
     ${eylemHTML || `<span class="pct">${oran(s.wins, s.played)}%</span>`}
@@ -2241,13 +2268,17 @@ function sohbetOzeti(fid) {
   const s = durum.sohbetler.get(fid), me = durum.user.uid;
   const dv = arkadasDavetleri(fid).sort((a, b) => msOf(b.createdAt) - msOf(a.createdAt))[0];
   const tM = s ? msOf(s.guncel) : 0, tD = dv ? msOf(dv.createdAt) : 0;
-  let yazi = "", canli = false;
+  let yazi = "", ham = null, sen = false, canli = false;
   if (dv && tD >= tM) {
     const ds = davetDurumu(dv);
     canli = dv.gelen && ds === "bekliyor";
     yazi = dv.gelen ? (canli ? `Seni davet ediyor: ${oyunAdi(dv.game)}` : `Oyun daveti: ${oyunAdi(dv.game)}`) : `Davet ettin: ${oyunAdi(dv.game)}`;
-  } else if (s) yazi = (s.son?.k === me ? "Sen: " : "") + (s.son?.tur === "sticker" ? "Sticker" : s.son?.y || "");
-  return { t: Math.max(tM, tD), yazi, canli };
+  } else if (s) {
+    // kullanıcının yazdığı mesaj çevrilmesin diye ayrı tutulur (ham)
+    sen = s.son?.k === me;
+    if (s.son?.tur === "sticker") yazi = "Sticker"; else ham = s.son?.y || "";
+  }
+  return { t: Math.max(tM, tD), yazi, ham, sen, canli };
 }
 function mesajlariCiz() {
   const el = $("#msj-liste");
@@ -2256,7 +2287,7 @@ function mesajlariCiz() {
     .sort((a, b) => b.t - a.t || (a.p?.displayName || "").localeCompare(b.p?.displayName || "", "tr"));
   el.innerHTML = l.length ? l.map((x) => `<button class="sohbet-satir ${x.yeni ? "yeni" : ""}" type="button" data-sohbet="${esc(x.uid)}">
       <span class="av av-oy"><img src="${esc(avatarBul(x.p?.avatar).src)}" alt=""></span>
-      <span class="match-info"><b class="ellipsis">${esc(x.p?.displayName || "Oyuncu")}</b><span class="${x.canli ? "canli-davet" : ""}">${esc(x.yazi || "Henüz mesaj yok")}</span></span>
+      <span class="match-info"><b class="ellipsis" translate="no">${esc(x.p?.displayName || "Oyuncu")}</b><span class="${x.canli ? "canli-davet" : ""}">${x.sen ? "Sen: " : ""}${x.ham ? `<span translate="no">${esc(x.ham)}</span>` : esc(x.yazi || "Henüz mesaj yok")}</span></span>
       <span class="sohbet-sag">${esc(listeZamani(x.t))}${x.yeni ? '<i class="yeni-nokta" aria-label="Yeni"></i>' : ""}</span>
     </button>`).join("")
     : bosDurum("Henüz arkadaşın yok", "Mesajlaşmak ve davetleri burada görmek için önce arkadaş ekle.", "Arkadaş ekle", "arkadaslar");
@@ -2326,7 +2357,7 @@ function davetKarti(dv) {
 function mesajHtml(m, me) {
   const ben = m.k === me, t = msOf(m.t) || Date.now();
   if (m.tur === "sticker" && STICKERLAR.includes(m.y)) return `<div class="stk ${ben ? "ben" : "o"}"><img src="${stickerSrc(m.y)}" alt="Sticker" loading="lazy"><time>${saatYaz(t)}</time></div>`;
-  return `<div class="balon ${ben ? "ben" : "o"}">${esc(m.tur === "sticker" ? "Sticker" : m.y)}<time>${saatYaz(t)}</time></div>`;
+  return `<div class="balon ${ben ? "ben" : "o"}"><span translate="no">${esc(m.tur === "sticker" ? "Sticker" : m.y)}</span><time>${saatYaz(t)}</time></div>`;
 }
 function sohbetCiz() {
   const fid = durum.acikSohbet;

@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
+  <script src="dil.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#0e141d">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3719,7 +3720,9 @@ function modelleriYukle() {
   if (MOD.yukleniyor) return MOD.yukleniyor;
   MOD.yukleniyor = (async () => {
     try {
-      const r = await fetch("lokanta-modeller.bin?v=2");
+      let r = await fetch("lokanta-modeller.bin?v=2").catch(() => null);
+      // uygulama içinde (Kodular WebView gibi) yerel dosya ?v= ekiyle bulunamayabilir: düz adla bir daha dene
+      if (!r || !r.ok) r = await fetch("lokanta-modeller.bin");
       if (!r.ok) throw new Error("HTTP " + r.status);
       const buf = await r.arrayBuffer(), dv = new DataView(buf);
       if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) !== "LKM1") throw new Error("biçim");

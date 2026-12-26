@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
+  <script src="dil.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#e8ecf1">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2354,7 +2355,8 @@ const ATLAS = { img: null, hazir: false, S: 80, w: 448, h: 200, sira: ["sahin", 
 const atlasSoz = new Promise((tamam) => {
   const im = new Image();
   im.onload = () => { ATLAS.img = im; ATLAS.hazir = true; spriteOnbellek.clear(); tamam(true); };
-  im.onerror = () => tamam(false);
+  // uygulama içinde (Kodular WebView gibi) yerel dosya ?v= ekiyle bulunamayabilir: düz adla bir daha dene
+  im.onerror = () => { if (im.src.includes("?")) im.src = "park-araclar.webp"; else tamam(false); };
   im.src = "park-araclar.webp?v=s2000";
 });
 
