@@ -1411,6 +1411,39 @@
     .dk-kesme.oyna { animation: kesme-oyna .75s ease-in-out forwards; }
     @keyframes kesme-oyna { 0% { opacity: 0; } 30% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
 
+    /* ---------- arkadaş maçı ---------- */
+    .mn-dostluk { margin-top: 10px; color: var(--tabak); }
+    .mn-dostluk svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+    .ds-etiket { display: none; }
+    body.dostluk-modu .ds-etiket { display: inline-flex; font-size: 16px; color: var(--cay); }
+    body.dostluk-modu #dk-para-kutu, body.dostluk-modu .dk-puan, body.dostluk-modu #dk-kisa, body.dostluk-modu #btn-yonetim,
+    body.dostluk-modu #btn-haber, body.dostluk-modu #dk-gorev, body.dostluk-modu #btn-macyon, body.dostluk-modu #dk-bildirimler { display: none !important; }
+    .ds-bekle { position: fixed; left: 50%; top: 42%; z-index: 30; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; max-width: calc(100% - 40px);
+      padding: 12px 18px; border-radius: 999px; background: rgba(14, 20, 29, .9); box-shadow: 0 8px 24px rgba(0,0,0,.35), inset 0 0 0 1px var(--cizgi); font-weight: 700; font-size: 15px; color: #fff; pointer-events: none; }
+    .ds-bekle[hidden] { display: none; }
+    .ds-donen { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.25); border-top-color: var(--cay); animation: ds-don .8s linear infinite; }
+    @keyframes ds-don { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .ds-donen { animation-duration: 2.4s; } }
+    .ds-kart { display: grid; gap: 14px; text-align: center; }
+    .ds-ust { font-size: 13px; font-weight: 700; color: var(--soluk); }
+    .ds-baslik { margin-top: -6px; font: 800 34px/1.05 var(--baslik-font); }
+    .ds-baslik.g { color: var(--cay); } .ds-baslik.m { color: #ff9d92; }
+    .ds-tablo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; padding: 14px 8px; border-radius: 16px; background: var(--panel-2); }
+    .ds-tk { display: grid; justify-items: center; gap: 5px; min-width: 0; }
+    .ds-tk b { font: 800 16px/1.15 var(--baslik-font); max-width: 100%; overflow-wrap: anywhere; }
+    .ds-tk small { font-size: 12px; color: var(--soluk); font-weight: 600; }
+    .ds-skor { align-self: center; font: 800 44px/1 var(--baslik-font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ds-skor i { font-style: normal; margin: 0 6px; color: var(--soluk); }
+    .ds-olay { list-style: none; display: grid; gap: 6px; text-align: left; }
+    .ds-olay li { display: flex; align-items: center; gap: 8px; width: 82%; padding: 7px 10px; border-radius: 10px; background: var(--panel); font-size: 14px; }
+    .ds-olay li.rk { margin-left: auto; flex-direction: row-reverse; text-align: right; }
+    .ds-olay li.biz { box-shadow: inset 3px 0 0 var(--cay); } .ds-olay li.rk { box-shadow: inset -3px 0 0 #8fa0b5; }
+    .ds-olay em { font-style: normal; font: 800 15px var(--baslik-font); color: var(--soluk); min-width: 26px; }
+    .ds-olay span { display: grid; min-width: 0; } .ds-olay span small { font-size: 12px; color: var(--soluk); }
+    .ds-olay .kart { margin: 0; flex: none; }
+    .ds-top { flex: none; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 40%, #cfd6df 41% 100%); box-shadow: inset 0 0 0 1.5px #1d2430; }
+    .ds-golsuz { font-size: 14px; color: var(--soluk); }
+    .ds-not { font-size: 12.5px; line-height: 1.45; color: var(--soluk); }
   </style>
 </head>
 <body>
@@ -1459,6 +1492,7 @@
       </div>
       <div class="mn-mac" id="mn-mac" hidden></div>
       <button class="btn btn-primary" id="btn-dukkan" type="button"><b>Kulübünü kur</b></button>
+      <button class="btn btn-ikincil mn-dostluk" id="btn-dostluk" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5l3.6 2.6-1.4 4.2H9.8l-1.4-4.2zM12 3.5v4M15.6 10.1l4.3-1.4M14.2 14.3l2.6 3.6M9.8 14.3l-2.6 3.6M8.4 10.1L4.1 8.7"/></svg><b>Arkadaş maçı</b></button>
       <p class="mn-alt">İnternet olmadan da oynanır, her şey kaydedilir.</p>
       <button class="mn-sifirla" id="btn-sifirla" type="button" hidden>Yeni oyun başlat</button>
     </div>
@@ -1530,8 +1564,8 @@
     <div class="ust">
       <button class="geri" id="btn-ark-geri" type="button"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>Geri</span></button>
     </div>
-    <h1 class="baslik">Arkadaşla kapış</h1>
-    <p class="gri" style="margin-top:8px">Davet ettiğin arkadaşına bildirim gider. Kabul edince kapışma başlar.</p>
+    <h1 class="baslik">Arkadaş maçı</h1>
+    <p class="gri" style="margin-top:8px">Davet ettiğin arkadaşına bildirim gider. Kabul edince iki kulüp bugünkü kadrolarıyla karşılaşır; maçı ikiniz de kendi stadınızdan izlersiniz. Arkadaş maçı kayda geçmez: kasa, kondisyon ve lig etkilenmez.</p>
     <h3 class="bolum">Arkadaşların</h3>
     <div class="liste" id="ark-liste"></div>
   </section>
@@ -1601,6 +1635,7 @@
   <div class="dk-ust">
     <button class="hud-yuvarlak" id="btn-dk-geri" type="button" aria-label="Menüye dön"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
     <span class="hud-kutu" id="dk-para-kutu"><i class="coin" aria-hidden="true"></i><b id="dk-para">0</b></span>
+    <span class="hud-kutu ds-etiket">Arkadaş maçı</span>
     <span class="bosluk"></span>
     <div class="dk-gun" id="dk-saat"><b id="dk-gun">Gün 1</b><span id="dk-saat-yaz">09:00</span></div>
     <span class="hud-kutu dk-puan" aria-label="Taraftar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M2.5 19c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><circle cx="16.5" cy="7" r="2.6"/><path d="M14.5 12.8c3.4-.6 7 1.4 7 5.2"/></svg><b id="dk-taraftar">60</b></span>
@@ -1661,6 +1696,14 @@
     </div>
     <div class="lp-icerik" id="lp-icerik"></div>
   </div>
+
+  <div class="lk-modal" id="lk-dostluk" hidden role="dialog" aria-modal="true" aria-labelledby="ds-baslik">
+    <div class="lk-kart ds-kart">
+      <div id="ds-icerik"></div>
+      <button class="btn btn-primary" id="ds-menu" type="button">Menüye dön</button>
+    </div>
+  </div>
+  <div class="ds-bekle" id="ds-bekle" hidden role="status"><i class="ds-donen" aria-hidden="true"></i><span id="ds-bekle-yazi">Arkadaşın bekleniyor…</span></div>
 
   <div class="lk-modal" id="lk-onay" hidden role="dialog" aria-modal="true" aria-labelledby="onay-baslik">
     <div class="lk-kart">
@@ -1837,7 +1880,7 @@ const DAVET_GECERLILIK = 45; // bildirimde gösterilme süresi
 const XP_KAZANC = { win: 25, draw: 10, loss: 5 };
 const BOS_ISTATISTIK = { played: 0, wins: 0, losses: 0, draws: 0, streak: 0, bestStreak: 0 };
 const OYUN_SAYFALARI = { sosisli: "sosisli.html", bilardo: "bilardo.html", kart: "kart.html", gemi: "gemi.html", penalti: "penalti.html", lokanta: "lokanta.html", kulup: "kulup.html" };
-const OYUN_ADLARI = { sosisli: "Sosisli Yeme Yarışması", bilardo: "Bilardo", kart: "Sihirli Kart Savaşları", gemi: "Gemi Savaşı", penalti: "Penaltı Düellosu", lokanta: "Lokanta Ustası", kulup: "Kulüp Başkanı" };
+const OYUN_ADLARI = { sosisli: "Sosisli Yeme Yarışması", bilardo: "Bilardo", kart: "Sihirli Kart Savaşları", gemi: "Gemi Savaşı", penalti: "Penaltı Düellosu", lokanta: "Lokanta Ustası", kulup: "Kulüp Başkanı · arkadaş maçı" };
 const AVATARLAR = { kurt: "kurt.webp", kartal: "kartal.webp", aslan: "aslan.webp", asi: "asi.webp", cesur: "cesur.webp", reis: "reis.webp", "90dk": "90dk.webp", ceylan: "ceylan.webp", levrek: "levrek.webp", zirve: "zirve.webp", sakura: "sakura.webp", ayyildiz: "ayyildiz.webp", jant: "jant.webp" };
 const avatarSrc = (id) => AVATARLAR[id] || AVATARLAR.kurt;
 
@@ -1904,6 +1947,7 @@ function ekran(ad) {
   $("#lk-dunya").hidden = ad !== "dukkan";
   document.body.style.overflow = ad === "dukkan" ? "hidden" : "";
   if (ad !== "dukkan") document.body.classList.remove("mac-modu", "skor-modu");
+  dostlukEkranDegisti(ad);
   window.scrollTo(0, 0);
   davetGorunurlugu();
 }
@@ -2210,6 +2254,8 @@ function oyuncularDegisti() {
 //  Dünya: x sağa, z ekranın altına doğru, y yukarı. Saha ortada, ana tribün üstte (-z),
 //  gişe, büfe ve mağaza altta (+z), sokak en altta.
 // ============================================================
+/** Arkadaş maçı: iki başkanın kulüpleri mevcut kadrolarıyla karşılaşır. Maç kayda geçmez (ku_dostluk.js) */
+const DS = { aktif: false, host: false, oda: null, rakipUid: null, ben: null, rakip: null, plan: null };
 const rastgele = (a) => a[Math.floor(Math.random() * a.length)];
 const kis = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -4685,10 +4731,10 @@ function sahneGuncelle(dt) {
     }
   }
   if (W.rakipler.length) {
-    const rf = W.mac.rakip.renk, rForma = { a: rf[0], b: rf[1], c: rf[1], desen: ["duz", "cubuk", "yatay", "yarim", "orta"][W.mac.rakip.ad.length % 5], sort: rf[1] === "#ffffff" ? "#ffffff" : "#1a1a1a" };
+    const rf = W.mac.rakip.renk, rForma = W.mac.rakip.forma || { a: rf[0], b: rf[1], c: rf[1], desen: ["duz", "cubuk", "yatay", "yarim", "orta"][W.mac.rakip.ad.length % 5], sort: rf[1] === "#ffffff" ? "#ffffff" : "#1a1a1a" };
     for (const p of [...W.rakipler, ...(W.cikanlar || []).filter((c) => String(c.id).startsWith("r"))]) {
       if (p.gizli) continue;
-      const o = nesneAl("rk-" + p.id + rf[0], () => karakterYap({ ten: TENLER[p.ten % TENLER.length], sac: SACLAR[p.sac % SACLAR.length], sacTip: p.sacTip, forma: rForma, kaleci: p.m === "KL" ? "#f06a1d" : null }, "rakip"));
+      const o = nesneAl("rk-" + p.id + rForma.a + rForma.b + rForma.desen, () => karakterYap({ ten: TENLER[p.ten % TENLER.length], sac: SACLAR[p.sac % SACLAR.length], sacTip: p.sacTip, forma: rForma, kaleci: p.m === "KL" ? "#f06a1d" : null }, "rakip"));
       o.position.set(p.x, p.zipla || 0, p.z);
       if (o.userData.yeni) { o.rotation.y = p.yon; o.userData.yeni = false; }
       aciYaklas(o, p.yon, dt); yuruyusAnim(o, p, dt); yatir(o, p);
@@ -4696,7 +4742,7 @@ function sahneGuncelle(dt) {
     // rakibin kulübesindeki yedekler
     for (const p of W.rakipYedek || []) {
       if (p.kullanildi) continue;
-      const o = nesneAl("ry-" + p.id + rf[0], () => karakterYap({ ten: TENLER[p.ten % TENLER.length], sac: SACLAR[p.sac % SACLAR.length], sacTip: p.sacTip, forma: rForma }, "rakip"));
+      const o = nesneAl("ry-" + p.id + rForma.a + rForma.b + rForma.desen, () => karakterYap({ ten: TENLER[p.ten % TENLER.length], sac: SACLAR[p.sac % SACLAR.length], sacTip: p.sacTip, forma: rForma }, "rakip"));
       o.position.set(p.x, -0.18, p.z); o.rotation.y = Math.PI;
     }
   }
@@ -4925,6 +4971,7 @@ function dizilisSay(kod) {
 }
 /** Rakibin bu maçki taktiği: güçlü rakip hücuma, zayıf rakip savunmaya yatkın. Bizim taktiğimizden bağımsız, maç gününe göre sabit. */
 function rakipTaktik(K, rakip) {
+  if (rakip?.dostluk && rakip.taktik) return { ...rakip.taktik };
   const r = tohumlu(`${rakip.ad}|${K.lig.sezon}|${K.lig.hafta}|taktik`);
   const l = K.lig.takimlar || [], ort = l.length ? l.reduce((t, x) => t + (x.guc || 0), 0) / l.length : rakip.guc;
   const fark = (rakip.guc || ort) - ort;
@@ -5111,7 +5158,7 @@ function paraAl(tutar, x, z, kim, tur, p = null) {
 
 // ---------- oyuncu kazancı ----------
 function kazancAdim(dt) {
-  if (W.faz === "mac") return;
+  if (W.faz === "mac" || W.dostluk) return;
   const K = W.K;
   for (const p of W.oyuncular) {
     if (p.alt) continue;
@@ -5391,6 +5438,7 @@ function cikisAdim(dt) {
 // ---------- maç ----------
 /** Bugünün rakibi: kupa günüyse kupa rakibi, değilse fikstürdeki lig rakibi */
 function rakipBul(K) {
+  if (DS.aktif && W.dostluk && K === W.K && DS.rakip) return dostlukRakipNesne(DS.rakip);
   const b = bugunNe(K);
   if (b && b.t !== "lig") { const r = (b.t === "kupa" ? K.kupa : K.avrupa).rakip; return { ...r, idx: -1, kupa: b.t, tur: kupaTurAdi(b), kupaAd: (b.t === "kupa" ? K.kupa : K.avrupa).ad }; }
   return ligRakibi(K, K.lig.hafta);
@@ -5408,7 +5456,7 @@ function ligSirasi(K) {
 
 // ---------- gün akışı ----------
 function fazGecis(eski, yeni) {
-  if (yeni === "giris") { girisPlanla(); otoparkPlanla(); macHazirla(); W.top.sahip = null; W.top.gorunur = false; W.olaylar.push({ tur: "faz", faz: "giris" }, { tur: "yorum", yazi: `Bu akşam ${W.mac.rakip.ad} ile oynuyoruz. Hakem: ${W.mac.hakem.ad}.` }); }
+  if (yeni === "giris") { girisPlanla(); otoparkPlanla(); macHazirla(); W.top.sahip = null; W.top.gorunur = false; W.olaylar.push({ tur: "faz", faz: "giris" }, { tur: "yorum", yazi: W.dostluk ? `Arkadaş maçı: ${W.mac.rakip.ad} ile karşılaşıyorsun.` : `Bu akşam ${W.mac.rakip.ad} ile oynuyoruz. Hakem: ${W.mac.hakem.ad}.` }); }
   if (yeni === "mac") {
     // gecikenler doğrudan yerine otursun
     for (const t of W.taraftarlar) if (t.tur === "giris") { if (t.grup && t.yol.some((y) => y.tur === "gise")) { const g = t.grup * biletFiyati(W.K); W.kasa.gise += g; W.gunluk.bilet += g; } if (t.tribun) W.tribunDolu[t.tribun] += t.grup; t.sil = true; }
@@ -5424,6 +5472,8 @@ function gunAdim(dt, jx, jz) {
   if (!W.hazir || W.duraklat || W.macDur) return;
   W.t += dt;
   if (!W.gunBitti) W.gunT = Math.min(GUN_SURESI, W.gunT + dt);
+  // arkadaş maçı: misafir, ev sahibinin maç planı gelene kadar başlama düdüğünden önce bekler
+  if (W.dostluk) dostlukBekleAdim(dt);
   // maçın önemli anları bitmeden gün çıkışa geçmez (en fazla 30 sn bekler)
   if (W.mac?.basladi && !W.mac.bitti && W.gunT >= CIKIS_T - 0.05) { W.mac.bekle = (W.mac.bekle || 0) + dt; if (W.mac.bekle < 30) W.gunT = CIKIS_T - 0.05; }
   const faz = fazBul(W.gunT);
@@ -5440,6 +5490,8 @@ function gunAdim(dt, jx, jz) {
   else if (W.faz === "mac") macAdim(dt);
   else cikisAdim(dt), soyunmaAdim(dt);
   calisanAdim(dt);
+  // arkadaş maçında para kazanılmaz: gişe, büfe ve mağazada para birikmez
+  if (W.dostluk) for (const k of Object.keys(W.kasa)) W.kasa[k] = 0;
   if (W.gunT >= GUN_SURESI && !W.gunBitti) { W.gunBitti = true; W.olaylar.push({ tur: "gunSonu" }); }
 }
 /** Maç saatine geç: gündüz atlanır; oyuncular atlanan sürede biriktirebildiği kadar parayı biriktirir (yine toplanır) */
@@ -5893,6 +5945,7 @@ function sekilAgirlik(tablo, T, R) {
 }
 // ---------- rakip kadrosu: 11 oyuncu ve kulübesindeki 5 yedek ----------
 function rakipKadroKur() {
+  if (W.dostluk && DS.rakip) { dostlukRakipKur(DS.rakip); return; }
   const M = W.mac, rnd = tohumlu(M.rakip.ad);
   const RT = M.rTaktik || rakipTaktik(W.K, M.rakip), yer = (DIZILISLER[RT.dizilis] || DIZILISLER["433"]).yer;
   // rakibin gerçek kadrosu: dizilişe en uygun 11'i sahada, kalanlardan en iyi 5'i kulübede
@@ -5908,14 +5961,17 @@ function rakipKadroKur() {
 
 // ---------- maçın planı ----------
 function macHazirla() {
+  // arkadaş maçında maçı ev sahibi kurar; misafir planı ondan alır
+  if (W.dostluk && !DS.host) { dostlukMisafirMac(); return; }
   const K = W.K, rakip = rakipBul(K), rnd = W.rnd;
-  if (hocaUygula(K)) kadroKur();
-  const destek = kis((W.seyirciPlan?.n || 0) / Math.max(1, kapasite(K)), 0, 1) * 2.5;
+  if (!W.dostluk && hocaUygula(K)) kadroKur();
+  // arkadaş maçı tarafsız: seyirci desteği ve iç saha avantajı yok
+  const destek = W.dostluk ? 0 : kis((W.seyirciPlan?.n || 0) / Math.max(1, kapasite(K)), 0, 1) * 2.5;
   const TA = taktikAnaliz(K, rakip), RT = TA.R;
   const biz = takimGucu(K) + destek + TA.ek;
   const stil = K.taktik?.stil ?? 1, rStil = RT.stil;
   const ca = STIL_CARPAN[stil][0] * STIL_CARPAN[rStil][1], cb = STIL_CARPAN[stil][1] * STIL_CARPAN[rStil][0];
-  const [a, b] = macSkoru(biz, rakip.guc, rnd, 1.08, ca, cb);
+  const [a, b] = macSkoru(biz, rakip.guc, rnd, W.dostluk ? 1 : 1.08, ca, cb);
   const hakem = hakemUret(K, `${K.lig.sezon}-${K.lig.hafta}-${rakip.ad}`);
   W.mac = { rakip, plan: [], i: 0, skor: [0, 0], sonuc: [a, b], golAn: 0, sonGol: -1, duraklama: 0, top: 0, pasT: 1, basladi: false, bitti: false, golcu: null, golcular: [], biz, rakipGuc: rakip.guc, stil, rStil, rTaktik: RT, taktik: { ek: Math.round(TA.ek * 10) / 10, s: TA.satirlar.slice(0, 3) }, hakem, sahne: null };
   rakipKadroKur();
@@ -5962,10 +6018,13 @@ function macHazirla() {
   const disari = [new Set(), new Set()], sari = [new Map(), new Map()], kullanilanYedek = new Set();
   planAta(ham, { L, disari, sari, kullanilanYedek, hakem, doktor, rnd });
   W.mac.plan = ham.filter((e) => !e.iptal);
+  if (W.dostluk) dostlukPlanGonder();
 }
 /** Olaylara oyuncuları zaman sırasıyla yerleştirir (maç başında ve maç içi kararlardan sonra kalan dakikalar için) */
 function planAta(ham, { L, disari, sari, kullanilanYedek, hakem, doktor, rnd }) {
   const K = W.K;
+  // arkadaş maçında yalnızca kulübede oturanlar (rakibe giden kadrodaki yedekler) oyuna girer
+  const yedHavuz = () => (W.dostluk ? yedekler(K).filter((o) => W.yedekler.some((y) => y.oid === o.id)) : yedekler(K));
   const kim = (t, i) => { const p = L[t][i]; return p ? { id: t === 0 ? p.oid || "" : p.id, ad: t === 0 ? (p.oid ? W.K.kadro.find((o) => o.id === p.oid)?.ad || "" : "Altyapıdan bir genç") : p.ad || "" } : { id: "", ad: "" }; };
   for (const e of ham) {
     const t = e.taraf, H = disari[t];
@@ -5990,7 +6049,7 @@ function planAta(ham, { L, disari, sari, kullanilanYedek, hakem, doktor, rnd }) 
         // en yorgun, en kötü oynayan ya da sarı kartlı olan çıkar; mevkisine en uygun yedek girer
         const puan = (p, i) => { const o = K.kadro.find((x) => x.id === p.oid), kd = (o?.kond ?? 100) - kondKaybi(o || { yas: 25 }, e.dk, K.taktik.pres); return { kd, v: 100 - kd + Math.max(0, -(W.mac.perf[p.oid] || 0)) * 40 + (sari[0].get(i) ? 12 : 0) }; };
         const sec = L[0].map((p, i) => ({ p, i, ...puan(p, i) })).filter((x) => !H.has(x.i) && x.p.oid && x.p.m !== "KL" && !kullanilanYedek.has(x.p.oid)).sort((a, b) => b.v - a.v)[0];
-        const yed = sec && yedekler(K).filter((o) => uygunMu(o) && !kullanilanYedek.has(o.id)).sort((x, y) => oyuncuCeza(x, sec.p.m) - oyuncuCeza(y, sec.p.m) || oyuncuGuc(y) - oyuncuGuc(x))[0];
+        const yed = sec && yedHavuz().filter((o) => uygunMu(o) && !kullanilanYedek.has(o.id)).sort((x, y) => oyuncuCeza(x, sec.p.m) - oyuncuCeza(y, sec.p.m) || oyuncuGuc(y) - oyuncuGuc(x))[0];
         if (sec && yed && sec.v >= 38) {
           const s = kim(0, sec.i);
           Object.assign(e, { oyuncu: sec.i, sId: s.id, sAd: s.ad, yedek: yed.id, yAd: yed.ad, neden: sec.kd < 62 ? "yoruldu" : (W.mac.perf[sec.p.oid] || 0) < -0.35 ? "kötü oynadı" : sari[0].get(sec.i) ? "sarı kartlı" : "taktik" });
@@ -6012,7 +6071,7 @@ function planAta(ham, { L, disari, sari, kullanilanYedek, hakem, doktor, rnd }) 
       // yedek: bizde mevkisine en uygun yedek, rakipte kulübedeki sıradaki
       e.yedek = "";
       if (t === 0) {
-        const p = L[0][e.oyuncu], ad = yedekler(K).filter((o) => uygunMu(o) && !kullanilanYedek.has(o.id)).sort((x, y) => oyuncuCeza(x, p.m) - oyuncuCeza(y, p.m) || oyuncuGuc(y) - oyuncuGuc(x))[0];
+        const p = L[0][e.oyuncu], ad = yedHavuz().filter((o) => uygunMu(o) && !kullanilanYedek.has(o.id)).sort((x, y) => oyuncuCeza(x, p.m) - oyuncuCeza(y, p.m) || oyuncuGuc(y) - oyuncuGuc(x))[0];
         if (ad) { e.yedek = ad.id; e.yAd = ad.ad; kullanilanYedek.add(ad.id); L[0][e.oyuncu] = { ...p, oid: ad.id, alt: false, guc: oyuncuGuc(ad) - oyuncuCeza(ad, p.m) }; }
       } else {
         const y = W.rakipYedek.find((x) => !kullanilanYedek.has(x.id));
@@ -6728,6 +6787,8 @@ const istatLig = (...x) => istatEkle(...x);
 function macBitir() {
   const M = W.mac, K = W.K;
   if (M.bitti) return;
+  // arkadaş maçı kayda geçmez: ödül, istatistik, moral, kondisyon yok; yalnızca sonuç
+  if (W.dostluk) { M.bitti = true; M.sahne = null; M.skor = [...M.sonuc]; W.olaylar.push({ tur: "duduk", ne: "bitis" }); dostlukBitti(); return; }
   M.bitti = true; M.sahne = null;
   M.skor = [...M.sonuc];
   const [a, b] = M.skor, sonuc = a > b ? "g" : a === b ? "b" : "m", kupaG = M.rakip.kupa ? bugunNe(K) : null;
@@ -7524,7 +7585,8 @@ const KAYIT_ARALIK = 60000, ACIL_ARALIK = 15000, GRUP_ARALIK = 120000, GRUP_ACIL
 const kayitAraligi = (acil) => (U.grup && canliMi() ? (acil ? GRUP_ACIL_ARALIK : GRUP_ARALIK) : acil ? ACIL_ARALIK : KAYIT_ARALIK);
 /** Kaydet: yerelde hemen; bulutta seyrek (olağan 30 sn, satın alma 4 sn'de bir toplu, çıkarken hemen) */
 function kaydet(acil = false, hemen = false) {
-  if (!W.hazir || !d.user || misafirMi()) return;
+  // arkadaş maçındaki dünya hiçbir zaman kaydedilmez
+  if (!W.hazir || !d.user || misafirMi() || W.dostluk) return;
   W.K.rev = (W.K.rev || 0) + 1;
   if (U.grup) W.K.yazan = benimId();
   const v = kayitVerisi();
@@ -7558,7 +7620,7 @@ async function dukkanAc(grup = null, canli = null) {
   grupHud();
   U.rapor = null; U.onay = null; U.kart = null; U.yokken = 0; U.joy.id = null; U.joy.jx = 0; U.joy.jz = 0; U.tus.clear();
   G2.seviyeKuyruk = []; G2.seviyeAcik = false; G2.hudImza = "";
-  for (const id of ["lk-onay", "lk-gunsonu", "lk-yokken", "lk-seviye", "lk-oyuncu", "lk-takim", "lk-ulke", "lk-haber", "lk-macyon"]) $("#" + id).hidden = true;
+  for (const id of ["lk-onay", "lk-gunsonu", "lk-yokken", "lk-seviye", "lk-oyuncu", "lk-takim", "lk-ulke", "lk-haber", "lk-macyon", "lk-dostluk"]) $("#" + id).hidden = true;
   $("#dk-duyuru").hidden = true;
   panelKapat();
   U.haberGorulen = null; U.haberOkunan = undefined;
@@ -7596,9 +7658,10 @@ function dukkanBirak() {
   sahneDur(); katmanTemizle(); panelKapat(); ipucuKapat();
   ugultuAyarla(0);
   $("#lk-joy").hidden = true; U.joy.id = null;
+  if (DS.aktif) dostlukKapat();
 }
 $("#btn-dukkan").addEventListener("click", () => dukkanAc());
-$("#btn-dk-geri").addEventListener("click", () => menuGoster());
+$("#btn-dk-geri").addEventListener("click", () => (W.dostluk && DS.aktif ? dostlukCik() : menuGoster()));
 
 function dukkanAdim(dt) {
   const [jx, jz] = joystick();
@@ -7656,7 +7719,7 @@ function olaylariIsle() {
 /** Tek olay: biri hata verse de diğerleri (özellikle gün sonu) kaybolmasın */
 function olayIsle(o, ev) {
   {
-    if (!misafirMi()) gorevOlayIsle(o);
+    if (!misafirMi() && !W.dostluk) gorevOlayIsle(o);
     if (ev) { const k = olayKodla(o); if (k) CN.olayKuyruk.push(k); }
     switch (o.tur) {
       case "satinBilgi": toast(`${o.ad}: ${o.yazi}`); sesCal("satin"); break;
@@ -7707,7 +7770,7 @@ function olayIsle(o, ev) {
         break;
       }
       case "faz": if (o.faz === "giris") sesCal("basla"); break;
-      case "gunSonu": if (!misafirMi()) gunSonuGoster(); break;
+      case "gunSonu": if (!misafirMi() && !W.dostluk) gunSonuGoster(); break;
     }
   }
 }
@@ -7938,7 +8001,7 @@ function hudGuncelle(zorla = false) {
   const K = W.K, p = Math.floor(K.para);
   if (zorla || U.hudPara !== p) { U.hudPara = p; $("#dk-para").textContent = paraYaz(p); }
   const gun = `${U.rapor ? U.rapor.gun : K.gun}`;
-  if (zorla || U.hudGun !== gun) { U.hudGun = gun; $("#dk-gun").textContent = `Gün ${gun}`; }
+  if (zorla || U.hudGun !== gun) { U.hudGun = gun; $("#dk-gun").textContent = W.dostluk ? "Dostluk" : `Gün ${gun}`; }
   $("#dk-saat").style.setProperty("--o", Math.min(1, W.gunT / GUN_SURESI).toFixed(3));
   const sy = W.faz === "giris" ? "Maç 18:30" : W.faz === "cikis" ? "Maç bitti" : saatYazi(W.gunT);
   if (U.hudSaat !== sy) { U.hudSaat = sy; $("#dk-saat-yaz").textContent = sy; $("#dk-saat").classList.toggle("yogun", W.faz !== "antrenman"); }
@@ -7947,7 +8010,7 @@ function hudGuncelle(zorla = false) {
   // hızlı ilerleme: gündüz "Maça geç", maçta "Sonuca geç"
   const at = W.gunBitti || U.rapor ? "" : W.faz === "antrenman" && W.gunT < GIRIS_T - 3 ? "mac" : W.faz === "mac" && W.mac?.basladi && !W.mac.bitti ? "sonuc" : "";
   // hoca yokken maç içi yönetim düğmesi
-  const my = W.faz === "mac" && W.mac?.basladi && !W.mac.bitti && !K.td && !U.rapor;
+  const my = W.faz === "mac" && W.mac?.basladi && !W.mac.bitti && !K.td && !U.rapor && !W.dostluk;
   if (zorla || U.hudMy !== my) { U.hudMy = my; $("#btn-macyon").hidden = !my; if (!my && U.macYon) macYonKapat(); }
   if (U.macYon && !$("#lk-macyon").hidden) macYonTazele();
   if (zorla || U.hudAtla !== at) { U.hudAtla = at; const b = $("#btn-atla"); b.hidden = !at; b.querySelector("span").textContent = at === "mac" ? "Maça geç" : "Sonuca geç"; b.setAttribute("aria-label", at === "mac" ? "Maç saatine geç" : "Maçı simüle et, sonuca geç"); }
@@ -7961,7 +8024,7 @@ function hudGuncelle(zorla = false) {
       const rk = kitRenk(K);
       void rk;
       $("#sk-biz").innerHTML = `${armaSVG(K, 22)}${esc(takimAdi(K))}`;
-      $("#sk-rakip").innerHTML = `${esc(M.rakip.ad)}${armaSVG({ stil: { ad: M.rakip.ad, r1: M.rakip.renk[0], r2: M.rakip.renk[1], r3: M.rakip.renk[1], logo: { sekil: ["kalkan", "yuvarlak", "klasik", "altigen"][M.rakip.ad.length % 4], simge: "harf" } } }, 22)}`;
+      $("#sk-rakip").innerHTML = M.rakip.stil ? `${esc(M.rakip.ad)}${armaSVG({ stil: M.rakip.stil }, 22)}` : `${esc(M.rakip.ad)}${armaSVG({ stil: { ad: M.rakip.ad, r1: M.rakip.renk[0], r2: M.rakip.renk[1], r3: M.rakip.renk[1], logo: { sekil: ["kalkan", "yuvarlak", "klasik", "altigen"][M.rakip.ad.length % 4], simge: "harf" } } }, 22)}`;
       $("#sk-skor").textContent = W.faz === "giris" ? "–" : `${M.skor[0]} - ${M.skor[1]}`;
       $("#sk-dk").textContent = W.faz === "mac" ? `${Math.max(1, Math.floor(macDk()))}'` : W.faz === "giris" ? "Birazdan" : "Bitti";
     }
@@ -9765,6 +9828,7 @@ function menuEk() {
     $("#mn-mac").innerHTML = `${son ? `<div><small>Son maç</small><p>${sonY}</p></div>` : ""}${rakip ? `<div><small>${rakip.kupa ? `${esc(rakip.kupaAd)} · ${rakip.tur}` : "Sıradaki rakip"}</small><p>${rakipArma(rakip.renk, 20)} ${esc(rakip.ad)} <em>güç ${gucYaz(rakip.guc)}</em></p></div>` : ""}`;
   }
   $("#btn-dukkan").querySelector("b").textContent = ilk ? "Kulübünü kur" : "Stadyuma git";
+  $("#btn-dostluk").hidden = ilk;
   $("#btn-sifirla").hidden = ilk;
   grupListesiniDinle();
   grupListesiCiz();
@@ -10234,11 +10298,295 @@ function gorevAl() {
 }
 $("#dk-gorev").addEventListener("click", () => { sesBaslat(); gorevAl(); });
 
-// ---------- kabukla uyum: bu oyunda karşılıklı maç yok ----------
-function oyunuBaslat() { menuGoster("Bu oyunda karşılıklı maç yok", "Arkadaşlarınla ortak kulüp kurup aynı statta birlikte oynayabilirsin."); }
+// ============================================================
+//  ARKADAŞ MAÇI: davet ettiğin arkadaşınla iki kulüp mevcut kadrolarıyla karşılaşır.
+//  Oda ve davet kabuğun ortak sisteminden gelir (rooms, invites). Her başkan maçı kendi
+//  stadında, kendi takımının gözünden izler. Maçı ev sahibi (davet eden) kurar; plan
+//  odadan misafire gider, misafir aynı maçı tersinden oynatır. Skor ikisinde de aynıdır.
+//  Maç kayda geçmez: kasa, kondisyon, sakatlık, moral ve lig istatistiği etkilenmez.
+//  Ağ: rooms/{oda}/canli/{uid} → kadro (n:1), stada girdi (n:2); {ev}_0 → maç planı (n:3)
+// ============================================================
+const DS_SURE = { kadro: 25, hazir: 30, plan: 25 };
+const dsRef = (id) => F.doc(db, "rooms", DS.oda, "canli", id);
+const dsOku = (v) => { try { return JSON.parse(v); } catch { return null; } };
+/** Tek kişilik kulübü var mı (menüdeki "ilk" ile aynı ölçü) */
+function kulupVarMi() {
+  if (kulupVeri().kayit) return true;
+  try { return !!localStorage.getItem(yerelAnahtar(null)); } catch { return false; }
+}
+
+// ---------- takımın özeti: rakibe giden kadro ----------
+/** İlk 11 dizilişin yer sırasıyla, kulübe kulübede oturan 8 kişi; maçı oynatmaya yetecek kadar bilgi */
+function dostlukOzet(K) {
+  const T = K.taktik || {}, dizilis = DIZILISLER[T.dizilis] ? T.dizilis : "433", rk = kitRenk(K), S = K.stil || {};
+  const kisi = (o) => ({ o: o.id, a: o.ad, m: o.m, v: o.ovr, t: o.ten ?? 0, s: o.sac ?? 0, st: o.sacTip ?? 0 });
+  return {
+    v: 1, baskan: benimAd(), ad: takimAdi(K),
+    stil: { ad: S.ad || "Kulüp", r1: rk.a, r2: rk.b, r3: rk.c, logo: S.logo || { sekil: "kalkan", simge: "harf" } },
+    forma: { a: rk.a, b: rk.b, c: rk.c, desen: S.desen || "duz", sort: rk.c },
+    guc: Math.round(takimGucu(K) * 10) / 10,
+    taktik: { dizilis, stil: T.stil ?? 1, pres: T.pres ?? 1 },
+    ilk: kadroDiz(K).map((s) => (s.o ? { ...kisi(s.o), g: s.guc } : { o: "", a: "", m: s.d.m, v: ALTYAPI_GUC, g: ALTYAPI_GUC })),
+    yedek: yedekler(K).slice(0, 8).map(kisi),
+    lig: kLig(K).ad, ulke: K.ulke || "tr", sv: K.sv || 1,
+  };
+}
+/** İki rengin uzaklığı (0-441): formalar birbirine karışmasın */
+function renkFark(a, b) {
+  const c = (h) => { const x = parseInt(String(h || "#000").replace("#", "").padEnd(6, "0").slice(0, 6), 16) || 0; return [(x >> 16) & 255, (x >> 8) & 255, x & 255]; };
+  const [p, q] = [c(a), c(b)];
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
+/** Arkadaşın kulübü bu maçın rakibi olarak; forması bizimkine çok benziyorsa deplasman renklerine geçer */
+function dostlukRakipNesne(R) {
+  const biz = kitRenk(W.K), ESIK = 120;
+  let f = { ...R.forma };
+  if (renkFark(f.a, biz.a) < ESIK) {
+    const alt = renkFark(f.b, biz.a) >= ESIK ? [f.b, f.a] : renkFark("#f4f4f4", biz.a) >= ESIK ? ["#f4f4f4", f.a] : ["#1d2430", "#f4f4f4"];
+    f = { ...f, a: alt[0], b: alt[1], c: alt[1], sort: alt[1] };
+  }
+  return { ad: R.ad, guc: R.guc, renk: [f.a, f.b], forma: f, stil: R.stil, taktik: { ...R.taktik }, ulke: R.ulke, lig: R.lig, idx: -1, dostluk: true };
+}
+/** Rakip oyuncular arkadaşın gerçek kadrosundan: yer sırası onun dizilişiyle aynı (planın yer numaraları tutsun) */
+function dostlukRakipKur(R) {
+  const yer = (DIZILISLER[R.taktik?.dizilis] || DIZILISLER["433"]).yer;
+  W.rakipler = yer.map((d, i) => {
+    const s = R.ilk?.[i] || {};
+    return { id: "r" + i, slot: i, d, m: d.m, g: MEVKI_GRUP[d.m], ad: s.a || "Altyapıdan bir genç", oid: s.o || "", x: DUZEN.tunel.x + (Math.random() - 0.5) * 2, z: DUZEN.tunel.z + 0.5 + i * 0.25, yon: Math.PI,
+      ten: s.t ?? (i * 3) % 5, sac: s.s ?? (i * 5) % 7, sacTip: s.st ?? i % 3, guc: s.g ?? R.guc, mac: macYeri(d, 1) };
+  });
+  W.rakipYedek = (R.yedek || []).map((s, j) => ({ id: "ry" + j, ad: s.a, m: s.m, oid: s.o, ten: s.t ?? 0, sac: s.s ?? 0, sacTip: s.st ?? 0, x: DUZEN.kulube2.x - 2.6 + j * 0.74, z: DUZEN.kulube2.z + 0.45, kullanildi: false }));
+}
+
+// ---------- oda kuruldu: kadroları değiş, stada gir ----------
+async function oyunuBaslat() {
+  if (d.basladi && DS.oda === d.oda) return;
+  d.basladi = true;
+  const oda = d.oda, host = d.host, rakipUid = d.rakip;
+  const rakipAd = d.oyuncular[rakipUid]?.name || d.davetEdilen?.ad || "Arkadaşın";
+  temizle();   // bekleme sayacı ve kabuğun oda dinleyicileri: buradan sonrasını arkadaş maçı yürütür
+  const K = kulupVarMi() ? kayitYukle(null) : null;
+  Object.assign(DS, {
+    aktif: true, host, oda, rakipUid, rakipAd, ben: K ? dostlukOzet(K) : { v: 1, yok: 1, baskan: benimAd() }, rakip: null, plan: null,
+    planGitti: false, hazir: false, rakipHazir: false, girdi: false, basladi: false, bitti: false, hata: false, cikti: false, planBekle: 0,
+  });
+  $("#bekle-avatar").src = avatarSrc(d.oyuncular[rakipUid]?.avatar || d.davetEdilen?.avatar);
+  $("#bekle-baslik").textContent = "Kadrolar hazırlanıyor";
+  $("#bekle-yazi").textContent = `${rakipAd} ile arkadaş maçı. İki kulüp de bugünkü kadrosuyla sahaya çıkıyor.`;
+  $("#bekle-sn").textContent = ""; $("#bekle-halka").style.setProperty("--p", 1);
+  $("#btn-bekle-iptal").textContent = "Vazgeç";
+  try { await F.setDoc(dsRef(benimId()), { n: 1, d: JSON.stringify(DS.ben) }); }
+  catch (e) { console.warn(e); dostlukHata("Arkadaş maçı başlatılamadı", hataMesaji(e)); return; }
+  if (DS.ben.yok) { dostlukHata("Önce kulübünü kur", "Arkadaş maçı yapmak için Kulüp Başkanı'nda kendi kulübün olmalı. Stadyuma girip kulübünü kur, sonra arkadaşını davet et."); return; }
+  if (DS.oda !== oda || DS.hata) return;
+  dinle(F.onSnapshot(F.collection(db, "rooms", oda, "canli"), (snap) => {
+    for (const x of snap.docs) {
+      const v = x.data() || {};
+      if (x.id === DS.rakipUid) {
+        if (!DS.rakip && v.d) DS.rakip = dsOku(v.d);
+        if ((v.n || 0) >= 2) DS.rakipHazir = true;
+      } else if (!DS.host && x.id === DS.rakipUid + "_0" && v.d && !DS.plan) {
+        DS.plan = dsOku(v.d);
+        dostlukPlanUygula();
+      }
+    }
+    dostlukIlerle();
+  }, (e) => { console.warn("Arkadaş maçı okunamadı", e); dostlukHata("Bağlantı koptu", hataMesaji(e)); }));
+  // arkadaş maçtan çıkarsa: maç kurulmadıysa iptal, kurulduysa herkes kendi maçını bitirir
+  dinle(F.onSnapshot(F.doc(db, "rooms", oda), (s) => {
+    if (s.data()?.state !== "cancelled" || DS.bitti || DS.hata || DS.cikti || DS.oda !== oda) return;
+    if (!(DS.host ? DS.planGitti : DS.plan)) dostlukHata("Maç iptal edildi", `${DS.rakipAd} arkadaş maçından ayrıldı.`);
+  }, () => {}));
+  zamanla(setTimeout(() => { if (DS.oda === oda && !DS.rakip && !DS.hata) dostlukHata("Arkadaşın bağlanamadı", `${rakipAd} kadrosunu gönderemedi. Biraz sonra yeniden dene.`); }, DS_SURE.kadro * 1000));
+}
+function dostlukIlerle() {
+  if (DS.hata || DS.cikti || !DS.aktif) return;
+  if (DS.rakip?.yok) { dostlukHata("Arkadaşının kulübü yok", `${DS.rakipAd} henüz Kulüp Başkanı'nda kulübünü kurmamış. Kurduğunda arkadaş maçı yapabilirsiniz.`); return; }
+  if (DS.rakip && !DS.girdi) { DS.girdi = true; dostlukStadaGir(); return; }
+  if (DS.hazir && DS.rakipHazir && W.dostluk && !DS.basladi) dostlukBasla();
+}
+
+// ---------- stat: kendi stadın, kayda geçmeyen bir gün ----------
+async function dostlukStadaGir() {
+  grupListesiniKapat();
+  sesBaslat();
+  U.grup = null;
+  CN.olayKuyruk = [];
+  grupHud();
+  U.rapor = null; U.onay = null; U.kart = null; U.yokken = 0; U.macYon = null; U.joy.id = null; U.joy.jx = 0; U.joy.jz = 0; U.tus.clear();
+  G2.seviyeKuyruk = []; G2.seviyeAcik = false; G2.hudImza = "";
+  for (const id of ["lk-onay", "lk-gunsonu", "lk-yokken", "lk-seviye", "lk-oyuncu", "lk-takim", "lk-ulke", "lk-haber", "lk-macyon", "lk-dostluk"]) $("#" + id).hidden = true;
+  $("#dk-duyuru").hidden = true;
+  panelKapat();
+  const K = kayitYukle(null);
+  dunyaKur(K);
+  // maç gününün akşamı: taraftarlar gelmek üzere; iki başkan da stada girene kadar dünya durur
+  Object.assign(W, { dostluk: true, duraklat: true, gunT: GIRIS_T - 3, faz: "antrenman", gunBitti: false });
+  W.baskan.uid = benimId();
+  document.body.classList.add("dostluk-modu");
+  ekran("dukkan");
+  $("#lk-yukle").hidden = false;
+  const ok = await sahneHazirla();
+  $("#lk-yukle").hidden = true;
+  if (!DS.aktif || DS.hata || DS.cikti) return;
+  if (!ok) { ucBoyutHata(); return; }
+  if (d.ekran !== "dukkan") return;
+  sahneTemizle(); sahneYenile(true);
+  katmanTemizle();
+  boyutla();
+  sahneBasla(dukkanAdim);
+  hudGuncelle(true);
+  DS.hazir = true;
+  dsBekleGoster(`${DS.rakipAd} stada geliyor…`);
+  F.updateDoc(dsRef(benimId()), { n: 2 }).catch((e) => console.warn(e));
+  // arkadaşın cihazı yavaşsa sonsuza kadar beklenmez
+  const oda = DS.oda;
+  zamanla(setTimeout(() => { if (DS.oda === oda && DS.aktif && !DS.basladi && !DS.hata) dostlukBasla(); }, DS_SURE.hazir * 1000));
+  dostlukIlerle();
+}
+function dostlukBasla() {
+  if (DS.basladi || !W.dostluk) return;
+  DS.basladi = true;
+  W.duraklat = false;
+  $("#ds-bekle").hidden = true;
+  sesCal("basla");
+}
+function dsBekleGoster(yazi) { $("#ds-bekle-yazi").textContent = yazi; $("#ds-bekle").hidden = false; }
+
+// ---------- maçın planı ----------
+/** Ev sahibi: maçı kurdu (macHazirla), planı odaya yazar */
+function dostlukPlanGonder() {
+  if (!DS.host || !DS.oda) return;
+  const M = W.mac, oda = DS.oda;
+  const veri = { sonuc: M.sonuc, plan: M.plan, hakem: { ad: M.hakem.ad, sert: M.hakem.sert }, biz: M.biz, rakipGuc: M.rakipGuc, ek: M.taktik?.ek || 0 };
+  DS.planGitti = true;
+  const yaz = (n) => F.setDoc(dsRef(benimId() + "_0"), { n: 3, d: JSON.stringify(veri) }).catch((e) => {
+    console.warn("Maç planı gönderilemedi", e);
+    if (n < 2 && DS.oda === oda) setTimeout(() => yaz(n + 1), 1500);
+    else toast("Maç arkadaşına gönderilemedi, bağlantını kontrol et.", "hata");
+  });
+  yaz(0);
+}
+/** Misafir: rakip (ev sahibi) sahaya dizilir; plan gelince maç başlayabilir */
+function dostlukMisafirMac() {
+  const K = W.K, R = DS.rakip, T = K.taktik || {};
+  const rakip = dostlukRakipNesne(R);
+  W.mac = {
+    rakip, plan: [], i: 0, skor: [0, 0], sonuc: [0, 0], golAn: 0, sonGol: -1, duraklama: 0, top: 0, pasT: 1, basladi: false, bitti: false, golcu: null, golcular: [],
+    biz: DS.ben.guc, rakipGuc: R.guc, stil: T.stil ?? 1, rStil: rakip.taktik.stil ?? 1, rTaktik: rakip.taktik, taktik: { ek: 0, s: [] }, hakem: { ad: "Hakem", sert: 0.5 }, sahne: null, perf: {}, bekliyor: true,
+  };
+  dostlukRakipKur(R);
+  W.hakem = { x: 0, z: -2, yon: 0, ad: "Hakem", kart: null, kartT: 0 };
+  W.cikanlar = [];
+  dostlukPlanUygula();
+}
+/**
+ * Ev sahibinin planını kendi gözümüzden çevir: taraflar yer değiştirir. Yer numaraları aynı kalır
+ * (rakibin dizilişi kadrodaki sırayla kuruldu); oyuncu kimlikleri iki yönde eşlenir.
+ */
+function dostlukAyna(P) {
+  const B = DS.ben, R = DS.rakip;
+  // ev sahibinin oyuncusu → bizde rakip kimliği (r: sahadaki yer, ry: kulübe sırası)
+  const evId = (id) => {
+    if (!id) return "";
+    const i = (R.ilk || []).findIndex((s) => s.o === id); if (i >= 0) return "r" + i;
+    const j = (R.yedek || []).findIndex((s) => s.o === id); return j >= 0 ? "ry" + j : id;
+  };
+  // ev sahibinin gözünden rakip kimliği → bizim oyuncumuz
+  const bizId = (id) => {
+    const s = String(id || "");
+    if (s.startsWith("ry")) return B.yedek?.[+s.slice(2)]?.o || "";
+    if (s.startsWith("r")) return B.ilk?.[+s.slice(1)]?.o || "";
+    return s;
+  };
+  return (P.plan || []).map((e0) => {
+    const e = { ...e0, taraf: 1 - e0.taraf }, cev = e0.taraf === 0 ? evId : bizId;
+    for (const k of ["gId", "aId", "fId", "sId", "yedek"]) if (k in e0) e[k] = cev(e0[k]);
+    return e;
+  });
+}
+function dostlukPlanUygula() {
+  const M = W.mac, P = DS.plan;
+  if (!W.dostluk || DS.host || !M?.bekliyor || !P) return;
+  M.plan = dostlukAyna(P);
+  M.sonuc = [P.sonuc[1], P.sonuc[0]];
+  M.hakem = { ad: P.hakem?.ad || "Hakem", sert: P.hakem?.sert ?? 0.5 };
+  if (W.hakem) W.hakem.ad = M.hakem.ad;
+  M.biz = P.rakipGuc; M.rakipGuc = P.biz;
+  M.taktik = { ek: -(P.ek || 0), s: [] };
+  M.bekliyor = false;
+  if (DS.basladi) $("#ds-bekle").hidden = true;
+}
+/** Her karede (gunAdim): plan gelmediyse misafir başlama düdüğünden hemen önce bekler */
+function dostlukBekleAdim(dt) {
+  if (DS.host || !W.mac?.bekliyor || W.gunT < MAC_T - 0.1) return;
+  W.gunT = MAC_T - 0.1;
+  DS.planBekle = (DS.planBekle || 0) + dt;
+  if (DS.planBekle > 1 && $("#ds-bekle").hidden) dsBekleGoster("Maç hazırlanıyor…");
+  if (DS.planBekle > DS_SURE.plan && !DS.hata) dostlukHata("Maç başlatılamadı", `${DS.rakipAd} tarafından maç sana ulaşmadı. Bağlantınızı kontrol edip yeniden deneyin.`);
+}
+
+// ---------- maç bitti ----------
+function dostlukBitti() {
+  const M = W.mac, [a, b] = M.skor, sonuc = a > b ? "win" : a < b ? "loss" : "draw";
+  DS.bitti = true;
+  if (DS.host && DS.oda) F.updateDoc(F.doc(db, "rooms", DS.oda), { state: "done" }).catch(() => {});
+  macKaydet(OYUN_ID, sonuc, [a, b]).catch((e) => console.warn("Maç kaydı yazılamadı", e));
+  clearTimeout(DS.sonucZ);
+  DS.sonucZ = setTimeout(() => { sesCal(sonuc === "loss" ? "yenilgi" : "zafer"); dostlukSonucGoster(); }, 2200);
+}
+function dostlukSonucGoster() {
+  const M = W.mac, K = W.K, R = DS.rakip;
+  if (!M || !W.dostluk || !R || d.ekran !== "dukkan") return;
+  const [a, b] = M.skor, tur = a > b ? "g" : a < b ? "m" : "b";
+  const baslik = tur === "g" ? "Kazandın!" : tur === "m" ? "Kaybettin" : "Berabere";
+  const olay = M.plan.filter((e) => e.tur === "gol" || (e.tur === "faul" && e.kart && e.kart !== "sari")).sort((x, y) => x.dk - y.dk);
+  const satir = (e) => {
+    const ic = e.tur === "gol"
+      ? `<i class="ds-top" aria-hidden="true"></i><span><b>${esc(e.gAd || "Oyuncu")}</b>${e.aAd ? `<small>asist ${esc(e.aAd)}</small>` : e.sekil === "penalti" ? "<small>penaltı</small>" : ""}</span>`
+      : `<i class="kart ${kartSinif(e.kart)}" aria-hidden="true"></i><span><b>${esc(e.fAd || "Oyuncu")}</b><small>${e.kart === "ikinciSari" ? "ikinci sarıdan kırmızı" : "kırmızı kart"}</small></span>`;
+    return `<li class="${e.taraf === 0 ? "biz" : "rk"}"><em>${Math.max(1, Math.round(e.dk))}'</em>${ic}</li>`;
+  };
+  $("#ds-icerik").innerHTML = `<p class="ds-ust">Arkadaş maçı</p><h2 class="ds-baslik ${tur}" id="ds-baslik">${baslik}</h2>
+    <div class="ds-tablo">
+      <div class="ds-tk">${armaSVG(K, 52)}<b>${esc(takimAdi(K))}</b><small>${esc(benimAd())}</small></div>
+      <div class="ds-skor">${a}<i>-</i>${b}</div>
+      <div class="ds-tk">${armaSVG({ stil: R.stil }, 52)}<b>${esc(R.ad)}</b><small>${esc(R.baskan || DS.rakipAd)}</small></div>
+    </div>
+    ${olay.length ? `<ul class="ds-olay">${olay.map(satir).join("")}</ul>` : `<p class="ds-golsuz">Gol çıkmadı.</p>`}
+    <p class="ds-not">Arkadaş maçı kayda geçmez: kasan, oyuncuların kondisyonu ve lig istatistiklerin değişmedi.</p>`;
+  $("#lk-dostluk").hidden = false;
+}
+
+// ---------- çıkış ----------
+/** Başkan maçtan çıkar: maç daha kurulmadıysa arkadaşı da bilgilendirilir */
+function dostlukCik() {
+  DS.cikti = true;
+  if (DS.oda && !DS.bitti && !(DS.host ? DS.planGitti : DS.plan)) F.updateDoc(F.doc(db, "rooms", DS.oda), { state: "cancelled" }).catch(() => {});
+  menuGoster();
+}
+function dostlukHata(baslik, yazi) {
+  if (DS.hata) return;
+  DS.hata = true;
+  if (DS.oda && !DS.bitti) F.updateDoc(F.doc(db, "rooms", DS.oda), { state: "cancelled" }).catch(() => {});
+  menuGoster(baslik, yazi);
+}
+/** Menüye dönünce (ya da başka odaya geçince): arkadaş maçının izleri silinir; dünya bir daha kaydedilmez */
+function dostlukKapat() {
+  clearTimeout(DS.sonucZ);
+  Object.assign(DS, { aktif: false, oda: null, rakip: null, plan: null, ben: null });
+  document.body.classList.remove("dostluk-modu");
+  $("#lk-dostluk").hidden = true; $("#ds-bekle").hidden = true;
+  if (W.dostluk) W.hazir = false;
+}
+function dostlukEkranDegisti(ad) { if (ad === "menu" && DS.aktif) dostlukKapat(); }
+$("#ds-menu").addEventListener("click", () => { sesCal("tik"); dostlukCik(); });
+$("#btn-dostluk").addEventListener("click", () => { sesBaslat(); sesCal("tik"); arkadaslariGoster(); });
+
+// ---------- kabukla uyum: arkadaş maçı ku_dostluk.js'te ----------
 function skorYaz() {}
 function sonucGoster() { menuGoster(); }
-window.__ku = { W, U, bugunNe, takimSayfaAc, ligTakimCoz, takimKadrosu, ligKur, kademeler, ligSayisi, fikstur, ligRakibi, kupalarKur, ligTransferGunu, ligHaftaAyarla, kiralikTeklifleri, ucretKabul, adayTakimlar, aliciKulup, yildizIlgi, S3, G2, CN, KL, oyuncuCeza, mevkiAntBilgi, moralGunu, toast, duyuru, panelKapat, hocaTaktikDene: hocaTaktik, macTahmini, taktikAnaliz, rakipTaktik, rakipBul, misafirMi, canliMi, gunAdim, dunyaKur, satinAl, kaydet, kayitYukle, gunSonuGoster, sahneDur, dukkanAc, panelAc, durumKodla, takimGucu, ligSirasi, oyuncuSat, gorevAl, aktifGorev, yeniGunUygula, kadroKur, islem, islemUygula, transferTeklif, teklifUret, kLig, transferAcik, kadroDiz, yerDegistir, oyuncuKartAc, panelCiz, sponsorTeklifUret, ulkeDegistir, kayitDuzelt, gunSonuHesap, izleAdim, durumUygula, sponsorListe, takimAdi, stadAdi, ilgiSiniri, ulkeSecimiGoster };
+window.__ku = { W, U, DS, bugunNe, takimSayfaAc, ligTakimCoz, takimKadrosu, ligKur, kademeler, ligSayisi, fikstur, ligRakibi, kupalarKur, ligTransferGunu, ligHaftaAyarla, kiralikTeklifleri, ucretKabul, adayTakimlar, aliciKulup, yildizIlgi, S3, G2, CN, KL, oyuncuCeza, mevkiAntBilgi, moralGunu, toast, duyuru, panelKapat, hocaTaktikDene: hocaTaktik, macTahmini, taktikAnaliz, rakipTaktik, rakipBul, misafirMi, canliMi, gunAdim, dunyaKur, satinAl, kaydet, kayitYukle, gunSonuGoster, sahneDur, dukkanAc, panelAc, durumKodla, takimGucu, ligSirasi, oyuncuSat, gorevAl, aktifGorev, yeniGunUygula, kadroKur, islem, islemUygula, transferTeklif, teklifUret, kLig, transferAcik, kadroDiz, yerDegistir, oyuncuKartAc, panelCiz, sponsorTeklifUret, ulkeDegistir, kayitDuzelt, gunSonuHesap, izleAdim, durumUygula, sponsorListe, takimAdi, stadAdi, ilgiSiniri, ulkeSecimiGoster };
 
 // ============================================================
 //  Maç kaydı (ana sayfadaki ile aynı)
