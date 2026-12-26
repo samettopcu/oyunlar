@@ -973,6 +973,24 @@
     #ara-sonuc { display: grid; gap: 4px; margin-top: 8px; }
     .ara-satir { width: 100%; text-align: left; }
     .ara-satir .ku-deger { color: #ffd76a; font-weight: 800; }
+    /* ---------- maç içi yönetim ---------- */
+    .dk-macyon { position: absolute; left: 12px; bottom: calc(var(--safe-b) + 80px); display: flex; align-items: center; gap: 7px; height: 48px; padding: 0 14px 0 11px; border-radius: 15px; background: #2f7de0; color: #fff; font: 800 15px var(--baslik-font); box-shadow: 0 4px 0 #1d58a8, 0 8px 16px rgba(0,0,0,.25); }
+    .dk-macyon[hidden] { display: none; }
+    .dk-macyon svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+    .dk-macyon:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d58a8; }
+    .my-kart { width: min(520px, 100%); max-height: 92dvh; overflow-y: auto; }
+    .my-ust { display: grid; gap: 2px; padding: 4px 44px 6px 0; }
+    .my-ust b { font: 800 20px var(--baslik-font); }
+    .my-ust span { font-size: 13px; font-weight: 700; color: var(--soluk); }
+    .my-liste { display: grid; gap: 4px; }
+    .my-oy { position: relative; width: 100%; text-align: left; overflow: hidden; }
+    .my-oy small em { font-style: normal; font-weight: 800; }
+    .my-oy .my-iyi { color: #7fe0ac; } .my-oy .my-kotu { color: #ff9a8f; }
+    .my-oy.secili { box-shadow: inset 0 0 0 2px #f2c230; background: #2c3442; }
+    .my-oy.sirada { opacity: .6; }
+    .my-oy:disabled { cursor: default; }
+    .my-oy.pasif { opacity: .5; }
+    .my-kond { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--o) * 100%); background: linear-gradient(90deg, #e2574b, #f0a63a 45%, #3fbf72 80%); }
     /* ---------- bütçe ---------- */
     .bt-ust { display: grid; gap: 10px; }
     .bt-kasa { display: grid; grid-template-columns: 1fr auto; align-items: end; padding: 14px 16px; border-radius: 16px; background: linear-gradient(140deg, #233047, #161c27); }
@@ -1560,6 +1578,7 @@
     <button class="hud-yuvarlak dk-zil" id="btn-haber" type="button" aria-label="Son olaylar"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 004 0"/></svg><i id="haber-sayi" hidden>0</i></button>
     <button class="yonetim-btn" id="btn-yonetim" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Yönet</button>
   </div>
+  <button class="dk-macyon" id="btn-macyon" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h12l-3-3M19 16H7l3 3"/></svg><span>Değişiklik</span></button>
   <button class="dk-atla" id="btn-atla" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l7 6-7 6zM12 6l7 6-7 6z"/></svg><span>Maça geç</span></button>
   <nav class="dk-kisa" id="dk-kisa" aria-label="Kısayollar">
     <button type="button" data-kisa="takim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5l-5 3 2 4.5 2-1V20h10V10l2 1 2-4.5-5-3c-.6 1.6-2 2.6-4 2.6S8.6 5.1 8 3.5z"/></svg><span>Takım</span></button>
@@ -1623,6 +1642,13 @@
     <div class="lk-kart oy-kart tk-kart">
       <button class="lp-kapat" id="tm-kapat" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div id="tm-icerik"></div>
+    </div>
+  </div>
+
+  <div class="lk-modal" id="lk-macyon" hidden role="dialog" aria-modal="true" aria-label="Maç yönetimi">
+    <div class="lk-kart my-kart">
+      <button class="lp-kapat" id="my-kapat" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="my-icerik"></div>
     </div>
   </div>
 
@@ -5352,7 +5378,7 @@ function fazGecis(eski, yeni) {
   if (yeni === "cikis") { if (W.mac && !W.mac.bitti) macBitir(); W.top.sahip = null; W.top.gorunur = false; if (W.hakem) W.hakem.cikis = true; }
 }
 function gunAdim(dt, jx, jz) {
-  if (!W.hazir || W.duraklat) return;
+  if (!W.hazir || W.duraklat || W.macDur) return;
   W.t += dt;
   if (!W.gunBitti) W.gunT = Math.min(GUN_SURESI, W.gunT + dt);
   // maçın önemli anları bitmeden gün çıkışa geçmez (en fazla 30 sn bekler)
@@ -5393,6 +5419,7 @@ function macHizliBitir() {
   const M = W.mac;
   if (!M || !M.basladi || M.bitti || W.izle) return false;
   M.kesme = null; M.sahne = null; M.duraklama = 0; M.golAn = 0;
+  if (M.kuyruk?.length) kararUygula();
   // gösterilmemiş goller skora yazılır; henüz yapılmamış değişiklikler yapılır
   for (const ev of M.plan) if (ev.tur === "gol" && !ev.atildi) { ev.atildi = true; M.skor[ev.taraf]++; if (ev.taraf === 0 && ev.gId) M.golcular.push(ev.gId); }
   for (let i = M.i; i < M.plan.length; i++) { const ev = M.plan[i]; if ((ev.tur === "degis" || ev.tur === "sakat") && ev.yedek) { try { oyuncuDegistir(ev); } catch (e) { console.warn("değişiklik", e); } } }
@@ -5890,6 +5917,12 @@ function macHazirla() {
   // oyuncular: zaman sırasıyla, atılanlar ve oyundan çıkanlar sonraki olaylarda yer almaz
   const L = [W.oyuncular.map((p) => ({ ...p })), W.rakipler.map((p) => ({ ...p }))];
   const disari = [new Set(), new Set()], sari = [new Map(), new Map()], kullanilanYedek = new Set();
+  planAta(ham, { L, disari, sari, kullanilanYedek, hakem, doktor, rnd });
+  W.mac.plan = ham.filter((e) => !e.iptal);
+}
+/** Olaylara oyuncuları zaman sırasıyla yerleştirir (maç başında ve maç içi kararlardan sonra kalan dakikalar için) */
+function planAta(ham, { L, disari, sari, kullanilanYedek, hakem, doktor, rnd }) {
+  const K = W.K;
   const kim = (t, i) => { const p = L[t][i]; return p ? { id: t === 0 ? p.oid || "" : p.id, ad: t === 0 ? (p.oid ? W.K.kadro.find((o) => o.id === p.oid)?.ad || "" : "Altyapıdan bir genç") : p.ad || "" } : { id: "", ad: "" }; };
   for (const e of ham) {
     const t = e.taraf, H = disari[t];
@@ -5945,7 +5978,108 @@ function macHazirla() {
       if (!e.yedek) H.add(e.oyuncu);
     }
   }
-  W.mac.plan = ham.filter((e) => !e.iptal);
+}
+// ---------- maç içi yönetim (hoca yokken takımı başkan yönetir) ----------
+const DEGISIM_AZAMI = 5;
+/** Bu maçta yapılan ve sırada bekleyen değişiklikler (sakatlık değişiklikleri de sayılır) */
+function degisimSayisi(M) {
+  return M.plan.slice(0, M.i).filter((e) => e.taraf === 0 && e.yedek && (e.tur === "degis" || e.tur === "sakat")).length + (M.kuyruk || []).filter((k) => k.tur === "degis").length;
+}
+/** Kararı sıraya al: oyun akarken (sahne arasında) uygulanır */
+function macKarar(k) {
+  const M = W.mac;
+  if (!M || !M.basladi || M.bitti || W.K.td) return false;
+  if (k.tur === "degis" && degisimSayisi(M) >= DEGISIM_AZAMI) return false;
+  (M.kuyruk ||= []).push(k);
+  return true;
+}
+/** Maçta anlık güç: sahadakilerin gücü, maç içi yorgunluk, eksik oyuncu */
+function anlikGuc(K, M, disari) {
+  const pres = K.taktik.pres ?? 1, saha = W.oyuncular.filter((p, i) => !p.disari && !disari.has(i));
+  let t = 0;
+  for (const p of saha) {
+    const o = p.oid && K.kadro.find((x) => x.id === p.oid);
+    if (!o) { t += ALTYAPI_GUC; continue; }
+    const kd = (o.kond ?? 100) - kondKaybi(o, M.dk, pres);
+    t += oyuncuGuc(o) - oyuncuCeza(o, p.m) - Math.max(0, 68 - kd) / 10;
+  }
+  return t / Math.max(1, saha.length) - Math.max(0, 11 - saha.length) * 4 + TESISLER.saha.guc[K.tesis.saha] + PERSONEL.antrenor.guc[K.personel.antrenor];
+}
+/** Sıradaki kararlar: değişiklik hemen yapılır, taktik değişir; sonra maçın kalanı yeniden planlanır */
+function kararUygula() {
+  const M = W.mac, K = W.K, l = M.kuyruk.splice(0);
+  let degisti = false;
+  for (const k of l) {
+    if (k.tur === "degis") {
+      const slot = W.oyuncular.findIndex((p) => p.oid === k.cik && !p.disari && !p.degisti), o = K.kadro.find((x) => x.id === k.gir), cikO = K.kadro.find((x) => x.id === k.cik);
+      if (slot < 0 || !o || !uygunMu(o) || !W.yedekler.some((y) => y.oid === k.gir) || M.plan.slice(0, M.i).filter((e) => e.taraf === 0 && e.yedek && (e.tur === "degis" || e.tur === "sakat")).length >= DEGISIM_AZAMI) continue;
+      const ev = { tur: "degis", taraf: 0, dk: Math.round(M.dk * 10) / 10, dk0: M.dk, oyuncu: slot, sId: k.cik, sAd: cikO?.ad || "", yedek: o.id, yAd: o.ad, neden: "", kullanici: 1 };
+      M.plan.splice(M.i, 0, ev); M.i++;
+      oyuncuDegistir(ev);
+      (M.perf ||= {})[o.id] = Math.round((W.rnd() - 0.5) * 140) / 100;
+      W.olaylar.push({ tur: "degis", i: M.i - 1, taraf: 0, cik: ev.sAd, gir: ev.yAd, neden: "", s: slot, y: o.id });
+      degisti = true;
+    } else if (k.tur === "taktik") {
+      const st = kis(k.stil | 0, 0, 2), pr = kis(k.pres | 0, 0, 2);
+      if (st === K.taktik.stil && pr === K.taktik.pres) continue;
+      K.taktik.stil = st; K.taktik.pres = pr;
+      W.olaylar.push({ tur: "yorum", yazi: `${dkYaz()} Taktik değişti: ${STILLER_OYUN[st].toLocaleLowerCase("tr")} oyun, ${PRES_AD[pr].toLocaleLowerCase("tr")} pres.` });
+      degisti = true;
+    }
+  }
+  if (degisti) kalanPlanla();
+}
+/** Değişen kadro ve taktikle maçın kalan dakikaları yeniden planlanır (gösterilmiş olaylar ve skor yerinde kalır) */
+function kalanZamanla(l, bas) {
+  let son = bas + 1;
+  for (const e of l) { e.dk = Math.max(e.dk0, son); son = e.dk + 1.5; }
+  const enSon = l.length ? l[l.length - 1].dk : 0;
+  if (enSon > 88) for (const e of l) e.dk = bas + 1 + ((e.dk - bas - 1) * (87 - bas)) / Math.max(1, enSon - bas - 1);
+  for (const e of l) e.dk = Math.round(e.dk * 10) / 10;
+  return l.reduce((t, e) => t + sahneSnTahmin(e) + ACIK_EN_AZ, 0);
+}
+function kalanPlanla() {
+  const M = W.mac, K = W.K, rnd = W.rnd, dk = Math.min(87, M.dk);
+  M.plan.splice(M.i);
+  const disari = [new Set(), new Set()], sari = [new Map(), new Map()], kullanilanYedek = new Set();
+  for (const e of M.plan) {
+    const t = e.taraf;
+    if (e.tur === "faul" && e.faulcu != null) { if (e.kart === "kirmizi" || e.kart === "ikinciSari") disari[t].add(e.faulcu); else if (e.kart === "sari") sari[t].set(e.faulcu, (sari[t].get(e.faulcu) || 0) + 1); }
+    if ((e.tur === "degis" || e.tur === "sakat") && e.oyuncu != null) { sari[t].delete(e.oyuncu); if (e.yedek) kullanilanYedek.add(e.yedek); else if (e.tur === "sakat") disari[t].add(e.oyuncu); }
+  }
+  const TA = taktikAnaliz(K, M.rakip), RT = TA.R;
+  const destek = kis((W.seyirciPlan?.n || 0) / Math.max(1, kapasite(K)), 0, 1) * 2.5;
+  const biz = anlikGuc(K, M, disari[0]) + destek + TA.ek, rg = M.rakipGuc - disari[1].size * 4;
+  const stil = K.taktik.stil ?? 1, ca = STIL_CARPAN[stil][0] * STIL_CARPAN[RT.stil][1], cb = STIL_CARPAN[stil][1] * STIL_CARPAN[RT.stil][0], oran = (90 - dk) / 90;
+  const la = kis(1.3 * Math.exp((biz - rg) / 18) * 1.08 * ca, 0.2, 3.4) * oran, lb = kis(1.3 * Math.exp((rg - biz) / 18) * cb, 0.2, 3.4) * oran;
+  const ga = poisson(la, rnd), gb = poisson(lb, rnd), ham = [];
+  const seklSec = (tablo, t) => agirlikliSec(sekilAgirlik(tablo, t === 0 ? K.taktik : RT, t === 0 ? RT : K.taktik), rnd);
+  for (let i = 0; i < ga; i++) ham.push({ tur: "gol", taraf: 0, sekil: seklSec(GOL_SEKIL, 0) });
+  for (let i = 0; i < gb; i++) ham.push({ tur: "gol", taraf: 1, sekil: seklSec(GOL_SEKIL, 1) });
+  for (const [t, g] of [[0, biz], [1, rg]]) { const n = Math.round((1 + rnd() * 2.5 + (g - 45) / 22) * oran); for (let i = 0; i < n; i++) { const r = rnd(); ham.push({ tur: "firsat", taraf: t, sekil: seklSec(FIRSAT_SEKIL, t), sonuc: r < 0.45 ? "kurtardi" : r < 0.82 ? "kacti" : "direk" }); } }
+  const hakem = M.hakem || { sert: 0.5 }, faulN = Math.round((1 + (hakem.sert ?? 0.5) * 3 + rnd() * 2) * oran);
+  const presFaul = [0.7, 1, 1.6], p0 = presFaul[K.taktik.pres ?? 1] / (presFaul[K.taktik.pres ?? 1] + presFaul[RT.pres]);
+  for (let i = 0; i < faulN; i++) ham.push({ tur: "faul", taraf: rnd() < p0 ? 0 : 1 });
+  if (rnd() < 0.07 * oran) ham.push({ tur: "sakat", taraf: 0 });
+  if (rnd() < 0.06 * oran) ham.push({ tur: "sakat", taraf: 1 });
+  for (const e of ham) e.dk0 = dk + 1 + rnd() * Math.max(1, 87 - dk);
+  ham.sort((x, y) => x.dk0 - y.dk0);
+  // kalan gerçek süreye sığdır: önce fauller, sonra pozisyonlar düşer; goller hep kalır
+  const sure = Math.max(8, CIKIS_T - W.gunT + 8);
+  while (kalanZamanla(ham, dk) > sure) {
+    const i = ham.map((e) => e.tur).lastIndexOf("faul"), j = i >= 0 ? i : ham.map((e) => e.tur === "firsat" || e.tur === "sakat").lastIndexOf(true);
+    if (j < 0) break;
+    ham.splice(j, 1);
+  }
+  // rakip kalan değişikliklerini yapar
+  const rYapti = M.plan.filter((e) => e.taraf === 1 && e.yedek).length;
+  if (dk < 82) for (let i = rYapti; i < 3; i++) if (rnd() < 0.7) { const bas = Math.max(dk + 2, 58), d = Math.round((bas + rnd() * Math.max(2, 85 - bas)) * 10) / 10; ham.push({ tur: "degis", taraf: 1, dk0: d, dk: d }); }
+  ham.sort((x, y) => x.dk - y.dk);
+  const L = [W.oyuncular.map((p) => ({ ...p })), W.rakipler.map((p) => ({ ...p }))];
+  planAta(ham, { L, disari, sari, kullanilanYedek, hakem, doktor: K.personel.doktor || 0, rnd });
+  M.plan.push(...ham.filter((e) => !e.iptal));
+  M.sonuc = [M.skor[0] + ga, M.skor[1] + gb];
+  M.rTaktik = RT; M.stil = stil;
 }
 /** Sakatlanacak oyuncu: kondisyonu düşük olan daha olası */
 function yorgunSec(liste, H, rnd) {
@@ -5999,9 +6133,11 @@ function macAdim(dt) {
   if (T.sahip) M.top = takimi(T.sahip);
   if (M.duraklama > 0) { kutlamaAdim(dt); return; }
   if (M.sahne) { sahneAdim(dt); return; }
+  // başkanın kararları oyun akarken uygulanır
+  if (M.kuyruk?.length && !W.izle) { kararUygula(); return; }
   const ev = M.plan[M.i];
   // oyuncu değişikliği sahne değil: oyun akarken olur
-  if (ev && ev.tur === "degis" && dk >= ev.dk && !W.izle) { oyuncuDegistir(ev); W.olaylar.push({ tur: "degis", i: M.i, taraf: ev.taraf, cik: ev.sAd || "", gir: ev.yAd || "", neden: ev.neden || "" }); M.i++; M.acik = null; return; }
+  if (ev && ev.tur === "degis" && dk >= ev.dk && !W.izle) { oyuncuDegistir(ev); W.olaylar.push({ tur: "degis", i: M.i, taraf: ev.taraf, cik: ev.sAd || "", gir: ev.yAd || "", neden: ev.neden || "", s: ev.oyuncu, y: ev.yedek }); M.i++; M.acik = null; return; }
   if (ev && dk >= ev.dk && !W.izle) { kesmeBaslat(ev); return; }
   acikOyun(dt);
 }
@@ -6954,7 +7090,7 @@ function olayKodla(o) {
     case "duduk": return ["d", o.ne];
     case "gol": return ["g", o.taraf, o.ad || "", o.skor[0], o.skor[1], o.asist || "", o.sekil || ""];
     case "kart": return ["ka", o.taraf, o.kart, o.ad || ""];
-    case "degis": return ["dg", o.i, o.taraf, o.cik || "", o.gir || "", o.neden || ""];
+    case "degis": return ["dg", o.i, o.taraf, o.cik || "", o.gir || "", o.neden || "", o.s ?? -1, o.y || ""];
     case "penalti": return ["pe", o.taraf];
     case "korner": return ["ko", o.taraf];
     case "sakat": return ["sk", o.taraf, o.ad || ""];
@@ -6977,7 +7113,7 @@ function olayCoz(e) {
     case "d": return { tur: "duduk", ne: e[1] };
     case "g": return { tur: "gol", taraf: e[1], ad: e[2], skor: [e[3], e[4]], asist: e[5] || "", sekil: e[6] || "" };
     case "ka": return { tur: "kart", taraf: e[1], kart: e[2], ad: e[3] };
-    case "dg": return { tur: "degis", i: e[1], taraf: e[2], cik: e[3], gir: e[4], neden: e[5] };
+    case "dg": return { tur: "degis", i: e[1], taraf: e[2], cik: e[3], gir: e[4], neden: e[5], s: e[6] >= 0 ? e[6] : null, y: e[7] || "" };
     case "pe": return { tur: "penalti", taraf: e[1] };
     case "ko": return { tur: "korner", taraf: e[1] };
     case "sk": return { tur: "sakat", taraf: e[1], ad: e[2] };
@@ -7379,7 +7515,7 @@ async function dukkanAc(grup = null, canli = null) {
   grupHud();
   U.rapor = null; U.onay = null; U.kart = null; U.yokken = 0; U.joy.id = null; U.joy.jx = 0; U.joy.jz = 0; U.tus.clear();
   G2.seviyeKuyruk = []; G2.seviyeAcik = false; G2.hudImza = "";
-  for (const id of ["lk-onay", "lk-gunsonu", "lk-yokken", "lk-seviye", "lk-oyuncu", "lk-takim", "lk-ulke", "lk-haber"]) $("#" + id).hidden = true;
+  for (const id of ["lk-onay", "lk-gunsonu", "lk-yokken", "lk-seviye", "lk-oyuncu", "lk-takim", "lk-ulke", "lk-haber", "lk-macyon"]) $("#" + id).hidden = true;
   $("#dk-duyuru").hidden = true;
   panelKapat();
   U.haberGorulen = null; U.haberOkunan = undefined;
@@ -7514,7 +7650,8 @@ function olayIsle(o, ev) {
       case "sakat": duyuru("Sakatlık", "kucuk", o.ad || ""); break;
       case "degis": {
         // misafir de değişikliği sahada uygular
-        if (W.izle && W.mac?.plan?.[o.i]) oyuncuDegistir(W.mac.plan[o.i]);
+        // misafir değişikliği olaydaki bilgilerle yapar (plan o an güncel olmayabilir)
+        if (W.izle && W.mac) oyuncuDegistir(o.s != null && o.y ? { tur: "degis", taraf: o.taraf, oyuncu: o.s, yedek: o.y, sAd: o.cik, yAd: o.gir } : W.mac.plan?.[o.i] || {});
         if (o.taraf === 0) duyuru("Oyuncu değişikliği", "kucuk", `${o.gir} girdi, ${o.cik} çıktı${o.neden && o.neden !== "taktik" ? ` (${o.neden})` : ""}`);
         break;
       }
@@ -7766,6 +7903,10 @@ function hudGuncelle(zorla = false) {
   if (zorla || U.hudTf !== tf) { U.hudTf = tf; $("#dk-taraftar").textContent = tf; }
   // hızlı ilerleme: gündüz "Maça geç", maçta "Sonuca geç"
   const at = W.gunBitti || U.rapor ? "" : W.faz === "antrenman" && W.gunT < GIRIS_T - 3 ? "mac" : W.faz === "mac" && W.mac?.basladi && !W.mac.bitti ? "sonuc" : "";
+  // hoca yokken maç içi yönetim düğmesi
+  const my = W.faz === "mac" && W.mac?.basladi && !W.mac.bitti && !K.td && !U.rapor;
+  if (zorla || U.hudMy !== my) { U.hudMy = my; $("#btn-macyon").hidden = !my; if (!my && U.macYon) macYonKapat(); }
+  if (U.macYon && !$("#lk-macyon").hidden) macYonTazele();
   if (zorla || U.hudAtla !== at) { U.hudAtla = at; const b = $("#btn-atla"); b.hidden = !at; b.querySelector("span").textContent = at === "mac" ? "Maça geç" : "Sonuca geç"; b.setAttribute("aria-label", at === "mac" ? "Maç saatine geç" : "Maçı simüle et, sonuca geç"); }
   // maç skoru
   const M = W.mac, skorGoster = M && (W.faz === "giris" || W.faz === "mac" || W.faz === "cikis");
@@ -7999,6 +8140,8 @@ function islemUygula(tur, a) {
     case "teklifVer": transferTeklif(a[0], +a[1]); return;
     case "incelet": incelet(a[0]); return;
     case "macaGec": if (macSaatineGec()) sesCal("tik"); return;
+    case "macDegis": if (macKarar({ tur: "degis", cik: String(a[0]), gir: String(a[1]) })) sesCal("tik"); return;
+    case "macTaktik": if (macKarar({ tur: "taktik", stil: a[0] | 0, pres: a[1] | 0 })) sesCal("tik"); return;
     case "sonucaGec": if (macHizliBitir()) sesCal("dudukKisa"); return;
     case "ucretTeklif": {
       // [id, süre, gol, asist, maç bonusu, oran]: bonservisi anlaşılan oyuncuyla maaş görüşmesi
@@ -8638,6 +8781,66 @@ $("#lk-oyuncu").addEventListener("click", (e) => {
 
 // ---------- yönetim paneli ----------
 $("#btn-yonetim").addEventListener("click", () => { sesBaslat(); panelAc("yonet"); });
+// ---------- maç içi yönetim: hoca yokken değişiklikleri ve taktiği başkan yapar ----------
+function macYonAc() {
+  if (!W.mac?.basladi || W.mac.bitti || W.K.td) return;
+  U.macYon = { sec: null, imza: "" };
+  $("#lk-macyon").hidden = false;
+  // tek başına oynarken maç duraklar; ortak oyunda maç akmaya devam eder
+  if (!canliMi()) W.macDur = true;
+  macYonCiz();
+}
+function macYonKapat() { U.macYon = null; $("#lk-macyon").hidden = true; W.macDur = false; }
+/** Maç akarken sahadaki durum değişirse (gol, değişiklik) panel yenilenir */
+function macYonTazele() {
+  const M = W.mac;
+  if (!M) return;
+  const imza = `${M.skor}|${M.i}|${Math.floor(M.dk || 0)}|${(M.kuyruk || []).length}|${W.oyuncular.map((p) => p.oid + (p.disari ? "x" : "")).join(",")}`;
+  if (U.macYon.imza !== imza) macYonCiz();
+}
+function macYonCiz() {
+  const K = W.K, M = W.mac, S = U.macYon;
+  if (!M || !S) return;
+  S.imza = `${M.skor}|${M.i}|${Math.floor(M.dk || 0)}|${(M.kuyruk || []).length}|${W.oyuncular.map((p) => p.oid + (p.disari ? "x" : "")).join(",")}`;
+  const kalan = DEGISIM_AZAMI - degisimSayisi(M), bekleyen = (M.kuyruk || []).filter((k) => k.tur === "degis"), pres = K.taktik.pres ?? 1;
+  const yapilan = M.plan.slice(0, M.i), sariler = new Set(yapilan.filter((e) => e.taraf === 0 && e.tur === "faul" && e.kart === "sari").map((e) => e.fId));
+  const sonTaktik = [...(M.kuyruk || [])].reverse().find((k) => k.tur === "taktik"), stil = sonTaktik ? sonTaktik.stil : K.taktik.stil ?? 1, prs = sonTaktik ? sonTaktik.pres : pres;
+  const cikacak = new Set(bekleyen.map((k) => k.cik)), girecek = new Set(bekleyen.map((k) => k.gir));
+  let h = `<div class="my-ust"><b>${esc(takimAdi(K))} ${M.skor[0]} - ${M.skor[1]} ${esc(M.rakip.ad)}</b><span>${Math.max(1, Math.floor(macDk()))}' · ${kalan > 0 ? `${kalan} değişiklik hakkın var` : "Değişiklik hakkın bitti"}${canliMi() ? "" : " · maç duraklatıldı"}</span></div>`;
+  h += `<h4 class="lp-ara">Sahada <small>${S.sec ? "şimdi giren oyuncuyu seç" : "çıkacak oyuncuya dokun"}</small></h4><div class="my-liste">`;
+  for (const p of W.oyuncular) {
+    if (p.disari) continue;
+    const o = p.oid && K.kadro.find((x) => x.id === p.oid);
+    if (!o) { h += `<div class="lp-satir my-oy pasif">${mevkiRozet(p.m)}<span class="lp-bilgi"><b>Altyapıdan bir genç</b><small>değiştirilemez</small></span></div>`; continue; }
+    const kd = Math.round(kis((o.kond ?? 100) - kondKaybi(o, M.dk || 0, pres), 0, 100)), pf = M.perf?.[o.id] ?? 0, [ky, kc] = kondDurum(kd);
+    const oyun = pf >= 0.45 ? ["iyi oynuyor", "iyi"] : pf <= -0.45 ? ["kötü oynuyor", "kotu"] : ["normal", ""];
+    h += `<button class="lp-satir my-oy ${S.sec === o.id ? "secili" : ""} ${cikacak.has(o.id) ? "sirada" : ""}" type="button" data-mycik="${o.id}" ${cikacak.has(o.id) || kalan <= 0 ? "disabled" : ""}>${mevkiRozet(p.m)}<span class="lp-bilgi"><b>${esc(o.ad)}${sariler.has(o.id) ? ` <span class="kart sari"></span>` : ""}</b><small><em class="m-${kc}">${ky} ${kd}</em> · <em class="my-${oyun[1]}">${oyun[0]}</em>${cikacak.has(o.id) ? " · çıkacak" : ""}</small></span><i class="my-kond" style="--o:${(kd / 100).toFixed(2)}"></i></button>`;
+  }
+  h += `</div>`;
+  const yed = W.yedekler.map((y) => K.kadro.find((o) => o.id === y.oid)).filter((o) => o && uygunMu(o));
+  const secP = S.sec && W.oyuncular.find((p) => p.oid === S.sec);
+  h += `<h4 class="lp-ara">Yedekler <small>${yed.length}</small></h4><div class="my-liste">`;
+  h += yed.length ? yed.map((o) => { const ceza = secP ? oyuncuCeza(o, secP.m) : 0; return `<button class="lp-satir my-oy ${girecek.has(o.id) ? "sirada" : ""}" type="button" data-mygir="${o.id}" ${!S.sec || girecek.has(o.id) || kalan <= 0 ? "disabled" : ""}>${mevkiRozet(o.m)}<span class="lp-bilgi"><b>${esc(o.ad)}</b><small>OVR ${o.ovr} · kondisyon ${Math.round(o.kond ?? 100)}${secP ? (ceza ? ` · ${MEVKI_KISA[secP.m]} mevkisinde −${ceza}` : ` · ${MEVKI_KISA[secP.m]} için uygun`) : ""}${girecek.has(o.id) ? " · girecek" : ""}</small></span><span class="ku-ovr ${kartTuru(o.ovr)}">${o.ovr - ceza}</span></button>`; }).join("") : `<p class="lp-not">Kulübede oynayabilecek oyuncu yok.</p>`;
+  h += `</div>`;
+  h += `<h4 class="lp-ara">Taktik <small>maçın kalanı yeni taktikle oynanır</small></h4>`;
+  h += `<span class="sz-et">Oyun tarzı</span><div class="tk-secim">${STILLER_OYUN.map((x, i) => `<button type="button" data-mytk="${i}:${prs}" aria-pressed="${stil === i}">${x}</button>`).join("")}</div>`;
+  h += `<span class="sz-et">Pres</span><div class="tk-secim">${PRES_AD.map((x, i) => `<button type="button" data-mytk="${stil}:${i}" aria-pressed="${prs === i}">${x}</button>`).join("")}</div>`;
+  h += `<p class="fk-not">Gerideyken hücuma geçmek gol şansını artırır ama arkanı açar. Yorgun ya da kötü oynayan oyuncuyu değiştirmek takımı güçlendirir. Kararların maç akmaya başlayınca uygulanır.</p>`;
+  h += `<button class="btn btn-primary" type="button" id="my-devam">Maça dön</button>`;
+  $("#my-icerik").innerHTML = h;
+}
+$("#btn-macyon").addEventListener("click", () => { sesBaslat(); sesCal("tik"); macYonAc(); });
+$("#lk-macyon").addEventListener("click", (e) => {
+  const S = U.macYon;
+  if (e.target.closest("#my-kapat, #my-devam") || e.target === e.currentTarget) { macYonKapat(); return; }
+  if (!S) return;
+  const c = e.target.closest("[data-mycik]");
+  if (c) { S.sec = S.sec === c.dataset.mycik ? null : c.dataset.mycik; sesCal("tik"); macYonCiz(); return; }
+  const g = e.target.closest("[data-mygir]");
+  if (g && S.sec) { islem("macDegis", S.sec, g.dataset.mygir); S.sec = null; macYonCiz(); return; }
+  const t = e.target.closest("[data-mytk]");
+  if (t) { const [st, pr] = t.dataset.mytk.split(":").map(Number); islem("macTaktik", st, pr); macYonCiz(); }
+});
 $("#btn-atla").addEventListener("click", () => { sesBaslat(); if (U.hudAtla) islem(U.hudAtla === "mac" ? "macaGec" : "sonucaGec"); });
 // arama kutusu: yazdıkça yalnızca sonuçlar yenilenir (kutu odağını kaybetmez)
 $("#lk-panel").addEventListener("input", (e) => { if (e.target.id !== "ara-kutu") return; U.araQ = e.target.value; const el = document.getElementById("ara-sonuc"); if (el) el.innerHTML = araSonucHtml(W.K); });
