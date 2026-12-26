@@ -178,7 +178,7 @@ dl, dd { margin: 0; }
 
 .tabbar {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 30;
-  width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(4, 1fr);
+  width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(5, 1fr);
   padding: 0 4px calc(var(--safe-b) + 6px); background: var(--siyah); border-top: 1px solid var(--cizgi);
 }
 .tab {
@@ -307,6 +307,7 @@ dl, dd { margin: 0; }
 #sheet-oyuncu .tablo { margin-top: 18px; }
 #so-eylem:not(:empty) { margin-top: 20px; }
 #so-eylem .btn-tehlike { margin-top: 0; }
+#so-eylem .btn-primary + .btn-tehlike { margin-top: 10px; }
 .btn-hesap-sil { margin-top: 12px; background: none; color: var(--gri); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .btn-hesap-sil:active { color: var(--kirmizi-yazi); }
 .sil-liste { margin: 14px 0 0; padding-left: 18px; color: #cfcfcf; font-size: 14px; line-height: 1.55; }
@@ -336,6 +337,68 @@ dl, dd { margin: 0; }
 .davet-btn { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .davet-btn .mini { height: 40px; font-size: 14px; }
 .davet-sure { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--kirmizi); transform-origin: left; }
+
+/* ============================================================
+   MESAJLAR
+   ============================================================ */
+.sohbet-satir { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 0; text-align: left; }
+.sohbet-satir .match-info span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sohbet-sag { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; font-size: 12px; color: var(--gri); font-variant-numeric: tabular-nums; }
+.yeni-nokta { width: 10px; height: 10px; border-radius: 50%; background: var(--kirmizi); }
+.sohbet-satir.yeni b { font-weight: 800; }
+.sohbet-satir.yeni .match-info span { color: var(--beyaz); }
+.sohbet-satir .canli-davet { color: var(--kirmizi-yazi) !important; font-weight: 600; }
+.ark-sag { display: flex; align-items: center; gap: 12px; flex: none; }
+
+.sohbet { position: fixed; inset: 0; z-index: 50; display: flex; justify-content: center; background: var(--siyah); }
+.sohbet-ic { display: flex; flex-direction: column; width: 100%; max-width: 480px; height: 100%; }
+@media (min-width: 520px) { .sohbet-ic { border-left: 1px solid var(--cizgi); border-right: 1px solid var(--cizgi); } }
+.sh-ust { flex: none; display: flex; align-items: center; gap: 6px; padding: calc(var(--safe-t) + 8px) 12px 8px 4px; border-bottom: 1px solid var(--cizgi); }
+.sh-geri { flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.sh-geri svg { width: 24px; height: 24px; }
+.sh-kim { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; text-align: left; padding: 4px 0; }
+.sh-kim b { font-weight: 700; font-stretch: 108%; }
+.sh-akis { flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding: 14px 14px 10px; }
+.sh-akis > * { flex-shrink: 0; }
+.sh-gun { align-self: center; margin: 12px 0 4px; font-size: 12px; font-weight: 600; color: var(--gri); }
+.balon { max-width: 80%; padding: 8px 12px 6px; border-radius: 16px; background: var(--yuzey); line-height: 1.35; overflow-wrap: anywhere; white-space: pre-wrap; }
+.balon.ben { align-self: flex-end; background: var(--kirmizi); border-bottom-right-radius: 5px; }
+.balon.o { align-self: flex-start; border-bottom-left-radius: 5px; }
+.balon time, .stk time { display: block; margin-top: 2px; font-size: 11px; text-align: right; opacity: 0.65; font-variant-numeric: tabular-nums; }
+.stk { width: 168px; max-width: 60%; }
+.stk.ben { align-self: flex-end; } .stk.o { align-self: flex-start; }
+.stk img { width: 100%; height: auto; border-radius: 14px; background: var(--yuzey); }
+.stk time { color: var(--gri); opacity: 1; }
+.sh-davet { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; width: 88%; margin: 6px 0; padding: 12px 12px 14px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--cizgi-2); }
+.sh-davet.ben { align-self: flex-end; } .sh-davet.o { align-self: flex-start; }
+.sh-davet .g-ikon { width: 48px; height: 48px; }
+.sh-davet small { display: block; font-size: 12px; color: var(--gri); }
+.sh-davet b { display: block; font-weight: 700; line-height: 1.25; }
+.sh-davet .durum { display: block; margin-top: 3px; font-size: 13px; color: var(--gri); }
+.sh-davet .durum.bekliyor { color: var(--beyaz); font-weight: 600; }
+.sh-davet .durum.kabul { color: var(--beyaz); }
+.sh-davet .durum.red, .sh-davet .durum.doldu.kacti { color: var(--kirmizi-yazi); }
+.sh-davet .davet-btn { margin-top: 2px; }
+.sh-davet .davet-sure { animation: davet-sure linear forwards; }
+@keyframes davet-sure { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.sh-bos { margin: auto; padding: 20px; text-align: center; color: var(--gri); font-size: 14px; max-width: 20em; }
+.sh-alt { flex: none; padding: 8px 10px calc(var(--safe-b) + 8px); border-top: 1px solid var(--cizgi); background: var(--siyah); }
+.sh-form { display: flex; align-items: center; gap: 6px; }
+.sh-form input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border-radius: 22px; font-size: 16px; color: var(--beyaz); background: var(--yuzey); border: 1px solid transparent; outline: none; }
+.sh-form input::placeholder { color: var(--gri-koyu); }
+.sh-form input:focus { border-color: var(--cizgi-2); }
+.sh-ikon { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--gri); transition: transform 0.1s; }
+.sh-ikon svg { width: 24px; height: 24px; }
+.sh-ikon[aria-expanded="true"] { color: var(--beyaz); background: var(--yuzey); }
+.sh-gonder { color: #fff; background: var(--kirmizi); }
+.sh-gonder svg { width: 20px; height: 20px; margin-left: 2px; }
+.sh-gonder:disabled { opacity: 0.35; }
+.sh-ikon:active { transform: scale(0.92); }
+.sh-not { padding: 6px 4px 2px; font-size: 13px; color: var(--gri); text-align: center; }
+.stk-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: min(42dvh, 330px); overflow-y: auto; padding: 4px 2px 10px; }
+.stk-panel button { aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--yuzey); transition: transform 0.1s; }
+.stk-panel button:active { transform: scale(0.94); }
+.stk-panel img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Bildirim ---------- */
 .toast {
@@ -498,6 +561,13 @@ dl, dd { margin: 0; }
         <div class="liste" id="ark-liste"></div>
       </section>
 
+      <!-- ---------- MESAJLAR ---------- -->
+      <section class="page" id="page-mesajlar" hidden>
+        <h1 class="sayfa-baslik">Mesajlar</h1>
+        <p class="gri sayfa-alt">Arkadaşlarınla yazış, sticker at. Oyun davetleri de burada durur: üstteki bildirimi kaçırsan bile görürsün.</p>
+        <div class="liste" id="msj-liste"></div>
+      </section>
+
       <!-- ---------- PROFİL ---------- -->
       <section class="page" id="page-profil" hidden>
         <div class="kisi kisi-profil">
@@ -551,6 +621,11 @@ dl, dd { margin: 0; }
         <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>
         <span>Arkadaşlar</span>
         <i class="tab-rozet" id="tab-rozet" hidden>0</i>
+      </button>
+      <button class="tab" data-git="mesajlar">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-4.5 3.5V17.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/><path d="M8 10.5h8M8 13.5h5"/></svg>
+        <span>Mesajlar</span>
+        <i class="tab-rozet" id="msj-rozet" hidden>0</i>
       </button>
       <button class="tab" data-git="profil">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
@@ -637,6 +712,33 @@ dl, dd { margin: 0; }
       <div id="so-eylem"></div>
     </div>
   </div>
+
+  <!-- ================= SOHBET ================= -->
+  <section class="sohbet" id="sohbet" hidden aria-label="Sohbet">
+    <div class="sohbet-ic">
+      <header class="sh-ust">
+        <button class="sh-geri" id="sh-geri" type="button" aria-label="Mesajlara dön"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="sh-kim" id="sh-kim" type="button" aria-label="Profilini aç">
+          <span class="av av-sm"><img id="sh-av" alt=""></span>
+          <span class="match-info"><b class="ellipsis" id="sh-ad">Oyuncu</b><span id="sh-durum">Arkadaşın</span></span>
+        </button>
+      </header>
+      <div class="sh-akis" id="sh-akis"></div>
+      <div class="sh-alt">
+        <div class="stk-panel" id="stk-panel" hidden></div>
+        <form class="sh-form" id="sh-form" autocomplete="off">
+          <button class="sh-ikon" id="sh-stk" type="button" aria-label="Sticker gönder" aria-expanded="false" aria-controls="stk-panel">
+            <svg viewBox="0 0 24 24"><path d="M14.5 21H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v7.5z"/><path d="M14.5 21v-3.5a3 3 0 0 1 3-3H21"/><path d="M8.5 9.5h.01M15.5 9.5h.01"/><path d="M8.5 14c.9.9 2 1.4 3.5 1.4"/></svg>
+          </button>
+          <input id="sh-yazi" type="text" maxlength="500" enterkeyhint="send" placeholder="Mesaj yaz" aria-label="Mesaj">
+          <button class="sh-ikon sh-gonder" id="sh-gonder" type="submit" aria-label="Gönder" disabled>
+            <svg viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4-6.5z"/><path d="M12 13.5 20 4"/></svg>
+          </button>
+        </form>
+        <p class="sh-not" id="sh-not" hidden>Artık arkadaş değilsiniz, mesaj gönderemezsin.</p>
+      </div>
+    </div>
+  </section>
 
   <!-- ================= OYUN DAVETİ BİLDİRİMİ ================= -->
   <div class="davet" id="davet" hidden role="alertdialog" aria-labelledby="davet-baslik">
@@ -887,6 +989,14 @@ const durum = {
   gonderilen: new Set(), // benim istek gönderdiklerim (aramada bilinenler)
   aramaSonuc: null,      // Map uid -> profil
   bakilan: null,         // profil penceresinde açık olan oyuncu
+  sohbetler: new Map(),  // arkadaş uid -> sohbet özeti (son mesaj, zaman)
+  gelenDavet: [],        // bana gelen son oyun davetleri
+  gidenDavet: [],        // benim gönderdiğim son davetler (Mesajlar açılınca okunur)
+  gidenKapat: null,
+  acikSohbet: null,      // açık sohbetteki arkadaşın uid'si
+  mesajlar: [],          // açık sohbetin son mesajları (eskiden yeniye)
+  mesajKapat: null,
+  okundu: null,          // arkadaş uid -> en son ne zaman okudum (bu cihazda)
 };
 
 // ------------------------------------------------------------
@@ -990,13 +1100,17 @@ function ekranGoster(ad) {
   $("#main").hidden = ad !== "main";
 }
 
-const SAYFALAR = ["ana", "oyunlar", "arkadaslar", "profil"];
+const SAYFALAR = ["ana", "oyunlar", "arkadaslar", "mesajlar", "profil"];
 function sayfaGoster() {
-  const h = location.hash.slice(1);
-  const ad = SAYFALAR.includes(h) ? h : "ana";
+  const h = decodeURIComponent(location.hash.slice(1));
+  // #sohbet-<uid>: Mesajlar sayfasının üstünde o arkadaşla sohbet açık (geri tuşu kapatır)
+  const sohbetUid = h.startsWith("sohbet-") ? h.slice(7) : null;
+  const ad = sohbetUid ? "mesajlar" : SAYFALAR.includes(h) ? h : "ana";
   SAYFALAR.forEach((s) => ($("#page-" + s).hidden = s !== ad));
   $$(".tab").forEach((t) => t.classList.toggle("active", t.dataset.git === ad));
-  window.scrollTo(0, 0);
+  if (durum.user && ad === "mesajlar") { gidenDavetleriDinle(); mesajlariCiz(); }
+  if (sohbetUid && durum.user) sohbetAc(sohbetUid);
+  else { sohbetKapat(); window.scrollTo(0, 0); }
 }
 window.addEventListener("hashchange", sayfaGoster);
 document.addEventListener("click", (e) => {
@@ -1195,6 +1309,7 @@ A.onAuthStateChanged(auth, async (user) => {
   durum.user = user;
   durum.profil = null;
   durum.maclar = [];
+  sohbetSifirla();
 
   if (!user) { ekranGoster("auth"); return; }
 
@@ -1207,6 +1322,8 @@ A.onAuthStateChanged(auth, async (user) => {
     arkadaslariDinle(user.uid);
     istekleriDinle(user.uid);
     davetleriDinle(user.uid);
+    sohbetleriDinle(user.uid);
+    gelenDavetleriDinle(user.uid);
   } catch (err) {
     console.error(err);
     toast(hataMesaji(err), "hata");
@@ -1533,6 +1650,7 @@ const ARK_IKON = {
   tik: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   carpi: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   kisiler: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>',
+  mesaj: '<svg viewBox="0 0 24 24"><path d="M4 5.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-4.5 3.5V17.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg>',
 };
 
 function arkadaslariDinle(uid) {
@@ -1624,8 +1742,10 @@ function arkadaslariCiz() {
     .sort((a, b) => (a[1]?.displayName || "").localeCompare(b[1]?.displayName || "", "tr"));
   $("#ark-say").textContent = liste.length;
   $("#ark-liste").innerHTML = liste.length
-    ? liste.map(([uid, p]) => oyuncuSatiri(uid, p, "")).join("")
+    ? liste.map(([uid, p]) => { const s = { ...BOS_ISTATISTIK, ...(p?.stats || {}) }; return oyuncuSatiri(uid, p,
+        `<span class="ark-sag"><span class="pct">${oran(s.wins, s.played)}%</span><button class="mini kare cizgili" type="button" data-sohbet="${esc(uid)}" aria-label="Mesaj gönder">${ARK_IKON.mesaj}</button></span>`); }).join("")
     : bosDurum("Henüz arkadaşın yok", "Oyun kimliğini paylaş ya da yukarıdan isimle oyuncu ara.");
+  mesajYenile();
 }
 
 function istekleriCiz() {
@@ -1763,6 +1883,14 @@ document.addEventListener("click", (e) => {
     });
     return;
   }
+  const sb = e.target.closest("[data-sohbet]");
+  if (sb) {
+    e.stopPropagation();
+    const sheet = sb.closest(".sheet");
+    if (sheet) sheetKapat(sheet);
+    location.hash = "sohbet-" + sb.dataset.sohbet;
+    return;
+  }
   const satir = e.target.closest("[data-profil]");
   if (satir) oyuncuProfiliAc(satir.dataset.profil);
 });
@@ -1796,7 +1924,7 @@ function oyuncuProfiliCiz() {
   const i = iliski(uid);
   const u = esc(uid);
   $("#so-eylem").innerHTML =
-    i === "arkadas" ? `<button class="btn btn-tehlike" data-eylem="sil" data-uid="${u}">Arkadaşlıktan çıkar</button>`
+    i === "arkadas" ? `<button class="btn btn-primary" type="button" data-sohbet="${u}">Mesaj gönder</button><button class="btn btn-tehlike" data-eylem="sil" data-uid="${u}">Arkadaşlıktan çıkar</button>`
     : i === "gelen" ? `<button class="btn btn-primary" data-eylem="kabul" data-uid="${u}">İsteği kabul et</button>`
     : i === "giden" ? `<button class="btn btn-ikincil" data-eylem="iptal" data-uid="${u}">İsteği geri çek</button>`
     : i === "yok" ? `<button class="btn btn-primary" data-eylem="ekle" data-uid="${u}">Arkadaş ekle</button>`
@@ -1913,8 +2041,7 @@ $("#davet-kabul").addEventListener("click", (e) => {
   mesgul(e.currentTarget, async () => {
     try {
       await F.updateDoc(F.doc(db, "invites", dv.id), { status: "accepted" });
-      const url = oyunBul(dv.game)?.url || "sosisli.html";
-      location.href = `${url}?oda=${encodeURIComponent(dv.roomId)}`;
+      location.href = `${davetUrl(dv.game)}?oda=${encodeURIComponent(dv.roomId)}`;
     } catch (err) {
       davetKapat();
       toast("Bu davetin süresi dolmuş.", "hata");
@@ -1927,6 +2054,304 @@ $("#davet-reddet").addEventListener("click", () => {
   davetKapat();
   if (dv) F.updateDoc(F.doc(db, "invites", dv.id), { status: "declined" }).catch(() => {});
 });
+
+// ============================================================
+//  MESAJLAR: arkadaşınla sohbet, sticker ve oyun davetleri
+//  sohbetler/{uidA_uidB}            → uyeler, son (son mesajın özeti), guncel
+//  sohbetler/{uidA_uidB}/mesajlar/* → k (gönderen), tur (yazi | sticker), y, t
+//  Oyun davetleri invites'tan okunur (oyun sayfaları ayrıca yazmaz): kim kime hangi oyunu,
+//  kabul mü, ret mi, geri mi çekildi, süresi mi doldu. Okundu bilgisi bu cihazda tutulur.
+// ============================================================
+const STICKERLAR = Array.from({ length: 9 }, (_, i) => `sticker-${i + 1}`);
+const stickerSrc = (id) => `${id}.webp`;
+const MESAJ_AZAMI = 500, MESAJ_SAYFA = 60, DAVET_SAYFA = 40;
+const sohbetId = (a, b) => [a, b].sort().join("_");
+const parkMi = (oyun) => String(oyun || "").startsWith("park");
+const davetUrl = (oyun) => (parkMi(oyun) ? "park.html" : oyunBul(oyun)?.url || "sosisli.html");
+const oyunAdi = (oyun) => (parkMi(oyun) ? "Car Park" : oyunBul(oyun)?.ad || "Oyun");
+const oyunIkonu = (oyun) => (parkMi(oyun) ? oyunBul("park")?.ikon : oyunBul(oyun)?.ikon) || "";
+const saatYaz = (ms) => new Date(ms).toLocaleTimeString("tr", { hour: "2-digit", minute: "2-digit" });
+function gunYaz(ms) {
+  const g = new Date(ms), b = new Date(); b.setHours(0, 0, 0, 0);
+  const fark = Math.round((b - new Date(g).setHours(0, 0, 0, 0)) / 86400000);
+  return fark <= 0 ? "Bugün" : fark === 1 ? "Dün" : g.toLocaleDateString("tr", { day: "numeric", month: "long", year: g.getFullYear() === b.getFullYear() ? undefined : "numeric" });
+}
+const listeZamani = (ms) => (!ms ? "" : gunYaz(ms) === "Bugün" ? saatYaz(ms) : gunYaz(ms));
+
+function sohbetSifirla() {
+  durum.sohbetler = new Map(); durum.gelenDavet = []; durum.gidenDavet = [];
+  durum.gidenKapat = null; durum.okundu = null;
+  durum.mesajKapat?.(); durum.mesajKapat = null; durum.mesajlar = []; durum.acikSohbet = null;
+  const el = $("#sohbet"); if (el) el.hidden = true;
+}
+
+// ---------- okundu (bu cihazda; yazma harcamasın) ----------
+const okunduAnahtar = () => `sohbet-okundu-${durum.user?.uid || "x"}`;
+function okunduHarita() {
+  if (durum.okundu) return durum.okundu;
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(okunduAnahtar()) || "{}") || {}; } catch {}
+  // ilk açılışta eski davetler ve mesajlar "yeni" sayılmasın
+  if (!o.__ilk) { o.__ilk = Date.now(); try { localStorage.setItem(okunduAnahtar(), JSON.stringify(o)); } catch {} }
+  return (durum.okundu = o);
+}
+const okunduZamani = (fid) => { const o = okunduHarita(); return Math.max(o[fid] || 0, o.__ilk || 0); };
+function okunduYaz(fid, t) {
+  const o = okunduHarita();
+  if ((o[fid] || 0) >= t) return;
+  o[fid] = t;
+  try { localStorage.setItem(okunduAnahtar(), JSON.stringify(o)); } catch {}
+}
+
+// ---------- dinleyiciler ----------
+function sohbetleriDinle(uid) {
+  const q = F.query(F.collection(db, "sohbetler"), F.where("uyeler", "array-contains", uid));
+  const kapat = F.onSnapshot(q, (snap) => {
+    const m = new Map();
+    for (const x of snap.docs) {
+      const v = x.data({ serverTimestamps: "estimate" });
+      const fid = (v.uyeler || []).find((u) => u !== uid);
+      if (fid) m.set(fid, v);
+    }
+    durum.sohbetler = m;
+    mesajYenile();
+  }, (err) => console.warn("Sohbetler okunamadı:", err));
+  durum.dinleyiciler.push(kapat);
+}
+/** Son davetler (gelen: to, giden: from). Firestore dizini yoksa geçici olarak dizinsiz okur. */
+function davetSorgusu(alan, uid, cb) {
+  const kol = F.collection(db, "invites");
+  const isle = (docs, sirala) => {
+    let l = docs.map((x) => ({ id: x.id, ...x.data({ serverTimestamps: "estimate" }) }));
+    if (sirala) l = l.sort((a, b) => msOf(b.createdAt) - msOf(a.createdAt)).slice(0, DAVET_SAYFA);
+    cb(l);
+  };
+  let kapat = F.onSnapshot(F.query(kol, F.where(alan, "==", uid), F.orderBy("createdAt", "desc"), F.limit(DAVET_SAYFA)), (snap) => isle(snap.docs, false), (err) => {
+    if (err?.code !== "failed-precondition") { console.warn("Davetler okunamadı:", err); return; }
+    console.warn(`Sohbetteki davetler için Firestore dizini gerekli (invites: ${alan} artan, createdAt azalan). Dizin kurulana kadar tüm davetler okunuyor.`, err.message);
+    kapat = F.onSnapshot(F.query(kol, F.where(alan, "==", uid)), (snap) => isle(snap.docs, true), (e) => console.warn("Davetler okunamadı:", e));
+  });
+  return () => kapat();
+}
+function gelenDavetleriDinle(uid) {
+  const kapat = davetSorgusu("to", uid, (l) => { durum.gelenDavet = l; mesajYenile(); });
+  durum.dinleyiciler.push(kapat);
+}
+function gidenDavetleriDinle() {
+  if (durum.gidenKapat || !durum.user) return;
+  durum.gidenKapat = davetSorgusu("from", durum.user.uid, (l) => { durum.gidenDavet = l; mesajYenile(); });
+  durum.dinleyiciler.push(() => { durum.gidenKapat?.(); durum.gidenKapat = null; });
+}
+
+// ---------- davetin durumu ----------
+/** bekliyor · kabul · red · geri (davet eden geri çekti) · doldu (süre bitti) */
+function davetDurumu(dv) {
+  if (dv.status === "pending") return Date.now() - msOf(dv.createdAt) < DAVET_GECERLILIK * 1000 ? "bekliyor" : "doldu";
+  return { accepted: "kabul", declined: "red", cancelled: "geri", expired: "doldu" }[dv.status] || "doldu";
+}
+function arkadasDavetleri(fid) {
+  return [
+    ...durum.gelenDavet.filter((d) => d.from === fid).map((d) => ({ ...d, gelen: true })),
+    ...durum.gidenDavet.filter((d) => d.to === fid).map((d) => ({ ...d, gelen: false })),
+  ];
+}
+function okunmamisMi(fid) {
+  if (durum.acikSohbet === fid && !$("#sohbet").hidden) return false;
+  const ok = okunduZamani(fid), s = durum.sohbetler.get(fid);
+  if (s && s.son?.k === fid && msOf(s.guncel) > ok) return true;
+  // cevap vermediği (kaçırdığı) davetler de yeni sayılır
+  return durum.gelenDavet.some((d) => d.from === fid && msOf(d.createdAt) > ok && d.status !== "accepted" && d.status !== "declined");
+}
+
+// ---------- Mesajlar sayfası: arkadaş listesi, son yazılan üstte ----------
+function sohbetOzeti(fid) {
+  const s = durum.sohbetler.get(fid), me = durum.user.uid;
+  const dv = arkadasDavetleri(fid).sort((a, b) => msOf(b.createdAt) - msOf(a.createdAt))[0];
+  const tM = s ? msOf(s.guncel) : 0, tD = dv ? msOf(dv.createdAt) : 0;
+  let yazi = "", canli = false;
+  if (dv && tD >= tM) {
+    const ds = davetDurumu(dv);
+    canli = dv.gelen && ds === "bekliyor";
+    yazi = dv.gelen ? (canli ? `Seni davet ediyor: ${oyunAdi(dv.game)}` : `Oyun daveti: ${oyunAdi(dv.game)}`) : `Davet ettin: ${oyunAdi(dv.game)}`;
+  } else if (s) yazi = (s.son?.k === me ? "Sen: " : "") + (s.son?.tur === "sticker" ? "Sticker" : s.son?.y || "");
+  return { t: Math.max(tM, tD), yazi, canli };
+}
+function mesajlariCiz() {
+  const el = $("#msj-liste");
+  if (!el || !durum.user) return;
+  const l = [...durum.arkadaslar.entries()].map(([uid, p]) => ({ uid, p, ...sohbetOzeti(uid), yeni: okunmamisMi(uid) }))
+    .sort((a, b) => b.t - a.t || (a.p?.displayName || "").localeCompare(b.p?.displayName || "", "tr"));
+  el.innerHTML = l.length ? l.map((x) => `<button class="sohbet-satir ${x.yeni ? "yeni" : ""}" type="button" data-sohbet="${esc(x.uid)}">
+      <span class="av av-oy"><img src="${esc(avatarBul(x.p?.avatar).src)}" alt=""></span>
+      <span class="match-info"><b class="ellipsis">${esc(x.p?.displayName || "Oyuncu")}</b><span class="${x.canli ? "canli-davet" : ""}">${esc(x.yazi || "Henüz mesaj yok")}</span></span>
+      <span class="sohbet-sag">${esc(listeZamani(x.t))}${x.yeni ? '<i class="yeni-nokta" aria-label="Yeni"></i>' : ""}</span>
+    </button>`).join("")
+    : bosDurum("Henüz arkadaşın yok", "Mesajlaşmak ve davetleri burada görmek için önce arkadaş ekle.", "Arkadaş ekle", "arkadaslar");
+}
+function rozetGuncelle() {
+  if (!durum.user) return;
+  const n = [...durum.arkadaslar.keys()].filter(okunmamisMi).length, r = $("#msj-rozet");
+  r.hidden = n === 0;
+  r.textContent = n > 9 ? "9+" : n;
+}
+function mesajYenile() {
+  if (!durum.user) return;
+  mesajlariCiz();
+  rozetGuncelle();
+  if (durum.acikSohbet) sohbetCiz();
+}
+
+// ---------- sohbet ekranı ----------
+function sohbetAc(fid) {
+  const el = $("#sohbet"), yeni = durum.acikSohbet !== fid;
+  if (yeni) {
+    durum.mesajKapat?.(); durum.mesajKapat = null;
+    durum.acikSohbet = fid; durum.mesajlar = []; durum.ilkCizim = true;
+    $("#sh-yazi").value = ""; gonderDurumu();
+    stickerPaneli(false);
+    const q = F.query(F.collection(db, "sohbetler", sohbetId(durum.user.uid, fid), "mesajlar"), F.orderBy("t", "desc"), F.limit(MESAJ_SAYFA));
+    durum.mesajKapat = F.onSnapshot(q, (snap) => {
+      if (durum.acikSohbet !== fid) return;
+      durum.mesajlar = snap.docs.map((x) => ({ id: x.id, ...x.data({ serverTimestamps: "estimate" }) })).reverse();
+      sohbetCiz();
+    }, (err) => { console.warn("Mesajlar okunamadı:", err); });
+  }
+  if (el.hidden) { el.hidden = false; document.body.style.overflow = "hidden"; sohbetBoyutla(); }
+  gidenDavetleriDinle();
+  sohbetCiz();
+  rozetGuncelle();
+}
+function sohbetKapat() {
+  const el = $("#sohbet");
+  if (!el || el.hidden) return;
+  if (durum.acikSohbet) okunduYaz(durum.acikSohbet, Date.now());
+  durum.mesajKapat?.(); durum.mesajKapat = null;
+  durum.acikSohbet = null; durum.mesajlar = [];
+  el.hidden = true;
+  document.body.style.overflow = "";
+  mesajYenile();
+}
+function davetKarti(dv) {
+  const ds = davetDurumu(dv), fid = dv.gelen ? dv.from : dv.to;
+  const ad = esc(durum.arkadaslar.get(fid)?.displayName || dv.fromName || "Arkadaşın");
+  const durumYazi = {
+    bekliyor: dv.gelen ? "Seni bekliyor" : "Cevap bekleniyor…",
+    kabul: dv.gelen ? "Kabul ettin" : `${ad} kabul etti`,
+    red: dv.gelen ? "Reddettin" : `${ad} reddetti`,
+    geri: dv.gelen ? `${ad} daveti geri çekti` : "Daveti geri çektin",
+    doldu: dv.gelen ? "Süresi doldu, cevap vermedin" : `Süresi doldu, ${ad} cevap vermedi`,
+  }[ds];
+  const ikon = oyunIkonu(dv.game), t = msOf(dv.createdAt);
+  const kalan = Math.max(0, DAVET_GECERLILIK - (Date.now() - t) / 1000);
+  return `<div class="sh-davet ${dv.gelen ? "o" : "ben"}">
+    <span class="g-ikon">${ikon ? `<img src="${esc(ikon)}" alt="">` : IKON.gamepad}</span>
+    <span><small>${dv.gelen ? `${ad} seni davet etti` : "Davet gönderdin"} · ${saatYaz(t)}</small><b>${esc(oyunAdi(dv.game))}</b><span class="durum ${ds}${dv.gelen && ds === "doldu" ? " kacti" : ""}">${durumYazi}</span></span>
+    ${dv.gelen && ds === "bekliyor" ? `<div class="davet-btn"><button class="mini cizgili" type="button" data-davet-cevap="red" data-id="${esc(dv.id)}">Reddet</button><button class="mini" type="button" data-davet-cevap="kabul" data-id="${esc(dv.id)}">Kabul et</button></div>` : ""}
+    ${ds === "bekliyor" ? `<i class="davet-sure" style="animation-duration:${DAVET_GECERLILIK}s;animation-delay:-${(DAVET_GECERLILIK - kalan).toFixed(1)}s"></i>` : ""}
+  </div>`;
+}
+function mesajHtml(m, me) {
+  const ben = m.k === me, t = msOf(m.t) || Date.now();
+  if (m.tur === "sticker" && STICKERLAR.includes(m.y)) return `<div class="stk ${ben ? "ben" : "o"}"><img src="${stickerSrc(m.y)}" alt="Sticker" loading="lazy"><time>${saatYaz(t)}</time></div>`;
+  return `<div class="balon ${ben ? "ben" : "o"}">${esc(m.tur === "sticker" ? "Sticker" : m.y)}<time>${saatYaz(t)}</time></div>`;
+}
+function sohbetCiz() {
+  const fid = durum.acikSohbet;
+  if (!fid || !durum.user) return;
+  const me = durum.user.uid, p = durum.arkadaslar.get(fid), arkadas = durum.arkadaslar.has(fid);
+  $("#sh-av").src = avatarBul(p?.avatar).src;
+  $("#sh-ad").textContent = p?.displayName || "Oyuncu";
+  $("#sh-durum").textContent = p ? `#${p.playerId || "—"}, seviye ${seviyeHesapla(p.xp || 0).seviye}` : arkadas ? "Yükleniyor…" : "Arkadaş listende değil";
+  $("#sh-form").hidden = !arkadas; $("#sh-not").hidden = arkadas;
+  if (!arkadas) stickerPaneli(false);
+  let ogeler = [
+    ...durum.mesajlar.map((m) => ({ t: msOf(m.t) || Date.now(), html: () => mesajHtml(m, me) })),
+    ...arkadasDavetleri(fid).map((dv) => ({ t: msOf(dv.createdAt) || Date.now(), html: () => davetKarti(dv) })),
+  ];
+  // daha eski mesajlar yüklenmediyse onlardan eski davetler de akışa girmesin
+  if (durum.mesajlar.length >= MESAJ_SAYFA) { const enEski = msOf(durum.mesajlar[0].t); ogeler = ogeler.filter((o) => o.t >= enEski); }
+  ogeler.sort((a, b) => a.t - b.t);
+  let html = "", gun = "";
+  for (const o of ogeler) {
+    const g = gunYaz(o.t);
+    if (g !== gun) { gun = g; html += `<p class="sh-gun">${esc(g)}</p>`; }
+    html += o.html();
+  }
+  if (!ogeler.length) html = `<p class="sh-bos">Henüz mesaj yok. Bir şey yaz ya da sticker gönder. Oyunlardan attığınız davetler de burada görünür.</p>`;
+  const akis = $("#sh-akis"), altta = durum.ilkCizim || akis.scrollHeight - akis.scrollTop - akis.clientHeight < 120;
+  if (akis.dataset.imza !== html) { akis.innerHTML = html; akis.dataset.imza = html; }
+  if (altta) { akis.scrollTop = akis.scrollHeight; akis.querySelectorAll("img").forEach((i) => { if (!i.complete) i.addEventListener("load", () => { if (durum.acikSohbet === fid) akis.scrollTop = akis.scrollHeight; }, { once: true }); }); }
+  durum.ilkCizim = false;
+  okunduYaz(fid, Math.max(Date.now(), ogeler.length ? ogeler[ogeler.length - 1].t : 0));
+  rozetGuncelle();
+}
+
+// ---------- gönderme ----------
+async function mesajGonder(tur, y) {
+  const fid = durum.acikSohbet, me = durum.user?.uid;
+  if (!fid || !me) return false;
+  if (!durum.arkadaslar.has(fid)) { toast("Yalnızca arkadaşlarına mesaj gönderebilirsin.", "hata"); return false; }
+  y = String(y || "").trim().slice(0, MESAJ_AZAMI);
+  if (!y) return false;
+  const sid = sohbetId(me, fid), b = F.writeBatch(db);
+  b.set(F.doc(F.collection(db, "sohbetler", sid, "mesajlar")), { k: me, tur, y, t: F.serverTimestamp() });
+  b.set(F.doc(db, "sohbetler", sid), { uyeler: [me, fid].sort(), son: { k: me, tur, y: tur === "sticker" ? "" : y.slice(0, 120) }, guncel: F.serverTimestamp() }, { merge: true });
+  durum.ilkCizim = true;   // kendi mesajını hep görsün
+  try { await b.commit(); return true; }
+  catch (err) { console.warn(err); toast(err?.code === "permission-denied" ? "Mesaj gönderilemedi. Firestore kurallarını güncelledin mi?" : hataMesaji(err), "hata"); return false; }
+}
+function gonderDurumu() { $("#sh-gonder").disabled = !$("#sh-yazi").value.trim(); }
+$("#sh-yazi").addEventListener("input", gonderDurumu);
+$("#sh-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const inp = $("#sh-yazi"), y = inp.value;
+  if (!y.trim()) return;
+  inp.value = ""; gonderDurumu();
+  if (!(await mesajGonder("yazi", y))) { inp.value = y; gonderDurumu(); }
+});
+function stickerPaneli(ac) {
+  const pn = $("#stk-panel"), b = $("#sh-stk");
+  if (ac && !pn.childElementCount) pn.innerHTML = STICKERLAR.map((id) => `<button type="button" data-stk="${id}" aria-label="Sticker gönder"><img src="${stickerSrc(id)}" alt="" loading="lazy"></button>`).join("");
+  pn.hidden = !ac;
+  b.setAttribute("aria-expanded", String(!!ac));
+  if (ac) { const akis = $("#sh-akis"); akis.scrollTop = akis.scrollHeight; }
+}
+$("#sh-stk").addEventListener("click", () => stickerPaneli($("#stk-panel").hidden));
+$("#stk-panel").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-stk]");
+  if (b) mesajGonder("sticker", b.dataset.stk);
+});
+$("#sh-geri").addEventListener("click", () => { location.hash = "mesajlar"; });
+$("#sh-kim").addEventListener("click", () => { if (durum.acikSohbet) oyuncuProfiliAc(durum.acikSohbet); });
+$("#sh-akis").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-davet-cevap]");
+  if (!b) return;
+  const dv = durum.gelenDavet.find((d) => d.id === b.dataset.id);
+  if (!dv) return;
+  if (b.dataset.davetCevap === "red") { F.updateDoc(F.doc(db, "invites", dv.id), { status: "declined" }).catch(() => toast("Bu davetin süresi dolmuş.", "hata")); return; }
+  mesgul(b, async () => {
+    try {
+      await F.updateDoc(F.doc(db, "invites", dv.id), { status: "accepted" });
+      location.href = `${davetUrl(dv.game)}?oda=${encodeURIComponent(dv.roomId)}`;
+    } catch { toast("Bu davetin süresi dolmuş.", "hata"); }
+  });
+});
+// Klavye açılınca sohbet görünen alana sığsın (iOS'ta pencere küçülmez, görünen alan küçülür)
+function sohbetBoyutla() {
+  const el = $("#sohbet"), vv = window.visualViewport;
+  if (!vv || el.hidden) return;
+  const akis = $("#sh-akis"), altta = akis.scrollHeight - akis.scrollTop - akis.clientHeight < 120;
+  el.style.top = vv.offsetTop + "px"; el.style.height = vv.height + "px"; el.style.bottom = "auto";
+  if (altta) akis.scrollTop = akis.scrollHeight;
+}
+window.visualViewport?.addEventListener("resize", sohbetBoyutla);
+window.visualViewport?.addEventListener("scroll", sohbetBoyutla);
+// Bekleyen davetin süresi dolunca kart ve liste kendiliğinden güncellensin
+setInterval(() => {
+  if (!durum.user) return;
+  const imza = [...durum.gelenDavet, ...durum.gidenDavet].map((d) => d.id + davetDurumu(d)).join();
+  if (imza !== durum.davetImza) { durum.davetImza = imza; mesajYenile(); }
+}, 1000);
 
 oyunlariCiz();
 
@@ -2094,7 +2519,9 @@ service cloud.firestore {
     match /invites/{davetId} {
       allow get: if girisYapti()
         && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
-      allow list: if girisYapti() && resource.data.to == request.auth.uid;
+      // Bana gelen ve benim gönderdiğim davetler (sohbette davet geçmişi)
+      allow list: if girisYapti()
+        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
       allow create: if girisYapti()
         && request.resource.data.keys().hasOnly(['from', 'fromName', 'fromAvatar', 'to', 'roomId', 'game', 'status', 'createdAt'])
         && request.resource.data.from == request.auth.uid
@@ -2103,13 +2530,56 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && exists(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(request.resource.data.to))
         && request.auth.uid in get(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)).data.players;
-      // Davet edilen kabul/ret eder, davet eden geri çeker
+      // Davet edilen kabul/ret eder; davet eden geri çeker ya da süre dolunca "expired" yazar
       allow update: if girisYapti()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && resource.data.status == 'pending'
         && ((resource.data.to == request.auth.uid && request.resource.data.status in ['accepted', 'declined'])
-            || (resource.data.from == request.auth.uid && request.resource.data.status == 'cancelled'));
+            || (resource.data.from == request.auth.uid && request.resource.data.status in ['cancelled', 'expired']));
       allow delete: if false;
+    }
+
+    // ---------- Sohbet: iki arkadaş arasındaki mesajlar ----------
+    //  sohbetler/{uidA_uidB} (uid'ler sıralı): uyeler, son (son mesajın özeti), guncel
+    //  sohbetler/{uidA_uidB}/mesajlar/{id}: k (gönderen), tur (yazi | sticker), y, t
+    function sohbetUyesi(sid) {
+      return girisYapti() && request.auth.uid in sid.split('_');
+    }
+    // Mesajı yalnızca arkadaşına yazabilirsin
+    function sohbetArkadasi(sid) {
+      let p = sid.split('_');
+      return p.size() == 2
+        && ((p[0] == request.auth.uid && exists(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(p[1])))
+            || (p[1] == request.auth.uid && exists(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(p[0]))));
+    }
+
+    match /sohbetler/{sid} {
+      allow get: if sohbetUyesi(sid);
+      allow list: if girisYapti() && request.auth.uid in resource.data.uyeler;
+      allow create, update: if sohbetUyesi(sid) && sohbetArkadasi(sid)
+        && request.resource.data.keys().hasOnly(['uyeler', 'son', 'guncel'])
+        && request.resource.data.uyeler is list
+        && request.resource.data.uyeler.size() == 2
+        && sid == request.resource.data.uyeler[0] + '_' + request.resource.data.uyeler[1]
+        && request.resource.data.son is map
+        && request.resource.data.son.keys().hasOnly(['k', 'tur', 'y'])
+        && request.resource.data.son.k == request.auth.uid
+        && request.resource.data.son.tur in ['yazi', 'sticker']
+        && request.resource.data.son.y is string && request.resource.data.son.y.size() <= 120
+        && request.resource.data.guncel == request.time;
+      allow delete: if false;
+
+      match /mesajlar/{mid} {
+        allow read: if sohbetUyesi(sid);
+        allow create: if sohbetUyesi(sid) && sohbetArkadasi(sid)
+          && request.resource.data.keys().hasOnly(['k', 'tur', 'y', 't'])
+          && request.resource.data.k == request.auth.uid
+          && request.resource.data.tur in ['yazi', 'sticker']
+          && request.resource.data.y is string
+          && request.resource.data.y.size() >= 1 && request.resource.data.y.size() <= 500
+          && request.resource.data.t == request.time;
+        allow update, delete: if false;
+      }
     }
 
     // ---------- Oyun kimlikleri (kimlik → uid) ----------
@@ -2125,6 +2595,68 @@ service cloud.firestore {
     }
 
     // ---------- Kullanıcı profilleri ----------
+    // ---------- Tycoon oyunları: ortak lokanta / ortak kulüp (en fazla 4 arkadaş) ----------
+    //  Üyeler aynı anda oynar (canlı kısım Realtime Database'de). Kurucu üye ekler, çıkarır, siler.
+    function grupAlanlari() {
+      return ['ad', 'sahip', 'uyeler', 'uyeBilgi', 'kayit', 'oynayan', 'olustu', 'guncel'];
+    }
+    function arkadasimMi(u) {
+      return u == request.auth.uid
+        || exists(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(u));
+    }
+    function grupKoleksiyonu(kol) {
+      return kol in ['lokantaGruplari', 'kulupGruplari'];
+    }
+
+    match /{kol}/{gid} {
+      allow read: if grupKoleksiyonu(kol) && girisYapti() && request.auth.uid in resource.data.uyeler;
+
+      allow create: if grupKoleksiyonu(kol) && girisYapti()
+        && request.resource.data.keys().hasOnly(grupAlanlari())
+        && request.resource.data.sahip == request.auth.uid
+        && request.resource.data.ad is string
+        && request.resource.data.ad.size() >= 1 && request.resource.data.ad.size() <= 24
+        && request.resource.data.uyeler is list
+        && request.resource.data.uyeler.size() >= 1 && request.resource.data.uyeler.size() <= 4
+        && request.resource.data.uyeler.toSet().size() == request.resource.data.uyeler.size()
+        && request.resource.data.uyeler[0] == request.auth.uid
+        && (request.resource.data.uyeler.size() < 2 || arkadasimMi(request.resource.data.uyeler[1]))
+        && (request.resource.data.uyeler.size() < 3 || arkadasimMi(request.resource.data.uyeler[2]))
+        && (request.resource.data.uyeler.size() < 4 || arkadasimMi(request.resource.data.uyeler[3]))
+        && request.resource.data.olustu == request.time;
+
+      allow update: if grupKoleksiyonu(kol) && girisYapti()
+        && request.auth.uid in resource.data.uyeler
+        && request.resource.data.keys().hasOnly(grupAlanlari())
+        && request.resource.data.sahip == resource.data.sahip
+        && request.resource.data.olustu == resource.data.olustu
+        && (
+          // Oyundaki herhangi bir üye kaydı yazabilir
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kayit', 'oynayan', 'guncel'])
+          // Kurucu: bir arkadaşını sona ekler ya da üye çıkarır, adı değiştirir
+          || (request.auth.uid == resource.data.sahip
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uyeler', 'uyeBilgi', 'ad'])
+            && request.resource.data.ad is string
+            && request.resource.data.ad.size() >= 1 && request.resource.data.ad.size() <= 24
+            && request.resource.data.uyeler is list
+            && request.resource.data.uyeler.size() <= 4
+            && request.resource.data.uyeler.toSet().size() == request.resource.data.uyeler.size()
+            && request.auth.uid in request.resource.data.uyeler
+            && (resource.data.uyeler.toSet().hasAll(request.resource.data.uyeler)
+                || (request.resource.data.uyeler.size() == resource.data.uyeler.size() + 1
+                    && request.resource.data.uyeler.toSet().hasAll(resource.data.uyeler)
+                    && arkadasimMi(request.resource.data.uyeler[request.resource.data.uyeler.size() - 1]))))
+          // Üye: kendini çıkarır
+          || (request.auth.uid != resource.data.sahip
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uyeler'])
+            && request.resource.data.uyeler.toSet() == resource.data.uyeler.toSet().difference([request.auth.uid].toSet())
+            && request.resource.data.uyeler.size() == resource.data.uyeler.size() - 1)
+        );
+
+      // Kurucu lokantayı/kulübü silebilir
+      allow delete: if grupKoleksiyonu(kol) && girisYapti() && request.auth.uid == resource.data.sahip;
+    }
+
     match /users/{uid} {
       // Giriş yapmış herkes profilleri okuyabilir (arkadaş arama, liderlik tablosu)
       allow read: if girisYapti();
@@ -2191,5 +2723,4 @@ service cloud.firestore {
     }
   }
 }
-
 -->

@@ -1477,8 +1477,9 @@ async function odayaGir(odaId, secenek = {}) {
 }
 
 function odayiBirak(baslik, yazi) {
+  // süresi dolan davet "expired", geri çekilen "cancelled" (ana sayfadaki sohbette ikisi ayrı yazılır)
+  if (d.davetRef) F.updateDoc(d.davetRef, { status: baslik === "Davet yanıtlanmadı" ? "expired" : "cancelled" }).catch(() => {});
   if (d.oda) F.updateDoc(F.doc(db, "rooms", d.oda), { state: "cancelled" }).catch(() => {});
-  if (d.davetRef) F.updateDoc(d.davetRef, { status: "cancelled" }).catch(() => {});
   menuGoster(baslik, yazi);
 }
 $("#btn-bekle-iptal").addEventListener("click", () => odayiBirak());

@@ -12588,8 +12588,9 @@ async function onlineOdayaGir(odaId, sc = {}) {
 }
 function onlineOdayiBirak(baslik, yazi) {
   onlineTemizle();
+  // süresi dolan davet "expired", geri çekilen "cancelled" (ana sayfadaki sohbette ikisi ayrı yazılır)
+  if (ON.davetRef) F.updateDoc(ON.davetRef, { status: baslik === "Davet yanıtlanmadı" ? "expired" : "cancelled" }).catch(() => {});
   if (ON.oda && !ON.aktif) F.updateDoc(F.doc(db, "rooms", ON.oda), { state: "cancelled" }).catch(() => {});
-  if (ON.davetRef) F.updateDoc(ON.davetRef, { status: "cancelled" }).catch(() => {});
   trafikEkrani();
   if (baslik) toast(`${baslik}. ${yazi || ""}`, "hata");
 }
