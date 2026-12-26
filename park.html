@@ -428,6 +428,19 @@
     .t-para.bos { color: #ff8f84; } .t-para.bos i { filter: grayscale(1); opacity: .5; }
     .t-para.dus { animation: paraDus .55s; }
     @keyframes paraDus { 20% { transform: translateX(-4px); background: rgba(190,30,20,.85); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+    .t-hp { position: absolute; left: 50%; top: 46%; z-index: 6; width: min(360px, calc(100% - 24px)); transform: translate(-50%, -50%); padding: 16px 14px 14px; border-radius: 18px; background: rgba(12,16,24,.93); box-shadow: 0 14px 40px rgba(0,0,0,.5); text-align: center; border-top: 4px solid #ffd21f; }
+    .t-hp[hidden] { display: none; }
+    .t-hp.polis { border-top-color: #4aa3ff; }
+    .t-hp > b { display: block; font-size: 20px; font-stretch: 112%; }
+    .t-hp > span { display: block; margin-top: 3px; font-size: 13.5px; color: rgba(255,255,255,.8); }
+    .t-hp > small { display: block; margin-top: 10px; font-size: 12px; color: rgba(255,255,255,.6); }
+    .hp-secenek { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .hp-secenek button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border: 2px solid transparent; border-radius: 14px; background: #1c2330; color: #fff; font: inherit; cursor: pointer; }
+    .hp-secenek button:focus-visible { outline: 3px solid var(--mavi); outline-offset: 2px; }
+    .hp-secenek button.secili { border-color: #ffd21f; background: #262f3f; }
+    .hp-secenek canvas { width: 100%; height: 58px; }
+    .hp-secenek b { font-size: 13.5px; line-height: 1.2; }
+    .hp-secenek small { font-size: 12px; color: #9fb0c8; }
     .t-hikaye { position: absolute; left: 50%; top: 31%; z-index: 5; width: min(330px, calc(100% - 32px)); transform: translateX(-50%); padding: 12px 14px 13px; border-radius: 14px; background: rgba(12,22,14,.86); border-left: 4px solid #4f9a52; box-shadow: 0 10px 30px rgba(0,0,0,.45); pointer-events: none; transition: opacity .5s, transform .5s; }
     .t-hikaye[hidden] { display: none; }
     .t-hikaye.git { opacity: 0; transform: translate(-50%, -10px); }
@@ -856,6 +869,38 @@
         </div></div>
       <button class="mini" data-online="yaris" type="button">Arkadaş seç</button>
     </div>
+    <div class="mod-kart o-kart">
+      <svg class="mod-yol" viewBox="0 0 82 96" aria-hidden="true" style="fill:none;stroke:none">
+        <rect width="82" height="96" rx="12" fill="#3b4048"/>
+        <path d="M4 0v96M78 0v96" stroke="#e8e8e0" stroke-width="2"/>
+        <path d="M22.5 0v96M41 0v96M59.5 0v96" stroke="#e8e8e0" stroke-width="1.6" stroke-dasharray="8 8"/>
+        <rect x="25" y="16" width="13" height="24" rx="4" fill="#ffd21f"/><rect x="44" y="22" width="13" height="24" rx="4" fill="#4aa3ff"/>
+        <g fill="#5fa85b"><rect x="30" y="44" width="6" height="3" transform="rotate(20 33 45)"/><rect x="48" y="52" width="6" height="3" transform="rotate(-25 51 53)"/><rect x="38" y="48" width="6" height="3"/></g>
+        <rect x="25" y="62" width="13" height="24" rx="4" fill="#f4f4f2"/><rect x="27.5" y="72" width="4" height="3" fill="#2f6bff"/><rect x="31.5" y="72" width="4" height="3" fill="#ff3b30"/>
+        <rect x="62" y="68" width="13" height="24" rx="4" fill="#f4f4f2"/><rect x="64.5" y="78" width="4" height="3" fill="#2f6bff"/><rect x="68.5" y="78" width="4" height="3" fill="#ff3b30"/></svg>
+      <div class="mod-yazi"><b>Online polisten kaçış</b><small>İkiniz de bankadan 100.000 dolarla çıkarsınız, polisler ikinizi de kovalar. Kaza yapan her polis ikinize de altın getirir; en uzağa kaçan kazanır.</small></div>
+      <button class="mini" data-online="kacis" type="button">Arkadaş seç</button>
+    </div>
+    <div class="mod-kart o-kart">
+      <svg class="mod-yol" viewBox="0 0 82 96" aria-hidden="true" style="fill:none;stroke:none">
+        <rect width="82" height="96" rx="12" fill="#3b4048"/>
+        <path d="M4 0v96M78 0v96" stroke="#e8e8e0" stroke-width="2"/>
+        <path d="M22.5 0v96M41 0v96M59.5 0v96" stroke="#e8e8e0" stroke-width="1.6" stroke-dasharray="8 8"/>
+        <rect x="44" y="14" width="13" height="24" rx="4" fill="#1c1d21"/><rect x="46.5" y="20" width="8" height="6" rx="1.5" fill="#596270"/>
+        <path d="M50.5 4l2 4h-4z" fill="#ffd21f"/>
+        <rect x="25" y="58" width="13" height="24" rx="4" fill="#f4f4f2"/><rect x="27.5" y="68" width="4" height="3" fill="#2f6bff"/><rect x="31.5" y="68" width="4" height="3" fill="#ff3b30"/>
+        <circle cx="31.5" cy="69.5" r="10" fill="#2f6bff" opacity=".22"/></svg>
+      <div class="mod-yazi"><b>Hırsız Polis</b><small>Biri hırsız, biri polis. İkinize de rastgele iki araba çıkar, birini seçersiniz. Polis hırsızı 3 km boyunca kovalar: yakalarsa polis, bitişe varırsa hırsız kazanır.</small>
+        <div class="segment o-km" id="o-hp-rol" role="radiogroup" aria-label="Rolün">
+          <button type="button" role="radio" data-hprol="hirsiz" aria-checked="true">Hırsız</button>
+          <button type="button" role="radio" data-hprol="polis" aria-checked="false">Polis</button>
+        </div>
+        <div class="segment o-km o-yol" id="o-hp-yol" role="radiogroup" aria-label="Yol">
+          <button type="button" role="radio" data-oyol="tek" aria-checked="true">Tek yön, 4 şerit</button>
+          <button type="button" role="radio" data-oyol="cift" aria-checked="false">Gidiş-geliş, 2+2</button>
+        </div></div>
+      <button class="mini" data-online="hp" type="button">Arkadaş seç</button>
+    </div>
     <div class="odul-tablo">
       <div><span>Yakın geçiş</span><b>+5</b></div>
       <div><span>Kıl payı (yarım metreden yakın)</span><b>+8</b></div>
@@ -993,6 +1038,7 @@
     </div>
     <div class="t-rozetler"><span class="t-rozet karsi" id="t-karsi" hidden>Karşı şerit ×2</span><span class="t-rozet omuz" id="t-omuz" hidden>Emniyet şeridi: makas sayılmaz</span><span class="t-rozet" id="t-kombo" hidden></span><span class="t-rozet polis" id="t-polis" hidden></span><span class="t-rozet" id="t-uyari" hidden>Hız bu vites için yüksek</span><span class="t-rozet ipucu" id="t-ipucu" hidden>Benzinlikten çık: gaza bas, sağa dönüp yola gir</span></div>
     <span class="t-mod" id="t-mod">Çift yön</span>
+    <div class="t-hp" id="t-hp" hidden><b id="hp-baslik">Hırsızsın</b><span id="hp-yazi">Kaçış aracını seç</span><div class="hp-secenek" id="hp-secenek"></div><small id="hp-sure"></small></div>
     <div class="t-hikaye" id="t-hikaye" hidden><b>Soygun tamam!</b><span>Çantada 100.000 dolar var. Polis yolda: her çarpmada para saçılır, yakalanırsan hepsi gider. Parayı taşıdığın her dakika +500 altın.</span><em>Bankadan kaç: gaza bas, sağa dönüp yola gir</em></div>
     <button class="t-selektor t-korna" id="t-korna" type="button" aria-label="Korna çal (K)"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg><span>Korna</span></button>
     <button class="t-selektor t-nitro" id="t-nitro" type="button" aria-label="Nitro (N)" hidden><svg viewBox="0 0 24 24"><rect x="8" y="6" width="8" height="15" rx="3"/><path d="M10 6V3h4v3M10 12h4"/></svg><span>Nitro</span><em id="t-nitro-tup"></em></button>
@@ -1201,6 +1247,13 @@ const ARACLAR = [
   },
 ];
 const aracBul = (id) => ARACLAR.find((a) => a.id === id) || ARACLAR[0];
+// Hırsız Polis'te polisin sürdüğü araçlar (garajda satılmaz)
+const POLIS_ARACLARI = [
+  { id: "polis", marka: "Polis", ad: "Polis sedanı", L: 4.63, W: 1.84, H: 1.45, wb: 2.70, arkaC: 1.0, donus: 36, vIleri: 6.2, vGeri: 3.0, ivme: 2.8, fiyat: 0, carpan: 1, renkler: ["#f4f4f2"], polisArac: true, yazi: "" },
+  { id: "polisSuv", marka: "Polis", ad: "Polis SUV'si", L: 4.6, W: 1.87, H: 1.68, wb: 2.75, arkaC: 0.92, donus: 36, vIleri: 6.0, vGeri: 3.0, ivme: 2.9, fiyat: 0, carpan: 1, renkler: ["#f4f4f2"], polisArac: true, yazi: "" },
+  { id: "polisVan", marka: "Polis", ad: "Polis minibüsü", L: 4.45, W: 1.86, H: 1.85, wb: 2.76, arkaC: 0.82, donus: 34, vIleri: 5.6, vGeri: 2.8, ivme: 2.6, fiyat: 0, carpan: 1, renkler: ["#f4f4f2"], polisArac: true, yazi: "" },
+];
+const aracBulTum = (id) => ARACLAR.find((a) => a.id === id) || POLIS_ARACLARI.find((a) => a.id === id) || ARACLAR[0];
 
 // Park halindeki diğer araç şekilleri (sadece engel)
 const SEKILLER = {
@@ -6730,6 +6783,7 @@ const TRF = {
     fiesta: { vmax: 31.3, ivme: 5.4 }, doblo: { vmax: 26.9, ivme: 4.4 }, egea: { vmax: 33.0, ivme: 5.6 },
     insignia: { vmax: 39.0, ivme: 6.6 }, togg: { vmax: 34.7, ivme: 7.6 }, mercedes: { vmax: 41.0, ivme: 7.2 }, bmw3: { vmax: 40.5, ivme: 7.9 }, s2000: { vmax: 41.5, ivme: 8.3 }, corolla: { vmax: 36.0, ivme: 6.3 },
     albea: { vmax: 29.5, ivme: 4.7 }, megane: { vmax: 33.5, ivme: 5.6 }, maybach: { vmax: 44.5, ivme: 7.7 },
+    polis: { vmax: 38, ivme: 6.8 }, polisSuv: { vmax: 37, ivme: 6.6 }, polisVan: { vmax: 35, ivme: 6.0 },
   },
   GOSTERGE_MAKS: 240,
   // manuel vites: her vitesin en yüksek hızı (vmax oranı) ve çekiş katsayısı
@@ -7322,7 +7376,7 @@ function polisIsaretCiz(c, ekran, yMin, yMax, P0 = T.kovala.arac) {
   c.fillText(yazi, ex + 8, ey + 0.5);
 }
 /** Polis aracı güçlü: senin son hızından belirgin hızlı, böylece arkadan yetişir */
-const polisAzami = () => Math.max(T.perf.vmax * 1.15 + 3, 40);
+const polisAzami = () => Math.max(Math.max(T.perf.vmax, T.online && ON.u ? (TRF.ARAC[ON.u.sekil]?.vmax || 0) : 0) * 1.15 + 3, 40);
 /** Polisin önündeki engel (kendi hizasında, yakın) */
 function polisOnundeki(c, mesafe, hx = c.x) {
   // polisin şimdiki yeri ile gideceği yer arasındaki koridor: şerit değiştirirken yeni şeridin önünü de görür
@@ -7440,8 +7494,8 @@ function pkSifirla() {
   T.pkBonus = 0;
 }
 /** Arkadan, ekranın dışından yeni polis gelir */
-function pkPolisDogur() {
-  const p = T.p, PK = T.pk;
+function pkPolisDogur(p = T.p) {
+  const PK = T.pk;
   const y = p.y - 62 - T.rng() * 22;
   const bos = [0, 1, 2, 3].filter((s) => seritBos(s, y, 14));
   if (!bos.length) return false;
@@ -7454,7 +7508,7 @@ function pkPolisDogur() {
   };
   c.pkK = { arac: c, t: 0, taraf: c.x < p.x ? -1 : 1, dal: 0, sonDal: -9, faz: "takip", kesti: false, pk: true, yedek: false, sira: 0 };
   T.araclar.push(c); PK.liste.push(c);
-  return true;
+  return c;
 }
 function pkAdim(dt) {
   const PK = T.pk, p = T.p;
@@ -7513,10 +7567,10 @@ function pkYakalandi() {
 /** Ekranda görünmeyen en yakın polis için kenarda yanıp sönen işaret */
 function pkIsaretCiz(c, ekran, yMin, yMax) {
   const PK = T.pk;
-  if (!PK || !PK.liste.length) return;
+  if (!PK) return;
   const p = T.p;
   let en = null, ed = 1e9;
-  for (const o of PK.liste) { if (o.dyn) continue; const d = Math.abs(o.y - p.y); if (d < ed) { ed = d; en = o; } }
+  for (const o of T.araclar) { if (!o.pkPolis || o.dyn || o.dynUzak || o.enkaz) continue; const d = Math.abs(o.y - p.y); if (d < ed) { ed = d; en = o; } }
   if (en) polisIsaretCiz(c, ekran, yMin, yMax, en);
 }
 
@@ -7595,7 +7649,7 @@ function soygunHikayeKapat() {
   h.classList.add("git"); clearTimeout(h._z);
   h._z = setTimeout(() => { h.hidden = true; $("#e-trafikoyun").classList.remove("hikayeli"); if (T.faz === "benzinlik" && T.durum !== "kapali") $("#t-ipucu").hidden = false; }, 550);
 }
-const paraYazi = (n) => "$" + (n >= 10000 || n <= 0 ? Math.floor(Math.max(0, n) / 1000) + "K" : n >= 1000 ? (Math.floor(n / 100) / 10).toLocaleString("tr-TR") + "K" : String(n));
+const paraYazi = (n) => "$" + (n <= 0 ? "0" : n >= 10000 ? Math.floor(Math.max(0, n) / 1000) + "K" : n >= 1000 ? (Math.floor(n / 100) / 10).toLocaleString("tr-TR") + "K" : String(n));
 /** Bir banknot: havada savrulur (z yüksekliği), yere düşünce bir süre yolda kalır */
 function banknotAt(x, y, vx, vy, guc, patlama) {
   if (T.banknot.length > 220) T.banknot.shift();
@@ -7636,7 +7690,7 @@ function soygunAdim(dt) {
   if (T.faz === "yol") { S.yolT += dt; if (S.yolT > 3) soygunHikayeKapat(); }
   if (T.faz === "yol" && T.durum === "surus" && S.para > 0) {
     S.sure += dt;
-    if (S.sure >= 60 * (S.dk + 1)) {
+    if (!S.dkYok && S.sure >= 60 * (S.dk + 1)) {
       S.dk++; S.bonus += SOYGUN_DK_ODUL;
       T.yazilar.push({ yazi: `${S.dk}. dakika +${SOYGUN_DK_ODUL}`, buyuk: true, x: sinirla(p.x, -3.5, 3.5), y: p.y + 5, t: 0 });
       trafikUyari(`Parayla ${S.dk} dakikadır kaçıyorsun: +${SOYGUN_DK_ODUL} altın`);
@@ -7695,6 +7749,222 @@ function banknotCiz(c, yMin, yMax, yerde) {
     c.restore();
   }
   c.globalAlpha = 1;
+}
+
+// ============================================================
+//  ONLINE POLİSTEN KAÇIŞ (iki kişi): polisleri ev sahibi yönetir; her polisin bir hedefi var (sen ya da arkadaşın).
+//  Yakalanma ve para herkesin kendi cihazında hesaplanır; kaza yapan polis ikinize de altın getirir.
+// ============================================================
+function pkHedefler() {
+  const l = [];
+  const G = T.oyuncuG;
+  if (T.durum === "surus" && T.faz === "yol") l.push(G ? { id: "ben", x: G.x, y: G.y, v: Math.max(0, G.vy), vx: G.vx, a: G.a, L: T.ar.L, W: T.ar.W } : { id: "ben", x: T.p.x, y: T.p.y, v: T.p.v, vx: T.p.vx || 0, a: T.p.a, L: T.ar.L, W: T.ar.W });
+  const U = ON.u;
+  if (U && U.ilk && U.yolda && U.durum === "surus" && U.x < BENZ.X0 - 1) l.push({ id: "u", x: U.x, y: U.y, v: Math.max(0, U.v), vx: U.vx || 0, a: U.a, L: U.L, W: U.W });
+  return l;
+}
+/** Polisi başka bir hedefe sürdür: oyuncu yerine o hedef konur, sonra geri alınır */
+function polisSurusHedef(K, c, dt, h) {
+  if (h.id === "ben") return polisSurus(K, c, dt);
+  const p0 = T.p, ar0 = T.ar;
+  T.p = { x: h.x, y: h.y, v: h.v, vx: h.vx, a: h.a }; T.ar = { ...ar0, L: h.L, W: h.W };
+  try { polisSurus(K, c, dt); } finally { T.p = p0; T.ar = ar0; }
+}
+function pkAdimOrtak(dt) {
+  const PK = T.pk, hedefler = pkHedefler();
+  PK.t += dt;
+  for (const c of PK.liste) {
+    if (!c.enkaz || c.pkSayildi) continue;
+    c.pkSayildi = true; c.siren = false; c.kovalama = false;
+    PK.kaza++;
+    const od = Math.round(PK_ODUL * (T.ar.carpan || 1));
+    T.pkBonus += od;
+    T.yazilar.push({ yazi: `Polis kaza yaptı! +${od}`, buyuk: true, x: sinirla(c.x, -3.5, 3.5), y: c.y + 4, t: 0 });
+    trafikUyari(`Polis devre dışı! +${od} altın`); Ses.basari();
+    if (ON.ag) ON.ag.olay({ k: "pkKaza", n: PK.kaza, x: r2(c.x), y: r2(c.y) });
+    PK.sonraki = Math.max(PK.sonraki, PK.t + 2.5 + T.rng() * 2);
+  }
+  // hedeflerin hepsinden çok geride kalan polis takibi bırakır
+  for (const c of PK.liste) if (!c.pkSayildi && !c.dyn && hedefler.length && hedefler.every((h) => h.y - c.y > 200)) { c.pkSayildi = true; T.araclar = T.araclar.filter((o) => o !== c); }
+  PK.liste = PK.liste.filter((c) => !c.pkSayildi && T.araclar.includes(c));
+  const aktif = PK.liste.filter((c) => !c.dyn);
+  if (!hedefler.length) { for (const c of aktif) { c.v = Math.max(0, c.v - 5 * dt); c.y += c.v * dt; } return; }
+  // her polis bir hedefe: hedefi düşerse polisi az olana geçer
+  const say = new Map(hedefler.map((h) => [h.id, 0]));
+  for (const c of aktif) if (say.has(c.pkK.hedef)) say.set(c.pkK.hedef, say.get(c.pkK.hedef) + 1);
+  for (const c of aktif) if (!say.has(c.pkK.hedef)) { const h = [...say.entries()].sort((a, b) => a[1] - b[1])[0][0]; c.pkK.hedef = h; say.set(h, say.get(h) + 1); }
+  // biri ötekinden iki fazla polis çekiyorsa en arkadaki polis öbürüne geçer (ikiniz de kovalanırsınız)
+  if (say.size > 1) {
+    const [az, cok] = [...say.entries()].sort((a, b) => a[1] - b[1]);
+    if (cok[1] - az[1] >= 2) {
+      const h = hedefler.find((x) => x.id === cok[0]);
+      const aday = aktif.filter((c) => c.pkK.hedef === cok[0]).sort((a, b) => Math.hypot(b.x - h.x, b.y - h.y) - Math.hypot(a.x - h.x, a.y - h.y))[0];
+      if (aday) { aday.pkK.hedef = az[0]; aday.pkK.dal = 0; aday.pkK.kesti = false; say.set(cok[0], cok[1] - 1); say.set(az[0], az[1] + 1); }
+    }
+  }
+  for (const h of hedefler) {
+    const grup = aktif.filter((c) => c.pkK.hedef === h.id).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
+    grup.forEach((c, i) => { const K = c.pkK; K.yedek = i >= 2; K.sira = Math.max(0, i - 2); if (i === 1 && grup[0].pkK.taraf === K.taraf) K.taraf = -K.taraf; });
+    for (const c of grup) { c.pkK.t += dt; polisSurusHedef(c.pkK, c, dt, h); }
+  }
+  // yenileri: hedef başına iki, en az üç; 1,5 km'den sonra bir fazla
+  const hedefSayi = Math.min(5, Math.max(3, hedefler.length * 2) + (T.mesafe > 1500 ? 1 : 0));
+  if (PK.liste.length < hedefSayi && PK.t > PK.sonraki) {
+    const h = [...hedefler].sort((a, b) => (say.get(a.id) || 0) - (say.get(b.id) || 0))[0];
+    const c = pkPolisDogur(h);
+    if (c) { c.pkK.hedef = h.id; PK.sonraki = PK.t + (PK.liste.length < 2 ? 1.6 : 3.5 + T.rng() * 2); }
+    else PK.sonraki = PK.t + 0.5;
+  }
+  // sirenli polislerin önündekiler arada yol verir
+  for (const s of aktif) for (const c of T.araclar) {
+    if (c === s || c.omuz || c.dyn || c.sabit || c.siren || c.yon < 0) continue;
+    const on = c.y - s.y;
+    if (on > 0 && on < 45 && Math.abs(c.x - s.x) < 2 && !(c.yolVer > 0) && c.sinyal <= 0 && T.rng() < 0.02) { c.yolVer = 2; c.selektorlendi = true; yolVerDene(c); }
+  }
+}
+function kacisAdim(dt) {
+  const PK = T.pk;
+  if (!PK) return;
+  if (ON.host) pkAdimOrtak(dt);
+  // yakalanma: polislerin dibinde neredeyse duruyorsun (herkes kendi cihazında)
+  if (T.durum === "surus" && T.faz === "yol") {
+    const G = T.oyuncuG, hiz = G ? Math.hypot(G.vx, G.vy) : T.p.v, px = G ? G.x : T.p.x, py = G ? G.y : T.p.y;
+    const yakin = T.araclar.some((c) => c.pkPolis && !c.dyn && !c.dynUzak && !c.enkaz && Math.hypot(c.x - px, c.y - py) < 12.5);
+    PK.yakalaT = yakin && hiz < 2.5 ? PK.yakalaT + dt : 0;
+    if (PK.yakalaT > 0.8 && !PK.uyardi) { PK.uyardi = true; trafikUyari("Polis seni sıkıştırıyor, kaç!"); }
+    if (PK.yakalaT < 0.1) PK.uyardi = false;
+    if (PK.yakalaT > 2.5) onlineYakalandi();
+  } else PK.yakalaT = 0;
+  // siren sesi ve rozet
+  let en = null, n = 0;
+  for (const c of T.araclar) {
+    if (!c.siren || c.dyn || c.dynUzak) continue;
+    const u = Math.hypot(c.x - T.p.x, c.y - T.p.y);
+    if (en == null || u < en) en = u;
+    if (c.pkPolis && u < 160) n++;
+  }
+  sirenAyarla(["surus", "izle", "kaza"].includes(T.durum) ? en : null);
+  if (T.faz === "yol") {
+    const yazi = `${n} polis peşinde · ${PK.kaza} kaza`;
+    if (yazi !== PK.sonYazi) { PK.sonYazi = yazi; const b = $("#t-polis"); b.hidden = false; b.textContent = yazi; }
+  }
+}
+function onlineYakalandi() {
+  if (T.durum !== "surus") return;
+  T.durum = "izle"; T.gaz = T.kl.gaz = false; T.yakalandi = true;
+  Ses.motorAyarla(0, 0, false);
+  if (ON.ag) ON.ag.olay({ k: "yakalandi" });
+  trafikUyari(ON.u && ON.u.durum === "surus" ? `Polis seni yakaladı! ${ON.u.ad} kaçmaya devam ediyor` : "Polis seni yakaladı!");
+  onlineSonucDene();
+}
+
+// ============================================================
+//  HIRSIZ POLİS (online): rol seçilerek davet edilir. İkisine de rastgele iki araç çıkar, biri seçilir.
+//  Polis hırsızı 3 km boyunca kovalar. Kararı hırsızın cihazı verir: yakalandı mı, hurdaya mı döndü, bitişe mi vardı.
+// ============================================================
+const HP_POLIS = ["polis", "polisSuv", "polisVan"];
+const HP_MOTOR = { polis: "bmw3", polisSuv: "mercedes", polisVan: "doblo" };
+function hpSecimBaslat() {
+  const havuz = ON.rol === "polis" ? HP_POLIS.slice() : ARACLAR.map((a) => a.id);
+  const sec = [];
+  while (sec.length < 2 && havuz.length) sec.push(havuz.splice(Math.floor(Math.random() * havuz.length), 1)[0]);
+  ON.hpSecenek = sec.map((id) => { const ar = aracBulTum(id); return { id, renk: ar.renkler[Math.floor(Math.random() * ar.renkler.length)] }; });
+  const el = $("#t-hp");
+  el.hidden = false; el.classList.toggle("polis", ON.rol === "polis");
+  $("#hp-baslik").textContent = ON.rol === "polis" ? "Polissin" : "Hırsızsın";
+  $("#hp-yazi").textContent = ON.rol === "polis" ? "Devriye aracını seç. Hırsızı 3 km içinde yakala." : "Kaçış aracını seç. Polise yakalanmadan 3 km sür.";
+  $("#hp-secenek").innerHTML = ON.hpSecenek.map((o, i) => {
+    const ar = aracBulTum(o.id), tp = TRF.ARAC[o.id] || TRF.ARAC.sahin;
+    return `<button type="button" data-hpsec="${i}"><canvas width="200" height="72"></canvas><b>${esc(ar.ad)}</b><small>${ON.rol === "polis" ? "Hırsızın hızına göre ayarlanır" : `En fazla ${Math.round(tp.vmax * TRF.GOSTER)} km/s`}</small></button>`;
+  }).join("");
+  $$("#hp-secenek canvas").forEach((cv, i) => {
+    const o = ON.hpSecenek[i], S = SEKILLER[o.id] || SEKILLER.sahin, c = cv.getContext("2d");
+    const ol = Math.min((cv.width - 10) / S.L, (cv.height - 8) / S.W);
+    const sp = spriteAl(o.id, o.renk, Math.ceil(ol * 1.5), true);
+    c.drawImage(sp.cv, (cv.width - sp.w / sp.olcek * ol) / 2, (cv.height - sp.h / sp.olcek * ol) / 2, sp.w / sp.olcek * ol, sp.h / sp.olcek * ol);
+  });
+  ON.hpSure = 12;
+  clearInterval(ON.hpZaman);
+  ON.hpZaman = setInterval(() => {
+    if (!ON.aktif || ON.mod !== "hp") { clearInterval(ON.hpZaman); return; }
+    if (!ON.hpSecti) { ON.hpSure -= 0.25; if (ON.hpSure <= 0) hpSec(0); }
+    hpSecimYaz();
+    if (ON.hpSecti && ON.hpOSecti) clearInterval(ON.hpZaman);
+  }, 250);
+  hpSecimYaz();
+}
+function hpSecimYaz() {
+  const el = $("#t-hp");
+  if (el.hidden) return;
+  if (ON.hpSecti && ON.hpOSecti) { el.hidden = true; return; }
+  $("#hp-sure").textContent = ON.hpSecti ? `${ON.u ? ON.u.ad : "Arkadaşın"} aracını seçiyor…` : `${Math.max(0, Math.ceil(ON.hpSure))} saniye içinde seçmezsen ilki seçilir`;
+}
+function hpSec(i) {
+  if (ON.hpSecti || !ON.hpSecenek) return;
+  const o = ON.hpSecenek[i] || ON.hpSecenek[0];
+  ON.hpSecti = true;
+  $$("#hp-secenek button").forEach((b, j) => { b.classList.toggle("secili", j === i); b.disabled = true; });
+  hpAracAyarla(o.id, o.renk);
+  if (ON.ag) ON.ag.olay({ k: "ben", ad: benimAd(), avatar: benimAvatar(), arac: o.id, renk: o.renk, parca: null, secti: 1 });
+  hpSecimYaz();
+}
+$("#hp-secenek").addEventListener("click", (e) => { const b = e.target.closest("[data-hpsec]"); if (b) { Ses.baslat(); hpSec(+b.dataset.hpsec); } });
+/** Oyuncunun aracını değiştir (atölye parçaları yok: herkes eşit) */
+function hpAracAyarla(id, renk) {
+  const ar = aracBulTum(id);
+  T.ar = ar; T.renk = renk;
+  const tp = TRF.ARAC[id] || TRF.ARAC.sahin;
+  T.perf = { vmax: tp.vmax, ivme: tp.ivme }; T.basik = false;
+  T.oyuncuArac = { renk, sekil: id }; T.modParca = null;
+  T.sp = spriteAl(id, renk, T.olcek, true, null); T.gl = golgeAl(id, T.olcek);
+  if (ar.elektrik && T.manuel) { T.manuel = false; $("#t-vites").hidden = true; }
+  Ses.motorTipi(HP_MOTOR[id] || id); gostergeYuz = null;
+  T.nitro = null; $("#t-nitro").hidden = true;
+  if (ON.rol === "polis") hpPolisPerf();
+}
+/** Polisin gücü hırsızın aracına göre: biraz daha hızlı, kalkışı daha güçlü */
+function hpPolisPerf() {
+  if (ON.rol !== "polis" || !ON.hpSecti) return;
+  const tp = TRF.ARAC[ON.hpThief] || TRF.ARAC.egea;
+  T.perf = { vmax: tp.vmax * 1.04 + 0.6, ivme: Math.max(tp.ivme * 1.06, 5.2) };
+}
+function hpAdim(dt) {
+  const U = ON.u;
+  if (ON.host) {
+    // trafik sirenli polise arada yol verir
+    const pol = ON.rol === "polis" ? (T.durum === "surus" ? T.p : null) : U && U.ilk && U.durum === "surus" ? U : null;
+    if (pol) for (const c of T.araclar) {
+      if (c.omuz || c.dyn || c.sabit || c.siren || c.yon < 0) continue;
+      const on = c.y - pol.y;
+      if (on > 0 && on < 45 && Math.abs(c.x - pol.x) < 2 && !(c.yolVer > 0) && c.sinyal <= 0 && T.rng() < 0.02) { c.yolVer = 2; c.selektorlendi = true; yolVerDene(c); }
+    }
+  }
+  const aktif = ["surus", "kaza"].includes(T.durum);
+  if (ON.rol === "polis") { sirenAyarla(aktif ? 30 : null); return; }
+  sirenAyarla(aktif && U && U.ilk && U.yolda ? Math.hypot(U.x - T.p.x, U.y - T.p.y) : null);
+  if (ON.hpBitti || ON.sonuc || T.durum !== "surus") return;
+  if (T.p.y >= ON.D) { hpBitir("hirsiz", "kacti"); return; }
+  const G = T.oyuncuG, hiz = G ? Math.hypot(G.vx, G.vy) : T.p.v, px = G ? G.x : T.p.x, py = G ? G.y : T.p.y;
+  const yakin = U && U.ilk && U.yolda && U.durum === "surus" && !(U.hayalet > 0) && Math.hypot(U.x - px, U.y - py) < 7.5;
+  ON.hpYakalaT = yakin && hiz < 3 ? ON.hpYakalaT + dt : 0;
+  if (ON.hpYakalaT > 0.5 && !ON.hpUyardi) { ON.hpUyardi = true; trafikUyari("Polis seni sıkıştırıyor, kaç!"); }
+  if (ON.hpYakalaT < 0.1) ON.hpUyardi = false;
+  if (ON.hpYakalaT > 1.6) hpBitir("polis", "yakaladi");
+}
+/** Oyun bitti (hırsızın cihazı karar verir, arkadaşa bildirir) */
+function hpBitir(kazanan, neden) {
+  if (ON.hpBitti) return;
+  ON.hpBitti = { kazanan, neden };
+  if (ON.ag) ON.ag.olay({ k: "hpBitti", kazanan, neden });
+  if (kazanan === "hirsiz") {
+    T.durum = "bitti"; T.gaz = T.kl.gaz = false;
+    Ses.ton(988, 0.15, "triangle", 0.16); Ses.ton(1318, 0.3, "triangle", 0.14, 0.12);
+    trafikUyari("Bitişe vardın, kaçtın!");
+  } else {
+    if (T.durum === "surus") { T.durum = "izle"; T.gaz = T.kl.gaz = false; Ses.motorAyarla(0, 0, false); }
+    trafikUyari("Polis seni yakaladı!");
+  }
+  onlineSonuc(ON.rol === kazanan ? "kazandin" : "kaybettin");
 }
 
 /** Polisin sürüşü: hızlıysan arka köşene vurur, yavaşsan önünü keser; trafiktekilere çarparsa savrulur */
@@ -9127,6 +9397,7 @@ function trafikCiz(dt) {
   else { spriteBas(c, hasarliSprite(T.oyuncuArac, T.sp), p.x, p.y, p.a);
   hasarCiz(c, T.oyuncuArac, p.x, p.y, p.a, T.ar.L, T.ar.W); }
   isiklar(c, p.x, p.y, p.a, T.ar.L, T.ar.W, T.fren || T.kl.fren || T.durum === "kaza" || T.durum === "bitti", 0, T.oyuncuArac.ezik && T.oyuncuArac.ezik.kirik);
+  if (T.ar.polisArac && duz(p.roll, p.z)) tepeLambaCiz(c, { x: p.x, y: p.y, a: p.a, L: T.ar.L, W: T.ar.W, tepeLamba: T.ar.id });
   if (hayal) c.restore();
   if (duz(p.roll, p.z)) gunduzFarCiz(c, p.x, p.y, p.a, T.ar.L, T.ar.W, farRengi(T.modParca), 0.7);
   if (T.alev && duz(p.roll, p.z)) alevCiz(c, p.x, p.y, p.a, T.ar.L, true);
@@ -10091,8 +10362,16 @@ const ON = {
   ag: null, u: null, ayna: new Map(), aracBilgi: new Map(), bekleyenEzik: new Map(), istenen: new Set(),
   yol: "tek", sonGonder: 0, sonTrafik: 0, basladi: false, bitti: false, sonuc: null, rtt: 0.3, saat0: 0, yarisT: 0,
   benBitis: null, oBitis: null, ezikAlirken: false, nidSay: 0, davetRef: null, davetEdilen: null, odaVeri: null,
-  dinleyiciler: [], zamanlar: [],
+  dinleyiciler: [], zamanlar: [], hpRol: "hirsiz", hostRol: "hirsiz", rol: null,
 };
+const POLIS_SEKIL = new Set(["polis", "polisSuv", "polisVan"]);
+/** Online modun adı (üst yazı, başlık) */
+function onlineModAdi() {
+  if (ON.mod === "yaris") return `Online yarış · ${ON.km} km`;
+  if (ON.mod === "kacis") return "Online polisten kaçış";
+  if (ON.mod === "hp") return `Hırsız Polis · ${ON.yol === "cift" ? "gidiş-geliş" : "tek yön"}`;
+  return ON.yol === "cift" ? "Online makas · gidiş-geliş" : "Online makas · tek yön";
+}
 const ONLINE_ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }, { urls: "stun:stun.cloudflare.com:3478" }];
 const ONLINE_BAGLANTI_SURE = 30, ONLINE_DAVET_SURE = 45;
 const r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000;
@@ -10243,7 +10522,7 @@ const kisiL = (k) => (k === T.p ? T.ar.L : k.L);
 
 // ---------- Rakibin aracı ----------
 function rakipYap(bilgi) {
-  const ar = aracBul(bilgi.arac) || aracBul("sahin");
+  const ar = aracBulTum(bilgi.arac) || aracBul("sahin");
   const S = SEKILLER[ar.id] || SEKILLER.sahin;
   const parca = bilgi.parca || null;
   return {
@@ -10260,6 +10539,8 @@ function rakipDurum(s) {
   if (!U) return;
   U.son = s; U.alis = performance.now();
   U.durum = s.du; U.can = s.c; U.mesafe = s.m; U.altin = s.al; U.makas = s.mk; U.fren = !!s.f; U.kk = !!s.kk; U.hayalet = s.hy || 0;
+  if (s.pa != null) U.para = s.pa;
+  if (s.ks != null) U.ks = s.ks;
   U.roll = s.r || 0; U.z = s.z || 0; U.kay = s.k || 0;
   U.yolda = s.du !== "bekle";
   // nereye varmış olmalı: gönderildiği andan bu yana geçen süre kadar ileri al, aradaki farkı yumuşak kapat
@@ -10308,6 +10589,7 @@ function aynaYap(n, [sekil, renk, yon]) {
     x: 0, y: 0, a: yon > 0 ? Math.PI / 2 : -Math.PI / 2, vx: 0, vy: 0, w: 0, v: 0, roll: 0, z: 0, kay: 0, duzX: 0, duzY: 0, duzA: 0,
     fren: false, sinyal: 0, sinyalYon: 0, dortlu: false, enkaz: false, onde: true, odul: false, serit: -1, hedefSerit: -1, ilk: true,
   };
+  if (ON.mod === "kacis" && POLIS_SEKIL.has(sekil)) Object.assign(m, { polis: true, pkPolis: true, siren: true, kovalama: true, tepeLamba: sekil });
   ON.ayna.set(n, m);
   // gelmeden önce yaşadığı göçükler
   for (const o of ON.bekleyenEzik.get(n) || []) ezikUygula(m, o);
@@ -10336,7 +10618,8 @@ function trafikYansit(tr, yas) {
     m.v = Math.hypot(vx, vy) * Math.sign(vy * m.yon || 1);
     m.fren = !!(b & 1); m.sinyal = b & 6 ? 1 : 0; m.sinyalYon = b & 2 ? -1 : b & 4 ? 1 : 0; m.dortlu = !!(b & 8);
     if ((b & 16) && !m.enkaz) { m.insanZaman = T.zaman + 2; m.insanRenk = ["#c0392b", "#2c3e50", "#16a085", "#d35400", "#2980b9"][n % 5]; }
-    m.enkaz = !!(b & 16); m.dynUzak = !!(b & 32); m.tepki = b & 64 ? "kenar" : null; if (b & 64) m.sinyalYon = b & 128 ? 1 : -1;
+    m.enkaz = !!(b & 16); m.dynUzak = !!(b & 32);
+    if (m.pkPolis) m.siren = !m.enkaz && !m.dynUzak; m.tepki = b & 64 ? "kenar" : null; if (b & 64) m.sinyalYon = b & 128 ? 1 : -1;
     m.roll = e[8]; m.z = e[9]; m.kay = e[10];
   }
   // görüş alanından çıkanlar
@@ -10400,11 +10683,28 @@ function onlineOlay(o) {
   const U = ON.u;
   switch (o.k) {
     case "ben":
-      if (!ON.u || ON.u.ad !== o.ad || ON.u.sekil !== o.arac) {
+      if (!ON.u || ON.u.ad !== o.ad || ON.u.sekil !== o.arac || ON.u.renk !== (o.renk || ON.u.renk)) {
         const eski = ON.u;
         ON.u = rakipYap(o);
-        if (eski && eski.ilk) Object.assign(ON.u, { x: eski.x, y: eski.y, a: eski.a, ilk: true, durum: eski.durum, yolda: eski.yolda });
+        if (eski && eski.ilk) Object.assign(ON.u, { x: eski.x, y: eski.y, a: eski.a, ilk: true, durum: eski.durum, yolda: eski.yolda, son: eski.son });
       }
+      if (ON.mod === "hp" && o.secti) { ON.hpOSecti = true; if (ON.rol === "polis") { ON.hpThief = o.arac; hpPolisPerf(); } hpSecimYaz(); }
+      break;
+    case "pkKaza":
+      if (T.pk) {
+        T.pk.kaza = o.n;
+        const od = Math.round(PK_ODUL * (T.ar.carpan || 1));
+        T.pkBonus += od;
+        T.yazilar.push({ yazi: `Polis kaza yaptı! +${od}`, buyuk: true, x: sinirla(o.x, -3.5, 3.5), y: o.y + 4, t: 0 });
+        trafikUyari(`Polis devre dışı! +${od} altın`); Ses.basari();
+      }
+      break;
+    case "yakalandi":
+      if (U) { U.durum = "izle"; U.yakalandi = true; trafikUyari(`${U.ad} yakalandı!`); }
+      onlineSonucDene();
+      break;
+    case "hpBitti":
+      if (ON.mod === "hp" && !ON.hpBitti) { ON.hpBitti = { kazanan: o.kazanan, neden: o.neden }; if (U) U.durum = "bitti"; onlineSonuc(ON.rol === o.kazanan ? "kazandin" : "kaybettin"); }
       break;
     case "basla":
       if (ON.misafir && T.durum === "bekle") onlineSayac(Math.max(1.5, 3 - ON.rtt / 2));
@@ -10428,36 +10728,56 @@ function onlineOlay(o) {
 
 // ---------- Başlatma ----------
 function onlineOyunBaslat() {
-  const host = ON.host, mod = ON.mod;
-  const ciftYol = mod === "yaris" || ON.yol === "cift";
-  trafikBaslat(ciftYol ? "cift" : "tek");
+  const host = ON.host, mod = ON.mod, kacis = mod === "kacis", hp = mod === "hp";
+  const ciftYol = mod === "yaris" || (!kacis && ON.yol === "cift");
+  trafikBaslat(kacis ? "polis" : ciftYol ? "cift" : "tek");
   haritaSec(onlineTohum((ON.oda || "") + "|harita"));   // ikisi de aynı harita
   T.online = true;
   ON.aktif = true; ON.basladi = false; ON.bitti = false; ON.sonuc = null; ON.benBitis = null; ON.oBitis = null;
   ON.ayna = new Map(); ON.aracBilgi = new Map(); ON.bekleyenEzik = new Map(); ON.istenen = new Set(); ON.istek = null; ON.nidSay = 0;
   ON.u = rakipYap({ ad: ON.davetEdilen?.ad || "Arkadaşın", avatar: ON.davetEdilen?.avatar, arac: "sahin" });
   ON.u.ilk = false; ON.u.yolda = false;
-  ON.D = ON.km * 1000; ON.rtt = 0.3; ON.yarisT = 0;
-  // benzinlik yok: ikisi de yolun başında, yan yana
-  const benS = ciftYol ? (host ? 2 : 3) : host ? 1 : 2;
-  T.p = { x: seritX(benS), y: 0, v: 0, vx: 0, a: Math.PI / 2 };
-  T.faz = "yol"; T.kamX = 0; T.omuzSonraki = 1e9; T.ambulansT = 1e9; T.hayaletT = 0;
+  ON.D = hp ? 3000 : ON.km * 1000; ON.rtt = 0.3; ON.yarisT = 0;
+  ON.rol = hp ? (host ? ON.hostRol : ON.hostRol === "polis" ? "hirsiz" : "polis") : null;
+  ON.hpSecti = false; ON.hpOSecti = false; ON.hpBitti = null; ON.hpYakalaT = 0; ON.hpThief = null;
+  if (kacis) {
+    // bankanın önünde yan yana: ikisi de yola dönük
+    T.p = { x: BENZ.X0 + 6.6, y: host ? 2.6 : -2.6, v: 0, vx: 0, a: Math.PI };
+    T.faz = "benzinlik"; T.kamX = BENZ.X0 + 7.6;
+  } else {
+    // benzinlik yok: ikisi de yolun başında. Hırsız Polis'te hırsız 45 m önde başlar
+    const hirsiz = ON.rol === "hirsiz";
+    const benS = hp ? (ciftYol ? (hirsiz ? 2 : 3) : hirsiz ? 1 : 2) : ciftYol ? (host ? 2 : 3) : host ? 1 : 2;
+    T.p = { x: seritX(benS), y: hp && hirsiz ? 45 : 0, v: 0, vx: 0, a: Math.PI / 2 };
+    T.faz = "yol"; T.kamX = 0;
+  }
+  T.omuzSonraki = 1e9; T.ambulansT = 1e9; T.hayaletT = 0;
   T.levhalar = []; T.radarlar = []; T.edsler = []; T.kapanmalar = []; T.dubalar = []; T.isciler = []; T.yavaslamalar = []; T.refuj = new Map();
   $("#t-ipucu").hidden = true;
-  modYazisi(mod === "yaris" ? `Online yarış · ${ON.km} km` : ciftYol ? "Online makas · gidiş-geliş" : "Online makas · tek yön");
+  modYazisi(onlineModAdi());
   T.araclar = [];
   T.rng = mulberry32(onlineTohum(ON.oda));
   if (host) {
-    // başlangıç trafiği: başlama çizgisinin önünde
-    for (let y = 30; y < 260; y += 7) if (T.rng() < 0.5) trafikDogur(y + T.rng() * 5, Math.floor(T.rng() * 4));
+    // başlangıç trafiği: başlama çizgisinin önünde (Hırsız Polis'te hırsızın da önünde)
+    for (let y = hp ? 80 : 30; y < 260; y += 7) if (T.rng() < 0.5) trafikDogur(y + T.rng() * 5, Math.floor(T.rng() * 4));
     for (const c of T.araclar) if (c.yon < 0 && c.y < 60) c.y += 60;
+  }
+  if (hp) {
+    // banka yol kenarında görünsün; parayı yalnız hırsız taşır (dakika ödülü yok)
+    soygunSifirla(ON.rol === "hirsiz");
+    T.banka = true;
+    if (T.soygun) T.soygun.dkYok = true;
+    $("#t-hikaye").hidden = true; $("#e-trafikoyun").classList.remove("hikayeli");
+    T.nitro = null; $("#t-nitro").hidden = true;
+    hpSecimBaslat();
   }
   T.durum = "bekle"; T.beklemeT = 0;
   $("#t-online").hidden = false;
-  $("#t-ilerleme").hidden = mod !== "yaris";
+  $("#t-ilerleme").hidden = mod !== "yaris" && !hp;
   ON.ag = new OnlineBag(ON.oda, benimId(), ON.rakip, host, { durum: rakipDurum, olay: onlineOlay, koptu: () => onlineKoptu(false) });
   const ar = T.ar;
-  ON.ag.olay({ k: "ben", ad: benimAd(), avatar: benimAvatar(), arac: ar.id, renk: T.renk, parca: T.modParca || null });
+  if (!hp) ON.ag.olay({ k: "ben", ad: benimAd(), avatar: benimAvatar(), arac: ar.id, renk: T.renk, parca: T.modParca || null });
+  else ON.ag.olay({ k: "ben", ad: benimAd(), avatar: benimAvatar(), arac: ON.rol === "polis" ? "polis" : ar.id, renk: ON.rol === "polis" ? "#f4f4f2" : T.renk, parca: null });
   trafikHud(true);
 }
 function onlineTohum(s) { let h = 2166136261; for (const ch of s || "x") { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; }
@@ -10475,7 +10795,8 @@ function onlineAdim(dt) {
   // ev sahibi: iki taraf da hazır olunca geri sayımı başlat
   if (T.durum === "bekle") {
     T.beklemeT += dt;
-    if (ON.host && ON.u && ON.u.son && ON.ag.ilkGelen && T.beklemeT > 0.8) { ON.ag.olay({ k: "basla" }); onlineSayac(3); }
+    const hazir = ON.mod !== "hp" || (ON.hpSecti && ON.hpOSecti);
+    if (ON.host && ON.u && ON.u.son && ON.ag.ilkGelen && T.beklemeT > 0.8 && hazir) { ON.ag.olay({ k: "basla" }); onlineSayac(3); }
     if (T.beklemeT > ONLINE_BAGLANTI_SURE && !ON.ag.ilkGelen) { onlineCik("Bağlantı kurulamadı", "Arkadaşınla bağlantı kurulamadı. İkiniz de internete bağlı mısınız?"); return; }
   }
   const aralik = ON.ag.rtc ? 50 : 230;
@@ -10487,6 +10808,8 @@ function onlineAdim(dt) {
     r: r3(p.roll || 0), z: r2(p.z || 0), k: r2(p.kay || 0), f: T.fren || T.kl.fren ? 1 : 0, kk: G ? 1 : 0, hy: r2(T.hayaletT || 0),
     c: Math.round(T.can), m: Math.round(T.mesafe), al: Math.max(0, T.altin + Math.floor(T.mesafe / 100)), mk: T.makas,
   };
+  if (T.soygun) s.pa = T.soygun.para;
+  if (ON.mod === "kacis" || ON.mod === "hp") s.ks = r2(ON.yarisT);
   if (ON.host && (ON.ag.rtc ? simdi - ON.sonTrafik > 95 : true)) { ON.sonTrafik = simdi; s.tr = trafikAnlik(); }
   if (ON.misafir && ON.istek) { s.ist = ON.istek; ON.istek = null; }
   ON.ag.durum(s);
@@ -10531,6 +10854,8 @@ function rakipTemas() {
 function onlineYarisAdim(dt) {
   if (!ON.aktif) return;
   T.hayaletT = Math.max(0, (T.hayaletT || 0) - dt);
+  if (ON.mod === "kacis") kacisAdim(dt);
+  else if (ON.mod === "hp") hpAdim(dt);
   if (ON.mod !== "yaris" || ON.benBitis != null) return;
   if (T.p.y >= ON.D && (T.durum === "surus")) {
     ON.benBitis = ON.yarisT;
@@ -10543,11 +10868,12 @@ function onlineYarisAdim(dt) {
 }
 /** Kaza bitti: yarışta kaldığın yerden devam, makasta arkadaşını izle */
 function onlineKazaBitti() {
-  if (ON.mod === "yaris") {
+  if (ON.mod === "hp" && ON.rol === "hirsiz") { T.durum = "izle"; hpBitir("polis", "hurda"); return; }
+  if (ON.mod === "yaris" || ON.mod === "hp") {
     const G = T.oyuncuG;
     T.dyn = T.dyn.filter((g) => g !== G); T.oyuncuG = null; T.toparlaUyari = false;
-    const izin = [2, 3];
-    let en = 2;
+    const izin = T.mod === "cift" ? [2, 3] : [0, 1, 2, 3];
+    let en = izin[0];
     for (const i of izin) if (Math.abs(seritX(i) - T.p.x) < Math.abs(seritX(en) - T.p.x)) en = i;
     Object.assign(T.p, { x: seritX(en), a: Math.PI / 2, v: 0, vx: 0, roll: 0, z: 0, kay: 0 });
     T.can = Math.max(T.can, 60); T.sonCan = null;
@@ -10557,13 +10883,14 @@ function onlineKazaBitti() {
     return;
   }
   T.durum = "izle";
+  if (ON.mod === "kacis" && ON.ag) ON.ag.olay({ k: "yakalandi" });
   trafikUyari(ON.u && ON.u.durum === "surus" ? `Aracın hurda. ${ON.u.ad} sürüyor, onu izliyorsun` : "Aracın hurda");
   onlineSonucDene();
 }
 
 // ---------- Sonuç ----------
 function onlineSonucDene() {
-  if (!ON.aktif || ON.sonuc) return;
+  if (!ON.aktif || ON.sonuc || ON.mod === "hp") return;
   const U = ON.u, uBitti = !U || !U.aktif || ["izle", "bitti", "sonuc"].includes(U.durum);
   if (ON.mod === "yaris") {
     if (ON.benBitis != null && ON.oBitis != null) return onlineSonuc(ON.benBitis <= ON.oBitis ? "kazandin" : "kaybettin");
@@ -10583,7 +10910,9 @@ function onlineSonuc(sonuc) {
   ON.sonuc = sonuc;
   const U = ON.u;
   const yol = Math.floor(T.mesafe / 100);
-  const bonus = ON.mod === "yaris" ? (sonuc === "kazandin" ? 120 : 30) : sonuc === "kazandin" ? 60 : sonuc === "berabere" ? 30 : 10;
+  let bonus = ON.mod === "yaris" ? (sonuc === "kazandin" ? 120 : 30) : sonuc === "kazandin" ? 60 : sonuc === "berabere" ? 30 : 10;
+  if (ON.mod === "hp") bonus = sonuc === "kazandin" ? 150 + (ON.rol === "hirsiz" && T.soygun ? Math.round(T.soygun.para / 1000) : 0) : 40;
+  if (ON.mod === "kacis") bonus += (T.pkBonus || 0) + (T.soygun?.bonus || 0);
   const toplam = Math.max(0, T.altin + yol + bonus);
   P.para += toplam;
   P.online = P.online || { oyun: 0, galibiyet: 0 };
@@ -10601,7 +10930,20 @@ function onlineSonuc(sonuc) {
     const km = (m) => `${virgul((m || 0) / 1000)} km`;
     const sure = (t) => (t == null ? "—" : `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`);
     let satirlar;
-    if (ON.mod === "yaris") {
+    if (ON.mod === "hp") {
+      const N = ON.hpBitti || { kazanan: sonuc === "kazandin" ? ON.rol : ON.rol === "polis" ? "hirsiz" : "polis", neden: "koptu" }, hirsiz = ON.rol === "hirsiz";
+      $("#to-alt").textContent = N.neden === "koptu" ? `${oAd} bağlantıyı kaybetti.`
+        : N.neden === "kacti" ? (hirsiz ? "Bitişe vardın, polisten kaçtın!" : `${oAd} bitişe vardı, elinden kaçtı.`)
+        : N.neden === "hurda" ? (hirsiz ? "Aracın hurdaya döndü, polis seni yakaladı." : `${oAd} aracını hurdaya çevirdi, yakaladın!`)
+        : hirsiz ? "Polis seni sıkıştırıp yakaladı." : `${oAd} adlı hırsızı yakaladın!`;
+      const rolAd = (r) => (r === "polis" ? "Polis" : "Hırsız");
+      satirlar = [["Rol", rolAd(ON.rol), rolAd(hirsiz ? "polis" : "hirsiz"), false], ["Mesafe", km(Math.min(T.mesafe, ON.D)), km(Math.min(U?.mesafe || 0, ON.D)), false], ["Süre", sure(ON.yarisT), sure(U?.ks), false]];
+      if (hirsiz && T.soygun) satirlar.push(["Para", paraYazi(T.soygun.para), "—", false]);
+    } else if (ON.mod === "kacis") {
+      $("#to-alt").textContent = sonuc === "kazandin" ? `${oAd}'dan daha uzağa kaçtın.` : sonuc === "berabere" ? "İkiniz de aynı yerde yakalandınız." : `${oAd} senden daha uzağa kaçtı.`;
+      satirlar = [["Mesafe", km(T.mesafe), km(U?.mesafe), T.mesafe > (U?.mesafe || 0)], ["Kaçış süresi", sure(ON.yarisT), sure(U?.ks), ON.yarisT > (U?.ks || 0)],
+        ["Para", paraYazi(T.soygun?.para || 0), paraYazi(U?.para || 0), (T.soygun?.para || 0) > (U?.para || 0)], ["Polis kazası", sayi(T.pk?.kaza || 0), sayi(T.pk?.kaza || 0), false]];
+    } else if (ON.mod === "yaris") {
       $("#to-alt").textContent = sonuc === "kazandin" ? `Bitiş çizgisini ${oAd}'dan önce geçtin.` : ON.koptu ? `${oAd} bağlantıyı kaybetti.` : `${oAd} bitiş çizgisini senden önce geçti.`;
       satirlar = [["Süre", sure(ON.benBitis), sure(ON.oBitis), ON.benBitis != null && (ON.oBitis == null || ON.benBitis <= ON.oBitis)], ["Mesafe", km(Math.min(T.mesafe, ON.D)), km(Math.min(U?.mesafe || 0, ON.D)), false], ["Makas", sayi(T.makas), sayi(U?.makas || 0), T.makas > (U?.makas || 0)]];
     } else {
@@ -10612,7 +10954,7 @@ function onlineSonuc(sonuc) {
     $("#to-altin").textContent = `+${sayi(toplam)}`;
     $("#tp-online").hidden = false;
     paraYaz();
-  }, ON.mod === "yaris" ? 1200 : 600);
+  }, ON.mod === "yaris" || ON.mod === "hp" ? 1200 : 600);
 }
 function onlineKoptu(bilerek) {
   if (!ON.aktif || ON.koptu) return;
@@ -10621,6 +10963,8 @@ function onlineKoptu(bilerek) {
   if (T.durum === "bekle") { onlineCik("Bağlantı kesildi", bilerek ? "Arkadaşın oyundan çıktı." : "Arkadaşınla bağlantı koptu."); return; }
   trafikUyari(bilerek ? `${ON.u?.ad || "Arkadaşın"} oyundan çıktı` : "Arkadaşınla bağlantı koptu");
   if (ON.mod === "yaris" && !ON.sonuc && ON.oBitis == null) { if (ON.benBitis == null) ON.benBitis = ON.yarisT; onlineSonuc("kazandin"); }
+  else if (ON.mod === "hp" && !ON.sonuc) { $("#t-hp").hidden = true; onlineSonuc("kazandin"); }
+  else if (ON.mod === "kacis" && T.durum === "surus") { T.durum = "izle"; onlineSonucDene(); }
   else onlineSonucDene();
 }
 /** Online oyunu kapat (trafikKapat çağırır) */
@@ -10641,14 +10985,15 @@ function onlineCik(baslik, yazi) {
 $("#to-cik").addEventListener("click", () => { trafikKapat(); trafikEkrani(); });
 $("#to-tekrar").addEventListener("click", () => {
   const r = ON.u ? { uid: ON.rakip, ad: ON.u.ad, avatar: ON.u.avatar } : null;
-  const mod = ON.mod;
+  const mod = ON.mod, rol = ON.rol;
   trafikKapat();
+  if (mod === "hp" && rol) ON.hpRol = rol;    // rolün aynı kalsın
   if (r && r.uid) { ON.mod = mod; onlineDavetEt(r.uid, r.ad, r.avatar); } else trafikEkrani();
 });
 
 // ---------- Çizim: rakibin arabası, isim etiketi, bitiş çizgisi ----------
 function onlineYolCiz(c, yMin, yMax) {
-  if (ON.mod === "yaris" && ON.D > yMin - 6 && ON.D < yMax + 6) {
+  if ((ON.mod === "yaris" || ON.mod === "hp") && ON.D > yMin - 6 && ON.D < yMax + 6) {
     const y0 = ON.D, kare = 0.6;
     for (let i = 0; i * kare < YOL_G; i++) for (let j = 0; j < 2; j++) {
       c.fillStyle = (i + j) % 2 ? "#111" : "#f4f4f0";
@@ -10671,11 +11016,12 @@ function onlineDunyaCiz(c, yMin, yMax, duz, golgeDx, golgeDy, tg) {
     gunduzFarCiz(c, U.x, U.y, U.a, U.L, U.W, farRengi(U.parca), 0.7);
   }
   isiklar(c, U.x, U.y, U.a, U.L, U.W, U.fren || U.durum === "kaza", 0, U.arac.ezik && U.arac.ezik.kirik);
+  if (POLIS_SEKIL.has(U.sekil) && duz(U.roll, U.z)) tepeLambaCiz(c, { x: U.x, y: U.y, a: U.a, L: U.L, W: U.W, tepeLamba: U.sekil });
   if (U.selT > 0 && (U.selT > 0.33 || (U.selT > 0.08 && U.selT < 0.22))) farParlamasi(c, U.x, U.y, U.a, U.L, U.W, farRengi(U.parca));
   c.restore();
 }
 function bitisDirekCiz(c, yMin, yMax) {
-  if (ON.mod !== "yaris" || ON.D < yMin - 6 || ON.D > yMax + 6) return;
+  if ((ON.mod !== "yaris" && ON.mod !== "hp") || ON.D < yMin - 6 || ON.D > yMax + 6) return;
   // iki direk ve üstünde bitiş afişi
   const y = ON.D + 0.6, x0 = -RAY_X - 0.6, x1 = RAY_X + 0.6;
   c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(x0 + 0.5, y - 0.9, x1 - x0, 0.9);
@@ -10726,8 +11072,17 @@ function onlineHud() {
   if (!ON.aktif) return;
   const U = ON.u, ad = U ? U.ad : "Arkadaşın";
   let yazi;
-  if (T.durum === "bekle") yazi = `${ad} bekleniyor`;
-  else if (ON.mod === "yaris") {
+  if (T.durum === "bekle") yazi = ON.mod === "hp" && ON.hpSecti && !ON.hpOSecti ? `${ad} aracını seçiyor` : `${ad} bekleniyor`;
+  else if (ON.mod === "hp") {
+    const kalan = Math.max(0, ON.D - (ON.rol === "hirsiz" ? T.p.y : U && U.ilk ? U.y : 0));
+    const hy = ON.rol === "hirsiz" ? T.p.y : U && U.ilk ? U.y : 0, py = ON.rol === "polis" ? T.p.y : U && U.ilk ? U.y : 0;
+    $("#t-il-ben").style.setProperty("--p", `${Math.min(100, (Math.max(0, T.p.y) / ON.D) * 100).toFixed(1)}%`);
+    $("#t-il-o").style.setProperty("--p", `${Math.min(100, (Math.max(0, U && U.ilk ? U.y : 0) / ON.D) * 100).toFixed(1)}%`);
+    const ara = Math.max(0, Math.round(hy - py)), kal = kalan >= 1000 ? virgul(kalan / 1000) + " km" : Math.round(kalan) + " m";
+    yazi = ON.rol === "hirsiz" ? `Bitiş ${kal} · polis ${ara} m geride` : `Hırsız ${ara} m önde · bitiş ${kal}`;
+  } else if (ON.mod === "kacis") {
+    yazi = `${ad}: ${virgul((U?.mesafe || 0) / 1000)} km · ${paraYazi(U?.para ?? SOYGUN_PARA)}${U && ["izle"].includes(U.durum) ? " · yakalandı" : ""}`;
+  } else if (ON.mod === "yaris") {
     const kalan = Math.max(0, ON.D - T.p.y);
     $("#t-il-ben").style.setProperty("--p", `${Math.min(100, (Math.max(0, T.p.y) / ON.D) * 100).toFixed(1)}%`);
     $("#t-il-o").style.setProperty("--p", `${Math.min(100, (Math.max(0, U && U.ilk ? U.y : 0) / ON.D) * 100).toFixed(1)}%`);
@@ -10748,15 +11103,21 @@ $("#e-trafik").addEventListener("click", (e) => {
   const k = e.target.closest("[data-km]");
   if (k) { ON.km = +k.dataset.km; $$("#o-km [data-km]").forEach((b) => b.setAttribute("aria-checked", String(b === k))); return; }
   const yb = e.target.closest("[data-oyol]");
-  if (yb) { ON.yol = yb.dataset.oyol; $$("#o-yol [data-oyol]").forEach((b) => b.setAttribute("aria-checked", String(b === yb))); return; }
+  if (yb) { ON.yol = yb.dataset.oyol; $$("[data-oyol]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.oyol === ON.yol))); return; }
+  const rb = e.target.closest("[data-hprol]");
+  if (rb) { ON.hpRol = rb.dataset.hprol; $$("[data-hprol]").forEach((b) => b.setAttribute("aria-checked", String(b === rb))); return; }
   const b = e.target.closest("[data-online]");
   if (b) { Ses.baslat(); ON.mod = b.dataset.online; onlineArkadasEkrani(); }
 });
 $("#o-geri").addEventListener("click", () => trafikEkrani());
 async function onlineArkadasEkrani() {
   ekran("online");
-  $("#o-baslik").textContent = ON.mod === "yaris" ? `Online yarış · ${ON.km} km` : ON.yol === "cift" ? "Online makas · gidiş-geliş" : "Online makas · tek yön";
-  $("#o-aciklama").textContent = ON.mod === "yaris"
+  $("#o-baslik").textContent = ON.mod === "hp" ? `Hırsız Polis · ${ON.hpRol === "polis" ? "sen polissin" : "sen hırsızsın"}` : onlineModAdi();
+  $("#o-aciklama").textContent = ON.mod === "kacis"
+    ? "Davet ettiğin arkadaşın kabul edince ikiniz de bankanın önünden 100.000 dolarla yola çıkarsınız. Polisler ikinizi de kovalar; en uzağa kaçan kazanır."
+    : ON.mod === "hp"
+      ? `Arkadaşın kabul edince ${ON.hpRol === "polis" ? "o hırsız, sen polis" : "sen hırsız, o polis"} olursunuz. İkinize de rastgele iki araba çıkar, birini seçersiniz. Polis, hırsızı 3 km boyunca kovalar.`
+      : ON.mod === "yaris"
     ? "Davet ettiğin arkadaşın kabul edince çift yönlü yolda yan yana başlarsınız. Bitişe ilk varan kazanır."
     : ON.yol === "cift"
       ? "Davet ettiğin arkadaşın kabul edince gidiş-geliş yolda başlarsınız: iki şerit sizin, ikisinden karşıdan trafik gelir. Daha uzağa giden kazanır."
@@ -10816,7 +11177,7 @@ async function onlineDavetEt(uid, ad, avatar) {
   try {
     onlineTemizle();
     const odaRef = F.doc(F.collection(db, "rooms"));
-    const oyun = ON.mod === "yaris" ? `park-yaris-${ON.km}` : `park-makas-${ON.yol}`;
+    const oyun = ON.mod === "yaris" ? `park-yaris-${ON.km}` : ON.mod === "kacis" ? "park-kacis" : ON.mod === "hp" ? `park-hp-${ON.hpRol}-${ON.yol}` : `park-makas-${ON.yol}`;
     await F.setDoc(odaRef, { players: [benimId(), uid], host: benimId(), state: "waiting", mode: "friend", game: oyun, createdAt: F.serverTimestamp() });
     const davetRef = F.doc(F.collection(db, "invites"));
     await F.setDoc(davetRef, {
@@ -10862,8 +11223,13 @@ async function onlineOdayaGir(odaId, sc = {}) {
     ON.odaVeri = v;
     ON.host = v.host === benimId(); ON.misafir = !ON.host;
     ON.rakip = v.players.find((x) => x !== benimId());
-    const m = /^park-(makas|yaris)(?:-(tek|cift))?(?:-(\d+))?$/.exec(v.game || "");
-    ON.mod = m ? m[1] : "makas"; ON.yol = m && m[2] ? m[2] : "tek"; ON.km = m && m[3] ? +m[3] : ON.km;
+    const g = v.game || "", mh = /^park-hp-(hirsiz|polis)-(tek|cift)$/.exec(g);
+    if (mh) { ON.mod = "hp"; ON.hostRol = mh[1]; ON.yol = mh[2]; }
+    else if (g === "park-kacis") { ON.mod = "kacis"; ON.yol = "tek"; }
+    else {
+      const m = /^park-(makas|yaris)(?:-(tek|cift))?(?:-(\d+))?$/.exec(g);
+      ON.mod = m ? m[1] : "makas"; ON.yol = m && m[2] ? m[2] : "tek"; ON.km = m && m[3] ? +m[3] : ON.km;
+    }
     await F.setDoc(F.doc(db, "rooms", odaId, "players", benimId()), { name: benimAd(), avatar: benimAvatar(), score: 0, done: false });
   } catch (e) {
     console.error(e);
