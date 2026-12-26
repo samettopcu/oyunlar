@@ -12517,6 +12517,25 @@ function onlineTemizle() {
   ON.zamanlar.forEach((z) => { clearInterval(z); clearTimeout(z); });
   ON.dinleyiciler = []; ON.zamanlar = [];
 }
+// ---------- Telefon bildirimi: davet edilen arkadaşa push (Cloudflare aktarıcısı; adres Firestore ayarlar/bildirim) ----------
+let bildirimAdresi = null;
+async function bildirimGonder(veri) {
+  try {
+    if (bildirimAdresi === null) {
+      try { bildirimAdresi = sessionStorage.getItem("bildirimAdresi"); } catch {}
+      if (bildirimAdresi === null) {
+        bildirimAdresi = "";
+        const s = await F.getDoc(F.doc(db, "ayarlar", "bildirim"));
+        bildirimAdresi = (s.exists() && String(s.data().adres || "").trim()) || "";
+        try { sessionStorage.setItem("bildirimAdresi", bildirimAdresi); } catch {}
+      }
+    }
+    if (!bildirimAdresi.startsWith("https://") || !auth.currentUser) return;
+    const token = await auth.currentUser.getIdToken();
+    await fetch(bildirimAdresi, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(veri), keepalive: true });
+  } catch (e) { console.warn("Bildirim gönderilemedi:", e); }
+}
+
 async function onlineDavetEt(uid, ad, avatar) {
   try {
     onlineTemizle();
@@ -12529,6 +12548,7 @@ async function onlineDavetEt(uid, ad, avatar) {
       roomId: odaRef.id, game: OYUN_ID, status: "pending", createdAt: F.serverTimestamp(),
     });
     ON.davetEdilen = { uid, ad, avatar };
+    bildirimGonder({ tur: "davet", id: davetRef.id });
     await onlineOdayaGir(odaRef.id, { avatar: avatarSrc(avatar), baslik: "Davet gönderildi", yazi: `${ad} kabul edince ${ON.mod === "yaris" ? "yarış" : "oyun"} başlayacak.`, sure: ONLINE_DAVET_SURE, iptal: "Daveti geri çek", davetRef });
   } catch (e) {
     console.error(e);

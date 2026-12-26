@@ -14,6 +14,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <script>
+    // Telefon bildirimleri (OneSignal). Yalnızca gerçek sitede yüklenir: OneSignal başka adreste çalışmaz.
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    if (location.origin === "https://samettopcu.github.io") {
+      var os = document.createElement("script");
+      os.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; os.defer = true;
+      document.head.appendChild(os);
+      OneSignalDeferred.push(async function (OneSignal) {
+        await OneSignal.init({ appId: "cb740c09-909e-4cb6-8763-f0c05023d1b9" });
+      });
+    }
+  </script>
   <style>
 /* ============================================================
    OYUNLAR — sade koyu tema
@@ -400,6 +412,10 @@ dl, dd { margin: 0; }
 .stk-panel button:active { transform: scale(0.94); }
 .stk-panel img { width: 100%; height: 100%; object-fit: cover; }
 
+.bildirim-kart { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 14px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--cizgi-2); }
+.bk-ikon { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--kirmizi); }
+.bk-ikon svg { width: 22px; height: 22px; }
+
 /* ---------- Bildirim ---------- */
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--safe-b) + 82px); z-index: 80;
@@ -565,6 +581,11 @@ dl, dd { margin: 0; }
       <section class="page" id="page-mesajlar" hidden>
         <h1 class="sayfa-baslik">Mesajlar</h1>
         <p class="gri sayfa-alt">Arkadaşlarınla yazış, sticker at. Oyun davetleri de burada durur: üstteki bildirimi kaçırsan bile görürsün.</p>
+        <div class="bildirim-kart" id="bildirim-kart" hidden>
+          <span class="bk-ikon"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span>
+          <span class="match-info"><b>Bildirimleri aç</b><span id="bildirim-yazi">Mesaj ve oyun daveti gelince telefonuna bildirim düşsün.</span></span>
+          <button class="mini" id="btn-bildirim-ac" type="button">Aç</button>
+        </div>
         <div class="liste" id="msj-liste"></div>
       </section>
 
@@ -1311,6 +1332,7 @@ A.onAuthStateChanged(auth, async (user) => {
   durum.maclar = [];
   sohbetSifirla();
 
+  bildirimKimligi(user?.uid || null);
   if (!user) { ekranGoster("auth"); return; }
 
   ekranGoster("splash");
@@ -2056,6 +2078,57 @@ $("#davet-reddet").addEventListener("click", () => {
 });
 
 // ============================================================
+//  TELEFON BİLDİRİMLERİ (OneSignal)
+//  Abonelik OneSignal'da; her cihaz Firebase uid'siyle eşleşir (login). Bildirimi Cloudflare'deki
+//  aktarıcı gönderir; adresi Firestore'da ayarlar/bildirim → adres alanında durur.
+// ============================================================
+const BILDIRIM_SITESI = location.origin === "https://samettopcu.github.io";
+function onesignal(is) {
+  if (!BILDIRIM_SITESI) return;
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async (OS) => { try { await is(OS); } catch (e) { console.warn("OneSignal:", e); } });
+}
+function bildirimKimligi(uid) {
+  onesignal(async (OS) => { if (uid) await OS.login(uid); else await OS.logout(); bildirimKartiCiz(OS); });
+}
+function bildirimKartiCiz(OS) {
+  const kart = $("#bildirim-kart");
+  if (!OS?.Notifications?.isPushSupported?.()) { kart.hidden = true; return; }
+  const engel = typeof Notification !== "undefined" && Notification.permission === "denied";
+  kart.hidden = !!(OS.Notifications.permission && OS.User.PushSubscription.optedIn);
+  $("#bildirim-yazi").textContent = engel ? "Tarayıcın bu sitenin bildirimlerini engellemiş. Site ayarlarından bildirimlere izin ver." : "Mesaj ve oyun daveti gelince telefonuna bildirim düşsün.";
+  $("#btn-bildirim-ac").hidden = engel;
+}
+onesignal(async (OS) => {
+  OS.Notifications.addEventListener("permissionChange", () => bildirimKartiCiz(OS));
+  OS.User.PushSubscription.addEventListener("change", () => bildirimKartiCiz(OS));
+  bildirimKartiCiz(OS);
+});
+$("#btn-bildirim-ac").addEventListener("click", () => onesignal(async (OS) => {
+  await OS.Notifications.requestPermission();
+  if (OS.Notifications.permission && !OS.User.PushSubscription.optedIn) await OS.User.PushSubscription.optIn();
+  bildirimKartiCiz(OS);
+}));
+/** Arkadaşın telefonuna bildirim: aktarıcı Firestore'dan mesajın/davetin gerçekten olduğunu kontrol edip yollar */
+let bildirimAdresi = null;
+async function bildirimGonder(veri) {
+  try {
+    if (bildirimAdresi === null) {
+      try { bildirimAdresi = sessionStorage.getItem("bildirimAdresi"); } catch {}
+      if (bildirimAdresi === null) {
+        bildirimAdresi = "";
+        const s = await F.getDoc(F.doc(db, "ayarlar", "bildirim"));
+        bildirimAdresi = (s.exists() && String(s.data().adres || "").trim()) || "";
+        try { sessionStorage.setItem("bildirimAdresi", bildirimAdresi); } catch {}
+      }
+    }
+    if (!bildirimAdresi.startsWith("https://") || !auth.currentUser) return;
+    const token = await auth.currentUser.getIdToken();
+    await fetch(bildirimAdresi, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(veri), keepalive: true });
+  } catch (e) { console.warn("Bildirim gönderilemedi:", e); }
+}
+
+// ============================================================
 //  MESAJLAR: arkadaşınla sohbet, sticker ve oyun davetleri
 //  sohbetler/{uidA_uidB}            → uyeler, son (son mesajın özeti), guncel
 //  sohbetler/{uidA_uidB}/mesajlar/* → k (gönderen), tur (yazi | sticker), y, t
@@ -2295,9 +2368,9 @@ async function mesajGonder(tur, y) {
   if (!y) return false;
   const sid = sohbetId(me, fid), b = F.writeBatch(db);
   b.set(F.doc(F.collection(db, "sohbetler", sid, "mesajlar")), { k: me, tur, y, t: F.serverTimestamp() });
-  b.set(F.doc(db, "sohbetler", sid), { uyeler: [me, fid].sort(), son: { k: me, tur, y: tur === "sticker" ? "" : y.slice(0, 120) }, guncel: F.serverTimestamp() }, { merge: true });
+  b.set(F.doc(db, "sohbetler", sid), { uyeler: [me, fid].sort(), son: { k: me, tur, y: y.slice(0, 120) }, guncel: F.serverTimestamp() }, { merge: true });
   durum.ilkCizim = true;   // kendi mesajını hep görsün
-  try { await b.commit(); return true; }
+  try { await b.commit(); bildirimGonder({ tur: "mesaj", sid }); return true; }
   catch (err) { console.warn(err); toast(err?.code === "permission-denied" ? "Mesaj gönderilemedi. Firestore kurallarını güncelledin mi?" : hataMesaji(err), "hata"); return false; }
 }
 function gonderDurumu() { $("#sh-gonder").disabled = !$("#sh-yazi").value.trim(); }
@@ -2537,6 +2610,13 @@ service cloud.firestore {
         && ((resource.data.to == request.auth.uid && request.resource.data.status in ['accepted', 'declined'])
             || (resource.data.from == request.auth.uid && request.resource.data.status in ['cancelled', 'expired']));
       allow delete: if false;
+    }
+
+    // ---------- Site ayarları (yalnızca Firebase konsolundan yazılır) ----------
+    //  ayarlar/bildirim → adres: Cloudflare'deki bildirim aktarıcısının adresi
+    match /ayarlar/{ayar} {
+      allow read: if girisYapti();
+      allow write: if false;
     }
 
     // ---------- Sohbet: iki arkadaş arasındaki mesajlar ----------

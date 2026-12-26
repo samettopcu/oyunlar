@@ -1031,6 +1031,25 @@ $("#ark-liste").addEventListener("click", (e) => {
   if (b) mesgul(b, () => davetEt(b.dataset.davet, b.dataset.ad, b.dataset.avatar));
 });
 
+// ---------- Telefon bildirimi: davet edilen arkadaşa push (Cloudflare aktarıcısı; adres Firestore ayarlar/bildirim) ----------
+let bildirimAdresi = null;
+async function bildirimGonder(veri) {
+  try {
+    if (bildirimAdresi === null) {
+      try { bildirimAdresi = sessionStorage.getItem("bildirimAdresi"); } catch {}
+      if (bildirimAdresi === null) {
+        bildirimAdresi = "";
+        const s = await F.getDoc(F.doc(db, "ayarlar", "bildirim"));
+        bildirimAdresi = (s.exists() && String(s.data().adres || "").trim()) || "";
+        try { sessionStorage.setItem("bildirimAdresi", bildirimAdresi); } catch {}
+      }
+    }
+    if (!bildirimAdresi.startsWith("https://") || !auth.currentUser) return;
+    const token = await auth.currentUser.getIdToken();
+    await fetch(bildirimAdresi, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(veri), keepalive: true });
+  } catch (e) { console.warn("Bildirim gönderilemedi:", e); }
+}
+
 async function davetEt(uid, ad, avatar) {
   if (!bahisYeterli()) return;
   try {
@@ -1044,6 +1063,7 @@ async function davetEt(uid, ad, avatar) {
       roomId: odaRef.id, game: OYUN_ID, status: "pending", createdAt: F.serverTimestamp(),
     });
     d.davetEdilen = { uid, ad, avatar };
+    bildirimGonder({ tur: "davet", id: davetRef.id });
     await odayaGir(odaRef.id, {
       avatar: avatarSrc(avatar), baslik: "Davet gönderildi", yazi: `${ad} kabul edince oyun başlayacak.`,
       sure: DAVET_SURESI, iptal: "Daveti geri çek", davetRef,
