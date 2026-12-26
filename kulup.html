@@ -1150,6 +1150,24 @@
     em.sz-son { font-style: normal; background: rgba(240, 166, 58, .2) !important; color: #f5c27a !important; }
     .oy-sekmeler { overflow-x: auto; scrollbar-width: none; }
     .oy-sekmeler button { flex: 1 0 auto; padding: 0 10px; font-size: 13.5px; }
+    /* moral */
+    .oy-moral { display: inline-flex; align-items: center; gap: 5px; width: fit-content; margin-top: 3px; padding: 1px 8px 1px 6px; border-radius: 8px; font-size: 11.5px !important; font-weight: 800 !important; background: rgba(10,14,20,.45); }
+    .oy-moral::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .m-cok { color: #7fe0ac; } .m-iyi { color: #b6e9c9; } .m-orta { color: #d7dee7; } .m-kotu { color: #f5c27a; } .m-gitmek { color: #ff8f84; }
+    .ku-moral { display: inline-block; width: 64px; height: 6px; margin-right: 8px; border-radius: 3px; vertical-align: middle; background: linear-gradient(90deg, currentColor calc(var(--o) * 100%), rgba(255,255,255,.12) 0); }
+    .fk-moral b { display: flex; align-items: center; }
+    .fk-moral-not { display: block !important; padding-top: 0 !important; }
+    .fk-moral-not small { display: block; font-size: 12px; line-height: 1.4; color: var(--soluk); }
+    em.mr-git { font-style: normal; background: rgba(224, 71, 58, .22) !important; color: #ffb2a9 !important; }
+    em.mr-soz { font-style: normal; background: rgba(47, 174, 91, .22) !important; color: #9ee8bf !important; }
+    em.mr-kotu { font-style: normal; background: rgba(240, 166, 58, .18) !important; color: #f5c27a !important; }
+    .mr-sayi { font-variant-numeric: tabular-nums; }
+    .sz-moral { margin: 6px 0 2px; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4; }
+    .sz-moral.iyi { background: rgba(47, 174, 91, .16); color: #bfeed3; }
+    .sz-moral.orta { background: rgba(240, 166, 58, .14); color: #f5d3a0; }
+    .sz-moral.kotu { background: rgba(224, 71, 58, .16); color: #ffc6be; }
+    .oy-kim > .oy-moral.m-cok { color: #7fe0ac; } .oy-kim > .oy-moral.m-iyi { color: #b6e9c9; } .oy-kim > .oy-moral.m-orta { color: #e6ecf3; }
+    .oy-kim > .oy-moral.m-kotu { color: #f5c27a; } .oy-kim > .oy-moral.m-gitmek { color: #ff9b8f; }
 
   </style>
 </head>
@@ -2120,7 +2138,8 @@ function oyuncuOzellik(o) {
   return P.map((d) => Math.round(kis(o.ovr + d + (r() - 0.5) * 8, 20, 99)));
 }
 /** Maçtaki gücü: OVR + form */
-const oyuncuGuc = (o) => Math.round(o.ovr + (o.form || 0) * 0.7);
+// moral sahaya yansır: çok mutlu oyuncu +2, gitmek isteyen -3 güç oynar
+const oyuncuGuc = (o) => Math.round(o.ovr + (o.form || 0) * 0.7 + ((o.moral ?? 60) - 60) / 20);
 const kartTuru = (ovr) => (ovr >= 85 ? "elit" : ovr >= 75 ? "altin" : ovr >= 65 ? "gumus" : "bronz");
 const yasCarpani = (y) => (y <= 20 ? 1.35 : y <= 23 ? 1.2 : y <= 27 ? 1.05 : y <= 29 ? 0.95 : y <= 31 ? 0.75 : y <= 33 ? 0.5 : 0.3);
 /** Sayıyı piyasadaki gibi yuvarla: 112 M → 110 M, 8.23 M → 8,2 M, 463 B → 465 B */
@@ -2147,6 +2166,21 @@ function haber(K, t, y, zaman = null) {
   (K.haberler ||= []).unshift({ n: K.haberNo, g: zaman?.g ?? K.gun, s: zaman?.s ?? K.lig.sezon, h: zaman?.h ?? K.lig.hafta, t, y: String(y).slice(0, 240) });
   if (K.haberler.length > HABER_AZAMI) K.haberler.length = HABER_AZAMI;
 }
+// ---------- moral: süre alan mutlu, kenarda kalan mutsuz ----------
+const moralDurum = (m = 60) => (m >= 80 ? ["Çok mutlu", "cok"] : m >= 60 ? ["Mutlu", "iyi"] : m >= 40 ? ["Normal", "orta"] : m >= 25 ? ["Mutsuz", "kotu"] : ["Gitmek istiyor", "gitmek"]);
+const STATU = { as: ["As oyuncu", 72], rotasyon: ["Rotasyon oyuncusu", 30], yedek: ["Yedek", 8] };
+/** Kadrodaki yeri: en iyi kaleci ve en iyi 10 saha oyuncusu as, sonraki 4 rotasyon, gerisi yedek */
+function kadroStatu(K) {
+  const m = new Map(), sira = (l) => l.sort((a, b) => b.ovr - a.ovr || a.yas - b.yas);
+  sira(K.kadro.filter((o) => o.m === "KL")).forEach((o, i) => m.set(o.id, i === 0 ? "as" : "yedek"));
+  sira(K.kadro.filter((o) => o.m !== "KL")).forEach((o, i) => m.set(o.id, i < 10 ? "as" : i < 14 ? "rotasyon" : "yedek"));
+  return m;
+}
+/** Maç başına beklediği dakika: gençler ve emektarlar daha az bekler */
+const moralBeklenti = (o, statu) => STATU[statu || "yedek"][1] * (o.yas <= 19 ? 0.5 : o.yas >= 34 ? 0.7 : 1);
+/** Moral sözleşme masasını değiştirir: mutlu oyuncu indirim yapar, mutsuz zam ister, gitmek isteyen imzalamaz */
+const moralMaasCarpan = (o) => { const m = o.moral ?? 60; return m >= 80 ? 0.9 : m >= 60 ? 1 : m >= 40 ? 1.12 : m >= 25 ? 1.3 : null; };
+const moralDegis = (o, d) => { o.moral = kis(Math.round(((o.moral ?? 60) + d) * 10) / 10, 0, 100); };
 // ---------- sözleşme: süre, günlük maaş, başarı bonusları ----------
 /** Oyuncunun istediği günlük maaş: gücüne, yaşına ve potansiyeline göre (oyuncunun günlük kazandırdığının beşte biri kadar) */
 function maasTalep(o) {
@@ -2161,8 +2195,8 @@ const SOZLESME_AZAMI = (o) => (o.yas >= 35 ? 1 : o.yas >= 33 ? 2 : 4);
 function sozlesmeHesap(o, sure, b = {}) {
   const taban = maasTalep(o), genc = o.yas <= 26, yasli = o.yas >= 30;
   const sk = genc ? [1.08, 1, 0.96, 0.93][sure - 1] : yasli ? [0.95, 1, 1.08, 1.18][sure - 1] : [1, 1, 1, 1.02][sure - 1];
-  const n = (b.g ? 1 : 0) + (b.a ? 1 : 0) + (b.m ? 1 : 0);
-  return { m: guzelYuvarla(taban * sk * (1 - n * 0.15)), gb: b.g ? guzelYuvarla(taban * 1.2) : 0, ab: b.a ? guzelYuvarla(taban * 0.8) : 0, mb: b.m ? guzelYuvarla(taban * 0.35) : 0 };
+  const n = (b.g ? 1 : 0) + (b.a ? 1 : 0) + (b.m ? 1 : 0), mk = b.yeni ? 1 : moralMaasCarpan(o) ?? 1.3;
+  return { m: guzelYuvarla(taban * sk * mk * (1 - n * 0.15)), gb: b.g ? guzelYuvarla(taban * 1.2) : 0, ab: b.a ? guzelYuvarla(taban * 0.8) : 0, mb: b.m ? guzelYuvarla(taban * 0.35) : 0 };
 }
 /** Sözleşmenin bitimine kalan gün (bir sezon 14 gün) */
 const sozlesmeKalanGun = (o, K) => (o.sz ? Math.max(0, (o.sz.b - K.lig.sezon) * SEZON_HAFTA + (SEZON_HAFTA - K.lig.hafta)) : 0);
@@ -2170,7 +2204,8 @@ const sozlesmeKalanGun = (o, K) => (o.sz ? Math.max(0, (o.sz.b - K.lig.sezon) * 
 const tazminat = (o, K) => guzelYuvarla(sozlesmeKalanGun(o, K) * (o.sz?.m || 0) * 0.6);
 /** Kulübe imza atan oyuncunun sözleşmesi */
 function sozlesmeKur(o, K, sure = 3, carpan = 1) {
-  const s = sozlesmeHesap(o, Math.min(sure, SOZLESME_AZAMI(o)));
+  const s = sozlesmeHesap(o, Math.min(sure, SOZLESME_AZAMI(o)), { yeni: 1 });
+  o.moral = 70; o.talep = null;   // yeni kulübüne heyecanla gelir
   o.sz = { b: K.lig.sezon + Math.min(sure, SOZLESME_AZAMI(o)) - 1, m: guzelYuvarla(s.m * carpan), gb: 0, ab: 0, mb: 0 };
 }
 const bonusVar = (o) => !!(o.sz && (o.sz.gb || o.sz.ab || o.sz.mb));
@@ -2258,9 +2293,11 @@ function teklifUret(K, rnd = Math.random) {
   if (!transferAcik(K)) { K.teklifler = []; return 0; }
   for (const o of K.kadro) {
     if (K.teklifler.length + yeni.length >= 5 || K.teklifler.some((t) => t.oid === o.id)) continue;
-    const ilgi = o.listede ? 0.7 : 0.03 + Math.max(0, o.ovr - L.guc) * 0.012 + (o.yas <= 22 ? Math.max(0, o.pot - o.ovr) * 0.004 : 0);
+    const gitmek = o.talep === "transfer";
+    const ilgi = o.listede ? 0.7 : (gitmek ? 0.3 : 0.03) + Math.max(0, o.ovr - L.guc) * 0.012 + (o.yas <= 22 ? Math.max(0, o.pot - o.ovr) * 0.004 : 0);
     if (rnd() > ilgi) continue;
-    const kat = o.listede ? 0.85 + rnd() * 0.22 : 1.08 + rnd() * 0.35;
+    // ayrılmak istediğini bilen kulüpler pazarlıkta üste çıkar
+    const kat = o.listede ? 0.85 + rnd() * 0.22 : gitmek ? 0.9 + rnd() * 0.2 : 1.08 + rnd() * 0.35;
     const kl = rastgeleKulup(o.ovr + 3 + rnd() * 5, rnd, rnd() < 0.5 ? K.ulke : null);
     const d = transferDonemi(K.lig.hafta);
     yeni.push({ id: "k" + Math.floor(rnd() * 1e9).toString(36), oid: o.id, kulup: kl.ad, ulke: kl.ulke, lig: kl.seviye, tutar: guzelYuvarla(oyuncuDeger(o) * kat), son: K.gun + Math.max(0, d[1] - K.lig.hafta), pazarlik: 0 });
@@ -2707,6 +2744,8 @@ function kayitDuzelt(k) {
     const sz = x.sz && typeof x.sz === "object" ? x.sz : null;
     p.sz = sz && sz.m > 0 ? { b: Math.max(sezonNo, sz.b | 0), m: Math.max(1e3, +sz.m || 0), gb: Math.max(0, +sz.gb || 0), ab: Math.max(0, +sz.ab || 0), mb: Math.max(0, +sz.mb || 0) } : { b: sezonNo + Math.floor(tohumlu(`${p.id}|sz`)() * Math.min(3, SOZLESME_AZAMI(p))), m: maasTalep(p), gb: 0, ab: 0, mb: 0 };
     p.bonusT = Math.max(0, +x.bonusT || 0);
+    p.moral = x.moral == null ? 60 : kis(+x.moral || 0, 0, 100);
+    p.talep = x.talep === "transfer" || x.talep === "sozlesme" ? x.talep : null;
     const gk = x.gk && typeof x.gk === "object" ? x.gk : null;
     p.gk = gk ? { y: kis(gk.y | 0, 15, 45), v: kis(gk.v | 0, 30, 99), s: Math.max(1, gk.s | 0), k: gk.k && gk.k.ad ? { ad: String(gk.k.ad), ulke: ulkeBul(gk.k.ulke).id, seviye: gk.k.seviye | 0 } : null, alt: gk.alt ? 1 : 0 } : { y: p.yas - (p.kariyer.length ? 1 : 0), v: p.ovr, s: sezonNo - (p.kariyer.length ? 1 : 0), k: x.gelis?.kulup?.ad ? { ad: String(x.gelis.kulup.ad), ulke: ulkeBul(x.gelis.kulup.ulke).id, seviye: x.gelis.kulup.seviye | 0 } : null, alt: 0 };
     return p;
@@ -4709,7 +4748,7 @@ function gunSonuHesap() {
   const oyMaas = K.kadro.reduce((t, o) => t + (o.sz?.m || 0), 0);
   let maasOdenmedi = false;
   if (K.para >= oyMaas) K.para -= oyMaas;
-  else { maasOdenmedi = true; K.para = Math.min(K.para, 0); for (const o of K.kadro) o.form = Math.max(-2, (o.form || 0) - 1); }
+  else { maasOdenmedi = true; K.para = Math.min(K.para, 0); for (const o of K.kadro) { o.form = Math.max(-2, (o.form || 0) - 1); moralDegis(o, -8); } }
   const bonusBugun = Math.round(g.bonus || 0);
   const gunNotlari = gunlukGelisim(K);
   const rapor = {
@@ -5014,6 +5053,29 @@ function penaltici(liste, haric) {
 const olaySure = (e) => (SAHNE_SN[e.tur === "faul" || e.tur === "sakat" ? e.tur : e.sekil] + (e.tur === "gol" ? 3.7 : 0.7)) * DK_SN;
 function planZamanla(l) { let son = 1.5; for (const e of l) { e.dk = Math.max(e.dk0, son); son = e.dk + olaySure(e); } return son; }
 
+/**
+ * Maçtan sonra moral: beklediği kadar süre alan mutlu olur, kenarda kalan küser.
+ * Kazanmak, iyi oynamak moral verir; değerinin çok altında maaş alan söylenir.
+ * Çok mutsuz olan transfer ister, çok mutlu olup sözleşmesi bitmek üzere olan uzatma ister.
+ */
+function moralGunu(K, puanlar, dakika, sonuc) {
+  const statu = kadroStatu(K), oy = new Map(puanlar.map((x) => [x.i, x]));
+  for (const o of K.kadro) {
+    if (o.moral == null) o.moral = 60;
+    const pl = oy.get(o.id), dk = pl ? dakika.get(o.id) ?? 90 : 0;
+    let d = 0;
+    // sakat ya da cezalı olduğu için oynamayan süreye küsmez
+    if (pl || !(o.sakat > 0 || o.ceza > 0)) d += ((dk - moralBeklenti(o, statu.get(o.id))) / 90) * 9;
+    if (pl) { d += sonuc === "g" ? 1.2 : sonuc === "m" ? -1.2 : 0; if (pl.p >= 7.5) d += 1.5; else if (pl.p < 5.8) d -= 1.5; }
+    if (o.sz && maasTalep(o) > o.sz.m * 1.4) d -= 1;
+    d += (60 - o.moral) * 0.04;
+    moralDegis(o, d);
+    if (o.moral < 25 && o.talep !== "transfer") { o.talep = "transfer"; haber(K, "moral", `${o.ad} yeterince süre alamadığı için mutsuz, takımdan ayrılmak istiyor. Sözleşme uzatmaya yanaşmaz; ya oynat ya sat.`); }
+    else if (o.talep === "transfer" && o.moral >= 40) { o.talep = null; haber(K, "moral", `${o.ad} yeniden mutlu, artık gitmek istemiyor.`); }
+    if (o.moral >= 80 && o.sz && o.sz.b - K.lig.sezon <= 1 && !o.talep) { o.talep = "sozlesme"; haber(K, "moral", `${o.ad} kulüpte çok mutlu, yeni sözleşme istiyor. Şimdi uzatırsan maaşta %10 indirim yapar.`); }
+    else if (o.talep === "sozlesme" && o.moral < 65) o.talep = null;
+  }
+}
 /** Gol ve pozisyon türlerinin ağırlığı: takımın tarzı ve dizilişi, rakibin tarzı */
 function sekilAgirlik(tablo, T, R) {
   const z = dizilisSay(T.dizilis), c = {};
@@ -5702,6 +5764,7 @@ function macBitir() {
     if (bonus) { const od = Math.min(Math.max(0, K.para), bonus); K.para -= od; W.gunluk.bonus = (W.gunluk.bonus || 0) + od; o.bonusT = (o.bonusT || 0) + od; }
   }
   puanlar.sort((x, y) => y.p - x.p);
+  try { moralGunu(K, puanlar, dakika, sonuc); } catch (e) { console.warn("moral", e); }
   const popOnce = K.populerlik;
   K.populerlik = kis(K.populerlik + (sonuc === "g" ? 1 + K.lig.seviye * 0.15 : sonuc === "b" ? 0.2 : -0.5), 0, 100);
   K.sonMac = { gun: K.gun, rakip: M.rakip.ad, renk: M.rakip.renk, skor: [a, b], sonuc, odul, seyirci: W.gunluk.seyirci, taraftarFark: K.taraftar - once, hafta: K.lig.hafta, puanlar: puanlar.slice(0, 11), popFark: Math.round((K.populerlik - popOnce) * 10) / 10, hakem: M.hakem.ad, goller, kartlar, sakatlar, gelisen, taktik: M.taktik ? { ek: M.taktik.ek, s: (M.taktik.s || []).map((x) => ({ v: x[0], y: x[1] })), r: M.rTaktik ? [M.rTaktik.dizilis, M.rTaktik.stil, M.rTaktik.pres] : null } : null };
@@ -6594,6 +6657,7 @@ const HABER_TUR = {
   para: ["Kasa", "M12 4a8 8 0 100 16 8 8 0 000-16zM14.6 9.2c-.5-.8-1.4-1.2-2.6-1.2-1.6 0-2.6.8-2.6 1.9s1 1.5 2.6 1.9 2.6 1 2.6 2-1.1 1.9-2.6 1.9c-1.2 0-2.2-.5-2.6-1.2M12 6.5v11"],
   acik: ["Transfer dönemi", "M4 20V5l8-2 8 2v15M9 20v-6h6v6"],
   genc: ["Altyapı", "M12 20v-8M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z"],
+  moral: ["Moral", "M12 4a8 8 0 100 16 8 8 0 000-16zM9 10h.01M15 10h.01M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8"],
 };
 const haberIkon = (t) => `<i class="hb-ikon t-${HABER_TUR[t] ? t : "olay"}"><svg viewBox="0 0 24 24"><path d="${(HABER_TUR[t] || HABER_TUR.olay)[1]}"/></svg></i>`;
 const haberAnahtar = () => `ku_haber_${U.grup?.id || "tek"}`;
@@ -6635,7 +6699,7 @@ function haberPanelAc() {
   haberOkundu();
 }
 const HABER_FILTRE = [["hepsi", "Hepsi"], ["mac", "Maçlar"], ["transfer", "Kadro"], ["para", "Para"]];
-const HABER_GRUP = { mac: ["mac", "kart", "sakat", "sezon"], transfer: ["transfer", "teklif", "sozlesme", "gelisim", "mevki", "genc", "gozlemci", "hoca", "acik"], para: ["para", "sponsor", "olay"] };
+const HABER_GRUP = { mac: ["mac", "kart", "sakat", "sezon"], transfer: ["transfer", "teklif", "sozlesme", "moral", "gelisim", "mevki", "genc", "gozlemci", "hoca", "acik"], para: ["para", "sponsor", "olay"] };
 function haberPanelCiz() {
   const K = W.K, okunan = U.haberOkunan ?? haberOkunan(), f = U.haberFiltre;
   const l = (K.haberler || []).filter((x) => f === "hepsi" || (HABER_GRUP[f] || []).includes(x.t));
@@ -6959,10 +7023,13 @@ function islemUygula(tur, a) {
       // [id, süre, gol bonusu, asist bonusu, maç bonusu]
       const o = K.kadro.find((x) => x.id === a[0]);
       if (!o) return;
+      if (moralMaasCarpan(o) == null) { toast(`${o.ad} gitmek istiyor, sözleşme uzatmaya yanaşmıyor.`, "hata"); return; }
       const sure = kis(a[1] | 0, 1, SOZLESME_AZAMI(o)), y = sozlesmeHesap(o, sure, { g: !!a[2], a: !!a[3], m: !!a[4] }), imza = guzelYuvarla(y.m * 3);
       if (K.para < imza) { toast(`İmza parası için ${euro(imza - K.para)} eksik.`); return; }
       K.para -= imza;
+      const zam = y.m > (o.sz?.m || 0);
       o.sz = { b: K.lig.sezon + sure - 1, ...y };
+      moralDegis(o, zam ? 10 : 5); o.talep = null;
       haber(K, "sozlesme", `${o.ad} ile sözleşme ${sezonYazi(o.sz.b)} sonuna kadar uzatıldı: günde ${euro(o.sz.m)}${bonusVar(o) ? `, bonuslar: ${[o.sz.gb && `gol ${euro(o.sz.gb)}`, o.sz.ab && `asist ${euro(o.sz.ab)}`, o.sz.mb && `maç ${euro(o.sz.mb)}`].filter(Boolean).join(", ")}` : ""}`);
       sesCal("satin");
       break;
@@ -7018,9 +7085,21 @@ function islemUygula(tur, a) {
     case "adayBirak": K.adaylar = K.adaylar.filter((o) => o.id !== a[0]); break;
     case "bilet": K.biletKat = kis(a[0] | 0, 0, BILET_KAT.length - 1); break;
     case "teklifKabul": teklifKabul(a[0]); return;
-    case "teklifRet": K.teklifler = K.teklifler.filter((t) => t.id !== a[0]); break;
+    case "teklifRet": {
+      const t = K.teklifler.find((x) => x.id === a[0]), o = t && K.kadro.find((x) => x.id === t.oid);
+      K.teklifler = K.teklifler.filter((x) => x.id !== a[0]);
+      if (o && o.talep === "transfer") { moralDegis(o, -6); haber(K, "moral", `${o.ad}, ${t.kulup} teklifini reddetmene kızdı.`); }
+      break;
+    }
     case "pazarlik": pazarlik(a[0]); return;
-    case "liste": { const o = K.kadro.find((x) => x.id === a[0]); if (o) o.listede = !o.listede; break; }
+    case "liste": {
+      const o = K.kadro.find((x) => x.id === a[0]);
+      if (!o) return;
+      o.listede = !o.listede;
+      // gitmek isteyen listeye konunca sevinir, istemeyen küser
+      if (o.listede) moralDegis(o, o.talep === "transfer" ? 12 : -8);
+      break;
+    }
     case "sat": hemenSat(a[0]); return;
     case "tdKov": if (K.td) { const tz = tdTazminat(K.td); if (K.para < tz) { toast(`Tazminat için ${euro(tz - K.para)} eksik.`); return; } K.para -= tz; satinDuyur(`${K.td.ad} ile yollar ayrıldı`); haber(K, "hoca", `${K.td.ad} ile yollar ayrıldı (tazminat ${euro(tz)})`); K.td = null; } break;
     case "gencAl": gencAl(a[0]); return;
@@ -7258,6 +7337,7 @@ function oyuncuKartCiz() {
   let h = `<div class="oy-ust" style="--a:${mod === "pazar" ? "#2b3646" : rk.a};--b:${mod === "pazar" ? "#3e4b5e" : rk.b}">
     ${mod === "kadro" ? `<button class="oy-no" type="button" data-kart="no" aria-label="Forma numarasını değiştir"><b>${o.no || "–"}</b><small>Değiştir</small></button>` : `<div class="oy-no bos"><b>${mod === "pazar" ? "?" : o.no || "–"}</b></div>`}
     <div class="oy-kim"><b>${esc(o.ad)}</b><span>${bayrak(o.uyruk)} ${esc(o.uyruk)} · ${o.yas} yaş</span><span class="oy-kulup">${kulup}</span>
+      ${mod === "kadro" ? `<span class="oy-moral m-${moralDurum(o.moral)[1]}">${moralDurum(o.moral)[0]}${o.talep === "transfer" ? " · transfer istiyor" : o.talep === "sozlesme" ? " · sözleşme istiyor" : ""}</span>` : ""}
       <span class="oy-mvk">${[o.m, ...(mod === "kadro" ? o.ek || [] : [])].map((m, i) => `<em class="${i ? "ek" : ""}">${MEVKI_KISA[m]}</em>`).join("")}${mod === "kadro" && o.mAnt ? `<em class="ant">${MEVKI_KISA[o.mAnt.m]} · ${o.mAnt.k} gün</em>` : ""}</span></div>
     <div class="oy-ovr ${gizli ? "gizli" : kartTuru(o.ovr)}"><b>${gizli ? "?" : o.ovr}</b><small>OVR</small></div>
   </div>`;
@@ -7272,6 +7352,13 @@ function oyuncuKartCiz() {
   $("#oy-icerik").innerHTML = h;
 }
 const puanSinif = (p) => (p >= 8 ? "p8" : p >= 7 ? "p7" : p >= 6.3 ? "p6" : "p5");
+/** Moral satırı: çubuk, durum ve kadrodaki yerine göre beklediği süre */
+function moralSatiri(K, o) {
+  const [ad, s] = moralDurum(o.moral), st = kadroStatu(K).get(o.id) || "yedek", bek = Math.round(moralBeklenti(o, st));
+  const son = (o.maclar || []).slice(-3), ort = son.length ? Math.round(son.reduce((t, m) => t + m.dk, 0) / son.length) : 0;
+  return `<div class="fk-moral"><span>Moral</span><b><i class="ku-moral m-${s}" style="--o:${((o.moral ?? 60) / 100).toFixed(2)}"></i>${ad}</b></div>
+    <div class="fk-moral-not"><small>${STATU[st][0]}: maç başına ${bek}' bekliyor${son.length ? `, son maçlarda ortalama ${ort}' oynadı` : ""}. ${o.talep === "transfer" ? "Ayrılmak istiyor: oynatmazsan satmak en iyisi, teklifleri reddedersen daha da küser." : o.talep === "sozlesme" ? "Yeni sözleşme istiyor: şimdi uzatırsan indirim yapar." : (o.moral ?? 60) >= 80 ? "Çok mutlu, sahada daha iyi oynuyor." : (o.moral ?? 60) < 40 ? "Mutsuz: sahada az da olsa geri düşüyor." : ""}</small></div>`;
+}
 /** Bu sezonki maçları: rakip, skor, dakika, gol, asist, kart, puan */
 function maclarHtml(K, o) {
   const l = (o.maclar || []).slice().reverse(), ort = o.mac ? (o.pTop / o.mac).toFixed(1) : "–";
@@ -7339,20 +7426,21 @@ function mevkiHtml(K, o) {
 function sozlesmeHtml(K, o) {
   const z = o.sz || { b: K.lig.sezon, m: maasTalep(o), gb: 0, ab: 0, mb: 0 }, kalan = z.b - K.lig.sezon;
   const S = U.szTaslak && U.szTaslak.id === o.id ? U.szTaslak : (U.szTaslak = { id: o.id, sure: Math.min(SOZLESME_AZAMI(o), Math.max(1, kalan + 1)), g: !!z.gb, a: !!z.ab, m: !!z.mb });
-  const y = sozlesmeHesap(o, S.sure, S), imza = guzelYuvarla(y.m * 3), tz = tazminat(o, K);
+  const y = sozlesmeHesap(o, S.sure, S), imza = guzelYuvarla(y.m * 3), tz = tazminat(o, K), mk = moralMaasCarpan(o);
   // tahmini sezonluk bonus: bu sezonki maç başına gol ve asistle (maçı yoksa mevkisine göre)
   const mac = o.mac || 0, gm = mac ? (o.gol || 0) / mac : { SF: 0.45, SLK: 0.25, SGK: 0.25, MOO: 0.2, MO: 0.08 }[o.m] || 0.03, am = mac ? (o.asist || 0) / mac : { MOO: 0.25, SLK: 0.2, SGK: 0.2, MO: 0.15, SF: 0.12 }[o.m] || 0.05;
   const oynar = mac ? Math.min(1, mac / Math.max(1, K.lig.hafta)) : 0.8, tahminBonus = Math.round(SEZON_HAFTA * oynar * (gm * y.gb + am * y.ab + y.mb));
   let h = `<div class="oy-ozet"><div><b>${sezonYazi(z.b).replace("20", "").replace("/", "/")}</b><span>Bitiş</span></div><div><b>${euro(z.m)}</b><span>Günlük maaş</span></div><div><b>${euro(o.bonusT || 0)}</b><span>Bu sezon bonus</span></div></div>`;
   h += `<p class="lp-not">${kalan <= 0 ? `<b class="sz-uyari">Sözleşmesi bu sezon bitiyor.</b> Uzatmazsan sezon sonunda bedelsiz ayrılır.` : `Sözleşmesinin bitmesine ${kalan} sezon ve bu sezonun ${SEZON_HAFTA - K.lig.hafta} haftası var.`} ${bonusVar(o) ? `Bonusları: ${[z.gb && `gol başına ${euro(z.gb)}`, z.ab && `asist başına ${euro(z.ab)}`, z.mb && `maç başına ${euro(z.mb)}`].filter(Boolean).join(", ")}.` : "Bonusu yok."}</p>`;
-  h += `<div class="sz-kutu"><h4 class="lp-ara">Sözleşmeyi yenile</h4>
+  const moralNot = mk == null ? `<p class="sz-moral kotu"><b>Gitmek istiyor.</b> Morali çok düşük olduğu için sözleşme uzatmaya yanaşmıyor. Önce oynatıp moralini düzelt ya da sat.</p>` : mk < 1 ? `<p class="sz-moral iyi"><b>Kulüpte çok mutlu:</b> maaşta %10 indirime razı.</p>` : mk > 1 ? `<p class="sz-moral orta"><b>${moralDurum(o.moral)[0]}:</b> yeterince süre alamadığı için %${Math.round((mk - 1) * 100)} fazla maaş istiyor.</p>` : "";
+  h += `<div class="sz-kutu"><h4 class="lp-ara">Sözleşmeyi yenile</h4>${moralNot}
     <span class="sz-et">Süre</span><div class="tk-secim">${[1, 2, 3, 4].map((n) => `<button type="button" data-szsure="${n}" aria-pressed="${S.sure === n}" ${n > SOZLESME_AZAMI(o) ? "disabled" : ""}>${n} sezon</button>`).join("")}</div>
     <span class="sz-et">Başarı bonusları <small>her biri sabit maaşı %15 düşürür, oyuncuyu da hırslandırır</small></span>
     <div class="sz-bonus">${[["g", "Gol başına", y.gb || guzelYuvarla(maasTalep(o) * 1.2)], ["a", "Asist başına", y.ab || guzelYuvarla(maasTalep(o) * 0.8)], ["m", "Maç başına", y.mb || guzelYuvarla(maasTalep(o) * 0.35)]].map(([k, ad, v]) => `<button type="button" data-szb="${k}" aria-pressed="${!!S[k]}"><small>${ad}</small><b>${euro(v)}</b></button>`).join("")}</div>
     <div class="sz-sonuc"><div><span>Yeni günlük maaş</span><b>${euro(y.m)}</b>${y.m !== z.m ? `<small class="${y.m < z.m ? "iyi" : "kotu"}">${y.m < z.m ? "↓" : "↑"} şimdiki ${euro(z.m)}</small>` : ""}</div>
       <div><span>Tahmini sezonluk gider</span><b>${euro(y.m * SEZON_HAFTA + tahminBonus)}</b><small>${euro(y.m * SEZON_HAFTA)} maaş${tahminBonus ? ` + ${euro(tahminBonus)} bonus` : ""}</small></div>
       <div><span>Bitiş</span><b>${sezonYazi(K.lig.sezon + S.sure - 1)} sonu</b></div></div>
-    <button class="btn btn-primary" type="button" data-kart="szImza" ${K.para >= imza ? "" : "disabled"}>İmzala · imza parası ${euro(imza)}</button>
+    <button class="btn btn-primary" type="button" data-kart="szImza" ${K.para >= imza && mk != null ? "" : "disabled"}>${mk == null ? "İmzalamıyor" : `İmzala · imza parası ${euro(imza)}`}</button>
     <p class="fk-not">${o.yas >= 30 ? "30 yaşından büyük oyuncular uzun sözleşmeye daha çok maaş ister." : o.yas <= 26 ? "Genç oyuncular uzun sözleşmede daha az maaşa razı olur." : ""} ${SOZLESME_AZAMI(o) < 4 ? `Bu yaşta en çok ${SOZLESME_AZAMI(o)} sezon imzalar.` : ""}</p></div>`;
   h += `<div class="sz-kutu sz-serbest"><h4 class="lp-ara">Serbest bırak</h4><p class="lp-not">Sözleşmesini feshedersin; kalan maaşlarının %60'ını tazminat olarak ödersin (${sozlesmeKalanGun(o, K)} gün).</p>
     <button class="btn btn-ikincil sz-kirmizi" type="button" data-kart="serbest" ${K.para >= tz ? "" : "disabled"}>Serbest bırak · tazminat ${euro(tz)}</button></div>`;
@@ -7385,6 +7473,7 @@ function profilHtml(K, ko) {
   if (mod === "kadro") h += `
     ${o.sakat > 0 || o.ceza > 0 ? `<div><span>Durum</span><b class="fk-durum">${o.sakat > 0 ? `Sakat: ${o.sakat} gün yok` : `Cezalı: ${o.ceza} maç oynayamaz`}</b></div>` : ""}
     <div><span>Form</span><b>${formOk(o.form || 0)} ${FORM_AD[o.form || 0]}</b></div>
+    ${mod === "kadro" ? moralSatiri(K, o) : ""}
     <div><span>Bu sezon</span><b>${o.mac || 0} maç · ${o.gol || 0} gol · ${o.asist || 0} asist · ort. ${sezonOrt}</b></div>
     ${o.sari || o.kirmizi ? `<div><span>Kartlar</span><b><span class="kart sari"></span>${o.sari || 0} <span class="kart kirmizi"></span>${o.kirmizi || 0}</b></div>` : ""}
     ${o.gecen ? `<div><span>Geçen sezon</span><b>${o.gecen.mac} maç · ${o.gecen.gol} gol · ${o.gecen.asist || 0} asist · ort. ${o.gecen.ort || "–"}${o.gecen.artis ? ` · +${o.gecen.artis} OVR` : ""}</b></div>` : ""}
@@ -7571,7 +7660,7 @@ function durumRozet(o) {
 function oyuncuSatiri(o, K) {
   const as = new Set(kadroDiz(K).map((s) => s.o?.id));
   const st = `${o.mac || 0} maç · ${o.gol || 0} gol · ${o.asist || 0} asist${o.sari ? ` · ${o.sari} sarı` : ""}${o.kirmizi ? ` · ${o.kirmizi} kırmızı` : ""}`;
-  return `<button class="lp-satir ku-oyuncu" type="button" data-kartac="${o.id}" data-satir="${o.id}">${ovrRozet(o.ovr)}${mevkiRozet(o.m)}<span class="lp-bilgi"><b>${bayrak(o.uyruk)} ${esc(o.ad)}${as.has(o.id) ? `<em>İlk 11</em>` : ""}${durumRozet(o)}${o.listede ? `<em class="liste">Listede</em>` : ""}${o.sz && o.sz.b <= K.lig.sezon ? `<em class="sz-son">Son sezon</em>` : ""}</b><small>${o.no ? `#${o.no} · ` : ""}${o.yas} yaş · POT ${o.pot}${o.ek?.length ? ` · ${o.ek.map((m) => MEVKI_KISA[m]).join(", ")} da oynar` : ""} · ${st}</small>${o.mAnt ? `<small class="ku-mant">${MEVKI_KISA[o.mAnt.m]} mevki antrenmanı · ${o.mAnt.k} gün</small>` : ""}${gelisimCubuk(o, K)}</span><span class="ku-deger">${euro(oyuncuDeger(o))}</span></button>`;
+  return `<button class="lp-satir ku-oyuncu" type="button" data-kartac="${o.id}" data-satir="${o.id}">${ovrRozet(o.ovr)}${mevkiRozet(o.m)}<span class="lp-bilgi"><b>${bayrak(o.uyruk)} ${esc(o.ad)}${as.has(o.id) ? `<em>İlk 11</em>` : ""}${durumRozet(o)}${o.listede ? `<em class="liste">Listede</em>` : ""}${o.sz && o.sz.b <= K.lig.sezon ? `<em class="sz-son">Son sezon</em>` : ""}${o.talep === "transfer" ? `<em class="mr-git">Gitmek istiyor</em>` : o.talep === "sozlesme" ? `<em class="mr-soz">Sözleşme istiyor</em>` : (o.moral ?? 60) < 40 ? `<em class="mr-kotu">Mutsuz</em>` : ""}</b><small>${o.no ? `#${o.no} · ` : ""}${o.yas} yaş · POT ${o.pot}${o.ek?.length ? ` · ${o.ek.map((m) => MEVKI_KISA[m]).join(", ")} da oynar` : ""} · ${st}</small>${o.mAnt ? `<small class="ku-mant">${MEVKI_KISA[o.mAnt.m]} mevki antrenmanı · ${o.mAnt.k} gün</small>` : ""}${gelisimCubuk(o, K)}</span><span class="ku-deger">${euro(oyuncuDeger(o))}</span></button>`;
 }
 function sekmeKadro(K) {
   const deger = kadroDegeri(K), yasOrt = K.kadro.length ? (K.kadro.reduce((t, o) => t + o.yas, 0) / K.kadro.length).toFixed(1) : "–";
@@ -7604,7 +7693,7 @@ const KADRO_SUTUN = [
   ["no", "No", (o) => o.no || 0], ["ad", "Oyuncu", (o) => soyad(o.ad)], ["m", "Mvk", (o) => MEVKI_SIRA.indexOf(o.m)], ["yas", "Yaş", (o) => o.yas],
   ["ovr", "OVR", (o) => o.ovr], ["pot", "POT", (o) => o.pot], ["deger", "Değer", (o) => oyuncuDeger(o)], ["mac", "M", (o) => o.mac || 0], ["dk", "Dk", (o) => o.dk || 0],
   ["gol", "G", (o) => o.gol || 0], ["asist", "A", (o) => o.asist || 0], ["ga", "G+A", (o) => (o.gol || 0) + (o.asist || 0)], ["ort", "Ort", (o) => (o.mac ? o.pTop / o.mac : 0)],
-  ["sari", "Sarı", (o) => o.sari || 0], ["kirmizi", "Kırm.", (o) => o.kirmizi || 0], ["maas", "Maaş", (o) => o.sz?.m || 0], ["bitis", "Bitiş", (o) => o.sz?.b || 0],
+  ["sari", "Sarı", (o) => o.sari || 0], ["kirmizi", "Kırm.", (o) => o.kirmizi || 0], ["moral", "Moral", (o) => o.moral ?? 60], ["maas", "Maaş", (o) => o.sz?.m || 0], ["bitis", "Bitiş", (o) => o.sz?.b || 0],
 ];
 function kadroIstatHtml(K) {
   const S = U.kadroSira || { k: "deger", yon: -1 }, sut = KADRO_SUTUN.find((x) => x[0] === S.k) || KADRO_SUTUN[6];
@@ -7616,6 +7705,7 @@ function kadroIstatHtml(K) {
       case "m": return `<td><em class="ist-m g-${MEVKI_GRUP[o.m]}">${MEVKI_KISA[o.m]}</em></td>`;
       case "deger": return `<td class="sag">${euro(oyuncuDeger(o))}</td>`;
       case "ovr": return `<td><b>${o.ovr}</b></td>`;
+      case "moral": return `<td><b class="mr-sayi m-${moralDurum(o.moral)[1]}">${Math.round(o.moral ?? 60)}</b></td>`;
       case "maas": return `<td class="sag">${euro(o.sz?.m || 0)}</td>`;
       case "bitis": return `<td class="${o.sz && o.sz.b <= W.K.lig.sezon ? "sz-uyari" : ""}">${o.sz ? sezonYazi(o.sz.b).slice(2) : "–"}</td>`;
       case "ort": return `<td>${o.mac ? `<b class="oy-puan ${puanSinif(o.pTop / o.mac)}">${(o.pTop / o.mac).toFixed(1)}</b>` : "–"}</td>`;
@@ -7626,7 +7716,7 @@ function kadroIstatHtml(K) {
   h += `<div class="ist-kap"><table class="ku-tablo kucuk ist-tablo"><thead><tr>${KADRO_SUTUN.map(([k, y]) => `<th class="${k === "no" || k === "ad" ? `sabit ${k}` : ""} ${k === S.k ? "sirali" : ""}"><button type="button" data-ksira="${k}">${y}${k === S.k ? (S.yon < 0 ? " ↓" : " ↑") : ""}</button></th>`).join("")}</tr></thead><tbody>`;
   for (const o of l) h += `<tr data-kartac="${o.id}">${KADRO_SUTUN.map(([k]) => hucre(o, k)).join("")}</tr>`;
   const t = (f) => K.kadro.reduce((s, o) => s + f(o), 0);
-  h += `</tbody><tfoot><tr><td class="sabit no"></td><td class="sabit ad">Toplam</td><td></td><td>${(t((o) => o.yas) / Math.max(1, K.kadro.length)).toFixed(1)}</td><td>${Math.round(t((o) => o.ovr) / Math.max(1, K.kadro.length))}</td><td></td><td class="sag">${euro(t((o) => oyuncuDeger(o)))}</td><td></td><td></td><td>${t((o) => o.gol || 0)}</td><td>${t((o) => o.asist || 0)}</td><td>${t((o) => (o.gol || 0) + (o.asist || 0))}</td><td></td><td>${t((o) => o.sari || 0)}</td><td>${t((o) => o.kirmizi || 0)}</td><td class="sag">${euro(t((o) => o.sz?.m || 0))}</td><td></td></tr></tfoot></table></div>`;
+  h += `</tbody><tfoot><tr><td class="sabit no"></td><td class="sabit ad">Toplam</td><td></td><td>${(t((o) => o.yas) / Math.max(1, K.kadro.length)).toFixed(1)}</td><td>${Math.round(t((o) => o.ovr) / Math.max(1, K.kadro.length))}</td><td></td><td class="sag">${euro(t((o) => oyuncuDeger(o)))}</td><td></td><td></td><td>${t((o) => o.gol || 0)}</td><td>${t((o) => o.asist || 0)}</td><td>${t((o) => (o.gol || 0) + (o.asist || 0))}</td><td></td><td>${t((o) => o.sari || 0)}</td><td>${t((o) => o.kirmizi || 0)}</td><td>${Math.round(t((o) => o.moral ?? 60) / Math.max(1, K.kadro.length))}</td><td class="sag">${euro(t((o) => o.sz?.m || 0))}</td><td></td></tr></tfoot></table></div>`;
   return h;
 }
 function sekmeTransfer(K) {
@@ -8064,9 +8154,10 @@ function yokkenKazanc() {
   const dk = Math.min(240, (Date.now() - K.sonGiris) / 60000);
   if (dk < 3) return;
   const tur = (dk * 60) / OYUNCU_DONGU;
-  const k = Math.round(K.kadro.reduce((t, o) => t + oyuncuGelir(o, K), 0) * tur * 0.2);
+  // oyun kapalıyken oyuncular yarı verimle kazandırır
+  const k = Math.round(K.kadro.reduce((t, o) => t + oyuncuGelir(o, K), 0) * tur * 0.1);
   if (k < 1000) return;
-  $("#yk-yazi").textContent = `${Math.round(dk)} dakikadır yoktun. Oyuncuların antrenmana devam etti ve kulübe para kazandırdı.`;
+  $("#yk-yazi").textContent = `${Math.round(dk)} dakikadır yoktun. Oyuncuların sen yokken de antrenmana devam etti; başkansız oldukları için yarı verimle kazandırdılar.`;
   $("#yk-tutar").textContent = "+" + euro(k);
   $("#lk-yokken").hidden = false;
   U.yokken = k;
@@ -8574,7 +8665,7 @@ $("#dk-gorev").addEventListener("click", () => { sesBaslat(); gorevAl(); });
 function oyunuBaslat() { menuGoster("Bu oyunda karşılıklı maç yok", "Arkadaşlarınla ortak kulüp kurup aynı statta birlikte oynayabilirsin."); }
 function skorYaz() {}
 function sonucGoster() { menuGoster(); }
-window.__ku = { W, U, S3, G2, CN, KL, oyuncuCeza, mevkiAntBilgi, toast, duyuru, panelKapat, hocaTaktikDene: hocaTaktik, macTahmini, taktikAnaliz, rakipTaktik, rakipBul, misafirMi, canliMi, gunAdim, dunyaKur, satinAl, kaydet, kayitYukle, gunSonuGoster, sahneDur, dukkanAc, panelAc, durumKodla, takimGucu, ligSirasi, oyuncuSat, gorevAl, aktifGorev, yeniGunUygula, kadroKur, islem, islemUygula, transferTeklif, teklifUret, kLig, transferAcik, kadroDiz, yerDegistir, oyuncuKartAc, panelCiz, sponsorTeklifUret, ulkeDegistir, kayitDuzelt, gunSonuHesap, izleAdim, durumUygula, sponsorListe, takimAdi, stadAdi, ilgiSiniri, ulkeSecimiGoster };
+window.__ku = { W, U, S3, G2, CN, KL, oyuncuCeza, mevkiAntBilgi, moralGunu, toast, duyuru, panelKapat, hocaTaktikDene: hocaTaktik, macTahmini, taktikAnaliz, rakipTaktik, rakipBul, misafirMi, canliMi, gunAdim, dunyaKur, satinAl, kaydet, kayitYukle, gunSonuGoster, sahneDur, dukkanAc, panelAc, durumKodla, takimGucu, ligSirasi, oyuncuSat, gorevAl, aktifGorev, yeniGunUygula, kadroKur, islem, islemUygula, transferTeklif, teklifUret, kLig, transferAcik, kadroDiz, yerDegistir, oyuncuKartAc, panelCiz, sponsorTeklifUret, ulkeDegistir, kayitDuzelt, gunSonuHesap, izleAdim, durumUygula, sponsorListe, takimAdi, stadAdi, ilgiSiniri, ulkeSecimiGoster };
 
 // ============================================================
 //  Maç kaydı (ana sayfadaki ile aynı)
