@@ -666,6 +666,16 @@
     .lp-ikinci:disabled, .lp-al:disabled { opacity: .45; }
     .ku-teklif { margin-top: 8px; padding: 10px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1px rgba(242, 194, 48, .3); }
     .kt-ust { display: flex; align-items: center; gap: 10px; }
+    .kt-oy { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 4px; margin: -4px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .kt-oy:active { background: rgba(255,255,255,.06); }
+    .kt-oy:focus-visible { outline: 2px solid #f2c230; outline-offset: 2px; }
+    .kt-oy .lp-bilgi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .kt-oy small em { font-style: normal; font-weight: 800; color: #f2c230; }
+    .kt-veren { margin: 8px 0 0; font-size: 12.5px; color: var(--soluk); font-weight: 600; }
+    .kt-veren .kt-kulup { color: #dfe6ee; }
+    .fk-teklif.oy-tk { display: grid; gap: 8px; line-height: 1.45; }
+    .oy-tk small { font-weight: 800; } .oy-tk small.arti { color: #7fe0ac; } .oy-tk small.eksi { color: #f5c27a; }
+    .oy-tk .kt-dugme { margin-top: 0; }
     .kt-tutar { display: grid; justify-items: end; }
     .kt-tutar b { font: 800 18px var(--baslik-font); }
     .kt-tutar small { font-size: 11.5px; font-weight: 700; }
@@ -8529,6 +8539,7 @@ function kartOyuncu() {
     return { o: t && takimKadrosu(K, t, t.ulke).find((x) => x.id === k.id), mod: "lig", t };
   }
   if (k.genc) return { o: (K.altyapi || []).find((x) => x.id === k.genc), mod: "genc" };
+  if (k.kirada) return { o: (K.kiralik || []).find((x) => x.id === k.kirada), mod: "kirada" };
   return { o: K.kadro.find((x) => x.id === k.id), mod: "kadro" };
 }
 /** Oyuncu sayfası: üstte kimlik, altında Profil / Maçlar / Kariyer / Mevki sekmeleri */
@@ -8539,7 +8550,7 @@ function oyuncuKartCiz() {
   const sekmeler = mod === "kadro" ? [["profil", "Profil"], ["maclar", "Maçlar"], ["kariyer", "Kariyer"], ["mevki", "Mevki"], ["sozlesme", "Sözleşme"]] : gizli ? [["profil", "Profil"]] : [["profil", "Profil"], ["kariyer", "Kariyer"]];
   let sek = U.kartSekme || "profil";
   if (!sekmeler.some((x) => x[0] === sek)) sek = "profil";
-  const kulup = mod === "kadro" ? `${armaSVG(K, 18)} ${esc(takimAdi(K))}${o.kiralik ? ` · kiralık` : ""}` : mod === "genc" ? `${armaSVG(K, 18)} Altyapı` : o.kulup ? kulupYazi(o.kulup) : "";
+  const kulup = mod === "kadro" ? `${armaSVG(K, 18)} ${esc(takimAdi(K))}${o.kiralik ? ` · kiralık` : ""}` : mod === "genc" ? `${armaSVG(K, 18)} Altyapı` : mod === "kirada" ? `Kiralıkta: ${esc(o.kirada.kulup)}` : o.kulup ? kulupYazi(o.kulup) : "";
   let h = `<div class="oy-ust" style="--a:${dis ? "#2b3646" : rk.a};--b:${dis ? "#3e4b5e" : rk.b}">
     ${mod === "kadro" ? `<button class="oy-no" type="button" data-kart="no" aria-label="Forma numarasını değiştir"><b>${o.no || "–"}</b><small>Değiştir</small></button>` : `<div class="oy-no bos"><b>${mod === "pazar" ? "?" : o.no || "–"}</b></div>`}
     <div class="oy-kim"><b>${esc(o.ad)}</b><span>${bayrak(o.uyruk)} ${esc(o.uyruk)} · ${o.yas} yaş</span><span class="oy-kulup">${kulup}</span>
@@ -8581,8 +8592,9 @@ function maclarHtml(K, o) {
 }
 /** Sezon sezon kariyer: kulübe gelmeden önceki yıllar + bizdeki sezonlar + bu sezon */
 function kariyerHtml(K, o, mod) {
-  const bu = mod === "kadro" ? { s: K.lig.sezon, k: takimAdi(K), u: K.ulke, l: K.lig.seviye, m: o.mac | 0, g: o.gol | 0, a: o.asist | 0, o: o.mac ? Math.round((o.pTop / o.mac) * 10) / 10 : 0, bu: 1 } : null;
-  const satirlar = [...oncekiKariyer(o, K), ...(mod === "kadro" ? o.kariyer || [] : []), ...(bu ? [bu] : [])];
+  const kr = mod === "kirada" && o.kirada, ort = o.mac && o.pTop ? Math.round((o.pTop / o.mac) * 10) / 10 : 0;
+  const bu = mod === "kadro" ? { s: K.lig.sezon, k: takimAdi(K), u: K.ulke, l: K.lig.seviye, m: o.mac | 0, g: o.gol | 0, a: o.asist | 0, o: ort, bu: 1 } : kr ? { s: K.lig.sezon, k: kr.kulup, u: kr.ulke, l: kr.seviye, m: o.mac | 0, g: o.gol | 0, a: o.asist | 0, o: ort, bu: 1 } : null;
+  const satirlar = [...oncekiKariyer(o, K), ...(mod === "kadro" || kr ? o.kariyer || [] : []), ...(bu ? [bu] : [])];
   const top = satirlar.reduce((t, c) => ({ m: t.m + c.m, g: t.g + c.g, a: t.a + c.a }), { m: 0, g: 0, a: 0 });
   let h = `<div class="oy-ozet"><div><b>${satirlar.length}</b><span>Sezon</span></div><div><b>${top.m}</b><span>Maç</span></div><div><b>${top.g}</b><span>Gol</span></div><div><b>${top.a}</b><span>Asist</span></div></div>`;
   if (!satirlar.length) return h + `<p class="lp-not">Henüz profesyonel sezonu yok.</p>`;
@@ -8686,7 +8698,7 @@ function formaNoHtml(K, o) {
 function profilHtml(K, ko) {
   const o = ko.o, mod = ko.mod, rk = kitRenk(K), oz = oyuncuOzellik(o), adlar = o.m === "KL" ? OZELLIK_AD_KL : OZELLIK_AD;
   const sezonOrt = o.mac ? (o.pTop / o.mac).toFixed(1) : "–";
-  const gizli = (mod === "pazar" && !o.gozlendi) || mod === "lig", kendi = mod === "kadro" || mod === "genc", dis = mod === "pazar" || mod === "lig";
+  const gizli = (mod === "pazar" && !o.gozlendi) || mod === "lig", kendi = mod === "kadro" || mod === "genc" || mod === "kirada", dis = mod === "pazar" || mod === "lig";
   let h = `<div class="fk ${gizli ? "gizli" : kartTuru(o.ovr)}">
     <div class="fk-sol"><b>${gizli ? "?" : o.ovr}</b><span>${MEVKI_KISA[o.m]}</span><i>${bayrak(o.uyruk)}</i></div>
     <div class="fk-forma" style="--a:${dis ? "#3a4656" : rk.a};--b:${dis ? "#55657a" : rk.b}"><span>${mod === "pazar" ? "?" : o.no || ""}</span></div>
@@ -8719,12 +8731,15 @@ function profilHtml(K, ko) {
     h += `<p class="fk-teklif">${esc(o.kiralik.kulup)} kulübünden kiralık. ${sezonYazi(o.kiralik.bitis)} sezonu sonunda kulübüne döner; satılamaz, listeye konamaz.</p>`;
   } else if (mod === "kadro") {
     const acik = transferAcik(K), tek = K.teklifler.filter((t) => t.oid === o.id);
-    if (tek.length) h += tek.map((t) => `<p class="fk-teklif">${bayrak(ulkeBul(t.ulke).u)} <b>${esc(t.kulup)}</b> ${euro(t.tutar)} teklif etti. Transfer sekmesinden cevap ver.</p>`).join("");
+    if (tek.length) h += tek.map((t) => { const fark = Math.round((t.tutar / oyuncuDeger(o) - 1) * 100); return `<div class="fk-teklif oy-tk"><span>${bayrak(ulkeBul(t.ulke).u)} <b>${esc(t.kulup)}</b> (${ligBilgi(t.ulke, t.lig).ad}) <b>${euro(t.tutar)}</b> teklif etti <small class="${fark >= 0 ? "arti" : "eksi"}">değerinin ${fark >= 0 ? "+" : ""}${fark}%</small></span>
+      <div class="kt-dugme"><button class="lp-al" type="button" data-kt="teklifKabul:${t.id}" ${acik ? "" : "disabled"}>Kabul et</button><button class="lp-ikinci" type="button" data-kt="pazarlik:${t.id}" ${t.pazarlik || !acik ? "disabled" : ""}>${t.pazarlik ? "Pazarlık yapıldı" : "Daha fazla iste"}</button><button class="lp-ikinci" type="button" data-kt="teklifRet:${t.id}">Reddet</button></div></div>`; }).join("");
     h += `<div class="fk-iki"><button class="btn btn-ikincil" type="button" data-kart="liste">${o.listede ? "Listeden çıkar" : "Transfer listesine koy"}</button>`;
     h += acik ? `<button class="btn btn-ikincil" type="button" data-kart="sat">Hemen sat ${euro(satisTeklifi(o, K))}</button>` : `<button class="btn btn-ikincil" type="button" disabled>Satış dönemde</button>`;
     h += `</div>`;
     h += U.kiraAc === o.id ? kiralikHtml(K, o) : `<button class="btn btn-ikincil" type="button" data-kart="kiraAc" ${acik ? "" : "disabled"}>Kiralık gönder</button>`;
     h += `<p class="fk-not">${o.listede ? "Listede: transfer döneminde kulüpler teklif yapar." : acik ? "Hemen sat: piyasadan ilk gelen fiyata satarsın. Listeye koyarsan daha iyi teklif bekleyebilirsin." : `Transfer dönemi kapalı: ${transferKalan(K).ad} ${transferKalan(K).gun} gün sonra açılır.`}</p>`;
+  } else if (mod === "kirada") {
+    h += `<p class="fk-teklif">${esc(o.kirada.kulup)} kulübüne kiralık gönderdin (${KIRA_ROL[o.kirada.rol][0].toLocaleLowerCase("tr")}). Bu sezon ${o.mac | 0} maç, ${o.gol | 0} gol, ${o.asist | 0} asist. ${sezonYazi(o.kirada.bitis)} sezonu sonunda takımına döner.</p>`;
   } else if (mod === "lig") {
     h += `<button class="btn btn-primary" type="button" data-kart="ligIncelet">Gözlemciye incelet</button>`;
     h += `<p class="fk-not">${esc(o.kulup?.ad || "Kulübü")} oyuncusu. Gözlemcin raporunu getirince OVR, potansiyel ve kulübünün istediği bonservis görünür; transfer döneminde teklif yaparsın.</p>`;
@@ -8762,6 +8777,8 @@ function profilHtml(K, ko) {
 }
 $("#lk-oyuncu").addEventListener("click", (e) => {
   if (e.target.closest("#oy-kapat") || e.target === e.currentTarget) { $("#lk-oyuncu").hidden = true; U.kart = null; return; }
+  const kt = e.target.closest("[data-kt]");
+  if (kt) { const [ne, id] = kt.dataset.kt.split(":"); sesCal("tik"); islem(ne, id); return; }
   const ks = e.target.closest("[data-ksekme]");
   if (ks) { U.kartSekme = ks.dataset.ksekme; U.noAc = false; sesCal("tik"); oyuncuKartCiz(); $("#lk-oyuncu .oy-kart").scrollTop = 0; return; }
   const no = e.target.closest("[data-no]");
@@ -9073,7 +9090,8 @@ function sekmeTransfer(K) {
       const o = K.kadro.find((x) => x.id === t.oid);
       if (!o) continue;
       const fark = Math.round((t.tutar / oyuncuDeger(o) - 1) * 100);
-      h += `<div class="ku-teklif"><div class="kt-ust">${ovrRozet(o.ovr)}<div class="lp-bilgi"><b>${esc(o.ad)}</b><small class="kt-kulup" data-dtakim="${t.ulke}|${t.lig}|${esc(t.kulup)}">${bayrak(ulkeBul(t.ulke).u)} ${esc(t.kulup)} · ${ligBilgi(t.ulke, t.lig).ad} ›</small></div><div class="kt-tutar"><b>${euro(t.tutar)}</b><small class="${fark >= 0 ? "arti" : "eksi"}">değerin ${fark >= 0 ? "+" : ""}${fark}%</small></div></div>
+      h += `<div class="ku-teklif"><div class="kt-ust"><button class="kt-oy" type="button" data-kartac="${o.id}" aria-label="${esc(o.ad)} profilini aç">${ovrRozet(o.ovr)}<span class="lp-bilgi"><b>${esc(o.ad)}</b><small>${MEVKI_KISA[o.m]} · ${o.yas} yaş · <em>Profili gör ›</em></small></span></button><div class="kt-tutar"><b>${euro(t.tutar)}</b><small class="${fark >= 0 ? "arti" : "eksi"}">değerin ${fark >= 0 ? "+" : ""}${fark}%</small></div></div>
+        <p class="kt-veren">Teklif veren: <span class="kt-kulup" data-dtakim="${t.ulke}|${t.lig}|${esc(t.kulup)}">${bayrak(ulkeBul(t.ulke).u)} ${esc(t.kulup)} · ${ligBilgi(t.ulke, t.lig).ad} ›</span></p>
         <div class="kt-dugme"><button class="lp-al" type="button" data-kt="teklifKabul:${t.id}" ${acik ? "" : "disabled"}>Kabul et</button><button class="lp-ikinci" type="button" data-kt="pazarlik:${t.id}" ${t.pazarlik || !acik ? "disabled" : ""}>${t.pazarlik ? "Pazarlık yapıldı" : "Daha fazla iste"}</button><button class="lp-ikinci" type="button" data-kt="teklifRet:${t.id}">Reddet</button></div></div>`;
     }
   } else if (acik) h += `<p class="lp-not">Henüz teklif yok. Oyuncunu transfer listesine koyarsan (kartından) kulüpler teklif yapar; iyi oynayan gençlere de kendiliğinden teklif gelir.</p>`;
@@ -9095,7 +9113,7 @@ function sekmeTransfer(K) {
   const kiraG = K.kiralik || [], kiraA = K.kadro.filter((o) => o.kiralik);
   if (kiraG.length || kiraA.length) {
     h += `<h4 class="lp-ara">Kiralık oyuncular</h4>`;
-    for (const o of kiraG) h += `<div class="lp-satir ku-oyuncu kr-satir">${ovrRozet(o.ovr)}${mevkiRozet(o.m)}<span class="lp-bilgi"><b>${esc(o.ad)}</b><small>${esc(o.kirada.kulup)}'da ${KIRA_ROL[o.kirada.rol][0].toLocaleLowerCase("tr")} · ${o.mac | 0} maç, ${o.gol | 0} gol, ${o.asist | 0} asist</small></span><span class="ku-deger">Kirada</span></div>`;
+    for (const o of kiraG) h += `<button class="lp-satir ku-oyuncu kr-satir" type="button" data-kirada="${o.id}">${ovrRozet(o.ovr)}${mevkiRozet(o.m)}<span class="lp-bilgi"><b>${esc(o.ad)}</b><small>${esc(o.kirada.kulup)}'da ${KIRA_ROL[o.kirada.rol][0].toLocaleLowerCase("tr")} · ${o.mac | 0} maç, ${o.gol | 0} gol, ${o.asist | 0} asist</small></span><span class="ku-deger">Kirada</span></button>`;
     for (const o of kiraA) h += `<button class="lp-satir ku-oyuncu" type="button" data-kartac="${o.id}">${ovrRozet(o.ovr)}${mevkiRozet(o.m)}<span class="lp-bilgi"><b>${esc(o.ad)}</b><small>${esc(o.kiralik.kulup)} kulübünden kiralık · sezon sonu döner</small></span><span class="ku-deger">Bizde</span></button>`;
   }
   if (acik) h += `<p class="lp-not">Oyuncunu kiralık göndermek için kartını aç: "Kiralık gönder". Gözlemci raporu olan oyuncuları da kartından kiralayabilirsin.</p>`;
@@ -9549,7 +9567,9 @@ $("#lk-panel").addEventListener("click", (e) => {
   const g = e.target.closest("[data-git]");
   if (g) { U.sekme = g.dataset.git; panelCiz(); return; }
   const k = e.target.closest("[data-kartac]");
-  if (k) { oyuncuKartAc(k.dataset.kartac); return; }
+  if (k) { sesCal("tik"); oyuncuKartAc(k.dataset.kartac); return; }
+  const kra = e.target.closest("[data-kirada]");
+  if (kra) { sesCal("tik"); oyuncuKartAc({ kirada: kra.dataset.kirada }); return; }
   const st = e.target.closest("[data-stil]");
   if (st) { const [tur, id] = st.dataset.stil.split(":"); stilSec(tur, id); return; }
   if (e.target.closest("[data-stilad]")) stilAdYaz();
