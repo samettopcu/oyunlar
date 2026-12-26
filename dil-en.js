@@ -3523,4 +3523,9 @@ window.DIL_SOZLUK = {
   "Kıl payı +{0}": "Hair's breadth +{0}",
   "Makas +{0}": "Weaving +{0}",
   "Arasından +{0}": "Squeezes +{0}",
+  "Potansiyel tavanı": "Potential ceiling",
+  "(ulaştı)": "(reached)",
+  "(iyi oynarsa çıkabilir)": "(reachable with good form)",
+  "sözleşme istiyor": "wants a contract",
+  "transfer istiyor": "wants a transfer",
 };

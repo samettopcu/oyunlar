@@ -2992,6 +2992,12 @@ function adayUret(K, g, rnd = Math.random) {
 
 // ---------- gelişim: maç ve antrenmanla puan, dolunca OVR +1 ----------
 const GELISIM_ESIK = 100;
+/** Potansiyel iyi oynayan gençte artar ama sınırı var: ilk potansiyelin en fazla 6 üstü (her durumda en fazla 95) */
+const POT_ARTIS_AZAMI = 6;
+function potTavan(o) {
+  if (o.p0 == null) o.p0 = o.pot;
+  return Math.min(95, o.p0 + POT_ARTIS_AZAMI);
+}
 /** Gelişim puanı ekle; potansiyele ulaşan gelişmez. Döner: OVR arttı mı */
 function gelisimEkle(o, puan) {
   if (o.ovr >= o.pot) { o.xp = Math.min(o.xp || 0, GELISIM_ESIK - 1); return false; }
@@ -5713,7 +5719,7 @@ function sezonSonuOyuncular(K, biten = { sezon: K.lig.sezon - 1, seviye: K.lig.s
     if (o.yas <= 23) pd = !oynadi ? Math.round(r * 2 - 1) : mac < 3 ? -2 : ort >= 7.2 ? 2 + Math.round(r) : ort >= 6.8 ? 1 : ort < 6 ? -1 - Math.round(r) : 0;
     else if (o.yas <= 28) pd = oynadi && mac >= 5 && ort >= 7.3 ? 1 : oynadi && mac < 3 ? -1 : 0;
     else pd = -1 - (o.yas >= 32 ? 1 : 0);
-    o.pot = kis(o.pot + pd, o.ovr, 95);
+    o.pot = kis(o.pot + pd, o.ovr, Math.max(o.ovr, potTavan(o)));
     if (oynadi) o.gecen = { mac: o.mac | 0, gol: o.gol | 0, asist: o.asist | 0, ort: o.mac ? Math.round((o.pTop / o.mac) * 10) / 10 : 0, artis: o.artis | 0 };
     // kariyer sayfası için bu sezon (kadrodaysa, maça çıkmasa da)
     if (oynadi) { (o.kariyer ||= []).push({ s: biten.sezon, k: o.kirada ? `${o.kirada.kulup} (kiralık)` : takimAdi(K), u: o.kirada?.ulke || K.ulke, l: o.kirada?.seviye ?? biten.seviye, m: o.mac | 0, g: o.gol | 0, a: o.asist | 0, o: o.mac ? Math.round((o.pTop / o.mac) * 10) / 10 : 0, v: once, sr: o.sari | 0, kr: o.kirmizi | 0 }); if (o.kariyer.length > 8) o.kariyer.splice(0, o.kariyer.length - 8); }
@@ -6892,7 +6898,7 @@ function macBitir() {
     if (p >= 7.6) o.form = Math.min(2, (o.form || 0) + 1); else if (p <= 5.8) o.form = Math.max(-2, (o.form || 0) - 1);
     const once2 = o.ovr;
     if (gelisimEkle(o, Math.max(2, (p - 5.5) * 9 + 3) * yasGelisim(o.yas) * hiz)) gelisen.push(`${o.ad} ${once2}→${o.ovr}`);
-    if (p >= 8.2 && o.yas <= 23 && o.pot < 95 && W.rnd() < 0.25) o.pot++;
+    if (p >= 8.2 && o.yas <= 23 && o.pot < potTavan(o) && W.rnd() < 0.25) o.pot++;
     puanlar.push({ i: o.id, p, g });
     const dk = dakika.get(o.id) ?? 90, kayit = { h, r: ridx, a, b, p, dk };
     o.kond = kis(Math.round((o.kond ?? 100) - kondKaybi(o, dk, K.taktik.pres)), 15, 100);
@@ -8796,6 +8802,7 @@ function profilHtml(K, ko) {
     <div><span>${esc(o.ad)}</span><b>${MEVKI[o.m]}</b></div>
     <div><span>Yaş · uyruk</span><b>${o.yas} · ${bayrak(o.uyruk)} ${esc(o.uyruk)}</b></div>
     <div><span>Potansiyel</span><b>${kendi ? `${o.pot}${o.pot > o.ovr ? ` <small class="gri">(${o.pot - o.ovr} OVR daha gelişebilir)</small>` : ""}` : gizli ? "Gözlemci raporu yok" : `${potYazi(o)} <small class="gri">(${"★".repeat(o.raporY || 1)} tahmin)</small>`}</b></div>
+    ${kendi && o.yas <= 28 ? `<div><span>Potansiyel tavanı</span><b>${potTavan(o)} <small class="gri">${o.pot >= potTavan(o) ? "(ulaştı)" : "(iyi oynarsa çıkabilir)"}</small></b></div>` : ""}
     ${gizli ? "" : `<div><span>Piyasa değeri</span><b>${euro(oyuncuDeger(o))}</b></div>`}
     ${kendi ? `<div class="fk-gel"><span>Gelişim</span><b><i class="ku-xp buyuk" style="--o:${o.ovr >= o.pot ? 1 : Math.min(1, (o.xp || 0) / GELISIM_ESIK).toFixed(2)}"></i>${o.ovr >= o.pot ? "Potansiyelinde" : `%${Math.floor(((o.xp || 0) / GELISIM_ESIK) * 100)}`}</b></div>
     ${o.ovr < o.pot || o.artis ? `<div><span>Gelişim hızı</span><b>${o.ovr < o.pot ? gelisimHizi(o, K)[0] : "Potansiyelinde"}${o.artis ? ` · bu sezon +${o.artis} OVR` : ""}</b></div>` : ""}` : ""}`;
