@@ -7805,7 +7805,8 @@ function pkAdimOrtak(dt) {
   for (const h of hedefler) {
     const grup = aktif.filter((c) => c.pkK.hedef === h.id).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
     grup.forEach((c, i) => { const K = c.pkK; K.yedek = i >= 2; K.sira = Math.max(0, i - 2); if (i === 1 && grup[0].pkK.taraf === K.taraf) K.taraf = -K.taraf; });
-    for (const c of grup) { c.pkK.t += dt; polisSurusHedef(c.pkK, c, dt, h); }
+    const n = Math.max(1, Math.ceil(dt / (1 / 40)));
+    for (const c of grup) { c.pkK.t += dt; for (let i = 0; i < n && !c.dyn; i++) polisSurusHedef(c.pkK, c, dt / n, h); }
   }
   // yenileri: hedef başına iki, en az üç; 1,5 km'den sonra bir fazla
   const hedefSayi = Math.min(5, Math.max(3, hedefler.length * 2) + (T.mesafe > 1500 ? 1 : 0));
@@ -10611,7 +10612,8 @@ function trafikYansit(tr, yas) {
     gorulen.add(n);
     const [, x, y, a, vx, vy, w, b] = e;
     const tx = x + vx * yas, ty = y + vy * yas, ta = a + w * yas;
-    if (m.ilk || Math.hypot(tx - m.x, ty - m.y) > 4) { m.x = tx; m.y = ty; m.a = ta; m.duzX = m.duzY = m.duzA = 0; m.ilk = false; m.onde = m.y > T.p.y; }
+    const atla = 4 + Math.abs(vy) * (m.pkPolis ? 0.45 : 0.15);   // bu kadar farkta bile ışınlamaz, kayarak yetişir
+    if (m.ilk || Math.hypot(tx - m.x, ty - m.y) > atla) { m.x = tx; m.y = ty; m.a = ta; m.duzX = m.duzY = m.duzA = 0; m.ilk = false; m.onde = m.y > T.p.y; }
     else { m.duzX = tx - m.x; m.duzY = ty - m.y; m.duzA = Math.atan2(Math.sin(ta - m.a), Math.cos(ta - m.a)); }
     // misafir bu araca az önce çarptıysa kendi tahmini hızını kısa süre koru
     if (!(m.vurT > performance.now())) { m.vx = vx; m.vy = vy; m.w = w; }
@@ -10953,6 +10955,7 @@ function onlineSonuc(sonuc) {
     $("#to-govde").innerHTML = satirlar.map(([ad, b, o, iyi]) => `<tr><td>${esc(ad)}</td><td class="${iyi ? "iyi" : ""}">${esc(b)}</td><td>${esc(o)}</td></tr>`).join("");
     $("#to-altin").textContent = `+${sayi(toplam)}`;
     $("#tp-online").hidden = false;
+    rovansButonu();
     paraYaz();
   }, ON.mod === "yaris" || ON.mod === "hp" ? 1200 : 600);
 }
@@ -11174,6 +11177,9 @@ async function bildirimGonder(veri) {
 }
 
 async function onlineDavetEt(uid, ad, avatar) {
+  // o zaten bana davet attıysa (tekrar oyna) yenisini gönderme, onunkini kabul et
+  const kd = karsiDavet(uid);
+  if (kd) { karsiDavetiKabulEt(kd); return; }
   try {
     onlineTemizle();
     const odaRef = F.doc(F.collection(db, "rooms"));
@@ -11246,6 +11252,7 @@ async function onlineOdayaGir(odaId, sc = {}) {
       if (st === "declined") onlineOdayiBirak("Davet reddedildi", `${ON.davetEdilen?.ad || "Arkadaşın"} şu an oynamak istemiyor.`);
       if (st === "accepted" && !ON.aktif) { $("#ob-baslik").textContent = "Davet kabul edildi"; $("#ob-yazi").textContent = "Yola çıkılıyor…"; }
     }, () => {}));
+    rovansKontrol();
   }
 }
 function onlineOdayiBirak(baslik, yazi) {
@@ -11318,8 +11325,32 @@ function davetleriDinle(uid) {
       .map((x) => ({ id: x.id, ...x.data({ serverTimestamps: "estimate" }) }))
       .filter((x) => simdi - ms(x.createdAt) < DAVET_GECERLILIK * 1000)
       .sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+    gelenDavetler = liste;
+    rovansKontrol();
+    rovansButonu();
     davetGoster(liste[0] || null);
   }, (e) => console.warn("Davetler okunamadı:", e));
+}
+// ---------- Tekrar oyna: ikiniz de birbirinize davet attıysanız beklemeden oyun başlar ----------
+let gelenDavetler = [];
+const karsiDavet = (uid) => gelenDavetler.find((x) => x.from === uid && (x.game || OYUN_ID) === OYUN_ID);
+function karsiDavetiKabulEt(dv) { gosterilenDavet = dv; $("#davet-kabul").click(); }
+/** Ben davet edip beklerken o da bana davet attı: biri ötekininkini kabul eder (iki taraf da aynı kararı verir) */
+function rovansKontrol() {
+  const u = ON.davetEdilen?.uid;
+  if (!ON.davetRef || !u || ON.aktif || d.ekran !== "obekle") return;
+  const dv = karsiDavet(u);
+  if (!dv || !(benimId() > u)) return;
+  F.updateDoc(ON.davetRef, { status: "cancelled" }).catch(() => {});
+  if (ON.oda) F.updateDoc(F.doc(db, "rooms", ON.oda), { state: "cancelled" }).catch(() => {});
+  ON.davetRef = null;
+  karsiDavetiKabulEt(dv);
+}
+/** Sonuç ekranında arkadaşın tekrar istediyse düğme bunu söyler */
+function rovansButonu() {
+  if ($("#tp-online").hidden) return;
+  const r = ON.rakip, ad = ON.u?.ad || "Arkadaşın";
+  $("#to-tekrar").textContent = r && karsiDavet(r) ? `${ad} hazır: tekrar oyna` : "Tekrar davet et";
 }
 
 function davetGoster(dv) {

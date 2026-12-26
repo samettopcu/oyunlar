@@ -2157,6 +2157,9 @@ async function bildirimGonder(veri) {
 }
 
 async function davetEt(uid, ad, avatar) {
+  // o zaten bana davet (rövanş) attıysa yenisini gönderme, onunkini kabul et
+  const kd = karsiDavet(uid);
+  if (kd) { karsiDavetiKabulEt(kd); return; }
   try {
     temizle();
     d.mod = "friend";
@@ -2236,6 +2239,7 @@ async function odayaGir(odaId, secenek = {}) {
         $("#bekle-yazi").textContent = "Oyun başlıyor…";
       }
     }, () => {}));
+    rovansKontrol();
   }
 }
 
@@ -10655,8 +10659,26 @@ function davetleriDinle(uid) {
       .map((x) => ({ id: x.id, ...x.data({ serverTimestamps: "estimate" }) }))
       .filter((x) => simdi - ms(x.createdAt) < DAVET_GECERLILIK * 1000)
       .sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+    gelenDavetler = liste;
+    rovansKontrol();
+    if (d.ekran === "sonuc" && d.mod === "friend" && d.rakip) $("#btn-tekrar").textContent = karsiDavet(d.rakip) ? "Rövanşı kabul et" : "Rövanş iste";
     davetGoster(liste[0] || null);
   }, (e) => console.warn("Davetler okunamadı:", e));
+}
+// ---------- Rövanş: ikiniz de birbirinize davet attıysanız beklemeden oyun başlar ----------
+let gelenDavetler = [];
+const karsiDavet = (uid) => gelenDavetler.find((x) => x.from === uid && (x.game || OYUN_ID) === OYUN_ID);
+function karsiDavetiKabulEt(dv) { gosterilenDavet = dv; $("#davet-kabul").click(); }
+/** Ben davet edip beklerken o da bana davet attı: biri ötekininkini kabul eder (iki taraf da aynı kararı verir) */
+function rovansKontrol() {
+  const u = d.davetEdilen?.uid;
+  if (!d.davetRef || !u || d.basladi || d.ekran !== "bekle") return;
+  const dv = karsiDavet(u);
+  if (!dv || !(benimId() > u)) return;
+  F.updateDoc(d.davetRef, { status: "cancelled" }).catch(() => {});
+  if (d.oda) F.updateDoc(F.doc(db, "rooms", d.oda), { state: "cancelled" }).catch(() => {});
+  d.davetRef = null;
+  karsiDavetiKabulEt(dv);
 }
 
 function davetGoster(dv) {

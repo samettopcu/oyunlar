@@ -3528,4 +3528,6 @@ window.DIL_SOZLUK = {
   "(iyi oynarsa çıkabilir)": "(reachable with good form)",
   "sözleşme istiyor": "wants a contract",
   "transfer istiyor": "wants a transfer",
+  "Rövanşı kabul et": "Accept rematch",
+  "{0} hazır: tekrar oyna": "{0} is ready: play again",
 };
