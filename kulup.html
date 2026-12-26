@@ -978,7 +978,40 @@
     .dk-macyon[hidden] { display: none; }
     .dk-macyon svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
     .dk-macyon:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d58a8; }
-    .my-kart { width: min(520px, 100%); max-height: 92dvh; overflow-y: auto; }
+    .my-kart { width: min(520px, 100%); max-height: 94dvh; overflow-y: auto; padding-top: 14px; }
+    .my-skor { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding-right: 40px; }
+    .my-skor span { font: 800 14px var(--baslik-font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .my-skor span:last-child { text-align: right; }
+    .my-skor b { font: 800 30px/1 var(--baslik-font); font-variant-numeric: tabular-nums; }
+    .my-bilgi { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .my-bilgi em { font-style: normal; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 7px; background: var(--panel-3); color: #dfe6ee; }
+    .my-bilgi em.önde { background: rgba(47, 174, 91, .25); color: #9ee8bf; } .my-bilgi em.geride { background: rgba(224, 71, 58, .25); color: #ffb2a9; }
+    .my-bilgi em.bitti { color: #ffb2a9; }
+    .my-saha { margin-top: 12px; }
+    .my-tk:disabled { cursor: default; }
+    .tk-oy.my-tk { overflow: visible; }
+    .my-kb { position: absolute; left: 5px; right: 5px; bottom: -7px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--kb) calc(var(--o) * 100%), rgba(10, 14, 20, .75) 0); }
+    .my-kb.cok { --kb: #3fbf72; } .my-kb.iyi { --kb: #9ad14b; } .my-kb.kotu { --kb: #f0a63a; } .my-kb.gitmek { --kb: #e2574b; }
+    .my-form { position: absolute; left: -5px; top: -6px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; font: 800 9px/1 var(--font); font-style: normal; color: #fff; box-shadow: 0 0 0 2px rgba(10,14,20,.7); }
+    .my-form.iyi { background: #2fae5b; } .my-form.kotu { background: #d9534a; }
+    .my-sari { position: absolute; right: -4px; top: -6px; width: 11px; height: 14px; margin: 0; }
+    .my-ok { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: rgba(10, 14, 20, .6); color: #fff; font: 800 22px var(--font); font-style: normal; }
+    .tk-oy.sirada { opacity: 1; }
+    .tk-oy.my-cikti { --k1: #3c4655; --k2: #232a34; --ky: #8a96a6; opacity: .75; }
+    .tk-oy.my-cikti .kart { position: absolute; right: -4px; top: -6px; width: 11px; height: 14px; margin: 0; }
+    .tk-oy.my-pasif { opacity: .7; }
+    .my-yedek .tk-oy { margin-bottom: 8px; }
+    .my-yedek .tk-oy:disabled:not(.sirada) { opacity: .55; }
+    .my-secili { display: grid; gap: 2px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(242, 194, 48, .12); border-left: 3px solid #f2c230; }
+    .my-secili b { font-size: 15px; } .my-secili span { font-size: 13px; color: #dfe6ee; font-weight: 600; }
+    .my-secili small { font-size: 12.5px; font-weight: 800; color: #f2c230; }
+    .my-ipucu { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #dfe6ee; line-height: 1.6; }
+    .my-lej, .my-lej2 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-left: 4px; font-size: 11.5px; color: var(--soluk); font-weight: 700; }
+    .my-lej i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-left: 4px; }
+    .my-lej i.cok { background: #3fbf72; } .my-lej i.iyi { background: #9ad14b; } .my-lej i.kotu { background: #f0a63a; } .my-lej i.gitmek { background: #e2574b; }
+    .my-lej2 b.iyi { color: #4fd17f; } .my-lej2 b.kotu { color: #ff7d71; }
+    .my-sira { display: grid; gap: 3px; margin-top: 8px; padding: 9px 12px; border-radius: 12px; background: rgba(47, 125, 224, .16); font-size: 13px; }
+    .my-sira small { font-size: 11.5px; color: var(--soluk); font-weight: 700; }
     .my-ust { display: grid; gap: 2px; padding: 4px 44px 6px 0; }
     .my-ust b { font: 800 20px var(--baslik-font); }
     .my-ust span { font-size: 13px; font-weight: 700; color: var(--soluk); }
@@ -8806,22 +8839,32 @@ function macYonCiz() {
   const yapilan = M.plan.slice(0, M.i), sariler = new Set(yapilan.filter((e) => e.taraf === 0 && e.tur === "faul" && e.kart === "sari").map((e) => e.fId));
   const sonTaktik = [...(M.kuyruk || [])].reverse().find((k) => k.tur === "taktik"), stil = sonTaktik ? sonTaktik.stil : K.taktik.stil ?? 1, prs = sonTaktik ? sonTaktik.pres : pres;
   const cikacak = new Set(bekleyen.map((k) => k.cik)), girecek = new Set(bekleyen.map((k) => k.gir));
-  let h = `<div class="my-ust"><b>${esc(takimAdi(K))} ${M.skor[0]} - ${M.skor[1]} ${esc(M.rakip.ad)}</b><span>${Math.max(1, Math.floor(macDk()))}' · ${kalan > 0 ? `${kalan} değişiklik hakkın var` : "Değişiklik hakkın bitti"}${canliMi() ? "" : " · maç duraklatıldı"}</span></div>`;
-  h += `<h4 class="lp-ara">Sahada <small>${S.sec ? "şimdi giren oyuncuyu seç" : "çıkacak oyuncuya dokun"}</small></h4><div class="my-liste">`;
+  const sonuc = M.skor[0] > M.skor[1] ? "önde" : M.skor[0] < M.skor[1] ? "geride" : "berabere";
+  let h = `<div class="my-ust"><div class="my-skor"><span>${esc(takimAdi(K))}</span><b>${M.skor[0]} - ${M.skor[1]}</b><span>${esc(M.rakip.ad)}</span></div>
+    <div class="my-bilgi"><em>${Math.max(1, Math.floor(macDk()))}'</em><em class="${sonuc}">${sonuc === "önde" ? "Öndesin" : sonuc === "geride" ? "Geridesin" : "Berabere"}</em><em class="${kalan > 0 ? "" : "bitti"}">${kalan > 0 ? `${kalan} değişiklik hakkı` : "Değişiklik hakkı bitti"}</em>${canliMi() ? "" : "<em>Maç duraklatıldı</em>"}</div></div>`;
+  // saha tahtası: herkes kendi mevkisinde; kondisyon çubuğu, oyun durumu ve kart
+  const ozet = (o, p) => { const kd = Math.round(kis((o.kond ?? 100) - kondKaybi(o, M.dk || 0, pres), 0, 100)), pf = M.perf?.[o.id] ?? 0; return { kd, kc: kondDurum(kd)[1], form: pf >= 0.45 ? "iyi" : pf <= -0.45 ? "kotu" : "", ceza: oyuncuCeza(o, p.m) }; };
+  const secP = S.sec && W.oyuncular.find((p) => p.oid === S.sec), secO = secP && K.kadro.find((o) => o.id === S.sec);
+  h += `<div class="tk-saha my-saha" role="group" aria-label="Sahadaki oyuncular"><i class="tk-cizgi"></i>`;
   for (const p of W.oyuncular) {
-    if (p.disari) continue;
-    const o = p.oid && K.kadro.find((x) => x.id === p.oid);
-    if (!o) { h += `<div class="lp-satir my-oy pasif">${mevkiRozet(p.m)}<span class="lp-bilgi"><b>Altyapıdan bir genç</b><small>değiştirilemez</small></span></div>`; continue; }
-    const kd = Math.round(kis((o.kond ?? 100) - kondKaybi(o, M.dk || 0, pres), 0, 100)), pf = M.perf?.[o.id] ?? 0, [ky, kc] = kondDurum(kd);
-    const oyun = pf >= 0.45 ? ["iyi oynuyor", "iyi"] : pf <= -0.45 ? ["kötü oynuyor", "kotu"] : ["normal", ""];
-    h += `<button class="lp-satir my-oy ${S.sec === o.id ? "secili" : ""} ${cikacak.has(o.id) ? "sirada" : ""}" type="button" data-mycik="${o.id}" ${cikacak.has(o.id) || kalan <= 0 ? "disabled" : ""}>${mevkiRozet(p.m)}<span class="lp-bilgi"><b>${esc(o.ad)}${sariler.has(o.id) ? ` <span class="kart sari"></span>` : ""}</b><small><em class="m-${kc}">${ky} ${kd}</em> · <em class="my-${oyun[1]}">${oyun[0]}</em>${cikacak.has(o.id) ? " · çıkacak" : ""}</small></span><i class="my-kond" style="--o:${(kd / 100).toFixed(2)}"></i></button>`;
+    const y = tahtaYeri(p.d), o = p.oid && K.kadro.find((x) => x.id === p.oid), st = `left:${y.x}%;top:${y.y}%`;
+    if (p.disari) { h += `<div class="tk-oy my-cikti" style="${st}"><b>–</b><span>${MEVKI_KISA[p.m]}</span><small>Oyun dışı</small><i class="kart kirmizi"></i></div>`; continue; }
+    if (!o) { h += `<div class="tk-oy bos my-pasif" style="${st}"><b>${ALTYAPI_GUC}</b><span>${MEVKI_KISA[p.m]}</span><small>Altyapı</small></div>`; continue; }
+    const z = ozet(o, p), cik = cikacak.has(o.id);
+    h += `<button class="tk-oy my-tk ${kartTuru(o.ovr)} ${S.sec === o.id ? "secili" : ""} ${cik ? "sirada" : ""} ${z.ceza ? "yanlis" : ""}" type="button" data-mycik="${o.id}" style="${st}" ${cik || kalan <= 0 ? "disabled" : ""} aria-label="${esc(o.ad)}, ${MEVKI[p.m] || p.m}, kondisyon ${z.kd}">
+      <b>${o.ovr - z.ceza}</b><span>${MEVKI_KISA[p.m]}</span><small>${esc(soyad(o.ad))}</small>
+      <i class="my-kb ${z.kc}" style="--o:${(z.kd / 100).toFixed(2)}"></i>${z.form ? `<i class="my-form ${z.form}">${z.form === "iyi" ? "▲" : "▼"}</i>` : ""}${sariler.has(o.id) ? `<i class="kart sari my-sari"></i>` : ""}${cik ? `<i class="my-ok">⇄</i>` : ""}</button>`;
   }
   h += `</div>`;
+  // seçili oyuncunun durumu ya da yapılacak işin anlatımı
+  if (secO) { const z = ozet(secO, secP); h += `<div class="my-secili"><b>${esc(secO.ad)}</b><span>${MEVKI[secP.m] || MEVKI_KISA[secP.m]} · kondisyon ${z.kd} (${kondDurum(z.kd)[0].toLocaleLowerCase("tr")})${z.form ? ` · ${z.form === "iyi" ? "iyi oynuyor" : "kötü oynuyor"}` : ""}</span><small>Şimdi kulübeden yerine girecek oyuncuya dokun</small></div>`; }
+  else h += `<p class="my-ipucu">${kalan > 0 ? "Çıkarmak istediğin oyuncuya dokun." : "Değişiklik hakkın bitti; taktiği yine değiştirebilirsin."} <span class="my-lej"><i class="cok"></i>dinç <i class="iyi"></i>hazır <i class="kotu"></i>yorgun <i class="gitmek"></i>bitkin</span> <span class="my-lej2"><b class="iyi">▲</b> iyi oynuyor <b class="kotu">▼</b> kötü oynuyor</span></p>`;
+  if (bekleyen.length) h += `<div class="my-sira">${bekleyen.map((k) => `<span><b>${esc(soyad(K.kadro.find((o) => o.id === k.cik)?.ad || ""))}</b> çıkıyor, <b>${esc(soyad(K.kadro.find((o) => o.id === k.gir)?.ad || ""))}</b> giriyor</span>`).join("")}<small>Maça dönünce yapılır</small></div>`;
+  // kulübe
   const yed = W.yedekler.map((y) => K.kadro.find((o) => o.id === y.oid)).filter((o) => o && uygunMu(o));
-  const secP = S.sec && W.oyuncular.find((p) => p.oid === S.sec);
-  h += `<h4 class="lp-ara">Yedekler <small>${yed.length}</small></h4><div class="my-liste">`;
-  h += yed.length ? yed.map((o) => { const ceza = secP ? oyuncuCeza(o, secP.m) : 0; return `<button class="lp-satir my-oy ${girecek.has(o.id) ? "sirada" : ""}" type="button" data-mygir="${o.id}" ${!S.sec || girecek.has(o.id) || kalan <= 0 ? "disabled" : ""}>${mevkiRozet(o.m)}<span class="lp-bilgi"><b>${esc(o.ad)}</b><small>OVR ${o.ovr} · kondisyon ${Math.round(o.kond ?? 100)}${secP ? (ceza ? ` · ${MEVKI_KISA[secP.m]} mevkisinde −${ceza}` : ` · ${MEVKI_KISA[secP.m]} için uygun`) : ""}${girecek.has(o.id) ? " · girecek" : ""}</small></span><span class="ku-ovr ${kartTuru(o.ovr)}">${o.ovr - ceza}</span></button>`; }).join("") : `<p class="lp-not">Kulübede oynayabilecek oyuncu yok.</p>`;
-  h += `</div>`;
+  h += `<h4 class="lp-ara">Kulübe <small>${secP ? `${MEVKI_KISA[secP.m]} mevkisine göre güçleri` : `${yed.length} oyuncu`}</small></h4>`;
+  h += yed.length ? `<div class="tk-yedek my-yedek">${yed.map((o) => { const ceza = secP ? oyuncuCeza(o, secP.m) : 0, gir = girecek.has(o.id), kd = Math.round(o.kond ?? 100); return `<button class="tk-oy yedek my-tk ${kartTuru(o.ovr)} ${gir ? "sirada" : ""} ${ceza ? "yanlis" : ""}" type="button" data-mygir="${o.id}" ${!S.sec || gir || kalan <= 0 ? "disabled" : ""} aria-label="${esc(o.ad)}, ${MEVKI_KISA[o.m]}"><b>${o.ovr - ceza}</b><span>${MEVKI_KISA[o.m]}</span><small>${esc(soyad(o.ad))}</small><i class="my-kb ${kondDurum(kd)[1]}" style="--o:${(kd / 100).toFixed(2)}"></i>${gir ? `<i class="my-ok">⇄</i>` : ""}</button>`; }).join("")}</div>` : `<p class="lp-not">Kulübede oynayabilecek oyuncu yok.</p>`;
+  if (secP && yed.length) h += `<p class="fk-not">Turuncu noktalı oyuncu bu mevkinin oyuncusu değil, gücü düşük oynar.</p>`;
   h += `<h4 class="lp-ara">Taktik <small>maçın kalanı yeni taktikle oynanır</small></h4>`;
   h += `<span class="sz-et">Oyun tarzı</span><div class="tk-secim">${STILLER_OYUN.map((x, i) => `<button type="button" data-mytk="${i}:${prs}" aria-pressed="${stil === i}">${x}</button>`).join("")}</div>`;
   h += `<span class="sz-et">Pres</span><div class="tk-secim">${PRES_AD.map((x, i) => `<button type="button" data-mytk="${stil}:${i}" aria-pressed="${prs === i}">${x}</button>`).join("")}</div>`;
