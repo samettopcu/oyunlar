@@ -15,7 +15,12 @@
    ============================================================ */
 (function () {
   var DILLER = { tr: "Türkçe", en: "English" };
-  var ANAHTAR = "oyunlar-dil";
+  var ANAHTAR = "oyunlar-dil", DONUS = "oyunlar-dil-donus";
+  // dil değiştirip sayfaya yeniden gelindiyse önceki sekmeye dön (#profil)
+  try {
+    var donus = sessionStorage.getItem(DONUS);
+    if (donus) { sessionStorage.removeItem(DONUS); if (!location.hash && /^#[\w-]+$/.test(donus)) location.replace(donus); }
+  } catch (e) {}
   var VARSAYILAN = "en";   // dil seçmemiş biri siteyi bu dilde görür
   var kod = VARSAYILAN;
   try { kod = localStorage.getItem(ANAHTAR) || VARSAYILAN; } catch (e) {}
@@ -189,11 +194,17 @@
     kod: kod,
     diller: DILLER,
     cevir: cevir,
-    /** Dili değiştir: bu tarayıcıda saklanır, sayfa yeniden yüklenir */
+    /** Dili değiştir: bu tarayıcıda saklanır, sayfa yeniden açılır */
     ayarla: function (yeni, yenile) {
       if (!DILLER[yeni]) return;
       try { localStorage.setItem(ANAHTAR, yeni); } catch (e) {}
-      if (yenile !== false && yeni !== kod) location.reload();
+      if (yenile === false || yeni === kod) return;
+      // location.reload() yerine sayfaya düz adıyla yeniden git: uygulama içindeki tarayıcılar
+      // (Kodular WebView gibi) yeniden yüklemede dosyayı bulamayabiliyor; link gibi açılınca buluyor.
+      // Hangi sekmede olunduğu (#profil gibi) geri dönüşte yeniden açılır.
+      try { if (location.hash) sessionStorage.setItem(DONUS, location.hash); } catch (e) {}
+      var dosya = (location.pathname.match(/[^\/]+\.html?$/i) || ["h.html"])[0];
+      location.replace(dosya);
     },
     baslat: function () {
       derle(window.DIL_SOZLUK || {});
