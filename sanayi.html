@@ -1477,6 +1477,7 @@ const ARACLAR = [
   { id: "sahin", ad: "Tofaş Şahin", k: 0.75, sv: 1, tip: "eski", L: 4.26, W: 1.64, H: 1.40, renkler: ["#b8bcc0", "#ece8dc", "#8e1d22", "#24406b", "#2c5d3f"] },
   { id: "fiesta", ad: "Ford Fiesta", k: 0.85, sv: 1, tip: "hatch", L: 3.95, W: 1.72, H: 1.48, renkler: ["#c9ced4", "#1e5aa8", "#d22b2b", "#f2f2ef", "#2a2c30"] },
   { id: "clio", ad: "Renault Clio", k: 0.9, sv: 1, tip: "hatch", L: 4.05, W: 1.80, H: 1.44, renkler: ["#c9ced4", "#e8e9e6", "#c3262c", "#1d2d4a", "#e07a1f"] },
+  { id: "clio3", ad: "Renault Clio 3", k: 0.8, sv: 1, tip: "hatch", L: 3.99, W: 1.72, H: 1.49, renkler: ["#8e1d22", "#c9ced4", "#1d2d4a", "#f2f2ef", "#2a2c30"] },
   { id: "egea", ad: "Fiat Egea", k: 0.9, sv: 1, tip: "sedan", L: 4.53, W: 1.79, H: 1.50, renkler: ["#4a4e55", "#f1f1ef", "#9aa1a8", "#7a1420", "#1f3b66"] },
   { id: "doblo", ad: "Fiat Doblo", k: 0.95, sv: 2, tip: "van", L: 4.41, W: 1.83, H: 1.85, renkler: ["#f2f2ef", "#b4b9be", "#d8c9a8", "#2e4a6e", "#e6b520"] },
   { id: "corolla", ad: "Toyota Corolla", k: 1.1, sv: 2, tip: "sedan", L: 4.63, W: 1.78, H: 1.44, renkler: ["#eef0f0", "#b4b9be", "#1c1d21", "#9b1b22", "#4b5d73"] },
@@ -1625,20 +1626,10 @@ function sikayetFiyat(tur, si, k = 1) {
 // id "anakart": üstündekiler sökülmeden çıkmayan taban parça; kapali: o parça yerindeyken ulaşılamaz
 const TAMIR_DUZEN = {
   motor: {
-    oran: 1.3, renk: "#8a8f96", ic: "#2b2f36",
+    // motor bölmesi yukarıdan (önü aşağıda): çerçeve, süs parçaları ve yerleşim araca göre motorDuzeni()'nden gelir
+    oran: 1.3, renk: "#8a8f96", ic: "#202327", bolme: true,
     kapak: { vida: [], ac: ["el"], ad: "Kaput" },
-    parcalar: [
-      { id: "blok", ad: "Motor bloğu", x: 0.3, y: 0.2, w: 0.4, h: 0.48, sabit: true },
-      { id: "karter", ad: "Yağ karteri", x: 0.32, y: 0.72, w: 0.36, h: 0.1, sabit: true },
-      { id: "dolum", ad: "Yağ dolum ağzı", x: 0.58, y: 0.55, w: 0.08, h: 0.1, sabit: true, macunYeri: true, yuvarlak: true },
-      { id: "buji", ad: "Bujiler", p: "buji", x: 0.35, y: 0.27, w: 0.24, h: 0.09 },
-      { id: "triger", ad: "Triger kapağı", p: "triger", x: 0.22, y: 0.24, w: 0.07, h: 0.42, v: [[0.255, 0.28], [0.255, 0.62]] },
-      { id: "yagFiltre", ad: "Yağ filtresi", p: "yagFiltre", x: 0.36, y: 0.5, w: 0.1, h: 0.13, yuvarlak: true },
-      { id: "aku", ad: "Akü", p: "aku", x: 0.04, y: 0.06, w: 0.21, h: 0.24, v: [[0.065, 0.085], [0.225, 0.085]] },
-      { id: "hava", ad: "Hava filtresi", p: "hava", x: 0.73, y: 0.06, w: 0.23, h: 0.2 },
-      { id: "alternator", ad: "Alternatör", p: "alternator", x: 0.75, y: 0.36, w: 0.17, h: 0.2, yuvarlak: true, v: [[0.77, 0.38], [0.9, 0.54]] },
-      { id: "radyator", ad: "Radyatör", p: "radyator", x: 0.12, y: 0.87, w: 0.76, h: 0.09, v: [[0.14, 0.915], [0.86, 0.915]] },
-    ],
+    parcalar: [],
   },
   fren: {
     oran: 1.0, renk: "#1b1d21", ic: "#30343b",
@@ -1687,6 +1678,99 @@ const TAMIR_DUZEN = {
     ],
   },
 };
+
+// ---------- motor bölmeleri: araca göre yerleşim (gerçek motor bölmesi fotoğraflarına göre, yukarıdan) ----------
+// Bütün yerleşimlerde aynı parçalar (kimlik ve cıvata sayısı aynı); yerleri ve süsler değişir.
+const MOTOR_FIAT = {
+  parcalar: [
+    { id: "blok", ad: "Motor bloğu", x: 0.3, y: 0.16, w: 0.29, h: 0.4, sabit: true },
+    { id: "karter", ad: "Yağ karteri", x: 0.31, y: 0.58, w: 0.2, h: 0.085, sabit: true },
+    { id: "dolum", ad: "Yağ dolum ağzı", x: 0.335, y: 0.37, w: 0.065, h: 0.085, sabit: true, macunYeri: true, yuvarlak: true },
+    { id: "buji", ad: "Bujiler", p: "buji", x: 0.325, y: 0.19, w: 0.24, h: 0.075 },
+    { id: "triger", ad: "Triger kapağı", p: "triger", x: 0.595, y: 0.18, w: 0.045, h: 0.34, v: [[0.6175, 0.21], [0.6175, 0.49]] },
+    { id: "yagFiltre", ad: "Yağ filtresi", p: "yagFiltre", x: 0.52, y: 0.575, w: 0.075, h: 0.095, yuvarlak: true },
+    { id: "aku", ad: "Akü", p: "aku", x: 0.69, y: 0.27, w: 0.16, h: 0.23, v: [[0.705, 0.485], [0.835, 0.485]] },
+    { id: "hava", ad: "Hava filtresi", p: "hava", x: 0.09, y: 0.13, w: 0.18, h: 0.21 },
+    { id: "alternator", ad: "Alternatör", p: "alternator", x: 0.12, y: 0.5, w: 0.13, h: 0.17, yuvarlak: true, v: [[0.14, 0.52], [0.23, 0.65]] },
+    { id: "radyator", ad: "Radyatör", p: "radyator", x: 0.13, y: 0.77, w: 0.74, h: 0.075, v: [[0.15, 0.8075], [0.85, 0.8075]] },
+  ],
+  dekor: [
+    { tur: "hortum", yol: [[0.2, 0.34], [0.22, 0.44], [0.3, 0.47]], kalin: 0.05 },
+    { tur: "frenYag", x: 0.63, y: 0.12, w: 0.055, h: 0.1 },
+    { tur: "sigorta", x: 0.865, y: 0.22, w: 0.065, h: 0.3 },
+    { tur: "antifriz", x: 0.66, y: 0.56, w: 0.13, h: 0.15 },
+    { tur: "camSuyu", x: 0.815, y: 0.6, w: 0.05, h: 0.1 },
+    { tur: "isiKalkani", x: 0.33, y: 0.675, w: 0.17, h: 0.075 },
+    { tur: "kablo", yol: [[0.3, 0.13], [0.6, 0.12], [0.86, 0.2]] },
+  ],
+};
+const MOTOR_RENAULT = {
+  parcalar: [
+    { id: "blok", ad: "Motor bloğu", x: 0.3, y: 0.17, w: 0.29, h: 0.4, sabit: true },
+    { id: "karter", ad: "Yağ karteri", x: 0.31, y: 0.59, w: 0.2, h: 0.085, sabit: true },
+    { id: "dolum", ad: "Yağ dolum ağzı", x: 0.415, y: 0.38, w: 0.065, h: 0.085, sabit: true, macunYeri: true, yuvarlak: true },
+    { id: "buji", ad: "Bujiler", p: "buji", x: 0.325, y: 0.2, w: 0.24, h: 0.075 },
+    { id: "triger", ad: "Triger kapağı", p: "triger", x: 0.252, y: 0.19, w: 0.042, h: 0.34, v: [[0.273, 0.22], [0.273, 0.5]] },
+    { id: "yagFiltre", ad: "Yağ filtresi", p: "yagFiltre", x: 0.52, y: 0.59, w: 0.075, h: 0.095, yuvarlak: true },
+    { id: "aku", ad: "Akü", p: "aku", x: 0.69, y: 0.33, w: 0.16, h: 0.23, v: [[0.705, 0.545], [0.835, 0.545]] },
+    { id: "hava", ad: "Hava filtresi", p: "hava", x: 0.63, y: 0.6, w: 0.17, h: 0.14 },
+    { id: "alternator", ad: "Alternatör", p: "alternator", x: 0.125, y: 0.53, w: 0.12, h: 0.16, yuvarlak: true, v: [[0.145, 0.55], [0.225, 0.67]] },
+    { id: "radyator", ad: "Radyatör", p: "radyator", x: 0.13, y: 0.78, w: 0.74, h: 0.075, v: [[0.15, 0.8175], [0.85, 0.8175]] },
+  ],
+  dekor: [
+    { tur: "antifriz", x: 0.085, y: 0.13, w: 0.13, h: 0.25, yazi: true },
+    { tur: "camSuyu", x: 0.09, y: 0.41, w: 0.05, h: 0.09 },
+    { tur: "klima", yol: [[0.232, 0.13], [0.232, 0.38], [0.2, 0.5]] },
+    { tur: "hortum", yol: [[0.63, 0.14], [0.65, 0.3], [0.64, 0.46], [0.69, 0.6]], kalin: 0.055 },
+    { tur: "frenYag", x: 0.705, y: 0.12, w: 0.055, h: 0.1 },
+    { tur: "sigorta", x: 0.77, y: 0.13, w: 0.09, h: 0.15 },
+    { tur: "sigorta", x: 0.865, y: 0.32, w: 0.065, h: 0.26 },
+    { tur: "kablo", yol: [[0.3, 0.13], [0.6, 0.13], [0.86, 0.3]] },
+  ],
+};
+const MOTOR_DOBLO = {
+  parcalar: [
+    { id: "blok", ad: "Motor bloğu", x: 0.31, y: 0.16, w: 0.29, h: 0.38, sabit: true },
+    { id: "karter", ad: "Yağ karteri", x: 0.32, y: 0.56, w: 0.19, h: 0.085, sabit: true },
+    { id: "dolum", ad: "Yağ dolum ağzı", x: 0.34, y: 0.35, w: 0.065, h: 0.085, sabit: true, macunYeri: true, yuvarlak: true },
+    { id: "buji", ad: "Bujiler", p: "buji", x: 0.335, y: 0.19, w: 0.24, h: 0.075 },
+    { id: "triger", ad: "Triger kapağı", p: "triger", x: 0.605, y: 0.18, w: 0.042, h: 0.33, v: [[0.626, 0.21], [0.626, 0.48]] },
+    { id: "yagFiltre", ad: "Yağ filtresi", p: "yagFiltre", x: 0.525, y: 0.565, w: 0.075, h: 0.095, yuvarlak: true },
+    { id: "aku", ad: "Akü", p: "aku", x: 0.7, y: 0.28, w: 0.16, h: 0.23, v: [[0.715, 0.495], [0.845, 0.495]] },
+    { id: "hava", ad: "Hava filtresi", p: "hava", x: 0.165, y: 0.38, w: 0.13, h: 0.2 },
+    { id: "alternator", ad: "Alternatör", p: "alternator", x: 0.12, y: 0.6, w: 0.12, h: 0.15, yuvarlak: true, v: [[0.14, 0.62], [0.22, 0.73]] },
+    { id: "radyator", ad: "Radyatör", p: "radyator", x: 0.13, y: 0.78, w: 0.74, h: 0.075, v: [[0.15, 0.8175], [0.85, 0.8175]] },
+  ],
+  dekor: [
+    { tur: "antifriz", x: 0.085, y: 0.13, w: 0.12, h: 0.22, yazi: true },
+    { tur: "camSuyu", x: 0.09, y: 0.4, w: 0.05, h: 0.1 },
+    { tur: "hortum", yol: [[0.23, 0.38], [0.25, 0.3], [0.31, 0.28]], kalin: 0.05 },
+    { tur: "frenYag", x: 0.66, y: 0.12, w: 0.055, h: 0.1 },
+    { tur: "sigorta", x: 0.865, y: 0.2, w: 0.065, h: 0.32 },
+    { tur: "isiKalkani", x: 0.36, y: 0.655, w: 0.15, h: 0.08 },
+    { tur: "kablo", yol: [[0.3, 0.13], [0.62, 0.12], [0.86, 0.19]] },
+  ],
+};
+/** Yerleşimin aynası (sol ile sağ yer değiştirir): diğer markalar için */
+function motorAyna(M) {
+  const ax = (x, w = 0) => +(1 - x - w).toFixed(4);
+  return {
+    parcalar: M.parcalar.map((c) => ({ ...c, x: ax(c.x, c.w), v: c.v?.map(([u, v]) => [ax(u), v]) })),
+    dekor: M.dekor.map((d) => ({ ...d, x: d.x != null ? ax(d.x, d.w) : undefined, yol: d.yol?.map(([u, v]) => [ax(u), v]) })),
+  };
+}
+const MOTOR_DUZENLERI = { fiat: MOTOR_FIAT, renault: MOTOR_RENAULT, doblo: MOTOR_DOBLO, genel: motorAyna(MOTOR_FIAT) };
+const MOTOR_TIPI = { egea: "fiat", doblo: "doblo", clio: "renault", clio3: "renault" };
+// motor kapağındaki yazı (marka logosu yok, yalnızca motor adı)
+const MOTOR_YAZI = { egea: "1.3 Multijet", doblo: "1.6 Multijet", clio: "dCi 1.5", clio3: "1.5 dCi", sahin: "1.6 i.e.", fiesta: "1.4 TDCi", corolla: "1.6 16V", insignia: "1.6 CDTI", togg: "E-MOTOR", bmw3: "2.0 16V", s2000: "2.0 VTEC", mercedes: "2.0 CDI" };
+const _motorOnbellek = {};
+/** İşin tamir yerleşimi: motor işlerinde araca göre, diğerlerinde bölgenin kendi yerleşimi */
+function duzenBul(j) {
+  const D = TAMIR_DUZEN[j.cihaz.tur];
+  if (j.cihaz.tur !== "motor") return D;
+  const tip = MOTOR_TIPI[j.cihaz.arac] || "genel";
+  return (_motorOnbellek[tip] ||= { ...D, ...MOTOR_DUZENLERI[tip], tip });
+}
 const ALETLER = {
   tornavida: { ad: "Cırcır anahtar" },
   isi: { ad: "Kriko" },
@@ -2297,7 +2381,7 @@ function sahneHazirla() {
     if (!webglDurum()) { S3.hata = "webgl"; S3.kurSoz = null; return false; }
     const m = await threeYukle();
     if (!m) { S3.hata = "yukleme"; S3.kurSoz = null; return false; }
-    const mY = modelleriYukle().then(() => { if (S3.hazir && MOD.hazir) S3.imza = ""; });
+    const mY = Promise.all([modelleriYukle(), araclariYukle()]).then(() => { if (S3.hazir && MOD.hazir) S3.imza = ""; });
     await Promise.race([mY, new Promise((r) => setTimeout(r, 6000))]);
     try { sahneKur(); S3.hazir = true; return true; }
     catch (e) { console.error(e); S3.hata = "kurulum"; S3.kurSoz = null; return false; }
@@ -2789,9 +2873,68 @@ function aracGeo(A) {
 const CAM_MAT = () => S3.mat.__cam || (S3.mat.__cam = new THREE.MeshLambertMaterial({ color: "#1c2733", emissive: "#0d141c" }));
 const parlak = (renk) => S3.mat["__p" + renk] || (S3.mat["__p" + renk] = new THREE.MeshPhongMaterial({ color: renk, shininess: 70, specular: "#666" }));
 const isikMat = (renk) => S3.mat["__i" + renk] || (S3.mat["__i" + renk] = new THREE.MeshBasicMaterial({ color: renk }));
+// ---------- hazır araç modelleri (sanayi-araclar.bin): gövde aracın rengine boyanır ----------
+// Yüklenemezse ya da araç dosyada yoksa aşağıdaki çizilmiş model kullanılır.
+const ARM = { hazir: false, json: null, buf: null, vb: 0, geo: new Map() };
+function araclariYukle() {
+  return (ARM.soz ||= (async () => {
+    try {
+      let r = await fetch("sanayi-araclar.bin?v=1").catch(() => null);
+      if (!r || !r.ok) r = await fetch("sanayi-araclar.bin");   // uygulama içi: ?v= ekiyle bulunamayabilir
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const buf = await r.arrayBuffer(), dv = new DataView(buf);
+      if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) !== "LKM1") throw new Error("biçim");
+      const jl = dv.getUint32(4, true);
+      ARM.json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 12, jl)));
+      ARM.buf = buf; ARM.vb = dv.getUint32(8, true); ARM.hazir = true;
+      // önceden çizilmiş modelle gelmiş arabaları yenile
+      if (S3.sahne) for (const [, a] of AR.m) {
+        const yeni = aracModeli(a.aracId, a.renk); if (!yeni.userData.gercek) continue;
+        yeni.position.copy(a.o.position); yeni.rotation.copy(a.o.rotation);
+        S3.sahne.remove(a.o); malzemeBirak(a.o); S3.sahne.add(yeni); a.o = yeni;
+      }
+    } catch (e) { console.warn("Araç modelleri yüklenemedi, çizilmiş araçlar kullanılacak:", e); }
+  })());
+}
+function armGeo(ad) {
+  if (ARM.geo.has(ad)) return ARM.geo.get(ad);
+  const m = ARM.json.modeller[ad], B = ARM.buf, o = ARM.vb;
+  if (!m) return null;
+  const pq = new Int16Array(B, o + m.p, m.v * 3), nq = new Int8Array(B, o + m.n, m.v * 3), cq = new Uint8Array(B, o + m.c, m.v * 3), iq = new Uint16Array(B, o + m.t, m.i);
+  const p = new Float32Array(m.v * 3), n = new Float32Array(m.v * 3), c = new Float32Array(m.v * 3), lut = new Float32Array(256);
+  for (let k = 0; k < 256; k++) lut[k] = _s2l(k / 255);
+  for (let k = 0; k < m.v * 3; k++) { const j = k % 3; p[k] = m.min[j] + ((pq[k] + 32768) / 65535) * (m.max[j] - m.min[j]); n[k] = nq[k] / 127; c[k] = lut[cq[k]]; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("normal", new THREE.BufferAttribute(n, 3)); g.setAttribute("color", new THREE.BufferAttribute(c, 3));
+  g.setIndex(new THREE.BufferAttribute(new Uint16Array(iq), 1)); g.computeBoundingSphere(); g.userData.paylasim = true;
+  const k = { g, min: m.min, max: m.max };
+  ARM.geo.set(ad, k);
+  return k;
+}
+const gercekAracVar = (id) => ARM.hazir && !!ARM.json.modeller[id + "-g"];
+function gercekAracModeli(A, renk) {
+  const govde = armGeo(A.id + "-g"), diger = armGeo(A.id + "-d"), s = ARAC_OLCEK, g = new THREE.Group(), ic = new THREE.Group();
+  ic.scale.setScalar(s); g.add(ic);
+  const boya = S3.mat["__gp" + renk] || (S3.mat["__gp" + renk] = new THREE.MeshPhongMaterial({ vertexColors: true, color: renk, shininess: 70, specular: "#5a5a5a" }));
+  const gm = new THREE.Mesh(govde.g, boya); gm.castShadow = true; gm.receiveShadow = true; ic.add(gm);
+  if (diger) { const dm = new THREE.Mesh(diger.g, S3.mat.__arDiger || (S3.mat.__arDiger = new THREE.MeshLambertMaterial({ vertexColors: true }))); dm.castShadow = true; ic.add(dm); }
+  ARM.tekerGeo ||= (() => { const t = new THREE.CylinderGeometry(1, 1, 1, 20); t.rotateX(Math.PI / 2); t.userData.paylasim = true; return t; })();
+  const tm = mat("#1b1c1f"), jm = mat(A.k >= 1.4 ? "#d7dbe0" : "#b4bac1"), gm2 = mat("#3a3d42");
+  for (const [x, y, z, r, w] of ARM.json.araclar?.[A.id]?.teker || []) {
+    const t = new THREE.Mesh(ARM.tekerGeo, tm); t.scale.set(r, r, w); t.position.set(x, y, z); t.castShadow = true; ic.add(t);
+    const yon = Math.sign(z) || 1;
+    const j = new THREE.Mesh(ARM.tekerGeo, jm); j.scale.set(r * 0.64, r * 0.64, 0.02); j.position.set(x, y, z + yon * (w / 2 + 0.006)); ic.add(j);
+    const gb = new THREE.Mesh(ARM.tekerGeo, gm2); gb.scale.set(r * 0.2, r * 0.2, 0.02); gb.position.set(x, y, z + yon * (w / 2 + 0.012)); ic.add(gb);
+  }
+  const mn = govde.min, mx = govde.max;
+  g.userData.L = (mx[0] - mn[0]) * s; g.userData.W = (mx[2] - mn[2]) * s; g.userData.gercek = true;
+  return g;
+}
 /** Araç modeli: önü +x, zemini y=0 */
 function aracModeli(aracId, renk) {
-  const A = aracBul(aracId), G = aracGeo(A), L = G.L, W2 = G.W, H = G.H, g = new THREE.Group();
+  const A = aracBul(aracId);
+  if (gercekAracVar(A.id)) return gercekAracModeli(A, renk);
+  const G = aracGeo(A), L = G.L, W2 = G.W, H = G.H, g = new THREE.Group();
   const govde = new THREE.Mesh(G.govde, parlak(renk)); govde.castShadow = true; govde.receiveShadow = true; g.add(govde);
   const on = L / 2, arka = -L / 2, P = ARAC_PROFIL[A.tip];
   if (G.kabin) {
@@ -2931,7 +3074,7 @@ function aracNesnesi(key, aracId, renk, poz) {
   if (!a) {
     const o = aracModeli(aracId, renk);
     S3.sahne.add(o);
-    a = { key, o, poz: { ...poz }, yon: poz.yon || 0, yol: [], hedef: null, gidiyor: false };
+    a = { key, o, aracId, renk, poz: { ...poz }, yon: poz.yon || 0, yol: [], hedef: null, gidiyor: false };
     o.position.set(poz.x, 0, poz.z); o.rotation.y = a.yon;
     AR.m.set(key, a);
   }
@@ -3722,7 +3865,7 @@ function rotBaslangic(j) {
 }
 const rotBozuk = (t) => (t && t.rot ? Object.entries(t.rot).filter(([, v]) => Math.abs(v) > ROT_TOL).map(([k]) => k) : ["teker0"]);
 function tamirDurumu(j) {
-  const t = j.t || {}, D = TAMIR_DUZEN[j.cihaz.tur];
+  const t = j.t || {}, D = duzenBul(j);
   const eksik = [];
   for (const a of j.arizalar) {
     const A = ARIZALAR[a];
@@ -4677,7 +4820,7 @@ function istekUygula(v) {
 }
 /** Veritabanından gelen tamir ilerlemesi: diziler nesneye dönmüş olabilir */
 function tamirNormal(t, j) {
-  const D = j ? TAMIR_DUZEN[j.cihaz.tur] : null;
+  const D = j ? duzenBul(j) : null;
   const o = { ...t };
   o.v = D ? D.kapak.vida.map((_, i) => !!dizi(t.v)[i]) : dizi(t.v).map(Boolean);
   const pv = {};
@@ -4730,7 +4873,7 @@ const turlerdenYazilim = (j) => j.arizalar.some((a) => ARIZALAR[a].islem === "ya
 // ---------- açma / kapama ----------
 function tamirAc(j) {
   if (!j || TT.acik) return;
-  const D = TAMIR_DUZEN[j.cihaz.tur];
+  const D = duzenBul(j);
   TT.acik = true; TT.j = j.id; TT.D = D; TT.bitti = false;
   TT.t = JSON.parse(JSON.stringify(j.t || bosTamir(D)));
   // eski kayıtlarda eksik alanlar
@@ -5307,17 +5450,23 @@ function kapakCiz(g, r, j, olcek = 1) {
   }
   rr(g, x, y, w, h, m * 0.06);
   if (tur === "motor") {
-    const renk = j.cihaz.renk || D.renk, gr = g.createLinearGradient(x, y, x, y + h);
-    gr.addColorStop(0, renk); gr.addColorStop(1, "#22252b");
-    g.fillStyle = gr; g.fill();
-    g.fillStyle = "rgba(255,255,255,.18)"; rr(g, x + w * 0.04, y + h * 0.04, w * 0.92, h * 0.25, m * 0.05); g.fill();
-    g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 2;
-    for (const u of [0.3, 0.7]) { g.beginPath(); g.moveTo(x + w * u, y + h * 0.08); g.lineTo(x + w * (u + (u < 0.5 ? -0.05 : 0.05)), y + h * 0.9); g.stroke(); }
-    // ön tampon: ızgara ve farlar (aracın önü aşağıda)
-    g.fillStyle = "#1b1d21"; rr(g, x + w * 0.3, y + h * 0.9, w * 0.4, h * 0.07, 4); g.fill();
-    g.fillStyle = "#f6f4ea"; for (const u of [0.08, 0.76]) { rr(g, x + w * u, y + h * 0.89, w * 0.16, h * 0.07, 6); g.fill(); }
-    yazi(j.cihaz.model.toUpperCase(), m * 0.06, "rgba(255,255,255,.35)", y + h * 0.55);
-  } else if (tur === "alt") {
+    // kapalı kaput yukarıdan: aracın renginde, iki kıvrım çizgisi; üstte ön cam altı, altta tampon ve farlar
+    const renk = j.cihaz.renk || D.renk, X = (u) => x + w * u, Y = (v) => y + h * v;
+    g.save(); g.clip();
+    let gr = g.createLinearGradient(x, 0, x + w, 0);
+    gr.addColorStop(0, tonla(renk, -0.35)); gr.addColorStop(0.18, renk); gr.addColorStop(0.5, tonla(renk, 0.16)); gr.addColorStop(0.82, renk); gr.addColorStop(1, tonla(renk, -0.35));
+    g.fillStyle = gr; g.fillRect(x, y, w, h);
+    gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, "rgba(255,255,255,.22)"); gr.addColorStop(0.45, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(0,0,0,.25)");
+    g.fillStyle = gr; g.fillRect(x, y, w, h);
+    g.fillStyle = "#16181b"; g.fillRect(x, y, w, h * 0.07);
+    g.fillStyle = "#26323d"; g.fillRect(x, y, w, h * 0.025);
+    g.strokeStyle = "rgba(0,0,0,.28)"; g.lineWidth = Math.max(1.5, m * 0.008);
+    for (const [u0, u1] of [[0.3, 0.24], [0.7, 0.76]]) { g.beginPath(); g.moveTo(X(u0), Y(0.09)); g.quadraticCurveTo(X((u0 + u1) / 2 + (u0 < 0.5 ? -0.02 : 0.02)), Y(0.5), X(u1), Y(0.86)); g.stroke(); }
+    g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = Math.max(1, m * 0.004);
+    for (const [u0, u1] of [[0.305, 0.245], [0.705, 0.765]]) { g.beginPath(); g.moveTo(X(u0 + 0.006), Y(0.09)); g.quadraticCurveTo(X((u0 + u1) / 2 + (u0 < 0.5 ? -0.014 : 0.026)), Y(0.5), X(u1 + 0.006), Y(0.86)); g.stroke(); }
+    tamponCiz(g, x, y, w, h, renk, 0.88);
+    g.restore();
+    } else if (tur === "alt") {
     g.fillStyle = "#1b1d21"; g.fill();
     g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 3;
     for (let k = 0; k < 9; k++) { g.beginPath(); g.moveTo(x + w * 0.15, y + h * (0.12 + k * 0.09)); g.lineTo(x + w * 0.85, y + h * (0.12 + k * 0.09)); g.stroke(); }
@@ -5348,6 +5497,167 @@ function aracUstten(g, b, renk) {
   g.fillStyle = "rgba(255,255,255,.2)"; rr(g, x + w * 0.16, y + h * 0.4, w * 0.68, h * 0.25, 10); g.fill();
   g.fillStyle = "#f6f4ea"; for (const u of [0.1, 0.72]) { rr(g, x + w * u, y + h * 0.01, w * 0.18, h * 0.04, 4); g.fill(); }
 }
+/** Rengi aç (k > 0) ya da koyulaştır (k < 0) */
+function tonla(hex, k) {
+  const h = String(hex).replace("#", ""), n = parseInt(h.length === 3 ? h.replace(/./g, "$&$&") : h, 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k)));
+  return "#" + c.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")).join("");
+}
+/** Ön tampon yukarıdan: aracın renginde, köşelerde farlar, ortada ızgara (y0: tamponun başladığı oran) */
+function tamponCiz(g, x, y, w, h, renk, y0) {
+  const X = (u) => x + w * u, Y = (v) => y + h * v, m = Math.min(w, h);
+  let gr = g.createLinearGradient(0, Y(y0), 0, y + h); gr.addColorStop(0, tonla(renk, 0.1)); gr.addColorStop(1, tonla(renk, -0.45));
+  g.fillStyle = gr; g.fillRect(x, Y(y0), w, h * (1 - y0));
+  // ızgara
+  g.fillStyle = "#121315"; rr(g, X(0.3), Y(y0 + (1 - y0) * 0.35), w * 0.4, h * (1 - y0) * 0.55, m * 0.02); g.fill();
+  g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 1;
+  for (let k = 1; k < 12; k++) { const xx = X(0.3 + k * 0.4 / 12); g.beginPath(); g.moveTo(xx, Y(y0 + (1 - y0) * 0.38)); g.lineTo(xx, Y(y0 + (1 - y0) * 0.86)); g.stroke(); }
+  // farlar
+  for (const sag of [0, 1]) {
+    const x0 = sag ? X(0.8) : X(0.02), x1 = sag ? X(0.98) : X(0.2);
+    g.fillStyle = "#0f1013"; g.beginPath();
+    g.moveTo(x0, Y(y0 + (1 - y0) * 0.2)); g.lineTo(x1, Y(y0 + (1 - y0) * (sag ? 0.55 : 0.2))); g.lineTo(x1, Y(y0 + (1 - y0) * 0.85)); g.lineTo(x0, Y(y0 + (1 - y0) * (sag ? 0.85 : 0.55))); g.closePath(); g.fill();
+    gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, "#e9eef2"); gr.addColorStop(1, "#aab3bc");
+    g.fillStyle = gr; g.beginPath();
+    g.moveTo(x0 + w * 0.012, Y(y0 + (1 - y0) * 0.3)); g.lineTo(x1 - w * 0.012, Y(y0 + (1 - y0) * (sag ? 0.58 : 0.3))); g.lineTo(x1 - w * 0.012, Y(y0 + (1 - y0) * 0.75)); g.lineTo(x0 + w * 0.012, Y(y0 + (1 - y0) * (sag ? 0.75 : 0.58))); g.closePath(); g.fill();
+  }
+  // amblem yeri (marka yok)
+  g.fillStyle = "#c9ced6"; g.beginPath(); g.ellipse(X(0.5), Y(y0 + (1 - y0) * 0.2), w * 0.025, h * (1 - y0) * 0.14, 0, 0, Math.PI * 2); g.fill();
+}
+/** Açık kaputun altı: motor bölmesi yukarıdan (önü aşağıda). Çamurluklar ve tampon aracın renginde. */
+function motorBolmesiCiz(g, b, j, D) {
+  const X = (u) => b.x + u * b.w, Y = (v) => b.y + v * b.h, m = Math.min(b.w, b.h), renk = j.cihaz.renk || "#9aa1a8";
+  g.save();
+  rr(g, b.x, b.y, b.w, b.h, m * 0.05); g.clip();
+  let gr = g.createRadialGradient(X(0.5), Y(0.45), m * 0.1, X(0.5), Y(0.45), m * 0.95);
+  gr.addColorStop(0, "#2c2f34"); gr.addColorStop(1, "#101215");
+  g.fillStyle = gr; g.fillRect(b.x, b.y, b.w, b.h);
+  // bölmenin dibi: borular, kablolar (silik)
+  g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = m * 0.012;
+  for (const [a0, a1, a2, a3] of [[0.1, 0.62, 0.3, 0.74], [0.9, 0.66, 0.66, 0.76], [0.28, 0.12, 0.2, 0.3]]) { g.beginPath(); g.moveTo(X(a0), Y(a1)); g.quadraticCurveTo(X((a0 + a2) / 2), Y(Math.max(a1, a3) + 0.04), X(a2), Y(a3)); g.stroke(); }
+  // çamurluklar
+  for (const sag of [0, 1]) {
+    const x0 = sag ? X(0.935) : b.x, ww = b.w * 0.065;
+    gr = g.createLinearGradient(x0, 0, x0 + ww, 0);
+    if (sag) { gr.addColorStop(0, tonla(renk, -0.5)); gr.addColorStop(0.35, renk); gr.addColorStop(1, tonla(renk, 0.22)); }
+    else { gr.addColorStop(0, tonla(renk, 0.22)); gr.addColorStop(0.65, renk); gr.addColorStop(1, tonla(renk, -0.5)); }
+    g.fillStyle = gr; g.fillRect(x0, b.y, ww, b.h);
+    g.fillStyle = "#0b0c0e"; g.fillRect(sag ? x0 - b.w * 0.007 : x0 + ww, b.y, b.w * 0.007, b.h);
+    // amortisör kulesi: aracın renginde, ortası siyah takoz
+    const kx = sag ? X(0.9) : X(0.1), ky = Y(0.12);
+    const ust = (c) => c.x != null && kx > X(c.x) - m * 0.07 && kx < X(c.x + c.w) + m * 0.07 && ky > Y(c.y) - m * 0.07 && ky < Y(c.y + c.h) + m * 0.07;
+    if (!D.parcalar.some(ust) && !(D.dekor || []).some(ust)) {
+      g.fillStyle = tonla(renk, -0.15); g.beginPath(); g.arc(kx, ky, m * 0.055, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#16181b"; g.beginPath(); g.arc(kx, ky, m * 0.03, 0, Math.PI * 2); g.fill();
+    }
+  }
+  // ön cam altı: havalandırma ızgarası ve silecekler
+  gr = g.createLinearGradient(0, b.y, 0, Y(0.1)); gr.addColorStop(0, "#222428"); gr.addColorStop(1, "#151619");
+  g.fillStyle = gr; g.fillRect(b.x, b.y, b.w, b.h * 0.1);
+  g.fillStyle = "#2a3744"; g.fillRect(b.x, b.y, b.w, b.h * 0.022);
+  g.fillStyle = "#0b0c0e";
+  for (let k = 0; k < 26; k++) { const u = 0.1 + k * 0.031; if (u > 0.44 && u < 0.56) continue; rr(g, X(u), Y(0.05), b.w * 0.02, b.h * 0.03, 2); g.fill(); }
+  g.lineCap = "round";
+  for (const [u0, v0, u1, v1] of [[0.18, 0.09, 0.47, 0.035], [0.55, 0.09, 0.85, 0.04]]) {
+    g.strokeStyle = "#08090a"; g.lineWidth = m * 0.016; g.beginPath(); g.moveTo(X(u0), Y(v0)); g.lineTo(X(u1), Y(v1)); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = m * 0.004; g.beginPath(); g.moveTo(X(u0), Y(v0) - 1); g.lineTo(X(u1), Y(v1) - 1); g.stroke();
+    g.fillStyle = "#1a1b1e"; g.beginPath(); g.arc(X(u0), Y(v0), m * 0.016, 0, Math.PI * 2); g.fill();
+  }
+  g.lineCap = "butt";
+  // süs parçaları (dokunulmaz): depolar, sigorta kutusu, hortumlar
+  for (const d of D.dekor || []) dekorCiz(g, d, X, Y, b, m);
+  // radyatör üstü ön panel: siyah plastik, ortada kaput kilidi
+  gr = g.createLinearGradient(0, Y(0.865), 0, Y(0.935)); gr.addColorStop(0, "#26282c"); gr.addColorStop(1, "#141518");
+  g.fillStyle = gr; g.fillRect(b.x, Y(0.865), b.w, b.h * 0.07);
+  g.fillStyle = "#0a0b0c"; for (const u of [0.1, 0.2, 0.32, 0.68, 0.8, 0.9]) { g.beginPath(); g.arc(X(u), Y(0.9), m * 0.011, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "#0d0e10"; rr(g, X(0.465), Y(0.875), b.w * 0.07, b.h * 0.05, 3); g.fill();
+  g.fillStyle = "#b9bfc7"; rr(g, X(0.485), Y(0.885), b.w * 0.03, b.h * 0.028, 2); g.fill();
+  g.fillStyle = "#f1d24a"; rr(g, X(0.58), Y(0.888), b.w * 0.05, b.h * 0.02, 1); g.fill();
+  g.fillStyle = "#eef0f2"; rr(g, X(0.37), Y(0.888), b.w * 0.035, b.h * 0.02, 1); g.fill();
+  tamponCiz(g, b.x, b.y, b.w, b.h, renk, 0.935);
+  // kenarlardan içeri gölge
+  gr = g.createLinearGradient(0, Y(0.1), 0, Y(0.16)); gr.addColorStop(0, "rgba(0,0,0,.45)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(X(0.07), Y(0.1), b.w * 0.86, b.h * 0.06);
+  g.restore();
+  g.strokeStyle = "#0e0f11"; g.lineWidth = 3; rr(g, b.x, b.y, b.w, b.h, m * 0.05); g.stroke();
+}
+/** Motor bölmesindeki süs parçaları */
+function dekorCiz(g, d, X, Y, b, m) {
+  const x = d.x != null ? X(d.x) : 0, y = d.y != null ? Y(d.y) : 0, w = (d.w || 0) * b.w, h = (d.h || 0) * b.h, mm = Math.min(w, h);
+  const yolCiz = () => {
+    const p = d.yol.map(([u, v]) => [X(u), Y(v)]);
+    g.beginPath(); g.moveTo(...p[0]);
+    if (p.length === 2) g.lineTo(...p[1]);
+    else { for (let k = 1; k < p.length - 1; k++) { const mx = (p[k][0] + p[k + 1][0]) / 2, my = (p[k][1] + p[k + 1][1]) / 2; g.quadraticCurveTo(p[k][0], p[k][1], k === p.length - 2 ? p[k + 1][0] : mx, k === p.length - 2 ? p[k + 1][1] : my); } }
+  };
+  const kapak = (cx, cy, R, renk, cizgi = "#0000") => {
+    g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.arc(cx + 1.5, cy + 2, R, 0, Math.PI * 2); g.fill();
+    g.fillStyle = renk; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 1; for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * R * 0.72, cy + Math.sin(a) * R * 0.72); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.stroke(); }
+    g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.arc(cx - R * 0.3, cy - R * 0.3, R * 0.25, 0, Math.PI * 2); g.fill();
+  };
+  const depo = (dolgu, ust = "rgba(255,255,255,.75)") => {
+    g.fillStyle = "rgba(0,0,0,.35)"; rr(g, x + 2, y + 3, w, h, mm * 0.25); g.fill();
+    let gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, "rgba(235,238,240,.95)"); gr.addColorStop(1, "rgba(190,196,202,.95)");
+    g.fillStyle = gr; rr(g, x, y, w, h, mm * 0.25); g.fill();
+    if (dolgu) { g.fillStyle = dolgu; rr(g, x + w * 0.08, y + h * 0.3, w * 0.84, h * 0.62, mm * 0.18); g.fill(); }
+    g.strokeStyle = ust; g.lineWidth = 1; rr(g, x + w * 0.06, y + h * 0.05, w * 0.88, h * 0.9, mm * 0.22); g.stroke();
+  };
+  switch (d.tur) {
+    case "antifriz": {
+      depo("rgba(244,140,170,.8)");
+      if (d.yazi) { g.fillStyle = "rgba(60,20,30,.75)"; g.font = `800 ${Math.max(6, mm * 0.17)}px 'Nunito', sans-serif`; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText("MAX", x + w * 0.12, y + h * 0.45); g.fillText("MIN", x + w * 0.12, y + h * 0.78); }
+      g.strokeStyle = "rgba(60,20,30,.5)"; g.lineWidth = 1; for (const v of [0.52, 0.85]) { g.beginPath(); g.moveTo(x + w * (d.yazi ? 0.55 : 0.15), y + h * v); g.lineTo(x + w * 0.88, y + h * v); g.stroke(); }
+      kapak(x + w * 0.5, y + h * 0.17, mm * 0.32, "#16181b");
+      g.fillStyle = "#f2c200"; g.beginPath(); g.moveTo(x + w * 0.5, y + h * 0.1); g.lineTo(x + w * 0.5 + mm * 0.13, y + h * 0.1 + mm * 0.22); g.lineTo(x + w * 0.5 - mm * 0.13, y + h * 0.1 + mm * 0.22); g.closePath(); g.fill();
+      break;
+    }
+    case "frenYag": depo("rgba(214,196,120,.55)"); kapak(x + w * 0.5, y + h * 0.3, mm * 0.42, "#f2c200"); break;
+    case "camSuyu": depo("rgba(120,170,230,.45)"); kapak(x + w * 0.5, y + h * 0.28, mm * 0.42, "#2f7fe0"); break;
+    case "sigorta": {
+      g.fillStyle = "rgba(0,0,0,.4)"; rr(g, x + 2, y + 3, w, h, mm * 0.12); g.fill();
+      const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#2a2d32"); gr.addColorStop(1, "#16181b");
+      g.fillStyle = gr; rr(g, x, y, w, h, mm * 0.12); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.1)"; g.lineWidth = 1; rr(g, x + w * 0.1, y + h * 0.06, w * 0.8, h * 0.88, mm * 0.1); g.stroke();
+      g.fillStyle = "#0c0d0f"; for (const v of [0.02, 0.92]) rr(g, x + w * 0.35, y + h * v, w * 0.3, h * 0.06, 2), g.fill();
+      g.fillStyle = "rgba(255,255,255,.4)"; const cx = x + w / 2, cy = y + h / 2, s = mm * 0.22;
+      g.beginPath(); g.moveTo(cx + s * 0.2, cy - s); g.lineTo(cx - s * 0.5, cy + s * 0.1); g.lineTo(cx, cy + s * 0.1); g.lineTo(cx - s * 0.2, cy + s); g.lineTo(cx + s * 0.5, cy - s * 0.1); g.lineTo(cx, cy - s * 0.1); g.closePath(); g.fill();
+      break;
+    }
+    case "hortum": {
+      const k = (d.kalin || 0.05) * b.h;
+      g.lineCap = "round"; g.lineJoin = "round";
+      g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = k + 3; g.save(); g.translate(2, 3); yolCiz(); g.stroke(); g.restore();
+      g.strokeStyle = "#1c1e21"; g.lineWidth = k; yolCiz(); g.stroke();
+      g.strokeStyle = "#0c0d0f"; g.lineWidth = k * 0.82; g.setLineDash([2, Math.max(3, k * 0.22)]); yolCiz(); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = k * 0.18; g.save(); g.translate(-k * 0.2, -k * 0.2); yolCiz(); g.stroke(); g.restore();
+      g.lineCap = "butt";
+      break;
+    }
+    case "klima": {
+      g.lineCap = "round";
+      for (const [dx, k] of [[0, 0.016], [m * 0.03, 0.011]]) {
+        g.save(); g.translate(dx, 0);
+        g.strokeStyle = "#6f767e"; g.lineWidth = m * k + 2; yolCiz(); g.stroke();
+        g.strokeStyle = "#cdd2d8"; g.lineWidth = m * k; yolCiz(); g.stroke();
+        g.restore();
+      }
+      g.lineCap = "butt";
+      break;
+    }
+    case "isiKalkani": {
+      const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#d9dde1"); gr.addColorStop(1, "#8c939b");
+      g.fillStyle = gr; rr(g, x, y, w, h, mm * 0.25); g.fill();
+      g.fillStyle = "rgba(0,0,0,.14)";
+      for (let i = 0; i < 9; i++) for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x + w * (0.08 + i * 0.105 + (k % 2) * 0.05), y + h * (0.22 + k * 0.28), mm * 0.07, 0, Math.PI * 2); g.fill(); }
+      break;
+    }
+    case "kablo": {
+      g.lineCap = "round"; g.strokeStyle = "#0e0f11"; g.lineWidth = m * 0.022; yolCiz(); g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.1)"; g.lineWidth = m * 0.016; g.setLineDash([2, 3]); yolCiz(); g.stroke(); g.setLineDash([]); g.lineCap = "butt";
+      break;
+    }
+  }
+}
 function bilesenCiz(g, c, r, j, t) {
   const p = c.p || c.id, x = r.x, y = r.y, w = r.w, h = r.h, d = bilesenArizali(j, t, c), m = Math.min(w, h);
   const yeni = ["o", "m"].includes(t.tak[c.id]);
@@ -5358,51 +5668,146 @@ function bilesenCiz(g, c, r, j, t) {
   const cx = x + w / 2, cy = y + h / 2;
   switch (p) {
     case "blok": {
-      kutuC(metal("#9aa1a9", "#5a6068"), 10);
-      g.fillStyle = "#b8302a"; rr(g, x + w * 0.1, y + h * 0.06, w * 0.8, h * 0.34, 8); g.fill();
-      g.fillStyle = "rgba(255,255,255,.2)"; for (let k = 0; k < 5; k++) g.fillRect(x + w * (0.16 + k * 0.15), y + h * 0.1, w * 0.06, h * 0.26);
-      yazi("16V", "rgba(255,255,255,.75)", 0.9, y + h * 0.23);
-      g.fillStyle = "rgba(0,0,0,.25)"; for (let k = 0; k < 4; k++) { daire(x + w * (0.22 + k * 0.19), y + h * 0.75, m * 0.07, "rgba(0,0,0,.3)"); }
+      // motor: alttan görünen silindir kapağı (metal) ve üstünde siyah plastik motor kapağı
+      const gr0 = g.createLinearGradient(x, y, x + w, y + h); gr0.addColorStop(0, "#8d939b"); gr0.addColorStop(1, "#4b5056");
+      g.fillStyle = "rgba(0,0,0,.4)"; rr(g, x + 3, y + 5, w, h, m * 0.08); g.fill();
+      g.fillStyle = gr0; rr(g, x, y + h * 0.03, w, h * 0.94, m * 0.06); g.fill();
+      for (const [u, v] of [[0.05, 0.08], [0.95, 0.08], [0.05, 0.92], [0.95, 0.92]]) daire(x + w * u, y + h * v, m * 0.025, "#2a2d31");
+      const kx = x + w * 0.05, ky = y, kw = w * 0.9, kh = h * 0.97, kes = m * 0.16;
+      g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.moveTo(kx + 3, ky + 5); g.lineTo(kx + kw - kes + 3, ky + 5); g.lineTo(kx + kw + 3, ky + kes + 5); g.lineTo(kx + kw + 3, ky + kh + 5); g.lineTo(kx + 3, ky + kh + 5); g.closePath(); g.fill();
+      const gr = g.createLinearGradient(kx, ky, kx + kw * 0.6, ky + kh); gr.addColorStop(0, "#34373d"); gr.addColorStop(0.5, "#1f2125"); gr.addColorStop(1, "#151619");
+      g.fillStyle = gr; g.beginPath(); g.moveTo(kx, ky + m * 0.04); g.quadraticCurveTo(kx, ky, kx + m * 0.04, ky); g.lineTo(kx + kw - kes, ky); g.lineTo(kx + kw, ky + kes); g.lineTo(kx + kw, ky + kh - m * 0.04); g.quadraticCurveTo(kx + kw, ky + kh, kx + kw - m * 0.04, ky + kh); g.lineTo(kx + m * 0.04, ky + kh); g.quadraticCurveTo(kx, ky + kh, kx, ky + kh - m * 0.04); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 1.5; g.stroke();
+      // üst parlama ve oluk
+      g.fillStyle = "rgba(255,255,255,.06)"; rr(g, kx + kw * 0.05, ky + kh * 0.04, kw * 0.7, kh * 0.08, 4); g.fill();
+      g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 2; g.beginPath(); g.moveTo(kx + kw * 0.08, ky + kh * 0.3); g.lineTo(kx + kw * 0.92, ky + kh * 0.3); g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 1; g.beginPath(); g.moveTo(kx + kw * 0.08, ky + kh * 0.3 + 2); g.lineTo(kx + kw * 0.92, ky + kh * 0.3 + 2); g.stroke();
+      // sağ altta çapraz kabartmalar
+      g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = Math.max(2, m * 0.025);
+      for (let k = 0; k < 5; k++) { const ux = kx + kw * (0.52 + k * 0.085); g.beginPath(); g.moveTo(ux, ky + kh * 0.9); g.lineTo(ux + kw * 0.07, ky + kh * 0.7); g.stroke(); }
+      g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 1;
+      for (let k = 0; k < 5; k++) { const ux = kx + kw * (0.52 + k * 0.085) + 2; g.beginPath(); g.moveTo(ux, ky + kh * 0.9); g.lineTo(ux + kw * 0.07, ky + kh * 0.7); g.stroke(); }
+      // motor adı (kabartma yazı)
+      const ad = MOTOR_YAZI[j.cihaz.arac] || "16V";
+      g.font = `italic 800 ${Math.max(8, Math.min(kw * 0.13, kh * 0.1))}px 'Nunito', sans-serif`; g.textAlign = "right"; g.textBaseline = "middle";
+      g.fillStyle = "rgba(0,0,0,.6)"; g.fillText(ad, kx + kw * 0.92 + 1, ky + kh * 0.52 + 1.5);
+      g.fillStyle = "rgba(225,229,234,.82)"; g.fillText(ad, kx + kw * 0.92, ky + kh * 0.52);
       break;
     }
-    case "karter": kutuC("#2a2d33", 8); g.fillStyle = "#4a4f58"; rr(g, x + w * 0.06, y + h * 0.2, w * 0.88, h * 0.6, 6); g.fill(); daire(x + w * 0.85, cy, m * 0.22, "#c9ced6"); break;
-    case "dolum": daire(cx, cy, m * 0.5, "#14161c"); daire(cx, cy, m * 0.38, t.macun ? "#f2c200" : "#d9a521"); if (t.macun) { daire(cx - m * 0.1, cy - m * 0.1, m * 0.1, "rgba(255,255,255,.8)"); } break;
+    case "karter": {
+      // motorun önü: yağlı karter ve sarı yağ çubuğu
+      const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, "#4a4f56"); gr.addColorStop(1, "#272a2f");
+      g.fillStyle = gr; rr(g, x, y, w, h, m * 0.25); g.fill();
+      g.fillStyle = "rgba(20,14,8,.35)"; g.beginPath(); g.ellipse(x + w * 0.62, y + h * 0.6, w * 0.18, h * 0.25, 0.2, 0, Math.PI * 2); g.fill();
+      for (const u of [0.08, 0.92]) daire(x + w * u, cy, m * 0.11, "#1b1d20");
+      daire(x + w * 0.82, cy, m * 0.17, "#9aa1a9"); daire(x + w * 0.82, cy, m * 0.09, "#5a6068");
+      // yağ çubuğu: boru ve sarı halka
+      g.strokeStyle = "#1a1b1e"; g.lineWidth = Math.max(2, m * 0.12); g.beginPath(); g.moveTo(x + w * 0.22, y + h * 0.5); g.lineTo(x + w * 0.22, y - h * 0.4); g.stroke();
+      g.strokeStyle = "#f2c200"; g.lineWidth = Math.max(2.5, m * 0.16); g.beginPath(); g.ellipse(x + w * 0.22, y + h * 0.55, m * 0.3, m * 0.24, 0, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1; g.beginPath(); g.ellipse(x + w * 0.22, y + h * 0.5, m * 0.3, m * 0.24, 0, Math.PI * 1.1, Math.PI * 1.7); g.stroke();
+      break;
+    }
+    case "dolum": {
+      // sarı yağ kapağı: tırtıllı, ortasında yağ damlası
+      g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(cx + 1.5, cy + 2.5, m * 0.5, 0, Math.PI * 2); g.fill();
+      daire(cx, cy, m * 0.5, "#0e0f11");
+      const gr = g.createRadialGradient(cx - m * 0.12, cy - m * 0.12, 1, cx, cy, m * 0.42); gr.addColorStop(0, t.macun ? "#ffe26a" : "#f5cf3a"); gr.addColorStop(1, t.macun ? "#e0a800" : "#c99412");
+      g.fillStyle = gr; g.beginPath();
+      for (let k = 0; k <= 32; k++) { const a = (k / 32) * Math.PI * 2, R = m * (k % 2 ? 0.4 : 0.44); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); }
+      g.closePath(); g.fill();
+      g.fillStyle = "rgba(80,55,0,.75)"; g.beginPath(); g.moveTo(cx, cy - m * 0.17); g.quadraticCurveTo(cx + m * 0.14, cy + m * 0.02, cx, cy + m * 0.14); g.quadraticCurveTo(cx - m * 0.14, cy + m * 0.02, cx, cy - m * 0.17); g.fill();
+      if (t.macun) daire(cx - m * 0.16, cy - m * 0.16, m * 0.08, "rgba(255,255,255,.8)");
+      break;
+    }
     case "buji": {
-      kutuC("#2a2d33", 6);
-      for (let k = 0; k < 4; k++) { const bx = x + w * (0.08 + k * 0.235); g.fillStyle = "#f4f2ea"; rr(g, bx, y + h * 0.15, w * 0.15, h * 0.7, 4); g.fill(); g.fillStyle = "#14161c"; rr(g, bx + w * 0.03, y + h * 0.05, w * 0.09, h * 0.3, 3); g.fill(); g.fillStyle = d === "ariza" ? "#3a2a1a" : "#c9ced6"; rr(g, bx + w * 0.04, y + h * 0.65, w * 0.07, h * 0.22, 2); g.fill(); }
+      // dört ateşleme bobini (bujilerin üstünde); arızalıda buji uçları kurumlu
+      g.fillStyle = "rgba(0,0,0,.35)"; rr(g, x + 2, y + 3, w, h, m * 0.15); g.fill();
+      g.fillStyle = "#121315"; rr(g, x, y, w, h, m * 0.15); g.fill();
+      g.strokeStyle = "#e0302a"; g.lineWidth = Math.max(1.5, m * 0.06); g.beginPath(); g.moveTo(x + w * 0.04, y + h * 0.2); g.lineTo(x + w * 0.96, y + h * 0.2); g.stroke();
+      for (let k = 0; k < 4; k++) {
+        const bx = x + w * (0.06 + k * 0.235), bw = w * 0.18;
+        const gr = g.createLinearGradient(bx, 0, bx + bw, 0); gr.addColorStop(0, "#3a3d43"); gr.addColorStop(1, "#1c1e21");
+        g.fillStyle = gr; rr(g, bx, y + h * 0.1, bw, h * 0.8, m * 0.1); g.fill();
+        g.fillStyle = "#5b616a"; rr(g, bx + bw * 0.15, y + h * 0.18, bw * 0.7, h * 0.22, 2); g.fill();
+        g.fillStyle = d === "ariza" ? "#3a2614" : "#e9e5d8"; g.beginPath(); g.arc(bx + bw / 2, y + h * 0.68, Math.min(bw, h) * 0.22, 0, Math.PI * 2); g.fill();
+        g.fillStyle = d === "ariza" ? "#150d06" : "#9aa1a9"; g.beginPath(); g.arc(bx + bw / 2, y + h * 0.68, Math.min(bw, h) * 0.09, 0, Math.PI * 2); g.fill();
+      }
       break;
     }
     case "triger": {
-      kutuC("#3a3f48", 8);
-      g.strokeStyle = "#14161c"; g.lineWidth = Math.max(2, w * 0.18); g.beginPath(); g.ellipse(cx, cy, w * 0.25, h * 0.4, 0, 0, Math.PI * 2); g.stroke();
-      if (d === "ariza" && j.arizalar.some((a) => ARIZALAR[a].gor === "catlak")) { g.strokeStyle = "#f2c200"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - w * 0.3, cy - h * 0.05); g.lineTo(cx + w * 0.1, cy + h * 0.02); g.lineTo(cx - w * 0.05, cy + h * 0.1); g.stroke(); }
+      // triger kapağı: kaburgalı siyah plastik, altta kasnak
+      g.fillStyle = "rgba(0,0,0,.4)"; rr(g, x + 2, y + 4, w, h, w * 0.35); g.fill();
+      const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, "#3b3f45"); gr.addColorStop(1, "#17191c");
+      g.fillStyle = gr; rr(g, x, y, w, h, w * 0.35); g.fill();
+      g.strokeStyle = "rgba(0,0,0,.6)"; g.lineWidth = 1.5;
+      for (let k = 1; k < 12; k++) { const yy = y + h * (0.1 + k * 0.06); g.beginPath(); g.moveTo(x + w * 0.18, yy); g.lineTo(x + w * 0.82, yy); g.stroke(); }
+      daire(cx, y + h * 0.9, w * 0.42, "#2a2d31"); daire(cx, y + h * 0.9, w * 0.18, "#7b828b");
+      if (d === "ariza" && j.arizalar.some((a) => ARIZALAR[a].gor === "catlak")) { g.strokeStyle = "#f2c200"; g.lineWidth = 2; g.beginPath(); g.moveTo(x + w * 0.2, cy - h * 0.12); g.lineTo(x + w * 0.7, cy - h * 0.02); g.lineTo(x + w * 0.35, cy + h * 0.06); g.lineTo(x + w * 0.8, cy + h * 0.14); g.stroke(); }
       break;
     }
-    case "yagFiltre": { daire(cx, cy, m * 0.5, "#2f6fd0"); g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 2; for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * m * 0.3, cy + Math.sin(a) * m * 0.3); g.lineTo(cx + Math.cos(a) * m * 0.48, cy + Math.sin(a) * m * 0.48); g.stroke(); } daire(cx, cy, m * 0.15, "#c9ced6"); break; }
+    case "yagFiltre": {
+      // yağ filtresi: yukarıdan mavi kutu, tırtıllı alt kenar, ortada somun
+      g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.arc(cx + 1.5, cy + 2.5, m * 0.5, 0, Math.PI * 2); g.fill();
+      const gr = g.createRadialGradient(cx - m * 0.15, cy - m * 0.15, 1, cx, cy, m * 0.5); gr.addColorStop(0, "#5a96ec"); gr.addColorStop(1, "#1f56b0");
+      g.fillStyle = gr; g.beginPath(); for (let k = 0; k <= 36; k++) { const a = (k / 36) * Math.PI * 2, R = m * (k % 2 ? 0.47 : 0.5); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); } g.closePath(); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = Math.max(2, m * 0.06); g.beginPath(); g.arc(cx, cy, m * 0.33, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = "#c9ced6"; g.beginPath(); for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.lineTo(cx + Math.cos(a) * m * 0.16, cy + Math.sin(a) * m * 0.16); } g.closePath(); g.fill();
+      daire(cx, cy, m * 0.07, "#5a6068");
+      break;
+    }
     case "aku": {
-      kutuC("#1d2025", 8);
-      g.fillStyle = "#f4f6f8"; rr(g, x + w * 0.1, y + h * 0.35, w * 0.8, h * 0.4, 4); g.fill();
-      yazi("12V", "#1d2025", 1.1, y + h * 0.55);
-      daire(x + w * 0.22, y + h * 0.17, m * 0.1, "#d7322c"); daire(x + w * 0.78, y + h * 0.17, m * 0.1, "#3a3f48");
-      if (d === "ariza" && j.arizalar.some((a) => ARIZALAR[a].gor === "sisik")) { for (const u of [0.22, 0.78]) { g.fillStyle = "rgba(160,230,190,.85)"; for (let k = 0; k < 6; k++) daire(x + w * u + Math.cos(k) * m * 0.12, y + h * 0.17 + Math.sin(k * 2) * m * 0.08, m * 0.05, "rgba(170,235,200,.8)"); } }
+      // akü yukarıdan: siyah kasa, kırmızı artı kutup kapağı, etiket ve uyarı işaretleri
+      g.fillStyle = "rgba(0,0,0,.45)"; rr(g, x + 3, y + 5, w, h, m * 0.08); g.fill();
+      let gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#2a2d32"); gr.addColorStop(1, "#121316");
+      g.fillStyle = gr; rr(g, x, y, w, h, m * 0.08); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.1)"; g.lineWidth = 1; rr(g, x + w * 0.04, y + h * 0.04, w * 0.92, h * 0.92, m * 0.06); g.stroke();
+      g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x + w * 0.5, y + h * 0.3); g.lineTo(x + w * 0.5, y + h * 0.95); g.stroke();
+      // kutuplar
+      g.fillStyle = "#c81e24"; rr(g, x + w * 0.06, y + h * 0.05, w * 0.3, h * 0.24, m * 0.05); g.fill();
+      g.fillStyle = "#ff5a5a"; rr(g, x + w * 0.09, y + h * 0.07, w * 0.12, h * 0.06, 2); g.fill();
+      g.fillStyle = "#1a1b1e"; daire(x + w * 0.8, y + h * 0.15, m * 0.08, "#3a3d42"); daire(x + w * 0.8, y + h * 0.15, m * 0.04, "#8a9098");
+      g.fillStyle = "rgba(255,255,255,.85)"; g.font = `900 ${Math.max(8, m * 0.13)}px 'Nunito', sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("+", x + w * 0.21, y + h * 0.18); g.fillText("−", x + w * 0.8, y + h * 0.33);
+      // etiket
+      g.fillStyle = "#eef0f2"; rr(g, x + w * 0.56, y + h * 0.48, w * 0.36, h * 0.38, 3); g.fill();
+      const renkler = ["#f2c200", "#e2402f", "#2f6fd0", "#f2c200", "#3fb57a", "#e2402f"];
+      renkler.forEach((rk, k) => { g.fillStyle = rk; rr(g, x + w * (0.59 + (k % 3) * 0.105), y + h * (0.53 + Math.floor(k / 3) * 0.15), w * 0.08, h * 0.11, 2); g.fill(); });
+      g.fillStyle = "rgba(255,255,255,.55)"; g.font = `800 ${Math.max(7, m * 0.1)}px 'Nunito', sans-serif`; g.fillText("12V", x + w * 0.28, y + h * 0.66);
+      if (d === "ariza" && j.arizalar.some((a) => ARIZALAR[a].gor === "sisik")) { for (const [u, v] of [[0.21, 0.17], [0.8, 0.15]]) for (let k = 0; k < 7; k++) daire(x + w * u + Math.cos(k * 1.7) * m * 0.1, y + h * v + Math.sin(k * 2.3) * m * 0.07, m * 0.045, "rgba(185,240,210,.88)"); }
       break;
     }
     case "hava": {
-      kutuC("#24272d", 10);
-      g.fillStyle = d === "ariza" ? "#7a6a4a" : "#efe2a8"; rr(g, x + w * 0.12, y + h * 0.18, w * 0.76, h * 0.64, 6); g.fill();
-      g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 2; for (let k = 0; k < 9; k++) { g.beginPath(); g.moveTo(x + w * (0.16 + k * 0.085), y + h * 0.2); g.lineTo(x + w * (0.16 + k * 0.085), y + h * 0.8); g.stroke(); }
-      if (d === "ariza") { g.fillStyle = "rgba(60,45,25,.55)"; for (let k = 0; k < 12; k++) daire(x + w * (0.2 + ((k * 37) % 60) / 100), y + h * (0.25 + ((k * 53) % 50) / 100), m * 0.06, "rgba(60,45,25,.5)"); }
+      // hava filtresi kutusu (kapağı açık): siyah kasa, kıskaçlar, içinde katlı filtre
+      g.fillStyle = "rgba(0,0,0,.45)"; rr(g, x + 3, y + 5, w, h, m * 0.12); g.fill();
+      const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#2d3035"); gr.addColorStop(1, "#141518");
+      g.fillStyle = gr; rr(g, x, y, w, h, m * 0.12); g.fill();
+      g.fillStyle = "#0a0b0c"; for (const [u, v] of [[0.02, 0.3], [0.02, 0.7], [0.92, 0.3], [0.92, 0.7]]) { rr(g, x + w * u, y + h * v - h * 0.06, w * 0.06, h * 0.12, 2); g.fill(); }
+      g.fillStyle = d === "ariza" ? "#6e5c3e" : "#ecdca0"; rr(g, x + w * 0.12, y + h * 0.14, w * 0.76, h * 0.72, m * 0.05); g.fill();
+      g.strokeStyle = d === "ariza" ? "rgba(30,20,10,.45)" : "rgba(120,100,40,.45)"; g.lineWidth = Math.max(1.5, m * 0.02);
+      for (let k = 0; k < 11; k++) { const xx = x + w * (0.15 + k * 0.067); g.beginPath(); g.moveTo(xx, y + h * 0.16); g.lineTo(xx, y + h * 0.84); g.stroke(); }
+      if (d === "ariza") for (let k = 0; k < 14; k++) daire(x + w * (0.18 + ((k * 37) % 64) / 100), y + h * (0.22 + ((k * 53) % 56) / 100), m * 0.05, "rgba(40,28,14,.55)");
       break;
     }
     case "alternator": {
-      daire(cx, cy, m * 0.5, "#9aa1a9"); g.strokeStyle = "#5a6068"; g.lineWidth = 3;
-      for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2 + (TT.testT > 0 ? TT.testT * 20 : 0); g.beginPath(); g.moveTo(cx + Math.cos(a) * m * 0.18, cy + Math.sin(a) * m * 0.18); g.lineTo(cx + Math.cos(a) * m * 0.44, cy + Math.sin(a) * m * 0.44); g.stroke(); }
-      daire(cx, cy, m * 0.16, "#2a2d33"); break;
+      // alternatör yukarıdan: havalandırmalı gövde, kasnak ve kayış
+      const sol = c.x < 0.5;
+      g.strokeStyle = "#0d0e10"; g.lineWidth = Math.max(3, m * 0.16); g.beginPath(); g.moveTo(cx, cy); g.lineTo(sol ? x + w * 1.6 : x - w * 0.6, cy + h * 0.25); g.stroke();
+      g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.arc(cx + 2, cy + 3, m * 0.5, 0, Math.PI * 2); g.fill();
+      const gr = g.createRadialGradient(cx - m * 0.15, cy - m * 0.15, 1, cx, cy, m * 0.5); gr.addColorStop(0, "#c7ccd2"); gr.addColorStop(1, "#6b727b");
+      g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, m * 0.5, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#3e434a"; g.lineWidth = Math.max(2, m * 0.05);
+      for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2 + (TT.testT > 0 ? TT.testT * 20 : 0); g.beginPath(); g.moveTo(cx + Math.cos(a) * m * 0.2, cy + Math.sin(a) * m * 0.2); g.lineTo(cx + Math.cos(a) * m * 0.42, cy + Math.sin(a) * m * 0.42); g.stroke(); }
+      daire(cx, cy, m * 0.19, "#202225"); daire(cx, cy, m * 0.07, "#9aa1a9");
+      break;
     }
     case "radyator": {
-      kutuC(metal("#c9ced6", "#8a929c"), 4);
-      g.strokeStyle = "rgba(0,0,0,.22)"; g.lineWidth = 1.5; for (let k = 0; k < 40; k++) { g.beginPath(); g.moveTo(x + w * (0.02 + k * 0.024), y + 3); g.lineTo(x + w * (0.02 + k * 0.024), y + h - 3); g.stroke(); }
-      daire(x + w * 0.9, cy, m * 0.3, "#2f6fd0"); break;
+      // radyatör (ön panelin arkası): alüminyum petek, iki yanda siyah su depoları
+      g.fillStyle = "rgba(0,0,0,.4)"; rr(g, x + 2, y + 3, w, h, 4); g.fill();
+      const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, "#d3d8dd"); gr.addColorStop(1, "#8f979f");
+      g.fillStyle = gr; rr(g, x + w * 0.05, y, w * 0.9, h, 3); g.fill();
+      g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 1; for (let k = 0; k < 60; k++) { const xx = x + w * (0.06 + k * 0.0147); g.beginPath(); g.moveTo(xx, y + 2); g.lineTo(xx, y + h - 2); g.stroke(); }
+      g.fillStyle = "#1b1d20"; rr(g, x, y - h * 0.1, w * 0.06, h * 1.2, 4); g.fill(); rr(g, x + w * 0.94, y - h * 0.1, w * 0.06, h * 1.2, 4); g.fill();
+      daire(x + w * 0.97, y + h * 0.2, m * 0.28, "#2a2d31");
+      break;
     }
     case "disk": case "anakart": {
       const R = m * 0.5, gr = g.createRadialGradient(cx - R * 0.2, cy - R * 0.2, 2, cx, cy, R);
@@ -5499,6 +5904,7 @@ function tamirCiz(j) {
   // gölge ve iç
   if (D.ozel !== "rot") { g.fillStyle = "rgba(0,0,0,.35)"; rr(g, b.x + 6, b.y + 8, b.w, b.h, 14); g.fill(); }
   if (D.ozel === "rot") aracUstten(g, b, j.cihaz.renk || "#9aa1a9");
+  else if (D.bolme) motorBolmesiCiz(g, b, j, D);
   else { rr(g, b.x, b.y, b.w, b.h, Math.min(b.w, b.h) * 0.05); g.fillStyle = D.ic; g.fill(); g.strokeStyle = "#14161c"; g.lineWidth = 3; g.stroke(); }
   // bileşenler
   for (const c of cizimSirasi()) {
@@ -6722,7 +7128,7 @@ $("#btn-sifirla").addEventListener("click", (e) => {
 });
 
 // test ve hata ayıklama için
-window.__tm = { W, U, S3, PARCALAR, DEPO, ARACLAR, TAMIR_DUZEN, ARIZALAR, AR, aracModeli, TT, PC, CN, DUZEN, dunyaAdim, dukkanAdim, eylemBul, eylemYap, eylemGonder, eylemUygula, tamirAc, tamirKapat, pcAc, pcKapat, uygulamaAc, krAc, satinAl, siparisVer, kaydet, kayitYukle, sahneDur, sahneBasla, tamirDurumu, musteriYap, cihazSec, tezgahaYurut, sabirKur, masaOn, masaIsi, gunSonuGoster, yeniGunUygula, kayitDuzelt, katmanGuncelle, olaylariIsle, sahneGuncelle, misafirMi, canliMi, durumKodla, isBul, gorevBul };
+window.__tm = { W, U, S3, PARCALAR, DEPO, ARACLAR, TAMIR_DUZEN, ARIZALAR, AR, ARM, aracModeli, duzenBul, TT, PC, CN, DUZEN, dunyaAdim, dukkanAdim, eylemBul, eylemYap, eylemGonder, eylemUygula, tamirAc, tamirKapat, pcAc, pcKapat, uygulamaAc, krAc, satinAl, siparisVer, kaydet, kayitYukle, sahneDur, sahneBasla, tamirDurumu, musteriYap, cihazSec, tezgahaYurut, sabirKur, masaOn, masaIsi, gunSonuGoster, yeniGunUygula, kayitDuzelt, katmanGuncelle, olaylariIsle, sahneGuncelle, misafirMi, canliMi, durumKodla, isBul, gorevBul };
 
 // ============================================================
 //  ORTAK DÜKKAN: en fazla 4 arkadaşın birlikte, aynı anda işlettiği tamirci dükkanı.
