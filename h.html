@@ -794,6 +794,8 @@ dl, dd { margin: 0; }
       hata("Bu sayfa dosyadan açılamaz. Bir sunucu üzerinden aç (ör. GitHub Pages ya da npx serve).");
     } else {
       setTimeout(function () { if (!window.__oyunlarHazir) hata("Sayfa yüklenemedi. İnternet bağlantını kontrol edip yenile."); }, 12000);
+      // Giriş durumu hâlâ gelmediyse (eski telefon tarayıcısı) ne yapılacağını söyle
+      setTimeout(function () { if (window.__oyunlarHazir && !window.__girisGeldi) hata("Açılış uzun sürdü. Play Store'dan Android System WebView ve Chrome'u güncelleyip uygulamayı yeniden aç."); }, 20000);
     }
   })();
 </script>
@@ -822,7 +824,14 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const auth = authMod.getAuth(app);
+// Telefonda getAuth açılışta Google'ın gizli giriş penceresini (iframe) yükler; eski telefonların tarayıcısında
+// bu pencere hiç cevap vermiyor, giriş durumu gelmediği için sayfa açılışta takılı kalıyordu.
+// Pencere desteği olmadan başlatılır (Google ile giriş onu yalnızca basılınca kullanır).
+function authBaslat(M) {
+  try { return M.initializeAuth(app, { persistence: [M.indexedDBLocalPersistence, M.browserLocalPersistence, M.browserSessionPersistence] }); }
+  catch (e) { return M.getAuth(app); }
+}
+const auth = authBaslat(authMod);
 auth.languageCode = "tr";
 const db = fs.getFirestore(app);
 
@@ -1229,15 +1238,15 @@ $("#btn-google").addEventListener("click", (e) => {
   saglayici.setCustomParameters({ prompt: "select_account" });
   mesgul(e.currentTarget, async () => {
     try {
-      await A.signInWithPopup(auth, saglayici);
+      await A.signInWithPopup(auth, saglayici, A.browserPopupRedirectResolver);
     } catch (err) {
-      if (err.code === "auth/popup-blocked") return A.signInWithRedirect(auth, saglayici);
+      if (err.code === "auth/popup-blocked") return A.signInWithRedirect(auth, saglayici, A.browserPopupRedirectResolver);
       if (["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(err.code)) return;
       toast(hataMesaji(err), "hata");
     }
   });
 });
-A.getRedirectResult(auth).catch((err) => toast(hataMesaji(err), "hata"));
+A.getRedirectResult(auth, A.browserPopupRedirectResolver).catch((err) => toast(hataMesaji(err), "hata"));
 
 $("#btn-sifremi-unuttum").addEventListener("click", async () => {
   const email = $("#in-email").value.trim();
@@ -1362,6 +1371,7 @@ async function hesabiSil() {
 //  Oturum değişince
 // ------------------------------------------------------------
 A.onAuthStateChanged(auth, async (user) => {
+  window.__girisGeldi = true;
   durum.dinleyiciler.forEach((kapat) => kapat());
   durum.dinleyiciler = [];
   durum.arkDinle.forEach((kapat) => kapat());

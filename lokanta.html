@@ -875,7 +875,14 @@ const app = initializeApp({
   appId: "1:997102682523:web:c42f1a8dfac72d0912213e",
   measurementId: "G-XKM46P7DYW",
 });
-const auth = A.getAuth(app);
+// Telefonda getAuth açılışta Google'ın gizli giriş penceresini (iframe) yükler; eski telefonların tarayıcısında
+// bu pencere hiç cevap vermiyor, giriş durumu gelmediği için sayfa açılışta takılı kalıyordu.
+// Pencere desteği olmadan başlatılır (Google ile giriş onu yalnızca basılınca kullanır).
+function authBaslat(M) {
+  try { return M.initializeAuth(app, { persistence: [M.indexedDBLocalPersistence, M.browserLocalPersistence, M.browserSessionPersistence] }); }
+  catch (e) { return M.getAuth(app); }
+}
+const auth = authBaslat(A);
 const db = F.getFirestore(app);
 window.__lokantaHazir = true;
 

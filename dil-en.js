@@ -4355,4 +4355,5 @@ window.DIL_SOZLUK = {
   "SANAYİ USTASI": "GARAGE MASTER",
   "Sanayi Ustası": "Garage Master",
   "Sanayi dükkanı: arabaları tamir et, rot ayarı yap, dükkanını büyüt": "Car repair shop: fix cars, do wheel alignments, grow your shop",
+  "Açılış uzun sürdü. Play Store'dan Android System WebView ve Chrome'u güncelleyip uygulamayı yeniden aç.": "Loading is taking too long. Update Android System WebView and Chrome from the Play Store, then reopen the app.",
 };

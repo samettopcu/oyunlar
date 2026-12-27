@@ -965,7 +965,14 @@ const app = CEVRIMDISI ? null : initializeApp({
   appId: "1:997102682523:web:c42f1a8dfac72d0912213e",
   measurementId: "G-XKM46P7DYW",
 });
-const auth = CEVRIMDISI ? null : A.getAuth(app);
+// Telefonda getAuth açılışta Google'ın gizli giriş penceresini (iframe) yükler; eski telefonların tarayıcısında
+// bu pencere hiç cevap vermiyor, giriş durumu gelmediği için sayfa açılışta takılı kalıyordu.
+// Pencere desteği olmadan başlatılır (Google ile giriş onu yalnızca basılınca kullanır).
+function authBaslat(M) {
+  try { return M.initializeAuth(app, { persistence: [M.indexedDBLocalPersistence, M.browserLocalPersistence, M.browserSessionPersistence] }); }
+  catch (e) { return M.getAuth(app); }
+}
+const auth = CEVRIMDISI ? null : authBaslat(A);
 const db = CEVRIMDISI ? null : F.getFirestore(app);
 window.__tamirHazir = true;
 
@@ -1839,6 +1846,7 @@ function isDuzelt(j) {
     t: j.t && typeof j.t === "object" ? j.t : null, bekler: !!j.bekler, gun: +j.gun || 1, maliyet: +j.maliyet || 0,
     muadil: !!j.muadil, donusT: +j.donusT || 0, gelecek: j.gelecek !== false, tek: j.tek ? Math.max(0, +j.tek) : 0,
     acilT: +j.acilT || 0, garanti: !!j.garanti, memnun: !!j.memnun,
+    kizdi: Math.max(0, Math.round(+j.kizdi || 0)), geriIste: !!j.geriIste,
   };
 }
 
@@ -3125,6 +3133,8 @@ function tezgahaYurut(m) {
   m.yol = [...(m.z < DUZEN.ic.z0 ? giris : []), { x: p.x, z: p.z }];
   return true;
 }
+/** Bu cihazın sahibi dükkana gelip cihazını alacak mı (hazır, iade, ya da günlerdir bekleyip geri istenen) */
+const sahibiDonecek = (j) => j.gelecek && (j.durum === "hazir" || j.durum === "iptal" || (j.durum === "acik" && j.geriIste));
 function musteriUretAdim(dt) {
   if (!W.acik) return;
   W.sonrakiMusteri -= dt;
@@ -3141,7 +3151,7 @@ function musteriUretAdim(dt) {
   }
   // tamiri biten cihazların sahipleri gelir
   for (const j of W.K.isler) {
-    if (j.durum !== "hazir" || !j.gelecek || W.musteriler.some((m) => m.is === j.id)) continue;
+    if (!sahibiDonecek(j) || W.musteriler.some((m) => m.is === j.id)) continue;
     j.donusT -= dt;
     if (j.donusT > 0) continue;
     const m = musteriYap({ gs: j.musteri.gs, ad: j.musteri.ad, cesit: j.musteri.cesit, cihaz: j.cihaz, is: j.id });
@@ -3180,8 +3190,10 @@ function musteriAdim(m, dt) {
       if (!vardi) return;
       if (m.hedef === "slot") {
         m.durum = m.is ? "teslim" : "tezgah"; m.yon = Math.PI;
-        if (m.is) sabirKur(m, 45);
+        if (m.is) sabirKur(m, 60);
         W.olaylar.push({ tur: "geldi", m });
+        const jg = m.is && isBul(m.is);
+        if (jg && jg.durum === "acik" && jg.geriIste) W.olaylar.push({ tur: "geriIste", m, j: jg });
       } else if (m.hedef === "sira") { m.durum = "sira"; m.yon = Math.PI; }
       else if (m.hedef === "koltuk") { m.durum = "bekle"; m.yon = koltukYerleri().find((y) => y.no === m.koltuk)?.yon ?? Math.PI / 2; }
       return;
@@ -3199,8 +3211,12 @@ function musteriAdim(m, dt) {
     case "tezgah": case "teslim": {
       m.sabir -= dt;
       if (m.sabir <= 0) {
-        if (m.durum === "teslim") { const j = isBul(m.is); if (j) j.donusT = 40 + Math.random() * 40; }
-        musteriGitsin(m, "kizgin");
+        if (m.durum === "teslim") {
+          const j = isBul(m.is);
+          if (j) { j.bekler = false; j.cagir = false; j.kizdi = (j.kizdi || 0) + 1; j.donusT = 25 + Math.random() * 30; }
+          W.olaylar.push({ tur: "sonraGelir", m, j });
+          musteriGitsin(m, "kizgin", "Sonra gelip alırım");
+        } else musteriGitsin(m, "kizgin");
       }
       return;
     }
@@ -3214,7 +3230,7 @@ function musteriAdim(m, dt) {
       }
       if (m.sabir <= 0) {
         const j = isBul(m.is);
-        if (j) { j.bekler = false; j.donusT = 30 + Math.random() * 50; }
+        if (j) { j.bekler = false; j.cagir = false; j.donusT = 30 + Math.random() * 50; }
         W.olaylar.push({ tur: "sikildi", m });
         musteriGitsin(m, "kizgin", "Sonra gelip alırım");
       }
@@ -3357,6 +3373,7 @@ function teslimEt(kim, m) {
   if (!j) { musteriGitsin(m); return false; }
   const elde = kim && kim.tasinan === j.id, rafta = j.raf;
   if (!elde && !rafta) return false;
+  if (j.durum === "acik" && j.geriIste) { j.durum = "iptal"; j.t = null; W.gunluk.iade++; W.K.istat.iade = (W.K.istat.iade || 0) + 1; }
   if (j.durum !== "hazir" && j.durum !== "iptal") return false;
   if (elde) kim.tasinan = null;
   odemeYap(m, j, kim);
@@ -3432,6 +3449,19 @@ function parcaEksik(j) {
 // ---------- ödeme ----------
 function odemeYap(m, j, kim) {
   const K = W.K, C = CESITLER[m.cesit] || CESITLER.normal;
+  if (j.durum === "iptal") {
+    // tamir edilmeden geri verildi: para alınmaz
+    const yildiz = j.geriIste ? 1 : 2, puanFark = j.geriIste ? -0.06 : -0.02;
+    K.puan = kis(K.puan + puanFark * (m.cesit === "yorumcu" ? 4 : 1), 1, 5);
+    K.yorumlar.unshift({ ad: m.ad, y: yildiz, c: j.cihaz.model, g: K.gun, s: j.geriIste ? "Günlerce bekledim, tamir bile etmediler. Cihazımı geri aldım." : "Tamir edemediler ama cihazımı dürüstçe geri verdiler." });
+    K.yorumlar.length = Math.min(K.yorumlar.length, 12);
+    K.isler.splice(K.isler.indexOf(j), 1);
+    delete W.kilit[j.id];
+    m.is = null;
+    W.olaylar.push({ tur: "geriVerildi", m, j, kim, yildiz });
+    musteriGitsin(m, "gidis");
+    return;
+  }
   const sabirOran = kis(m.sabir / m.sabirMax, 0, 1);
   const gecikmeGun = K.gun - j.gun;
   let yildiz = 3.4;
@@ -3442,6 +3472,7 @@ function odemeYap(m, j, kim) {
   if (j.acilT && W.t - j.acilT < 120) yildiz += 0.7;
   if (j.muadil) yildiz -= 0.25;
   if (j.garanti) yildiz -= 0.6;
+  if (j.kizdi) yildiz -= 0.6 * j.kizdi;   // daha önce tezgahta bekletilip gitmişti
   yildiz = Math.round(kis(yildiz + (Math.random() - 0.5) * 0.6, 1, 5));
   let bahsis = 0;
   if (yildiz >= 4 && !j.garanti) bahsis = Math.round(j.fiyat * 0.12 * (yildiz - 3) * C.bahsis);
@@ -3626,7 +3657,7 @@ function resepsiyonPlan(c) {
   for (const m of W.musteriler) {
     if (m.durum !== "teslim") continue;
     const j = isBul(m.is);
-    if (j && (j.durum === "hazir" || j.durum === "iptal") && !j.el && !W.calisanlar.some((x) => x.gorev?.j === j.id)) return { tur: "getir", j: j.id };
+    if (j && (j.durum === "hazir" || j.durum === "iptal" || (j.durum === "acik" && j.geriIste && !W.kilit[j.id])) && !j.el && !W.calisanlar.some((x) => x.gorev?.j === j.id)) return { tur: "getir", j: j.id };
   }
   // 2) raftaki açık işi boş masaya taşı (teknisyen masası önce; teknisyen ancak parça varsa çalışır)
   const rafAcik = raftakiler().filter((x) => x.durum === "acik" && !W.calisanlar.some((y) => y.gorev?.j === x.id));
@@ -3692,7 +3723,8 @@ function eylemBul(s) {
     if (m.durum === "tezgah" || (m.durum === "konusma" && m.ilgilenen === kimUidOf(s))) l.push({ tur: "karsila", m, d, ad: m.garanti ? "Garantiye al" : "Karşıla" });
     else if (m.durum === "teslim") {
       const j = isBul(m.is);
-      if (j && (elde === j || (j.raf && !s.tasinan)) && (j.durum === "hazir" || j.durum === "iptal")) l.push({ tur: "teslim", m, d: d - 1, ad: "Teslim et" });
+      const geri = j && j.durum === "acik" && j.geriIste;
+      if (j && (elde === j || (j.raf && !s.tasinan)) && (j.durum === "hazir" || j.durum === "iptal" || geri)) l.push({ tur: "teslim", m, d: d - 1, ad: j.durum === "hazir" ? "Teslim et" : "Geri ver" });
     }
   }
   // masalar
@@ -3745,8 +3777,23 @@ function dunyaAdim(dt, jx = 0, jz = 0) {
   kargoAdim(zdt);
   // hazır olup tezgaha gelemeyen bekleyenler
   for (const j of W.K.isler) if (j.cagir && bekleyeniCagir(j)) j.cagir = false;
+  W.temizT = (W.temizT ?? 1) - dt;
+  if (W.temizT <= 0) { W.temizT = 1; sahipsizDuzelt(); }
   // gün bitti: herkes çıktı
   if (W.kapandi && !W.gunBitti && !W.musteriler.length && !W.kurye) { W.gunBitti = true; W.olaylar.push({ tur: "gunSonu" }); }
+}
+/** Takılı kalan durumları düzeltir: elinde cihaz kalan çıkmış oyuncu, kimsenin tutmadığı kilit, salonda olmayan bekleyen */
+function sahipsizDuzelt() {
+  const K = W.K, iceride = (j) => W.musteriler.find((m) => m.is === j.id && m.durum !== "gidis" && m.durum !== "kizgin");
+  for (const j of K.isler) {
+    if (j.el && !W.sefler.some((s) => s.tasinan === j.id) && !W.calisanlar.some((c) => c.tasinan === j.id)) { j.el = null; birakYer(j, null); }
+    const m = iceride(j);
+    if ((j.bekler || j.cagir) && !m) { j.bekler = false; j.cagir = false; if (sahibiDonecek(j) && j.donusT <= 0) j.donusT = 10 + Math.random() * 25; }
+  }
+  for (const [id, kim] of Object.entries(W.kilit)) {
+    const var_ = W.sefler.some((s) => kimUidOf(s) === kim && (s !== W.sef || TT.acik)) || W.calisanlar.some((c) => c.id === kim && c.isJ === id);
+    if (!var_ || !isBul(id)) delete W.kilit[id];
+  }
 }
 function gunSonuHesap() {
   const K = W.K, g = W.gunluk;
@@ -3756,7 +3803,7 @@ function gunSonuHesap() {
   const net = g.gelir + g.bahsis + g.aksesuar - g.parca - g.reklam - kira - maas;
   K.sonGunNet = net;
   K.istat.gun++;
-  const r = { gun: K.gun, ...g, kira, maas, net, puan: K.puan, bekleyen: K.isler.filter((j) => j.durum === "acik").length };
+  const r = { gun: K.gun, ...g, kira, maas, net, puan: K.puan, bekleyen: K.isler.filter((j) => j.durum === "acik").length, gecikecek: K.isler.filter((j) => j.durum === "acik" && !j.geriIste && K.gun + 1 - j.gun >= 2).length };
   K.gecmis.push({ g: K.gun, n: Math.round(net), c: Math.round(g.gelir + g.bahsis + g.aksesuar) });
   K.gecmis = K.gecmis.slice(-7);
   return r;
@@ -3767,7 +3814,12 @@ function yeniGunBaslat() {
   for (const id of Object.keys(K.reklam)) { K.reklam[id]--; if (K.reklam[id] <= 0) delete K.reklam[id]; }
   W.gunT = 0; W.acik = true; W.gunBitti = false; W.kapandi = false; W.yorumcuGeldi = false; W.yorumcuT = null;
   W.gunluk = gunlukBos(); W.sonrakiMusteri = 2;
-  for (const j of K.isler) if (j.durum === "hazir") { j.gelecek = true; j.donusT = 4 + Math.random() * 90; }
+  for (const j of K.isler) {
+    j.bekler = false; j.cagir = false; j.gelecek = true;
+    if (j.durum === "acik" && !j.geriIste && K.gun - j.gun >= 2) j.geriIste = true;
+    if (j.durum === "hazir" || j.durum === "iptal") j.donusT = 4 + Math.random() * 90;
+    else if (j.geriIste) j.donusT = 40 + Math.random() * 110;
+  }
 }
 
 // ============================================================
@@ -4063,6 +4115,9 @@ function olayKodla(o) {
     case "satin": return ["sa", o.ad || "", o.satinTur || ""];
     case "kapanis": return ["kp"];
     case "iade": return ["iy", o.j?.cihaz?.model || ""];
+    case "sonraGelir": return ["sg", o.m?.ad || ""];
+    case "geriIste": return ["gi", o.m?.ad || "", o.j?.cihaz?.model || ""];
+    case "geriVerildi": return ["gv", mx(o.m), mz(o.m), o.yildiz || 1, o.j?.cihaz?.model || ""];
   }
   return null;
 }
@@ -4084,6 +4139,9 @@ function olayCoz(e) {
     case "sa": return { tur: "satin", ad: e[1], satinTur: e[2] };
     case "kp": return { tur: "kapanis" };
     case "iy": return { tur: "iade", j: { cihaz: { model: e[1] } } };
+    case "sg": return { tur: "sonraGelir", m: { ad: e[1] } };
+    case "gi": return { tur: "geriIste", m: { ad: e[1] }, j: { cihaz: { model: e[2] } } };
+    case "gv": return { tur: "geriVerildi", m: { x: e[1], z: e[2] }, yildiz: e[3], j: { cihaz: { model: e[4] } } };
     case "sb": return { tur: "satinBilgi", ad: e[1], yazi: e[2] };
     case "h": return { tur: "hata", uid: e[1], yazi: e[2] };
   }
@@ -5756,6 +5814,14 @@ function olaylariIsle() {
       case "geldi": if (o.m && !o.m.is) sesCal("kapi"); break;
       case "kizgin": sesCal("kizgin"); if (o.m) ucanYazi(o.m.x, 2.3, o.m.z, o.yazi || "Bekletildi, gitti", "kizgin"); break;
       case "sikildi": if (o.m) toast(`${o.m.ad} beklemekten sıkıldı, cihazını sonra alacak.`, "hata"); break;
+      case "sonraGelir": if (o.m) toast(`${o.m.ad} bekletildiği için gitti. Cihazını biraz sonra almaya gelecek.`, "hata"); break;
+      case "geriIste": if (o.m) toast(`${o.m.ad} günlerdir bekliyor: ${o.j?.cihaz?.model || "cihazını"} tamir edilmeden geri istiyor. Tamir et ya da geri ver.`, "hata"); break;
+      case "geriVerildi": {
+        sesCal("kizgin");
+        if (o.m && o.m.x != null) ucanYazi(o.m.x, 2.9, o.m.z, "★".repeat(o.yildiz) + "☆".repeat(5 - o.yildiz), "bilgi");
+        toast(`${o.j?.cihaz?.model || "Cihaz"} tamir edilmeden sahibine geri verildi.`);
+        break;
+      }
       case "aksesuar": sesCal("para"); if (o.m) { ucanYazi(o.m.x, 2.2, o.m.z, `${o.ad} +${o.tutar}`, "bahsis"); paraUcur(o.m.x, o.m.z, o.tutar, true); } break;
       case "teklif": if (benMi(o.kim) && misafirMi() && U.kr && o.m?.id === U.kr.mid) krSonuc(o.r); break;
       case "isAcildi": sesCal("al"); if (!misafirMi()) gorevOlay("karsila"); if (!benMi(o.kim) && o.kim?.tur === "resepsiyon") ucanYazi(o.m.x, 2.4, o.m.z, `${paraYaz(o.j.fiyat)} altına anlaştı`, "bilgi"); break;
@@ -6008,7 +6074,7 @@ function islerCiz() {
   if (!l.length) { el.innerHTML = `<p class="ck-bos">Dükkanda cihaz yok. Tezgaha gelen müşteriyi karşıla.</p>`; return; }
   el.innerHTML = l.map((j) => {
     const D = isDurumYazi(j), m = W.musteriler.find((x) => x.is === j.id);
-    const sahip = m?.durum === "teslim" ? "tezgahta bekliyor" : m?.durum === "bekle" ? "salonda bekliyor" : j.durum === "hazir" ? "almaya gelecek" : "sonra gelecek";
+    const sahip = m?.durum === "teslim" ? (j.durum === "acik" ? "tezgahta, geri istiyor" : "tezgahta bekliyor") : m?.durum === "bekle" ? "salonda bekliyor" : m ? "geliyor" : j.durum === "hazir" ? (W.acik ? "almaya gelecek" : "yarın almaya gelecek") : j.durum === "iptal" ? "geri almaya gelecek" : j.geriIste ? "tamirsiz geri almaya gelecek" : "tamir bitince gelecek";
     const eksik = j.durum === "acik" ? parcaEksik(j) : [];
     return `<div class="ck-is ${D.tur}">${cihazIkon(j.cihaz.tur)}<div><b>${esc(j.cihaz.model)} <em>${j.garanti ? "Garanti" : paraYaz(j.fiyat) + " altın"}</em></b>
       <small>${esc(j.musteri.ad)} · ${sahip} · ${esc(yer(j))}${K.gun - j.gun >= 1 && j.durum !== "hazir" ? ` · ${K.gun - j.gun} gündür bekliyor` : ""}</small>
@@ -6034,7 +6100,7 @@ function gunSonuCiz(r) {
     s("Net", r.net, "net" + (r.net < 0 ? " zarar" : ""));
   $("#gs-musteri").innerHTML = `<div><b>${r.musteri}</b><span>Müşteri</span></div><div><b>${r.tamir}</b><span>Tamir</span></div><div><b>${r.red + r.kacan}</b><span>Kaçan</span></div><div><b>${r.puan.toFixed(1).replace(".", ",")}</b><span>Puan</span></div>`;
   const ip = $("#gs-ipucu");
-  const ipucu = r.bekleyen ? `${r.bekleyen} cihaz yarına kaldı. Sahipleri uzun beklerse puanın düşer.` : r.red > 2 ? "Bugün birkaç müşteri fiyatı pahalı bulup gitti." : r.kacan > 2 ? "Tezgah dolu olduğu için müşteri kaçtı. Resepsiyonist tut ya da daha hızlı karşıla." : "";
+  const ipucu = r.gecikecek ? `${r.gecikecek} cihaz 2 gündür tamir bekliyor: sahipleri yarın tamirsiz geri isteyecek.` : r.bekleyen ? `${r.bekleyen} cihaz yarına kaldı. Sahipleri uzun beklerse puanın düşer.` : r.red > 2 ? "Bugün birkaç müşteri fiyatı pahalı bulup gitti." : r.kacan > 2 ? "Tezgah dolu olduğu için müşteri kaçtı. Resepsiyonist tut ya da daha hızlı karşıla." : "";
   ip.hidden = !ipucu; ip.textContent = ipucu;
   $("#gs-basla").hidden = misafirMi() && false;
   $("#tm-gunsonu").hidden = false;
