@@ -1485,7 +1485,7 @@ const ARACLAR = [
   { id: "togg", ad: "Togg T10F", k: 1.4, sv: 3, tip: "fastback", L: 4.82, W: 1.90, H: 1.54, elektrik: true, renkler: ["#1f3f6b", "#f2f2ef", "#2a2c30", "#8b8f94", "#6e1e2a"] },
   { id: "bmw3", ad: "BMW 3 Serisi", k: 1.5, sv: 4, tip: "sedan", L: 4.63, W: 1.81, H: 1.43, renkler: ["#a7adb4", "#1c1d21", "#f2f2ef", "#1d4fa8", "#7a1420"] },
   { id: "s2000", ad: "Honda S2000", k: 1.45, sv: 5, tip: "roadster", L: 4.14, W: 1.75, H: 1.29, renkler: ["#b5bac0", "#c3262c", "#f2c200", "#1c1d21", "#f2f2ef"] },
-  { id: "mercedes", ad: "Mercedes-Benz E-Serisi", k: 1.7, sv: 6, tip: "sedan", L: 4.95, W: 1.88, H: 1.47, renkler: ["#a9aeb4", "#1c1d21", "#f2f2ef", "#1d2d4a", "#5b1e24"] },
+  { id: "mercedes", ad: "Mercedes-Benz A-Serisi", k: 1.7, sv: 6, tip: "sedan", L: 4.61, W: 1.80, H: 1.46, renkler: ["#a9aeb4", "#1c1d21", "#f2f2ef", "#1d2d4a", "#5b1e24"] },
 ];
 const aracBul = (id) => ARACLAR.find((a) => a.id === id) || ARACLAR[0];
 const ARAC_OLCEK = 0.8;
@@ -1762,7 +1762,7 @@ function motorAyna(M) {
 const MOTOR_DUZENLERI = { fiat: MOTOR_FIAT, renault: MOTOR_RENAULT, doblo: MOTOR_DOBLO, genel: motorAyna(MOTOR_FIAT) };
 const MOTOR_TIPI = { egea: "fiat", doblo: "doblo", clio: "renault", clio3: "renault" };
 // motor kapağındaki yazı (marka logosu yok, yalnızca motor adı)
-const MOTOR_YAZI = { egea: "1.3 Multijet", doblo: "1.6 Multijet", clio: "dCi 1.5", clio3: "1.5 dCi", sahin: "1.6 i.e.", fiesta: "1.4 TDCi", corolla: "1.6 16V", insignia: "1.6 CDTI", togg: "E-MOTOR", bmw3: "2.0 16V", s2000: "2.0 VTEC", mercedes: "2.0 CDI" };
+const MOTOR_YAZI = { egea: "1.3 Multijet", doblo: "1.6 Multijet", clio: "dCi 1.5", clio3: "1.5 dCi", sahin: "1.6 i.e.", fiesta: "1.4 TDCi", corolla: "1.6 16V", insignia: "1.6 CDTI", togg: "E-MOTOR", bmw3: "2.0 16V", s2000: "2.0 VTEC", mercedes: "1.3 Turbo" };
 const _motorOnbellek = {};
 /** İşin tamir yerleşimi: motor işlerinde araca göre, diğerlerinde bölgenin kendi yerleşimi */
 function duzenBul(j) {
