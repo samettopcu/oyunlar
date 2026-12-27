@@ -8935,19 +8935,29 @@ function tankerKontrol(a, b, px, py, sid) {
   if (d.ekran !== "trafikoyun" || !T.yaglar || (T.online && ON.misafir)) return;
   for (const c of [a, b]) if (c && c.sekil === "tanker" && !c.patladi && T.araclar.includes(c)) tankerDarbe(c, px, py, sid);
 }
+// Tankerin görünmez canı: küçük sürtmeler bir şey yapmaz, sert darbeler deler (benzin akar),
+// can bitince alev alır ve kısa süre sonra patlar. Tek bir hafif kaza artık tankeri patlatmaz.
+const TANK_CAN = 100;
+function tankerHasar(c, h) {
+  if (c.tankCan == null) c.tankCan = TANK_CAN;
+  c.tankCan -= h;
+  return c.tankCan;
+}
 function tankerDarbe(c, px, py, sid) {
-  if (sid < 1.1) return;
-  c.tankDarbe = (c.tankDarbe || 0) + sid;
-  const agir = sid >= 4.2 || c.tankDarbe > 9;
-  // sert darbe: tank alev alır, biraz sonra patlar
-  if (agir && !c.patlaT && T.rng() < (c.sizdi ? 0.65 : 0.5)) { tankerAlev(c, 0.3 + T.rng() * 0.7); return; }
-  if (!c.sizdi || sid > 2.2) {
-    c.sizdi = true; c.sizinti = Math.max(c.sizinti || 0, agir ? 8 : 5);
-    yagDok(px, py, agir ? 6.5 : 4.5);
+  if (sid < 1.3) return;
+  const h = Math.pow(sid - 1.0, 1.35) * 5.5;            // sid 2: ~6, 4: ~24, 6: ~48, 9: ~92
+  const onceSizdi = !!c.sizdi;
+  const can = tankerHasar(c, h);
+  if (can <= 0) { if (!c.patlaT) tankerAlev(c, 0.8 + T.rng() * 0.9); return; }
+  // delindi: benzin akar (ilk sert darbede ya da her yeni sert darbede)
+  if ((!c.sizdi && can < 80) || (c.sizdi && sid > 3)) {
+    const cok = can < 40;
+    c.sizdi = true; c.sizinti = Math.max(c.sizinti || 0, cok ? 8 : 5);
+    yagDok(px, py, cok ? 6.5 : 4.5);
     if (Math.hypot(T.p.x - px, T.p.y - py) < 60) trafikUyari("Tanker delindi, yola benzin akıyor!");
-    // sızan benzin bazen tutuşur: kaçmaya birkaç saniye var
-    if (!c.patlaT && T.rng() < 0.12) tankerAlev(c, 2.5 + T.rng() * 2.5);
   }
+  // çok hasarlı ve benzin sızdırıyorsa sert darbede tutuşabilir: kaçmaya birkaç saniye var
+  if (onceSizdi && can < 25 && sid > 2.5 && !c.patlaT && T.rng() < 0.3) tankerAlev(c, 3 + T.rng() * 2.5);
 }
 function tankerAlev(c, sure) {
   c.patlaT = sure; c.alevli = true;
@@ -8965,7 +8975,15 @@ function tankerPatlat(c) {
   const g = yagDok(x, y, 8.5, { yanma: 14 });
   g.r = Math.max(g.r, 3.5);
   // zincirleme: yakındaki tankerler de alev alır
-  for (const o of T.araclar) if (o !== c && o.sekil === "tanker" && !o.patladi && !o.patlaT && Math.hypot(o.x - x, o.y - y) < 24) { o.patlaT = 0.6 + T.rng() * 0.9; o.alevli = true; }
+  // yakındaki tankerler: yakınsa patlar, uzaktaysa yalnızca hasar alıp sızdırır
+  for (const o of T.araclar) {
+    if (o === c || o.sekil !== "tanker" || o.patladi || o.patlaT) continue;
+    const dd = Math.hypot(o.x - x, o.y - y);
+    if (dd >= 24) continue;
+    const can = tankerHasar(o, 150 * (1 - dd / 24));
+    if (can <= 0) { o.patlaT = 0.6 + T.rng() * 0.9; o.alevli = true; }
+    else if (!o.sizdi && can < 80) { o.sizdi = true; o.sizinti = 5; yagDok(o.x, o.y, 4); }
+  }
 }
 /** Patlama: ateş topu, şok dalgası, enkaz; yakındaki araçları savurur ve havaya kaldırır */
 function patlamaEtkisi(x, y, kaynak) {
