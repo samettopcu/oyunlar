@@ -2879,7 +2879,7 @@ const ARM = { hazir: false, json: null, buf: null, vb: 0, geo: new Map() };
 function araclariYukle() {
   return (ARM.soz ||= (async () => {
     try {
-      let r = await fetch("sanayi-araclar.bin?v=1").catch(() => null);
+      let r = await fetch("sanayi-araclar.bin?v=12a").catch(() => null);
       if (!r || !r.ok) r = await fetch("sanayi-araclar.bin");   // uygulama içi: ?v= ekiyle bulunamayabilir
       if (!r.ok) throw new Error("HTTP " + r.status);
       const buf = await r.arrayBuffer(), dv = new DataView(buf);
@@ -5487,8 +5487,46 @@ function kapakCiz(g, r, j, olcek = 1) {
   } else { g.fillStyle = D.renk; g.fill(); }
   g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 2; rr(g, x, y, w, h, m * 0.06); g.stroke();
 }
-/** Rot ekranında yukarıdan araç */
-function aracUstten(g, b, renk) {
+/** Rot ekranında yukarıdan araç: Car Park'ın kuşbakışı araç resimleri (park-araclar.webp), aracın renginde.
+ *  Resim yüklenemezse basit çizim. Atlasta her araç [boya | detay], önü sağda; burada önü yukarı bakar. */
+const UST = { img: null, durum: 0, onbellek: new Map(), S: 80, w: 448, h: 200,
+  sira: ["sahin", "clio", "egea", "doblo", "kamyonet", "clio3", "fiesta", "insignia", "togg", "mercedes", "bmw3", "s2000", "corolla", "albea", "megane", "maybach"] };
+function ustAtlasYukle() {
+  if (UST.durum) return;
+  UST.durum = 1;
+  const im = new Image();
+  im.onload = () => { UST.img = im; UST.durum = 2; };
+  // uygulama içinde (Kodular WebView gibi) yerel dosya ?v= ekiyle bulunamayabilir: düz adla bir daha dene
+  im.onerror = () => { if (im.src.includes("?")) im.src = "park-araclar.webp"; else UST.durum = 3; };
+  im.src = "park-araclar.webp?v=maybach";
+}
+function ustSprite(aracId, renk) {
+  const k = aracId + "|" + renk;
+  if (UST.onbellek.has(k)) return UST.onbellek.get(k);
+  const i = UST.sira.indexOf(aracId);
+  if (i < 0) return null;
+  const sy = i * UST.h, t = document.createElement("canvas"); t.width = UST.w; t.height = UST.h;
+  const c = t.getContext("2d");
+  c.drawImage(UST.img, 0, sy, UST.w, UST.h, 0, 0, UST.w, UST.h);
+  c.globalCompositeOperation = "multiply"; c.fillStyle = renk; c.fillRect(0, 0, UST.w, UST.h);
+  c.globalCompositeOperation = "destination-in"; c.drawImage(UST.img, 0, sy, UST.w, UST.h, 0, 0, UST.w, UST.h);
+  c.globalCompositeOperation = "source-over"; c.drawImage(UST.img, UST.w, sy, UST.w, UST.h, 0, 0, UST.w, UST.h);
+  UST.onbellek.set(k, t);
+  return t;
+}
+function aracUstten(g, b, renk, aracId) {
+  ustAtlasYukle();
+  const sp = UST.durum === 2 ? ustSprite(aracId, renk) : null;
+  if (sp) {
+    // aracın boyu kutunun %94'ü; atlasın bir hücresi 5,6 m (80 px/m)
+    const A = aracBul(aracId), boy = b.h * 0.94, olc = boy / (A.L * UST.S);
+    g.save(); g.translate(b.x + b.w / 2, b.y + b.h / 2); g.rotate(-Math.PI / 2);
+    g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 14; g.shadowOffsetX = -6; g.shadowOffsetY = 6;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(sp, -UST.w * olc / 2, -UST.h * olc / 2, UST.w * olc, UST.h * olc);
+    g.restore();
+    return;
+  }
   const x = b.x + b.w * 0.2, y = b.y + b.h * 0.03, w = b.w * 0.6, h = b.h * 0.94;
   g.fillStyle = "rgba(0,0,0,.3)"; rr(g, x + 6, y + 8, w, h, w * 0.3); g.fill();
   const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, "#22252b"); gr.addColorStop(0.5, renk); gr.addColorStop(1, "#22252b");
@@ -5903,7 +5941,7 @@ function tamirCiz(j) {
   const b = { x: TT.bx, y: TT.by, w: TT.bw, h: TT.bh };
   // gölge ve iç
   if (D.ozel !== "rot") { g.fillStyle = "rgba(0,0,0,.35)"; rr(g, b.x + 6, b.y + 8, b.w, b.h, 14); g.fill(); }
-  if (D.ozel === "rot") aracUstten(g, b, j.cihaz.renk || "#9aa1a9");
+  if (D.ozel === "rot") aracUstten(g, b, j.cihaz.renk || "#9aa1a9", j.cihaz.arac);
   else if (D.bolme) motorBolmesiCiz(g, b, j, D);
   else { rr(g, b.x, b.y, b.w, b.h, Math.min(b.w, b.h) * 0.05); g.fillStyle = D.ic; g.fill(); g.strokeStyle = "#14161c"; g.lineWidth = 3; g.stroke(); }
   // bileşenler
