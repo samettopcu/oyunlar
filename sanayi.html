@@ -1497,8 +1497,11 @@ const CIHAZLAR = {
   rot: { ad: "Rot ayarı", kisa: "Rot", sv: 3, bolum: "rot" },
   alt: { ad: "Alt takım ve egzoz", kisa: "Alt takım", sv: 4, bolum: "alt" },
   elektrik: { ad: "Elektrik ve beyin", kisa: "Elektrik", sv: 5, bolum: "elektrik" },
+  yikama: { ad: "Yıkama ve cila", kisa: "Yıkama", sv: 2, bolum: "yikama" },
+  kaporta: { ad: "Kaporta ve boya", kisa: "Kaporta", sv: 3, bolum: "kaporta" },
+  muayene: { ad: "Muayene ve check-up", kisa: "Muayene", sv: 4, bolum: "muayene" },
 };
-const CIHAZ_SIRA = ["motor", "fren", "rot", "alt", "elektrik"];
+const CIHAZ_SIRA = ["motor", "fren", "rot", "alt", "elektrik", "yikama", "kaporta", "muayene"];
 
 // ---------- parçalar ----------
 // fiyat: orijinal parçanın fiyatı. Muadil (yan sanayi) %55'ine satılır.
@@ -1525,6 +1528,7 @@ const PARCALAR = {
   role: { ad: "Marş rölesi", tur: "elektrik", fiyat: 15 },
   abs: { ad: "ABS beyni", tur: "elektrik", fiyat: 95 },
   far: { ad: "Far modülü", tur: "elektrik", fiyat: 40 },
+  lambda: { ad: "Lambda sondası", tur: "muayene", fiyat: 38 },
   termal: { ad: "Motor yağı (4 L)", tur: "sarf", fiyat: 12 },
 };
 const MUADIL_ORAN = 0.55;
@@ -1563,6 +1567,19 @@ const ARIZALAR = {
   e_far: { tur: "elektrik", ad: "Bozuk far modülü", islem: "degis", parca: "far", fiyat: 110 },
   e_kablo: { tur: "elektrik", ad: "Oksitlenmiş kablo soketi", islem: "temizle", hedef: "kablo", fiyat: 90, gor: "pas" },
   e_yaz: { tur: "elektrik", ad: "Motor beyni yazılım hatası", islem: "yazilim", fiyat: 120 },
+  y_dis: { tur: "yikama", ad: "Dış yıkama", islem: "temizle", hedef: "govde", alet: "su", gor: "kir", fiyat: 35 },
+  y_cila: { tur: "yikama", ad: "Pasta cila", islem: "temizle", hedef: "parlak", alet: "cila", gor: "mat", fiyat: 70 },
+  k_kapi: { tur: "kaporta", ad: "Kapıda göçük", islem: "temizle", hedef: "kapi", alet: "vantuz", gor: "gocuk", fiyat: 120 },
+  k_kaput: { tur: "kaporta", ad: "Kaputta dolu göçükleri", islem: "temizle", hedef: "kaput", alet: "vantuz", gor: "dolu", fiyat: 160 },
+  k_bagaj: { tur: "kaporta", ad: "Bagajda göçük", islem: "temizle", hedef: "bagaj", alet: "vantuz", gor: "gocuk", fiyat: 140 },
+  k_cizik: { tur: "kaporta", ad: "Çamurlukta çizik", islem: "temizle", hedef: "camurluk", alet: "boya", gor: "cizik", fiyat: 110 },
+  k_tavan: { tur: "kaporta", ad: "Tavanda solmuş boya", islem: "temizle", hedef: "tavan", alet: "boya", gor: "solgun", fiyat: 150 },
+  k_boya: { tur: "kaporta", ad: "Komple boya", islem: "temizle", hedef: "govde", alet: "boya", gor: "boya", fiyat: 520 },
+  s_lambda: { tur: "muayene", ad: "Arızalı lambda sondası", islem: "degis", parca: "lambda", fiyat: 130 },
+  s_kat: { tur: "muayene", ad: "Tıkalı katalitik konvertör", islem: "degis", parca: "katalitik", fiyat: 300 },
+  s_hava: { tur: "muayene", ad: "Tıkalı hava filtresi", islem: "degis", parca: "hava", fiyat: 55, gor: "kirli" },
+  s_emisyon: { tur: "muayene", ad: "Egzoz emisyon testi", islem: "kontrol", kontrol: ["lambda", "katalitik", "hava"], fiyat: 60 },
+  s_check: { tur: "muayene", ad: "Genel check-up", islem: "kontrol", macun: "dolum", fiyat: 140 },
 };
 
 // ---------- şikayetler: müşterinin söylediği; arkasında bir ya da birkaç olası arıza ----------
@@ -1608,6 +1625,27 @@ const SIKAYETLER = {
     { metin: "Farlar yanıp sönüyor.", a: [["e_far", 0.6], ["e_kablo", 0.4]] },
     { metin: "Elektrikler bir gidip bir geliyor.", a: [["e_kablo", 0.7], ["e_sigorta", 0.3]] },
     { metin: "Araç kendi kendine stop ediyor.", a: [["e_ecu", 0.5], ["e_yaz", 0.5]], sv: 6 },
+  ],
+  yikama: [
+    { metin: "Arabamı yıkatmak istiyorum.", a: [["y_dis", 1]] },
+    { metin: "Komple yıkama ve pasta cila lütfen.", a: [[["y_dis", "y_cila"], 1]] },
+    { metin: "Arabayı satacağım, pırıl pırıl olsun.", a: [[["y_dis", "y_cila"], 0.7], ["y_cila", 0.3]] },
+    { metin: "Arazi dönüşü çamura battı, bir yıkayın.", a: [["y_dis", 1]] },
+  ],
+  kaporta: [
+    { metin: "Otoparkta kapıma vurmuşlar, göçük var.", a: [["k_kapi", 1]] },
+    { metin: "Dolu yağdı, kaput göçük göçük oldu.", a: [["k_kaput", 1]] },
+    { metin: "Arkadan çarptılar, bagaj göçtü.", a: [["k_bagaj", 1]] },
+    { metin: "Çamurlukta derin bir çizik var.", a: [["k_cizik", 1]] },
+    { metin: "Güneşten tavanın boyası soldu.", a: [["k_tavan", 1]] },
+    { metin: "Arabamın rengini değiştirmek istiyorum.", a: [["k_boya", 1]], sv: 4 },
+    { metin: "Kapıda göçük, çamurlukta çizik var.", a: [[["k_kapi", "k_cizik"], 1]], sv: 5 },
+  ],
+  muayene: [
+    { metin: "Araç muayenesinde egzoz emisyonundan kaldım.", a: [["s_lambda", 0.5], ["s_kat", 0.3], ["s_hava", 0.2]], ice: true },
+    { metin: "Muayeneye gideceğim, egzoz emisyon testi yapar mısınız?", a: [["s_emisyon", 0.65], [["s_emisyon", "s_lambda"], 0.35]], ice: true },
+    { metin: "Uzun yola çıkacağım, genel check-up istiyorum.", a: [["s_check", 0.65], [["s_check", "s_hava"], 0.35]], ice: true },
+    { metin: "Bu arabayı yeni aldım, baştan sona kontrol edin.", a: [["s_check", 0.7], [["s_check", "s_lambda"], 0.3]], ice: true },
   ],
 };
 const arizaListesi = (a) => (Array.isArray(a) ? a : [a]);
@@ -1664,6 +1702,43 @@ const TAMIR_DUZEN = {
       { id: "katalitik", ad: "Katalitik", p: "katalitik", x: 0.56, y: 0.3, w: 0.16, h: 0.13, v: [[0.64, 0.31]] },
       { id: "egzoz", ad: "Egzoz", p: "egzoz", x: 0.58, y: 0.47, w: 0.12, h: 0.47, v: [[0.64, 0.49], [0.64, 0.92]] },
     ],
+  },
+  yikama: {
+    oran: 0.7, renk: "#2a6f9e", ic: "#1d2c38", zemin: "yikama", tekTest: true,
+    kapak: { vida: [], ac: ["el"], ad: "Yıkama makinesi", ipucu: "Yıkama makinesini elinle çalıştır." },
+    parcalar: [
+      { id: "govde", ad: "Araç gövdesi", x: 0.16, y: 0.03, w: 0.68, h: 0.94, sabit: true, arac: true },
+      { id: "parlak", ad: "Boya yüzeyi", x: 0.16, y: 0.03, w: 0.68, h: 0.94, sabit: true },
+    ],
+  },
+  kaporta: {
+    oran: 0.7, renk: "#c9ced6", ic: "#e8ebef", zemin: "kaporta", tekTest: true,
+    kapak: { vida: [], ac: ["el"], ad: "Boya kabini", ipucu: "Boya kabininin kapısını elinle aç." },
+    parcalar: [
+      { id: "govde", ad: "Araç gövdesi", x: 0.16, y: 0.03, w: 0.68, h: 0.94, sabit: true, arac: true },
+      { id: "kaput", ad: "Kaput", x: 0.3, y: 0.08, w: 0.4, h: 0.2, sabit: true, panel: true },
+      { id: "camurluk", ad: "Sağ ön çamurluk", x: 0.66, y: 0.14, w: 0.13, h: 0.2, sabit: true, panel: true },
+      { id: "kapi", ad: "Sol kapılar", x: 0.21, y: 0.38, w: 0.13, h: 0.3, sabit: true, panel: true },
+      { id: "tavan", ad: "Tavan", x: 0.35, y: 0.42, w: 0.3, h: 0.2, sabit: true, panel: true },
+      { id: "bagaj", ad: "Bagaj kapağı", x: 0.3, y: 0.78, w: 0.4, h: 0.15, sabit: true, panel: true },
+    ],
+  },
+  muayene: {
+    oran: 0.72, renk: "#16324a", ic: "#0d1b28", zemin: "muayene", tekTest: true,
+    kapak: { vida: [], ac: ["el"], ad: "Muayene cihazı", ipucu: "Muayene cihazını elinle araca bağla." },
+    parcalar: [
+      { id: "govde", ad: "Araç", x: 0.16, y: 0.03, w: 0.68, h: 0.94, sabit: true, arac: true, silik: true },
+      { id: "aku", ad: "Akü", p: "aku", x: 0.24, y: 0.1, w: 0.17, h: 0.12, v: [[0.255, 0.21], [0.395, 0.21]] },
+      { id: "hava", ad: "Hava filtresi", p: "hava", x: 0.58, y: 0.1, w: 0.17, h: 0.12 },
+      { id: "dolum", ad: "Yağ dolum ağzı", x: 0.465, y: 0.15, w: 0.07, h: 0.06, sabit: true, macunYeri: true, yuvarlak: true },
+      { id: "lambda", ad: "Lambda sondası", p: "lambda", x: 0.46, y: 0.33, w: 0.08, h: 0.08, yuvarlak: true },
+      { id: "katalitik", ad: "Katalitik konvertör", p: "katalitik", x: 0.43, y: 0.46, w: 0.14, h: 0.17, v: [[0.5, 0.475]] },
+      { id: "lastik0", ad: "Sol ön lastik", x: 0.1, y: 0.15, w: 0.09, h: 0.15 },
+      { id: "lastik1", ad: "Sağ ön lastik", x: 0.81, y: 0.15, w: 0.09, h: 0.15 },
+      { id: "lastik2", ad: "Sol arka lastik", x: 0.1, y: 0.7, w: 0.09, h: 0.15 },
+      { id: "lastik3", ad: "Sağ arka lastik", x: 0.81, y: 0.7, w: 0.09, h: 0.15 },
+    ],
+    dekor: [{ tur: "egzozHat", yol: [[0.5, 0.25], [0.5, 0.33], [0.5, 0.63], [0.52, 0.8], [0.56, 0.95]] }],
   },
   elektrik: {
     oran: 1.5, renk: "#24272d", ic: "#1b1d21",
@@ -1751,6 +1826,120 @@ const MOTOR_DOBLO = {
     { tur: "kablo", yol: [[0.3, 0.13], [0.62, 0.12], [0.86, 0.19]] },
   ],
 };
+// Şahin: karbüratörlü eski motor, yuvarlak hava filtresi, distribütör, motor kapağı yok
+const MOTOR_KLASIK = {
+  parcalar: [
+    { id: "blok", ad: "Motor bloğu", x: 0.33, y: 0.2, w: 0.3, h: 0.38, sabit: true },
+    { id: "karter", ad: "Yağ karteri", x: 0.34, y: 0.6, w: 0.2, h: 0.08, sabit: true },
+    { id: "dolum", ad: "Yağ dolum ağzı", x: 0.34, y: 0.215, w: 0.055, h: 0.07, sabit: true, macunYeri: true, yuvarlak: true },
+    { id: "hava", ad: "Hava filtresi", p: "hava", x: 0.41, y: 0.25, w: 0.2, h: 0.26, yuvarlak: true },
+    { id: "buji", ad: "Bujiler", p: "buji", x: 0.34, y: 0.52, w: 0.28, h: 0.06 },
+    { id: "triger", ad: "Triger kapağı", p: "triger", x: 0.285, y: 0.2, w: 0.04, h: 0.33, v: [[0.305, 0.23], [0.305, 0.5]] },
+    { id: "yagFiltre", ad: "Yağ filtresi", p: "yagFiltre", x: 0.56, y: 0.6, w: 0.07, h: 0.09, yuvarlak: true },
+    { id: "aku", ad: "Akü", p: "aku", x: 0.7, y: 0.24, w: 0.16, h: 0.22, v: [[0.715, 0.445], [0.845, 0.445]] },
+    { id: "alternator", ad: "Alternatör", p: "alternator", x: 0.15, y: 0.48, w: 0.12, h: 0.16, yuvarlak: true, v: [[0.17, 0.5], [0.25, 0.62]] },
+    { id: "radyator", ad: "Radyatör", p: "radyator", x: 0.13, y: 0.77, w: 0.74, h: 0.075, v: [[0.15, 0.8075], [0.85, 0.8075]] },
+  ],
+  dekor: [
+    { tur: "distributor", x: 0.645, y: 0.48, w: 0.055, h: 0.09, kablo: [[0.37, 0.55], [0.44, 0.55], [0.51, 0.55], [0.58, 0.55]] },
+    { tur: "frenYag", x: 0.62, y: 0.12, w: 0.05, h: 0.09 },
+    { tur: "antifriz", x: 0.09, y: 0.14, w: 0.09, h: 0.16 },
+    { tur: "camSuyu", x: 0.09, y: 0.36, w: 0.05, h: 0.09 },
+    { tur: "kablo", yol: [[0.2, 0.13], [0.5, 0.12], [0.78, 0.2]] },
+  ],
+};
+// Corolla hibrit: motorun yanında invertör, turuncu yüksek gerilim kabloları; alternatör yerine DC-DC dönüştürücü
+const MOTOR_HIBRIT = {
+  parcalar: [
+    { id: "blok", ad: "Motor bloğu", x: 0.27, y: 0.17, w: 0.3, h: 0.4, sabit: true },
+    { id: "karter", ad: "Yağ karteri", x: 0.28, y: 0.59, w: 0.2, h: 0.085, sabit: true },
+    { id: "dolum", ad: "Yağ dolum ağzı", x: 0.3, y: 0.39, w: 0.065, h: 0.085, sabit: true, macunYeri: true, yuvarlak: true },
+    { id: "buji", ad: "Bujiler", p: "buji", x: 0.295, y: 0.2, w: 0.24, h: 0.075 },
+    { id: "triger", ad: "Triger kapağı", p: "triger", x: 0.575, y: 0.19, w: 0.04, h: 0.32, v: [[0.595, 0.22], [0.595, 0.48]] },
+    { id: "yagFiltre", ad: "Yağ filtresi", p: "yagFiltre", x: 0.49, y: 0.59, w: 0.075, h: 0.095, yuvarlak: true },
+    { id: "aku", ad: "Akü", p: "aku", x: 0.1, y: 0.15, w: 0.15, h: 0.2, v: [[0.115, 0.33], [0.235, 0.33]] },
+    { id: "hava", ad: "Hava filtresi", p: "hava", x: 0.62, y: 0.52, w: 0.17, h: 0.15 },
+    { id: "alternator", ad: "DC-DC dönüştürücü", p: "alternator", x: 0.12, y: 0.5, w: 0.13, h: 0.14, kutu: true, v: [[0.135, 0.52], [0.235, 0.62]] },
+    { id: "radyator", ad: "Radyatör", p: "radyator", x: 0.13, y: 0.77, w: 0.74, h: 0.075, v: [[0.15, 0.8075], [0.85, 0.8075]] },
+  ],
+  dekor: [
+    { tur: "inverter", x: 0.63, y: 0.14, w: 0.25, h: 0.28 },
+    { tur: "yuksekGerilim", yol: [[0.64, 0.3], [0.6, 0.36], [0.575, 0.47]] },
+    { tur: "yuksekGerilim", yol: [[0.7, 0.42], [0.66, 0.5], [0.57, 0.58]] },
+    { tur: "antifriz", x: 0.09, y: 0.37, w: 0.1, h: 0.11, yazi: false },
+    { tur: "antifriz", x: 0.81, y: 0.46, w: 0.08, h: 0.11 },
+    { tur: "frenYag", x: 0.27, y: 0.105, w: 0.05, h: 0.075 },
+    { tur: "camSuyu", x: 0.84, y: 0.6, w: 0.045, h: 0.09 },
+    { tur: "kablo", yol: [[0.28, 0.13], [0.45, 0.12], [0.63, 0.13]] },
+  ],
+};
+// Togg: elektrikli. Motor yok: elektrik motoru ve güç ünitesi, turuncu kablolar, 12 V akü, DC-DC dönüştürücü
+const MOTOR_ELEKTRIK = {
+  parcalar: [
+    { id: "blok", ad: "Elektrik motoru", x: 0.3, y: 0.3, w: 0.4, h: 0.36, sabit: true },
+    { id: "aku", ad: "Akü (12 V)", p: "aku", x: 0.1, y: 0.14, w: 0.15, h: 0.2, v: [[0.115, 0.32], [0.235, 0.32]] },
+    { id: "alternator", ad: "DC-DC dönüştürücü", p: "alternator", x: 0.72, y: 0.14, w: 0.16, h: 0.14, kutu: true, v: [[0.735, 0.155], [0.865, 0.265]] },
+    { id: "radyator", ad: "Radyatör", p: "radyator", x: 0.13, y: 0.77, w: 0.74, h: 0.075, v: [[0.15, 0.8075], [0.85, 0.8075]] },
+  ],
+  dekor: [
+    { tur: "inverter", x: 0.34, y: 0.13, w: 0.32, h: 0.14 },
+    { tur: "yuksekGerilim", yol: [[0.4, 0.27], [0.4, 0.31]] },
+    { tur: "yuksekGerilim", yol: [[0.6, 0.27], [0.6, 0.31]] },
+    { tur: "yuksekGerilim", yol: [[0.7, 0.48], [0.8, 0.5], [0.9, 0.62]] },
+    { tur: "yuksekGerilim", yol: [[0.3, 0.48], [0.2, 0.52], [0.1, 0.64]] },
+    { tur: "antifriz", x: 0.1, y: 0.42, w: 0.09, h: 0.12, yazi: false },
+    { tur: "antifriz", x: 0.76, y: 0.33, w: 0.1, h: 0.12 },
+    { tur: "frenYag", x: 0.27, y: 0.105, w: 0.05, h: 0.075 },
+    { tur: "camSuyu", x: 0.82, y: 0.56, w: 0.05, h: 0.1 },
+    { tur: "sigorta", x: 0.86, y: 0.14, w: 0.065, h: 0.15 },
+  ],
+};
+// S2000 ve BMW: açıkta duran renkli külbütör kapağı, ortada bobinler, gergi demiri
+const MOTOR_SPOR = {
+  parcalar: [
+    { id: "blok", ad: "Motor bloğu", x: 0.3, y: 0.18, w: 0.3, h: 0.38, sabit: true },
+    { id: "karter", ad: "Yağ karteri", x: 0.31, y: 0.58, w: 0.2, h: 0.085, sabit: true },
+    { id: "dolum", ad: "Yağ dolum ağzı", x: 0.535, y: 0.19, w: 0.05, h: 0.07, sabit: true, macunYeri: true, yuvarlak: true },
+    { id: "buji", ad: "Bujiler", p: "buji", x: 0.33, y: 0.28, w: 0.24, h: 0.08 },
+    { id: "triger", ad: "Triger kapağı", p: "triger", x: 0.262, y: 0.2, w: 0.04, h: 0.33, v: [[0.282, 0.23], [0.282, 0.5]] },
+    { id: "yagFiltre", ad: "Yağ filtresi", p: "yagFiltre", x: 0.52, y: 0.58, w: 0.075, h: 0.095, yuvarlak: true },
+    { id: "aku", ad: "Akü", p: "aku", x: 0.1, y: 0.15, w: 0.15, h: 0.2, v: [[0.115, 0.33], [0.235, 0.33]] },
+    { id: "hava", ad: "Hava filtresi", p: "hava", x: 0.63, y: 0.16, w: 0.16, h: 0.2 },
+    { id: "alternator", ad: "Alternatör", p: "alternator", x: 0.12, y: 0.5, w: 0.12, h: 0.16, yuvarlak: true, v: [[0.14, 0.52], [0.22, 0.64]] },
+    { id: "radyator", ad: "Radyatör", p: "radyator", x: 0.13, y: 0.77, w: 0.74, h: 0.075, v: [[0.15, 0.8075], [0.85, 0.8075]] },
+  ],
+  dekor: [
+    { tur: "gergiBar", yol: [[0.1, 0.125], [0.9, 0.125]] },
+    { tur: "hortum", yol: [[0.68, 0.36], [0.66, 0.42], [0.6, 0.44]], kalin: 0.055 },
+    { tur: "antifriz", x: 0.78, y: 0.44, w: 0.1, h: 0.14 },
+    { tur: "frenYag", x: 0.66, y: 0.5, w: 0.05, h: 0.09 },
+    { tur: "camSuyu", x: 0.82, y: 0.62, w: 0.05, h: 0.1 },
+    { tur: "sigorta", x: 0.1, y: 0.38, w: 0.06, h: 0.09 },
+  ],
+};
+// Clio 3: küçük bölme, sağ üstte büyük hava kutusu, solda akü
+const MOTOR_KOMPAKT = {
+  parcalar: [
+    { id: "blok", ad: "Motor bloğu", x: 0.28, y: 0.2, w: 0.28, h: 0.38, sabit: true },
+    { id: "karter", ad: "Yağ karteri", x: 0.29, y: 0.6, w: 0.19, h: 0.085, sabit: true },
+    { id: "dolum", ad: "Yağ dolum ağzı", x: 0.3, y: 0.42, w: 0.06, h: 0.08, sabit: true, macunYeri: true, yuvarlak: true },
+    { id: "buji", ad: "Bujiler", p: "buji", x: 0.3, y: 0.23, w: 0.23, h: 0.07 },
+    { id: "triger", ad: "Triger kapağı", p: "triger", x: 0.565, y: 0.22, w: 0.04, h: 0.32, v: [[0.585, 0.25], [0.585, 0.51]] },
+    { id: "yagFiltre", ad: "Yağ filtresi", p: "yagFiltre", x: 0.49, y: 0.6, w: 0.07, h: 0.09, yuvarlak: true },
+    { id: "aku", ad: "Akü", p: "aku", x: 0.1, y: 0.14, w: 0.15, h: 0.2, v: [[0.115, 0.32], [0.235, 0.32]] },
+    { id: "hava", ad: "Hava filtresi", p: "hava", x: 0.63, y: 0.15, w: 0.22, h: 0.2 },
+    { id: "alternator", ad: "Alternatör", p: "alternator", x: 0.13, y: 0.5, w: 0.12, h: 0.16, yuvarlak: true, v: [[0.15, 0.52], [0.23, 0.64]] },
+    { id: "radyator", ad: "Radyatör", p: "radyator", x: 0.13, y: 0.77, w: 0.74, h: 0.075, v: [[0.15, 0.8075], [0.85, 0.8075]] },
+  ],
+  dekor: [
+    { tur: "hortum", yol: [[0.66, 0.35], [0.61, 0.42], [0.565, 0.5]], kalin: 0.05 },
+    { tur: "antifriz", x: 0.66, y: 0.45, w: 0.12, h: 0.16, yazi: true },
+    { tur: "camSuyu", x: 0.82, y: 0.62, w: 0.05, h: 0.1 },
+    { tur: "frenYag", x: 0.1, y: 0.38, w: 0.055, h: 0.09 },
+    { tur: "sigorta", x: 0.87, y: 0.38, w: 0.055, h: 0.2 },
+    { tur: "kablo", yol: [[0.26, 0.13], [0.5, 0.12], [0.86, 0.15]] },
+  ],
+};
 /** Yerleşimin aynası (sol ile sağ yer değiştirir): diğer markalar için */
 function motorAyna(M) {
   const ax = (x, w = 0) => +(1 - x - w).toFixed(4);
@@ -1759,10 +1948,29 @@ function motorAyna(M) {
     dekor: M.dekor.map((d) => ({ ...d, x: d.x != null ? ax(d.x, d.w) : undefined, yol: d.yol?.map(([u, v]) => [ax(u), v]) })),
   };
 }
-const MOTOR_DUZENLERI = { fiat: MOTOR_FIAT, renault: MOTOR_RENAULT, doblo: MOTOR_DOBLO, genel: motorAyna(MOTOR_FIAT) };
-const MOTOR_TIPI = { egea: "fiat", doblo: "doblo", clio: "renault", clio3: "renault" };
+const MOTOR_DUZENLERI = {
+  fiat: MOTOR_FIAT, renault: MOTOR_RENAULT, doblo: MOTOR_DOBLO, klasik: MOTOR_KLASIK, hibrit: MOTOR_HIBRIT, elektrik: MOTOR_ELEKTRIK, spor: MOTOR_SPOR, kompakt: MOTOR_KOMPAKT,
+  genel: motorAyna(MOTOR_FIAT), fordTip: motorAyna(MOTOR_RENAULT), opelTip: motorAyna(MOTOR_DOBLO), sporAyna: motorAyna(MOTOR_SPOR),
+};
+// her araç kendi motor bölmesiyle gelir
+const MOTOR_TIPI = { egea: "fiat", doblo: "doblo", clio: "renault", clio3: "kompakt", sahin: "klasik", fiesta: "fordTip", corolla: "hibrit", insignia: "opelTip", togg: "elektrik", bmw3: "sporAyna", mercedes: "genel", s2000: "spor" };
+// motorun görünüşü: tur kapak (plastik motor kapağı), acik (renkli külbütör kapağı), karbur (eski), hibrit, elektrik
+const MOTOR_STIL = {
+  egea: { tur: "kapak", renk: "#1f2125", sekil: "pah" },
+  doblo: { tur: "kapak", renk: "#1b1d20", sekil: "pah" },
+  clio: { tur: "kapak", renk: "#25282c", sekil: "oval" },
+  clio3: { tur: "kapak", renk: "#4b5057", sekil: "duz" },
+  sahin: { tur: "karbur", renk: "#9ba1a9" },
+  fiesta: { tur: "kapak", renk: "#2c2f34", sekil: "duz" },
+  corolla: { tur: "hibrit", renk: "#1d1f22", sekil: "oval", vurgu: "#2f7fe0" },
+  insignia: { tur: "kapak", renk: "#202226", sekil: "genis" },
+  togg: { tur: "elektrik" },
+  bmw3: { tur: "acik", renk: "#b9bfc7", bobin: 8, yagKapak: "#1b1c1f" },
+  mercedes: { tur: "kapak", renk: "#2a2c30", sekil: "genis", yagKapak: "#1b1c1f" },
+  s2000: { tur: "acik", renk: "#c3262c", bobin: 4, yagKapak: "#1b1c1f" },
+};
 // motor kapağındaki yazı (marka logosu yok, yalnızca motor adı)
-const MOTOR_YAZI = { egea: "1.3 Multijet", doblo: "1.6 Multijet", clio: "dCi 1.5", clio3: "1.5 dCi", sahin: "1.6 i.e.", fiesta: "1.4 TDCi", corolla: "1.6 16V", insignia: "1.6 CDTI", togg: "E-MOTOR", bmw3: "2.0 16V", s2000: "2.0 VTEC", mercedes: "1.3 Turbo" };
+const MOTOR_YAZI = { egea: "1.3 Multijet", doblo: "1.6 Multijet", clio: "dCi 1.5", clio3: "1.5 dCi", sahin: "1.6", fiesta: "1.4 TDCi", corolla: "HYBRID", insignia: "1.6 CDTI", togg: "E-MOTOR", bmw3: "4.0 V8", s2000: "DOHC VTEC", mercedes: "1.3 Turbo" };
 const _motorOnbellek = {};
 /** İşin tamir yerleşimi: motor işlerinde araca göre, diğerlerinde bölgenin kendi yerleşimi */
 function duzenBul(j) {
@@ -1774,7 +1982,10 @@ function duzenBul(j) {
 const ALETLER = {
   tornavida: { ad: "Cırcır anahtar" },
   isi: { ad: "Kriko" },
-  vantuz: { ad: "Levye" },
+  vantuz: { ad: "Göçük vantuzu" },
+  su: { ad: "Köpüklü yıkama" },
+  cila: { ad: "Cila makinesi" },
+  boya: { ad: "Boya tabancası" },
   kanirtma: { ad: "Panel sökme aparatı" },
   el: { ad: "El" },
   multimetre: { ad: "Arıza tespit cihazı" },
@@ -1783,7 +1994,13 @@ const ALETLER = {
   usb: { ad: "Teşhis bilgisayarı" },
   rot: { ad: "Rot anahtarı" },
 };
-const ALET_SIRA = ["tornavida", "el", "multimetre", "rot", "kanirtma", "firca", "macun", "usb"];
+const ALET_SIRA = ["tornavida", "el", "multimetre", "rot", "kanirtma", "firca", "su", "cila", "vantuz", "boya", "macun", "usb"];
+// basılı tutularak kullanılan aletler: işin kendi aleti (ARIZALAR.alet), yoksa temizlik seti
+const BASILI_ALETLER = ["firca", "su", "cila", "vantuz", "boya"];
+const BASILI_SURE = { firca: 2.4, su: 2.6, cila: 2.8, vantuz: 1.8, boya: 2.2 };
+// komple boyada müşterinin seçebileceği renkler
+const BOYA_RENKLERI = ["#c3262c", "#1d4fa8", "#f2f2ef", "#1c1d21", "#2c5d3f", "#e8891f", "#f2c200", "#7a1420", "#5a6068", "#24406b", "#6a2c8a", "#0f8a8a"];
+let BOYA_SIS = null;   // boya tabancasının sis rengi (çizimde güncellenir)
 const ROT_TOL = 1;   // rot sapması bu kadar adımın (0,1°) altında olmalı
 
 // ---------- müşteri çeşitleri ----------
@@ -1809,6 +2026,9 @@ const BOLUMLER = {
   rot: { ad: "Rot ayar makinesi", bedel: 1500, sv: 3, yazi: "Rot ayarı ve rot başı işleri gelir. Rot anahtarı açılır." },
   alt: { ad: "Alt takım bölümü", bedel: 2600, sv: 4, yazi: "Egzoz, debriyaj ve salıncak işleri gelir." },
   elektrik: { ad: "Elektrik bölümü", bedel: 4200, sv: 5, yazi: "Beyin, sigorta ve far işleri gelir. En kârlı tamirler burada." },
+  yikama: { ad: "Yıkama ve cila bölümü", bedel: 500, sv: 2, yazi: "Yıkama ve pasta cila işleri gelir. Hızlı ve parçasız iş." },
+  kaporta: { ad: "Kaporta ve boya kabini", bedel: 2200, sv: 3, yazi: "Göçük düzeltme, çizik ve komple boya işleri gelir. Boyanan araç yeni renginde gider." },
+  muayene: { ad: "Muayene istasyonu", bedel: 3200, sv: 4, yazi: "Egzoz emisyon testi ve genel check-up işleri gelir." },
 };
 const ALET_GELISTIR = {
   akulu: { ad: "Havalı somun sıkma tabancası", bedel: 520, sv: 2, yazi: "Bir dokunuşla bütün cıvataları söker ve takar." },
@@ -1893,12 +2113,15 @@ const GOREVLER = [
   { tur: "bolum", y: "fren", hedef: 1, odul: 150, un: 10, yazi: "Fren bölümünü aç" },
   { tur: "tamir", hedef: 10, odul: 200, un: 12, yazi: "10 tamir yap" },
   { tur: "harita", hedef: 1, odul: 120, un: 8, yazi: "Dükkanını haritaya kaydet" },
+  { tur: "bolum", y: "yikama", hedef: 1, odul: 150, un: 10, yazi: "Yıkama bölümünü aç" },
   { tur: "bolum", y: "rot", hedef: 1, odul: 300, un: 15, yazi: "Rot ayar makinesini al" },
+  { tur: "bolum", y: "kaporta", hedef: 1, odul: 350, un: 16, yazi: "Kaporta ve boya kabinini aç" },
   { tur: "resepsiyon", hedef: 1, odul: 250, un: 12, yazi: "Resepsiyonist işe al" },
   { tur: "teknisyen", hedef: 1, odul: 300, un: 15, yazi: "Bir usta işe al" },
   { tur: "bolum", y: "alt", hedef: 1, odul: 450, un: 18, yazi: "Alt takım bölümünü aç" },
   { tur: "tamir", hedef: 30, odul: 500, un: 20, yazi: "30 tamir yap" },
   { tur: "puan", hedef: 4.3, odul: 500, un: 20, yazi: "Puanını 4,3 yap" },
+  { tur: "bolum", y: "muayene", hedef: 1, odul: 500, un: 20, yazi: "Muayene istasyonunu aç" },
   { tur: "bolum", y: "elektrik", hedef: 1, odul: 700, un: 25, yazi: "Elektrik bölümünü aç" },
   { tur: "masa", hedef: 5, odul: 800, un: 25, yazi: "5 lift olsun" },
   { tur: "gunKar", hedef: 1500, odul: 1000, un: 30, yazi: "Bir günü 1.500 altın kârla bitir" },
@@ -1969,7 +2192,7 @@ function kayitDuzelt(k) {
 const gunlukBos = () => ({ gelir: 0, bahsis: 0, aksesuar: 0, parca: 0, reklam: 0, musteri: 0, tamir: 0, kizgin: 0, kacan: 0, red: 0, iade: 0 });
 function isDuzelt(j) {
   return {
-    id: String(j.id), cihaz: { tur: j.cihaz.tur, model: String(j.cihaz.model || ""), k: +j.cihaz.k || 1, arac: String(j.cihaz.arac || "sahin"), renk: String(j.cihaz.renk || "#b8bcc0") },
+    id: String(j.id), cihaz: { tur: j.cihaz.tur, model: String(j.cihaz.model || ""), k: +j.cihaz.k || 1, arac: String(j.cihaz.arac || "sahin"), renk: String(j.cihaz.renk || "#b8bcc0"), ...(j.cihaz.yeniRenk ? { yeniRenk: String(j.cihaz.yeniRenk) } : {}) },
     musteri: { ad: String(j.musteri?.ad || "Müşteri"), gs: +j.musteri?.gs || 1, cesit: CESITLER[j.musteri?.cesit] ? j.musteri.cesit : "normal" },
     si: +j.si || 0, arizalar: j.arizalar.filter((a) => ARIZALAR[a]), fiyat: Math.max(0, Math.round(+j.fiyat || 0)),
     durum: ["acik", "hazir", "iptal"].includes(j.durum) ? j.durum : "acik",
@@ -1983,6 +2206,12 @@ function isDuzelt(j) {
 
 // ---------- ikonlar (SVG) ----------
 const IKON = {
+  su: `<svg viewBox="0 0 32 32"><path d="M4 13h13l3 3h6v4h-6l-3 3H10l-2 6H5l2-7z" fill="#2f7fe0" stroke="#174a8a" stroke-width="1.2"/><circle cx="27" cy="9" r="2" fill="#7cc4ff"/><circle cx="23" cy="6" r="1.6" fill="#7cc4ff"/><circle cx="28.5" cy="4" r="1.3" fill="#7cc4ff"/></svg>`,
+  cila: `<svg viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="11" ry="5" fill="#f2c200" stroke="#9a7a00" stroke-width="1.2"/><rect x="11" y="9" width="10" height="11" rx="3" fill="#3a3f48"/><rect x="6" y="8" width="20" height="4" rx="2" fill="#5a6270"/><path d="M26 2l1 2.2 2.2 1-2.2 1L26 8.4l-1-2.2-2.2-1 2.2-1z" fill="#fff"/></svg>`,
+  boya: `<svg viewBox="0 0 32 32"><rect x="12" y="3" width="8" height="8" rx="2" fill="#e2402f" stroke="#8a1a12" stroke-width="1.1"/><path d="M8 12h14v5h-6l-2 10h-4l1-10H8z" fill="#9aa3b2" stroke="#4a5260" stroke-width="1.1"/><path d="M22 13l6-2v6l-6-2z" fill="#5a6270"/><circle cx="29.5" cy="9" r="1.2" fill="#e2402f"/><circle cx="30" cy="14" r="1" fill="#e2402f"/></svg>`,
+  yikama: `<svg viewBox="0 0 32 32"><path d="M5 20l3-7h16l3 7v5H5z" fill="#2f7fe0" stroke="#174a8a" stroke-width="1.2"/><circle cx="10" cy="25" r="2.5" fill="#1b1d21"/><circle cx="22" cy="25" r="2.5" fill="#1b1d21"/><path d="M11 3c0 2-2 3-2 5a2 2 0 004 0c0-2-2-3-2-5zM21 2c0 2-2 3-2 5a2 2 0 004 0c0-2-2-3-2-5z" fill="#7cc4ff"/></svg>`,
+  kaporta: `<svg viewBox="0 0 32 32"><rect x="10" y="9" width="12" height="19" rx="3" fill="#e2402f" stroke="#8a1a12" stroke-width="1.2"/><rect x="13" y="4" width="6" height="5" rx="1" fill="#9aa3b2"/><rect x="10" y="15" width="12" height="5" fill="#fff" opacity=".85"/><circle cx="24" cy="5" r="1.3" fill="#e2402f"/><circle cx="27" cy="8" r="1" fill="#e2402f"/></svg>`,
+  muayene: `<svg viewBox="0 0 32 32"><rect x="7" y="5" width="18" height="23" rx="3" fill="#eef0f2" stroke="#4a5260" stroke-width="1.2"/><rect x="12" y="3" width="8" height="5" rx="1.5" fill="#16a0a0"/><path d="M11 17l4 4 7-8" fill="none" stroke="#16a0a0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   tornavida: `<svg viewBox="0 0 32 32"><path d="M9 23l10-10" stroke="#9aa3b2" stroke-width="4" stroke-linecap="round"/><circle cx="21.5" cy="10.5" r="5.5" fill="#c9ced6" stroke="#4a4f58" stroke-width="1.4"/><rect x="19.4" y="8.4" width="4.2" height="4.2" fill="#4a4f58"/><path d="M5 27l4-4" stroke="#d7322c" stroke-width="5" stroke-linecap="round"/></svg>`,
   multimetre: `<svg viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="21" rx="3" fill="#2a2d33" stroke="#14161c" stroke-width="1.2"/><rect x="10" y="7" width="12" height="8" rx="1" fill="#3fd4a0"/><path d="M12 11h2l1-2 2 4 1-2h2" stroke="#14161c" stroke-width="1.2" fill="none"/><path d="M16 25v3h-4" stroke="#e27a1f" stroke-width="2" fill="none"/><circle cx="12" cy="19" r="1.4" fill="#e27a1f"/><circle cx="16" cy="19" r="1.4" fill="#9aa3b2"/><circle cx="20" cy="19" r="1.4" fill="#9aa3b2"/></svg>`,
   firca: `<svg viewBox="0 0 32 32"><rect x="10" y="9" width="10" height="19" rx="2.5" fill="#2f6fd0" stroke="#163a70" stroke-width="1.2"/><rect x="12" y="5" width="6" height="4" fill="#c9ced6" stroke="#4a4f58" stroke-width="1"/><path d="M18 6h5" stroke="#4a4f58" stroke-width="2"/><path d="M24 4l3-1M24 7h3M24 10l3 1" stroke="#9fd0ff" stroke-width="1.4" stroke-linecap="round"/><rect x="12" y="15" width="6" height="6" rx="1" fill="#f4f6f8"/></svg>`,
@@ -3116,6 +3345,8 @@ function araclariGuncelle(dt) {
   const kare = S3.kare;
   // müşterinin arabası (anlaşma öncesi): park yerinde; yeni gelen arabayla gelir
   for (const m of W.musteriler) {
+    // müşteri işe döndü ama iş henüz gelmedi (ortak oyun): araç yerinde beklesin
+    if (m.is && !W.K.isler.some((j) => j.id === m.is)) { const a0 = AR.m.get("m-" + m.id); if (a0) a0.goruldu = kare; continue; }
     if (!m.cihaz?.arac || m.is) continue;
     let p = m.park;
     if (p == null || p < 0) { if (m._parkTahmin == null && m.z < -11.6) m._parkTahmin = PARK_SOL.reduce((e, x, i) => (Math.abs(x - m.x) < Math.abs(PARK_SOL[e] - m.x) ? i : e), 0); p = m._parkTahmin; }
@@ -3142,6 +3373,11 @@ function araclariGuncelle(dt) {
     else if (!a) poz = j.park != null && j.park >= 0 ? parkPoz(PARK_SOL[j.park]) : null;
     if (!a && !poz) continue;   // anahtarı elde, aracın yeri henüz bilinmiyor (sonradan katılan oyuncu)
     a = aracNesnesi(key, j.cihaz.arac, j.cihaz.renk || "#b8bcc0", poz || a.poz);
+    // iş duruyorsa araç gitmez (ortak oyunda müşteri ile iş ayrı ayrı gelebilir: bir an sahipsiz kalan araç geri döner)
+    if (a.gidiyor) { a.gidiyor = false; a.bitti = false; a.hedefImza = null; }
+    // boyanan araç: yeni renginde
+    const yeniRenk = j.cihaz.renk || "#b8bcc0";
+    if (a.renk !== yeniRenk) { const yeni = aracModeli(j.cihaz.arac, yeniRenk); yeni.position.copy(a.o.position); yeni.rotation.copy(a.o.rotation); S3.sahne.remove(a.o); malzemeBirak(a.o); S3.sahne.add(yeni); a.o = yeni; a.renk = yeniRenk; }
     if (poz) aracHedef(a, poz);
     // liftte çalışılırken: alt takım, fren ve rotta araç kalkar
     const kalk = j.masa >= 0 && !a.yol.length && ["alt", "fren", "rot"].includes(j.cihaz.tur) && (j.t?.acik || W.kilit[j.id] || W.calisanlar.some((c) => c.isJ === j.id));
@@ -3374,7 +3610,7 @@ function sahneBasla(adim) {
   const dongu = (t) => {
     if (!S3.calisiyor) return;
     const dt = Math.min(0.05, (t - S3.son) / 1000); S3.son = t;
-    try { S3.adimFn?.(dt); if (!S3.cizme) { sahneGuncelle(dt); S3.r.render(S3.sahne, S3.kam); } }
+    try { S3.adimFn?.(dt); if (!S3.cizme) { sahneGuncelle(dt); S3.r.render(S3.sahne, S3.kam); } else if (S3.hazir && W.hazir) { S3.kare = (S3.kare || 0) + 1; araclariGuncelle(dt); } }
     catch (e) { console.error(e); }
     S3.dongu = requestAnimationFrame(dongu);
   };
@@ -3548,7 +3784,10 @@ function cihazSec() {
   if (!uygun(tur).length) tur = turler.find((t) => uygun(t).length) || "fren";
   const si = agirlikliSec(uygun(tur), rnd);
   const ariza = agirlikliSec(SIKAYETLER[tur][si].a, rnd);
-  return { cihaz: { tur, model: A.ad, k: A.k, arac: A.id, renk: rastgeleR(A.renkler, rnd) }, si, arizalar: arizaListesi(ariza).slice() };
+  const renk = rastgeleR(A.renkler, rnd), arizalar = arizaListesi(ariza).slice();
+  const cihaz = { tur, model: A.ad, k: A.k, arac: A.id, renk };
+  if (arizalar.includes("k_boya")) cihaz.yeniRenk = rastgeleR(BOYA_RENKLERI.filter((r) => r !== renk), rnd);
+  return { cihaz, si, arizalar };
 }
 function musteriYap(ozel = {}) {
   const sol = ozel.sol ?? Math.random() < 0.5, gs = ozel.gs ?? Math.floor(Math.random() * 1e9);
@@ -3873,6 +4112,11 @@ function tamirDurumu(j) {
     else if (A.islem === "temizle") { if ((t.temiz?.[A.hedef] || 0) < 1 || (A.macun && !t.macun)) eksik.push(a); }
     else if (A.islem === "yazilim") { if ((t.yaz || 0) < 1) eksik.push(a); }
     else if (A.islem === "rot") { if (rotBozuk(t).length) eksik.push(a); }
+    else if (A.islem === "kontrol") {
+      // muayene: listelenen (yoksa bütün) noktalar ölçülmüş, gerekiyorsa yağ eklenmiş olmalı
+      const l = D.parcalar.filter((c) => (A.kontrol ? A.kontrol.includes(c.id) : !c.sabit));
+      if (l.some((c) => !t.olc?.[c.id]) || (A.macun && !t.macun)) eksik.push(a);
+    }
   }
   const bos = D.parcalar.filter((c) => t.cik?.[c.id] && !t.tak?.[c.id]).map((c) => c.id);
   const kapali = !t.acik && (t.v || []).every((x) => x);
@@ -3898,7 +4142,8 @@ function isHazir(j, kim = null) {
   j.durum = "hazir";
   j.hazirT = W.t;
   W.K.istat.tamir++; W.gunluk.tamir++;
-  W.K.un += 6 + ({ motor: 0, fren: 1, rot: 1, alt: 3, elektrik: 4 }[j.cihaz.tur] || 0);
+  W.K.un += 6 + ({ motor: 0, fren: 1, rot: 1, alt: 3, elektrik: 4, yikama: 0, kaporta: 3, muayene: 2 }[j.cihaz.tur] || 0);
+  if (j.arizalar.includes("k_boya") && j.cihaz.yeniRenk) j.cihaz.renk = j.cihaz.yeniRenk;
   W.olaylar.push({ tur: "hazir", j, kim });
   if (j.bekler) { if (!bekleyeniCagir(j)) j.cagir = true; }
   else j.donusT = 18 + Math.random() * 40;
@@ -4034,12 +4279,13 @@ function teknisyenAdim(c, dt) {
   const j = masaIsi(c.masa);
   if (!j || j.durum !== "acik" || (W.kilit[j.id] && W.kilit[j.id] !== c.id)) { if (c.isJ) { delete W.kilit[c.isJ]; c.isJ = null; } c.eksik = null; return; }
   if (c.isJ !== j.id) {
+    if (!aracLifte(j)) return;
     const eksik = parcaEksik(j);
     c.eksik = eksik.length ? eksik : null;
     if (eksik.length) return;
     c.isJ = j.id; W.kilit[j.id] = c.id; c.isT = 0;
     const tek = W.K.teknisyen[c.no] || { sv: 1 };
-    c.isSure = TEKNISYEN.sure[tek.sv - 1] * ({ motor: 1, fren: 1.1, rot: 0.9, alt: 1.25, elektrik: 1.3 }[j.cihaz.tur] || 1) * (j.arizalar.some((a) => ARIZALAR[a].islem === "yazilim") && W.K.alet.includes("yazilimPro") ? 0.7 : 1);
+    c.isSure = TEKNISYEN.sure[tek.sv - 1] * ({ motor: 1, fren: 1.1, rot: 0.9, alt: 1.25, elektrik: 1.3, yikama: 0.6, kaporta: 1.4, muayene: 1 }[j.cihaz.tur] || 1) * (j.arizalar.some((a) => ARIZALAR[a].islem === "yazilim") && W.K.alet.includes("yazilimPro") ? 0.7 : 1);
   }
   c.isT += dt;
   if (c.isT >= c.isSure) {
@@ -4208,7 +4454,8 @@ function eylemBul(s) {
     if (elde && !j) l.push({ tur: "koy", masa: i, d, ad: "Lifte al" });
     else if (!elde && j) {
       const kilitli = W.kilit[j.id] && W.kilit[j.id] !== kimUidOf(s);
-      if (j.durum === "acik" && !kilitli) l.push({ tur: "tamir", masa: i, j, d, ad: "Tamir et", ikinci: { tur: "al", masa: i, ad: "Al" } });
+      if (j.durum === "acik" && !kilitli && !aracLifte(j)) l.push({ tur: "gelis", masa: i, j, d, ad: "Araç geliyor…" });
+      else if (j.durum === "acik" && !kilitli) l.push({ tur: "tamir", masa: i, j, d, ad: "Tamir et", ikinci: { tur: "al", masa: i, ad: "Al" } });
       else if (!kilitli) l.push({ tur: "al", masa: i, j, d, ad: "Anahtarı al" });
     }
   }
@@ -4857,12 +5104,25 @@ function bosTamir(D) {
 }
 /** Bir bileşen şu an yerinde mi */
 const yerinde = (t, c) => !t.cik[c.id] || !!t.tak[c.id];
+const TEMIZ_GOR = ["kir", "mat", "gocuk", "dolu", "cizik", "solgun", "boya"];
+const kirliMi = (d) => d === "toz" || d === "pas" || TEMIZ_GOR.includes(d);
+/** Bu bileşen hangi aletle temizlenir / düzeltilir */
+function temizAleti(j, t, c) {
+  for (const a of j.arizalar) { const A = ARIZALAR[a]; if (A.islem === "temizle" && A.hedef === c.id && (t.temiz[c.id] || 0) < 1) return A.alet || "firca"; }
+  return null;
+}
+/** Basılı tutulan aletin işleyeceği bileşen: dokunulan, yoksa o noktadaki bu aleti bekleyen bileşen */
+function basiliHedefBul(j, t, p, alet, h) {
+  if (h?.tur === "bilesen" && temizAleti(j, t, h.c) === alet && kirliMi(bilesenArizali(j, t, h.c))) return h.c;
+  for (const c of cizimSirasi().reverse()) if (yerinde(t, c) && icinde(p, cR(c), 2) && temizAleti(j, t, c) === alet && kirliMi(bilesenArizali(j, t, c))) return c;
+  return null;
+}
 /** Bileşen arızalı mı (gerçek durum) */
 function bilesenArizali(j, t, c) {
   for (const a of j.arizalar) {
     const A = ARIZALAR[a];
     if (A.islem === "degis" && A.parca === c.p && !["o", "m"].includes(t.tak[c.id])) return "ariza";
-    if (A.islem === "temizle" && A.hedef === c.id && (t.temiz[c.id] || 0) < 1) return A.gor === "pas" ? "pas" : "toz";
+    if (A.islem === "temizle" && A.hedef === c.id && (t.temiz[c.id] || 0) < 1) return A.gor === "pas" ? "pas" : TEMIZ_GOR.includes(A.gor) ? A.gor : "toz";
     if (A.macun === c.id && !t.macun) return "macun";
     if (A.islem === "rot" && c.ayar && t.rot && Math.abs(t.rot[c.id] || 0) > ROT_TOL) return "rot";
   }
@@ -4871,8 +5131,14 @@ function bilesenArizali(j, t, c) {
 const turlerdenYazilim = (j) => j.arizalar.some((a) => ARIZALAR[a].islem === "yazilim");
 
 // ---------- açma / kapama ----------
+/** Araç liftte yerine oturdu mu (gelirken tamir ekranı açılmaz, usta da başlamaz) */
+function aracLifte(j) {
+  const a = AR.m.get("j-" + j.id);
+  return !a || (!a.yol.length && !a.gidiyor);
+}
 function tamirAc(j) {
   if (!j || TT.acik) return;
+  if (j.masa >= 0 && !aracLifte(j)) { toast("Araç lifte geliyor, yerleşmesini bekle."); return; }
   const D = duzenBul(j);
   TT.acik = true; TT.j = j.id; TT.D = D; TT.bitti = false;
   TT.t = JSON.parse(JSON.stringify(j.t || bosTamir(D)));
@@ -4960,7 +5226,8 @@ function kullanilabilirAletler() {
   const ids = new Set(D.parcalar.map((c) => c.id));
   if (D.ozel === "rot") l.push("rot");
   if (D.kapak.ac.includes("kanirtma")) l.push("kanirtma");
-  if (Object.values(ARIZALAR).some((A) => A.islem === "temizle" && ids.has(A.hedef))) l.push("firca");
+  const tur = isBul(TT.j)?.cihaz.tur;
+  for (const a of BASILI_ALETLER) if (Object.values(ARIZALAR).some((A) => A.islem === "temizle" && A.tur === tur && ids.has(A.hedef) && (A.alet || "firca") === a)) l.push(a);
   if (D.parcalar.some((c) => c.macunYeri)) l.push("macun");
   if (isBul(TT.j)?.cihaz.tur === "elektrik") l.push("usb");
   return l;
@@ -5027,7 +5294,7 @@ tuval.addEventListener("pointerdown", (e) => {
   try { tuval.setPointerCapture(e.pointerId); } catch {}
   const h = isabet(p);
   TT.basiliHedef = h;
-  if (TT.alet === "isi" || TT.alet === "firca") return;   // basılı tutulan aletler
+  if (TT.alet === "isi" || BASILI_ALETLER.includes(TT.alet)) return;   // basılı tutulan aletler
   dokun(h, p);
 });
 tuval.addEventListener("pointermove", (e) => { if (TT.basili && e.pointerId === TT.basili.id) { TT.basili.p = tuvalNokta(e); TT.basiliHedef = isabet(TT.basili.p); } });
@@ -5086,8 +5353,8 @@ function dokun(h, p) {
       const c = h.c;
       if (a === "el") return bilesenCikar(c);
       if (a === "macun") return macunSur(c);
-      if (a === "firca") return;
-      if (a === "tornavida") return ipucuYaz(c.v ? "Cıvatalara dokun." : `${c.ad} cıvatasız, elinle çıkar.`);
+      if (BASILI_ALETLER.includes(a)) return;
+      if (a === "tornavida") return ipucuYaz(c.v ? "Cıvatalara dokun." : c.sabit ? `${c.ad} sökülmez.` : `${c.ad} cıvatasız, elinle çıkar.`);
       return ipucuYaz(`${ALETLER[a].ad} burada işe yaramaz.`);
     }
     case "yuva": return tepsiAc(h.c);
@@ -5195,6 +5462,13 @@ function olc(h, p) {
   else if (d === "toz") { yazi = `${c.ad}: kirli, değişmeli`; renk = "turuncu"; }
   else if (d === "pas") { yazi = `${c.ad}: paslanmış, kaçak var`; renk = "turuncu"; }
   else if (d === "macun") { yazi = `${c.ad}: yağ eskimiş`; renk = "turuncu"; }
+  else if (d === "kir") { yazi = `${c.ad}: kirli`; renk = "turuncu"; }
+  else if (d === "mat") { yazi = `${c.ad}: boyası mat, cila ister`; renk = "turuncu"; }
+  else if (d === "gocuk" || d === "dolu") { yazi = `${c.ad}: göçük var`; renk = "turuncu"; }
+  else if (d === "cizik") { yazi = `${c.ad}: derin çizik var`; renk = "turuncu"; }
+  else if (d === "solgun") { yazi = `${c.ad}: boyası solmuş`; renk = "turuncu"; }
+  else if (d === "boya") { yazi = `${c.ad}: yeni renge boyanacak`; renk = "turuncu"; }
+  else if (/^lastik/.test(c.id)) { yazi = `${c.ad}: ${(2.2 + (c.id.charCodeAt(6) % 4) * 0.1).toFixed(1).replace(".", ",")} bar, iyi`; renk = "yesil"; }
   else if (d === "rot") { yazi = `${c.ad}: ${((t.rot[c.id] || 0) / 10).toFixed(1).replace(".", ",")}°`; renk = "turuncu"; }
   else { yazi = `${c.ad}: ${yeni ? "yeni, sağlam" : "sağlam"}`; renk = "yesil"; }
   t.olc[c.id] = d ? (d === "ariza" ? "ariza" : "kirli") : "ok";
@@ -5273,12 +5547,15 @@ function testBitir() {
     t.test = -1;
     TT.testSonuc = "hata";
     sesCal("hata"); titret([30, 60, 30]);
-    const ipucu = d.eksik.map((a) => ARIZALAR[a]).some((A) => A.islem === "yazilim") && d.eksik.length === 1 ? "Donanım çalışıyor ama sistem açılmıyor." : SIKAYETLER[j.cihaz.tur][j.si]?.metin.replace(/\.$/, "") + ": sorun devam ediyor.";
+    const emisyon = j.cihaz.tur === "muayene" && d.eksik.some((a) => ["s_lambda", "s_kat", "s_hava"].includes(a));
+    const kontrolEksik = d.eksik.every((a) => ARIZALAR[a].islem === "kontrol");
+    const ipucu = emisyon ? "Emisyon testi: CO %2,8 · HC 640 ppm. Sınırın üstünde, kaldı." : kontrolEksik ? "Kontrol listesi bitmedi: bütün noktaları ölç." : d.eksik.map((a) => ARIZALAR[a]).some((A) => A.islem === "yazilim") && d.eksik.length === 1 ? "Donanım çalışıyor ama sistem açılmıyor." : SIKAYETLER[j.cihaz.tur][j.si]?.metin.replace(/\.$/, "") + ": sorun devam ediyor.";
     ipucuYaz(ipucu, "kirmizi");
     return;
   }
   t.test = 1;
-  if (!d.kapali) { TT.testSonuc = "ok"; sesCal("olc", true); ipucuYaz("Araç çalışıyor! Kapat, cıvataları tak ve tekrar test et.", "yesil"); return; }
+  const gecti = j.cihaz.tur === "muayene" ? (j.arizalar.some((a) => ["s_emisyon", "s_lambda", "s_kat", "s_hava"].includes(a)) ? "Emisyon testi geçti: CO %0,2 · HC 60 ppm. " : "Check-up tamam: bütün noktalar kontrol edildi. ") : "";
+  if (!d.kapali) { TT.testSonuc = "ok"; sesCal("olc", true); ipucuYaz(gecti + "Araç çalışıyor! Kapat, cıvataları tak ve tekrar test et.", "yesil"); return; }
   // bitti
   TT.testSonuc = "ok"; TT.bitti = true;
   sesCal("test"); titret([20, 40, 60]);
@@ -5329,16 +5606,24 @@ function tamirAdim(ts) {
       else { t.isi = Math.min(1, t.isi + dt / 1.4); vz = 1; if (t.isi >= 1 && !TT.isiTamam) { TT.isiTamam = 1; ipucuYaz("Yapıştırıcı yumuşadı. Vantuzla kapağı kaldır."); sesCal("tik"); } }
     }
   } else { TT.isiUyari = 0; TT.isiTamam = 0; }
-  if (TT.basili && TT.alet === "firca" && h?.tur === "bilesen") {
-    const d = bilesenArizali(j, t, h.c);
-    if (d === "toz" || d === "pas") {
-      t.temiz[h.c.id] = Math.min(1, (t.temiz[h.c.id] || 0) + dt / (W.K.alet.includes("ultrasonik") ? 0.8 : 2.4));
+  if (TT.basili && BASILI_ALETLER.includes(TT.alet) && (h?.tur === "bilesen" || h?.tur === "tahta")) {
+    const c = basiliHedefBul(j, t, TT.basili.p, TT.alet, h);
+    if (c) {
+      const hizli = W.K.alet.includes("ultrasonik") && (TT.alet === "firca" || TT.alet === "su");
+      t.temiz[c.id] = Math.min(1, (t.temiz[c.id] || 0) + dt / ((BASILI_SURE[TT.alet] || 2.4) * (hizli ? 0.34 : 1)));
       vz = 1; t.test = 0;
-      if (Math.random() < dt * 30) animEkle("toz", TT.basili.p);
-      if (t.temiz[h.c.id] >= 1) { sesCal("tik"); ipucuYaz(`${h.c.ad} tertemiz.`, "yesil"); }
-    } else if (!TT.fircaUyari) { TT.fircaUyari = 1; ipucuYaz(`${h.c.ad} zaten temiz.`); }
+      if (Math.random() < dt * 30) animEkle({ su: "su", boya: "boya", cila: "parilti" }[TT.alet] || "toz", TT.basili.p);
+      if (t.temiz[c.id] >= 1) {
+        sesCal("tik");
+        ipucuYaz({ su: `${c.ad} tertemiz.`, cila: "Cila tamam, pırıl pırıl.", vantuz: `${c.ad}: göçük düzeldi.`, boya: c.id === "govde" ? "Boya tamam: araç yeni renginde." : `${c.ad} boyandı.` }[TT.alet] || `${c.ad} tertemiz.`, "yesil");
+      }
+    } else if (!TT.fircaUyari && h?.tur === "bilesen") {
+      TT.fircaUyari = 1;
+      const gerek = temizAleti(j, t, h.c);
+      ipucuYaz(gerek && gerek !== TT.alet ? `${h.c.ad}: bunun için ${ALETLER[gerek].ad} kullan.` : `${h.c.ad} için bir şey yapmaya gerek yok.`);
+    }
   } else TT.fircaUyari = 0;
-  viziltiAyarla(vz, TT.alet === "firca" ? "firca" : "isi");
+  viziltiAyarla(vz, BASILI_ALETLER.includes(TT.alet) && TT.alet !== "vantuz" ? "firca" : "isi");
   // yazılım
   if (t.yazBasla && t.yaz < 1) {
     t.yaz = Math.min(1, t.yaz + dt / (W.K.alet.includes("yazilimPro") ? 2 : 6));
@@ -5366,12 +5651,12 @@ function ipucuGuncelle(j) {
     else if (t.v.some((x) => x)) { yazi = D.kapak.teker ? "Cırcır anahtarla tekerin bijonlarını sök." : "Cırcır anahtarla muhafazanın cıvatalarını sök."; hedef = "vida"; mod = "sok"; }
     else if (D.kapak.ac.includes("isi")) { yazi = t.isi < 1 ? "Isı tabancasını kapağın üstünde basılı tut." : "Vantuzla kapağı kaldır."; hedef = t.isi < 1 ? "isi" : "vantuz"; }
     else if (D.kapak.ac.includes("kanirtma")) { yazi = "Panel sökme aparatıyla paneli aç."; hedef = "kanirtma"; }
-    else { yazi = D.ozel === "rot" ? "Rot ölçüm cihazını elinle tekerlere tak." : D.kapak.teker ? "Tekerleği elinle çıkar." : `${D.kapak.ad}: elinle aç.`; hedef = "el"; }
+    else { yazi = D.kapak.ipucu || (D.ozel === "rot" ? "Rot ölçüm cihazını elinle tekerlere tak." : D.kapak.teker ? "Tekerleği elinle çıkar." : `${D.kapak.ad}: elinle aç.`); hedef = "el"; }
   } else {
     const bos = D.parcalar.filter((c) => !yerinde(t, c));
     const gevsek = D.parcalar.filter((c) => c.v && yerinde(t, c) && t.pv[c.id]?.some((x) => !x) && !bilesenArizali(j, t, c));
     const bilinen = D.parcalar.filter((c) => yerinde(t, c) && t.olc[c.id] === "ariza" && bilesenArizali(j, t, c) === "ariza");
-    const kirli = D.parcalar.filter((c) => yerinde(t, c) && ["toz", "pas"].includes(bilesenArizali(j, t, c)));
+    const kirli = D.parcalar.filter((c) => yerinde(t, c) && kirliMi(bilesenArizali(j, t, c)));
     const macunGerek = macunGerekli(j, t);
     const fan = D.parcalar.find((c) => c.id === "cpufan");
     const vidaliMi = (c) => c.v && t.pv[c.id]?.some((x) => x);
@@ -5386,7 +5671,12 @@ function ipucuGuncelle(j) {
       else { yazi = `${c.ad} arızalı: elinle çıkar.`; hedef = "el"; mod = "sok"; }
       parca = c.id;
     }
-    else if (kirli.length) { yazi = `Temizlik setini ${kirli[0].ad.toLocaleLowerCase("tr")} üstünde basılı tut.`; hedef = "firca"; parca = kirli[0].id; }
+    else if (kirli.length) {
+      const c = kirli[0], al = temizAleti(j, t, c) || "firca", ad = c.ad.toLocaleLowerCase("tr");
+      yazi = c.arac ? { su: "Köpüklü yıkamayı arabanın üstünde basılı tut.", cila: "Cila makinesini arabanın üstünde basılı tut.", vantuz: "Göçük vantuzunu arabanın üstünde basılı tut.", boya: "Boya tabancasını arabanın üstünde basılı tut." }[al] || "Temizlik setini arabanın üstünde basılı tut."
+        : { su: "Köpüklü yıkamayı arabanın üstünde basılı tut.", cila: "Cila makinesini arabanın üstünde basılı tut.", vantuz: `Göçük vantuzunu ${ad} üstünde basılı tut.`, boya: `Boya tabancasını ${ad} üstünde basılı tut.` }[al] || `Temizlik setini ${ad} üstünde basılı tut.`;
+      hedef = al; parca = c.id;
+    }
     else if (macunGerek && d.eksik.every((a) => ARIZALAR[a].islem !== "temizle" || (t.temiz[ARIZALAR[a].hedef] || 0) >= 1)) {
       if (fan && yerinde(t, fan)) { yazi = "Fanı sök, işlemciye termal macun sür."; hedef = vidaliMi(fan) ? "tornavida" : "el"; parca = fan.id; mod = "sok"; }
       else { yazi = "Motor yağını seç, yağ dolum ağzına dokun."; hedef = "macun"; parca = D.parcalar.find((c) => c.macunYeri)?.id; }
@@ -5394,7 +5684,7 @@ function ipucuGuncelle(j) {
     else if (d.eksik.some((a) => ARIZALAR[a].islem === "rot") && rotBozuk(t).length) { const k = rotBozuk(t)[0]; yazi = "Rot anahtarıyla tekerleri ayarla: tekerin solu azaltır, sağı arttırır. Hepsi yeşile gelsin."; hedef = "rot"; parca = k; }
     else if (bos.length) { yazi = `${bos[0].ad} yuvası boş: elinle yuvaya dokun, parça tak.`; hedef = "el"; parca = bos[0].id; }
     else if (gevsek.length) { yazi = `${gevsek[0].ad} cıvatalarını tak.`; hedef = "tornavida"; parca = gevsek[0].id; mod = "tak"; }
-    else if (d.tamam) { yazi = t.test === 1 ? `Çalışıyor! ${D.kapak.ad}: elinle yerine koy (kenardakine dokun).` : D.ozel === "rot" ? `Ayar tamam. ${D.kapak.ad}: elinle sök (kenardakine dokun), sonra test et.` : "Test et ya da kapat."; hedef = t.test === 1 || D.ozel === "rot" ? "el" : "test"; }
+    else if (d.tamam) { yazi = t.test === 1 ? `Çalışıyor! ${D.kapak.ad}: elinle yerine koy (kenardakine dokun).` : D.ozel === "rot" ? `Ayar tamam. ${D.kapak.ad}: elinle sök (kenardakine dokun), sonra test et.` : D.tekTest ? `İş tamam. ${D.kapak.ad}: elinle kapat (kenardakine dokun), sonra test et.` : "Test et ya da kapat."; hedef = t.test === 1 || D.ozel === "rot" || D.tekTest ? "el" : "test"; }
     else if (D.parcalar.some((c) => yerinde(t, c) && !c.sabit && !t.olc[c.id])) { yazi = "Arıza tespit cihazıyla parçalara dokunup ölç."; hedef = "multimetre"; }
     else if (turlerdenYazilim(j)) { yazi = "Parçalar sağlam: teşhis bilgisayarını bağla."; hedef = "usb"; }
     else { yazi = "Ölçülen parçalarda sorun yok. Test et."; hedef = "test"; }
@@ -5448,6 +5738,7 @@ function kapakCiz(g, r, j, olcek = 1) {
     g.fillStyle = "#5a6270"; g.beginPath(); g.arc(cx, cy, jr * 0.1, 0, Math.PI * 2); g.fill();
     return;
   }
+  if (D.zemin) { g.save(); cihazPaneliCiz(g, r, j, D); g.restore(); return; }
   rr(g, x, y, w, h, m * 0.06);
   if (tur === "motor") {
     // kapalı kaput yukarıdan: aracın renginde, iki kıvrım çizgisi; üstte ön cam altı, altta tampon ve farlar
@@ -5534,6 +5825,88 @@ function aracUstten(g, b, renk, aracId) {
   g.fillStyle = "#1c2733"; rr(g, x + w * 0.12, y + h * 0.24, w * 0.76, h * 0.14, 10); g.fill(); rr(g, x + w * 0.14, y + h * 0.66, w * 0.72, h * 0.1, 10); g.fill();
   g.fillStyle = "rgba(255,255,255,.2)"; rr(g, x + w * 0.16, y + h * 0.4, w * 0.68, h * 0.25, 10); g.fill();
   g.fillStyle = "#f6f4ea"; for (const u of [0.1, 0.72]) { rr(g, x + w * u, y + h * 0.01, w * 0.18, h * 0.04, 4); g.fill(); }
+}
+/** Aracı kuşbakışı (önü yukarı) bir dikdörtgenin içine çizer: Car Park atlası, yoksa basit şekil. Dönüş: aracın ayak izi */
+function aracCiz(g, r, renk, aracId, alfa = 1) {
+  ustAtlasYukle();
+  const A = aracBul(aracId), boy = Math.min(r.h, r.w * (A.L / A.W) * 0.98), en = boy * (A.W / A.L);
+  const iz = { x: r.x + r.w / 2 - en / 2, y: r.y + r.h / 2 - boy / 2, w: en, h: boy };
+  const sp = UST.durum === 2 ? ustSprite(aracId, renk) : null;
+  g.save(); g.globalAlpha *= alfa;
+  if (sp) {
+    const olc = boy / (A.L * UST.S);
+    g.translate(r.x + r.w / 2, r.y + r.h / 2); g.rotate(-Math.PI / 2);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(sp, -UST.w * olc / 2, -UST.h * olc / 2, UST.w * olc, UST.h * olc);
+  } else {
+    const gr = g.createLinearGradient(iz.x, 0, iz.x + iz.w, 0); gr.addColorStop(0, tonla(renk, -0.4)); gr.addColorStop(0.5, renk); gr.addColorStop(1, tonla(renk, -0.4));
+    g.fillStyle = gr; rr(g, iz.x, iz.y, iz.w, iz.h, iz.w * 0.3); g.fill();
+    g.fillStyle = "#1c2733"; rr(g, iz.x + iz.w * 0.12, iz.y + iz.h * 0.24, iz.w * 0.76, iz.h * 0.14, 8); g.fill(); rr(g, iz.x + iz.w * 0.14, iz.y + iz.h * 0.66, iz.w * 0.72, iz.h * 0.1, 8); g.fill();
+  }
+  g.restore();
+  return iz;
+}
+function aracIzi(r, aracId) {
+  const A = aracBul(aracId), boy = Math.min(r.h, r.w * (A.L / A.W) * 0.98), en = boy * (A.W / A.L);
+  return { x: r.x + r.w / 2 - en / 2, y: r.y + r.h / 2 - boy / 2, w: en, h: boy };
+}
+/** Yıkama, kaporta ve muayene bölmelerinin zemini */
+function ozelZeminCiz(g, b, j, D) {
+  const X = (u) => b.x + u * b.w, Y = (v) => b.y + v * b.h, m = Math.min(b.w, b.h);
+  g.save(); rr(g, b.x, b.y, b.w, b.h, m * 0.05); g.clip();
+  if (D.zemin === "yikama") {
+    let gr = g.createLinearGradient(0, b.y, 0, b.y + b.h); gr.addColorStop(0, "#3b5f78"); gr.addColorStop(1, "#22394a");
+    g.fillStyle = gr; g.fillRect(b.x, b.y, b.w, b.h);
+    g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 1;
+    const k = m * 0.09;
+    for (let x = b.x; x < b.x + b.w; x += k) { g.beginPath(); g.moveTo(x, b.y); g.lineTo(x, b.y + b.h); g.stroke(); }
+    for (let y = b.y; y < b.y + b.h; y += k) { g.beginPath(); g.moveTo(b.x, y); g.lineTo(b.x + b.w, y); g.stroke(); }
+    // ortada pis su ızgarası, kenarlarda su birikintileri
+    g.fillStyle = "#151c22"; rr(g, X(0.08), Y(0.48), b.w * 0.84, b.h * 0.035, 3); g.fill();
+    g.strokeStyle = "#3d4a55"; g.lineWidth = 1.5; for (let u = 0.1; u < 0.92; u += 0.02) { g.beginPath(); g.moveTo(X(u), Y(0.485)); g.lineTo(X(u), Y(0.51)); g.stroke(); }
+    g.fillStyle = "rgba(150,200,240,.16)";
+    for (const [u, v, rx, ry] of [[0.1, 0.2, 0.08, 0.04], [0.9, 0.7, 0.07, 0.05], [0.12, 0.85, 0.06, 0.03], [0.88, 0.25, 0.05, 0.03]]) { g.beginPath(); g.ellipse(X(u), Y(v), b.w * rx, b.h * ry, 0, 0, Math.PI * 2); g.fill(); }
+  } else if (D.zemin === "kaporta") {
+    let gr = g.createLinearGradient(0, b.y, 0, b.y + b.h); gr.addColorStop(0, "#e9ecef"); gr.addColorStop(1, "#c9ced4");
+    g.fillStyle = gr; g.fillRect(b.x, b.y, b.w, b.h);
+    // boya kabininin ızgaralı zemini
+    g.fillStyle = "#aeb4bb"; g.fillRect(X(0.1), Y(0.02), b.w * 0.8, b.h * 0.96);
+    g.strokeStyle = "rgba(60,66,74,.35)"; g.lineWidth = 1;
+    for (let u = 0.1; u <= 0.9; u += 0.025) { g.beginPath(); g.moveTo(X(u), Y(0.02)); g.lineTo(X(u), Y(0.98)); g.stroke(); }
+    for (let v = 0.02; v <= 0.98; v += 0.025) { g.beginPath(); g.moveTo(X(0.1), Y(v)); g.lineTo(X(0.9), Y(v)); g.stroke(); }
+    // iki yanda ışık bantları
+    for (const u of [0.02, 0.93]) { const gl = g.createLinearGradient(X(u), 0, X(u + 0.05), 0); gl.addColorStop(0, "#fffdf4"); gl.addColorStop(1, "#e6e2d4"); g.fillStyle = gl; rr(g, X(u), Y(0.06), b.w * 0.05, b.h * 0.88, 4); g.fill(); }
+  } else if (D.zemin === "muayene") {
+    let gr = g.createRadialGradient(X(0.5), Y(0.45), m * 0.1, X(0.5), Y(0.45), m * 0.95); gr.addColorStop(0, "#15304a"); gr.addColorStop(1, "#07121d");
+    g.fillStyle = gr; g.fillRect(b.x, b.y, b.w, b.h);
+    g.strokeStyle = "rgba(90,200,255,.08)"; g.lineWidth = 1;
+    const k = m * 0.06;
+    for (let x = b.x; x < b.x + b.w; x += k) { g.beginPath(); g.moveTo(x, b.y); g.lineTo(x, b.y + b.h); g.stroke(); }
+    for (let y = b.y; y < b.y + b.h; y += k) { g.beginPath(); g.moveTo(b.x, y); g.lineTo(b.x + b.w, y); g.stroke(); }
+    // tarama çizgisi
+    const ty_ = Y(((performance.now() / 2600) % 1));
+    gr = g.createLinearGradient(0, ty_ - m * 0.06, 0, ty_ + m * 0.01); gr.addColorStop(0, "rgba(90,200,255,0)"); gr.addColorStop(1, "rgba(90,200,255,.22)");
+    g.fillStyle = gr; g.fillRect(b.x, ty_ - m * 0.06, b.w, m * 0.07);
+  }
+  g.restore();
+  g.strokeStyle = "#0e0f11"; g.lineWidth = 3; rr(g, b.x, b.y, b.w, b.h, m * 0.05); g.stroke();
+}
+/** Kapalıyken: araç ve ortasında cihaz paneli (yıkama makinesi, boya kabini kapısı, muayene cihazı) */
+function cihazPaneliCiz(g, r, j, D) {
+  const x = r.x, y = r.y, w = r.w, h = r.h, m = Math.min(w, h);
+  ozelZeminCiz(g, r, j, D);
+  aracCiz(g, { x: x + w * 0.16, y: y + h * 0.03, w: w * 0.68, h: h * 0.94 }, j.cihaz.renk || "#9aa1a8", j.cihaz.arac, 0.85);
+  const pw = w * 0.62, ph = Math.min(h * 0.22, pw * 0.62), px = x + w / 2 - pw / 2, py = y + h * 0.55;
+  g.fillStyle = "rgba(0,0,0,.45)"; rr(g, px + 3, py + 5, pw, ph, m * 0.05); g.fill();
+  const renk = D.zemin === "yikama" ? "#2f7fe0" : D.zemin === "kaporta" ? "#e2402f" : "#16a0a0";
+  const gr = g.createLinearGradient(0, py, 0, py + ph); gr.addColorStop(0, "#2b2f36"); gr.addColorStop(1, "#16181c");
+  g.fillStyle = gr; rr(g, px, py, pw, ph, m * 0.05); g.fill();
+  g.fillStyle = "#0b1218"; rr(g, px + pw * 0.08, py + ph * 0.15, pw * 0.56, ph * 0.5, m * 0.02); g.fill();
+  g.fillStyle = renk; g.font = `800 ${Math.max(8, ph * 0.22)}px 'Baloo 2', sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(D.zemin === "yikama" ? "YIKAMA" : D.zemin === "kaporta" ? "BOYA" : "MUAYENE", px + pw * 0.36, py + ph * 0.41);
+  g.fillStyle = renk; g.beginPath(); g.arc(px + pw * 0.82, py + ph * 0.4, ph * 0.22, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "rgba(255,255,255,.5)"; g.beginPath(); g.arc(px + pw * 0.8, py + ph * 0.36, ph * 0.07, 0, Math.PI * 2); g.fill();
+  for (let k = 0; k < 4; k++) { g.fillStyle = k < 2 ? "#3fb57a" : "#3a3f48"; g.beginPath(); g.arc(px + pw * (0.12 + k * 0.1), py + ph * 0.82, ph * 0.05, 0, Math.PI * 2); g.fill(); }
 }
 /** Rengi aç (k > 0) ya da koyulaştır (k < 0) */
 function tonla(hex, k) {
@@ -5689,6 +6062,59 @@ function dekorCiz(g, d, X, Y, b, m) {
       for (let i = 0; i < 9; i++) for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x + w * (0.08 + i * 0.105 + (k % 2) * 0.05), y + h * (0.22 + k * 0.28), mm * 0.07, 0, Math.PI * 2); g.fill(); }
       break;
     }
+    case "distributor": {
+      // distribütör: yuvarlak kapak, bujilere giden kablolar
+      const cx = x + w / 2, cy = y + h / 2;
+      g.strokeStyle = "#5a1a14"; g.lineWidth = Math.max(1.5, m * 0.008); g.lineCap = "round";
+      for (const [u, v] of d.kablo || []) { g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo((cx + X(u)) / 2, Math.min(cy, Y(v)) - m * 0.06, X(u), Y(v)); g.stroke(); }
+      g.lineCap = "butt";
+      g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.arc(cx + 2, cy + 3, mm * 0.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#5a3a22"; g.beginPath(); g.arc(cx, cy, mm * 0.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#1b1c1f"; g.beginPath(); g.arc(cx, cy, mm * 0.36, 0, Math.PI * 2); g.fill();
+      for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.4; g.fillStyle = "#8a929c"; g.beginPath(); g.arc(cx + Math.cos(a) * mm * 0.22, cy + Math.sin(a) * mm * 0.22, mm * 0.06, 0, Math.PI * 2); g.fill(); }
+      break;
+    }
+    case "yuksekGerilim": {
+      // turuncu yüksek gerilim kablosu
+      g.lineCap = "round"; g.lineJoin = "round";
+      g.strokeStyle = "rgba(0,0,0,.4)"; g.lineWidth = m * 0.03 + 3; g.save(); g.translate(1.5, 2.5); yolCiz(); g.stroke(); g.restore();
+      g.strokeStyle = "#e8761a"; g.lineWidth = m * 0.03; yolCiz(); g.stroke();
+      g.strokeStyle = "#a94e0c"; g.lineWidth = m * 0.022; g.setLineDash([2, 3]); yolCiz(); g.stroke(); g.setLineDash([]);
+      g.lineCap = "butt";
+      break;
+    }
+    case "inverter": {
+      // invertör / güç ünitesi: alüminyum kasa, kanatlar, turuncu soketler, uyarı etiketi
+      g.fillStyle = "rgba(0,0,0,.4)"; rr(g, x + 3, y + 5, w, h, mm * 0.12); g.fill();
+      const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#c9ced4"); gr.addColorStop(1, "#7b838c");
+      g.fillStyle = gr; rr(g, x, y, w, h, mm * 0.12); g.fill();
+      g.strokeStyle = "rgba(0,0,0,.2)"; g.lineWidth = 1.5;
+      for (let k = 1; k < 10; k++) { const xx = x + w * k / 10; g.beginPath(); g.moveTo(xx, y + h * 0.4); g.lineTo(xx, y + h * 0.92); g.stroke(); }
+      for (let k = 0; k < 3; k++) { g.fillStyle = "#e8761a"; rr(g, x + w * (0.1 + k * 0.14), y + h * 0.08, w * 0.1, h * 0.2, 3); g.fill(); }
+      const ux = x + w * 0.82, uy = y + h * 0.2, us = mm * 0.16;
+      g.fillStyle = "#f2c200"; g.beginPath(); g.moveTo(ux, uy - us); g.lineTo(ux + us, uy + us * 0.8); g.lineTo(ux - us, uy + us * 0.8); g.closePath(); g.fill();
+      g.fillStyle = "#1b1c1f"; g.font = `900 ${Math.max(7, us * 1.1)}px 'Nunito', sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("!", ux, uy + us * 0.25);
+      break;
+    }
+    case "gergiBar": {
+      // amortisör kuleleri arasında gergi demiri
+      const p = d.yol.map(([u, v]) => [X(u), Y(v)]);
+      g.lineCap = "round";
+      g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = m * 0.03; g.beginPath(); g.moveTo(p[0][0] + 2, p[0][1] + 4); g.lineTo(p[1][0] + 2, p[1][1] + 4); g.stroke();
+      const gr = g.createLinearGradient(0, p[0][1] - m * 0.015, 0, p[0][1] + m * 0.015); gr.addColorStop(0, "#e8ecef"); gr.addColorStop(1, "#6f777f");
+      g.strokeStyle = gr; g.lineWidth = m * 0.026; g.beginPath(); g.moveTo(...p[0]); g.lineTo(...p[1]); g.stroke();
+      for (const q of p) { g.fillStyle = "#3a3f46"; g.beginPath(); g.arc(q[0], q[1], m * 0.04, 0, Math.PI * 2); g.fill(); g.fillStyle = "#b8bec6"; g.beginPath(); g.arc(q[0], q[1], m * 0.022, 0, Math.PI * 2); g.fill(); }
+      g.lineCap = "butt";
+      break;
+    }
+    case "egzozHat": {
+      // muayene: egzoz hattı (aracın altından)
+      g.lineCap = "round"; g.lineJoin = "round";
+      g.strokeStyle = "rgba(90,200,255,.35)"; g.lineWidth = m * 0.04; yolCiz(); g.stroke();
+      g.strokeStyle = "#9aa2ab"; g.lineWidth = m * 0.022; yolCiz(); g.stroke();
+      g.lineCap = "butt";
+      break;
+    }
     case "kablo": {
       g.lineCap = "round"; g.strokeStyle = "#0e0f11"; g.lineWidth = m * 0.022; yolCiz(); g.stroke();
       g.strokeStyle = "rgba(255,255,255,.1)"; g.lineWidth = m * 0.016; g.setLineDash([2, 3]); yolCiz(); g.stroke(); g.setLineDash([]); g.lineCap = "butt";
@@ -5706,30 +6132,67 @@ function bilesenCiz(g, c, r, j, t) {
   const cx = x + w / 2, cy = y + h / 2;
   switch (p) {
     case "blok": {
-      // motor: alttan görünen silindir kapağı (metal) ve üstünde siyah plastik motor kapağı
-      const gr0 = g.createLinearGradient(x, y, x + w, y + h); gr0.addColorStop(0, "#8d939b"); gr0.addColorStop(1, "#4b5056");
+      const ST = MOTOR_STIL[j.cihaz.arac] || { tur: "kapak", renk: "#1f2125", sekil: "pah" }, ad = MOTOR_YAZI[j.cihaz.arac] || "16V";
       g.fillStyle = "rgba(0,0,0,.4)"; rr(g, x + 3, y + 5, w, h, m * 0.08); g.fill();
+      const yaz = (yy, renk = "rgba(225,229,234,.85)", hiza = "right", xx = x + w * 0.88, k = 1) => {
+        g.font = `italic 800 ${Math.max(8, Math.min(w * 0.12, h * 0.095) * k)}px 'Nunito', sans-serif`; g.textAlign = hiza; g.textBaseline = "middle";
+        g.fillStyle = "rgba(0,0,0,.6)"; g.fillText(ad, xx + 1, yy + 1.5); g.fillStyle = renk; g.fillText(ad, xx, yy);
+      };
+      if (ST.tur === "elektrik") {
+        // elektrik motoru ve güç ünitesi: alüminyum gövde, soğutma kanatları, turuncu yüksek gerilim soketleri
+        let gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#d3d8de"); gr.addColorStop(0.5, "#9aa2ab"); gr.addColorStop(1, "#6b737c");
+        g.fillStyle = gr; rr(g, x, y, w, h, m * 0.12); g.fill();
+        g.strokeStyle = "rgba(0,0,0,.22)"; g.lineWidth = Math.max(1.5, m * 0.015);
+        for (let k = 0; k < 9; k++) { const xx = x + w * (0.08 + k * 0.105); g.beginPath(); g.moveTo(xx, y + h * 0.55); g.lineTo(xx + w * 0.06, y + h * 0.92); g.stroke(); }
+        g.fillStyle = "#24272c"; rr(g, x + w * 0.18, y + h * 0.14, w * 0.64, h * 0.3, m * 0.05); g.fill();
+        g.fillStyle = "#3fd4e8"; g.beginPath(); const lx = x + w * 0.27, ly = y + h * 0.29, s2 = m * 0.07;
+        g.moveTo(lx + s2 * 0.3, ly - s2); g.lineTo(lx - s2 * 0.5, ly + s2 * 0.1); g.lineTo(lx, ly + s2 * 0.1); g.lineTo(lx - s2 * 0.3, ly + s2); g.lineTo(lx + s2 * 0.5, ly - s2 * 0.1); g.lineTo(lx, ly - s2 * 0.1); g.closePath(); g.fill();
+        yaz(y + h * 0.29, "#e9f6ff", "left", x + w * 0.36, 1.1);
+        for (const u of [0.18, 0.5, 0.82]) { g.fillStyle = "#e8761a"; rr(g, x + w * u - w * 0.06, y - h * 0.02, w * 0.12, h * 0.1, 3); g.fill(); g.fillStyle = "#a94e0c"; rr(g, x + w * u - w * 0.04, y + h * 0.01, w * 0.08, h * 0.04, 2); g.fill(); }
+        for (const [u, v] of [[0.05, 0.08], [0.95, 0.08], [0.05, 0.92], [0.95, 0.92]]) daire(x + w * u, y + h * v, m * 0.025, "#3a3f46");
+        break;
+      }
+      if (ST.tur === "acik" || ST.tur === "karbur") {
+        // açıkta külbütör kapağı (S2000 kırmızı, BMW gümüş, Şahin metal)
+        const gr0 = g.createLinearGradient(x, y, x + w, y + h); gr0.addColorStop(0, "#7d838b"); gr0.addColorStop(1, "#3f444a");
+        g.fillStyle = gr0; rr(g, x, y + h * 0.03, w, h * 0.94, m * 0.06); g.fill();
+        const kx = x + w * 0.07, ky = y + h * 0.05, kw = w * 0.86, kh = h * 0.9;
+        const gr = g.createLinearGradient(kx, ky, kx + kw, ky + kh); gr.addColorStop(0, tonla(ST.renk, 0.25)); gr.addColorStop(0.5, ST.renk); gr.addColorStop(1, tonla(ST.renk, -0.35));
+        g.fillStyle = gr; rr(g, kx, ky, kw, kh, m * 0.12); g.fill();
+        g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = Math.max(1, m * 0.012);
+        for (let k = 1; k < 8; k++) { const yy = ky + kh * k / 8; g.beginPath(); g.moveTo(kx + kw * 0.06, yy); g.lineTo(kx + kw * 0.94, yy); g.stroke(); }
+        g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 1;
+        for (let k = 1; k < 8; k++) { const yy = ky + kh * k / 8 + 1.5; g.beginPath(); g.moveTo(kx + kw * 0.06, yy); g.lineTo(kx + kw * 0.94, yy); g.stroke(); }
+        for (let k = 0; k < 6; k++) { daire(kx + kw * (0.1 + k * 0.16), ky + kh * 0.05, m * 0.018, "#2a2d31"); daire(kx + kw * (0.1 + k * 0.16), ky + kh * 0.95, m * 0.018, "#2a2d31"); }
+        if (ST.tur === "acik") { g.fillStyle = "rgba(20,22,25,.85)"; rr(g, kx + kw * 0.08, ky + kh * 0.62, kw * 0.84, kh * 0.22, m * 0.04); g.fill(); yaz(ky + kh * 0.73, "#eef0f2", "center", kx + kw / 2, ad.length > 7 ? 0.72 : 0.95); }
+        else yaz(ky + kh * 0.88, "rgba(40,44,50,.75)", "left", kx + kw * 0.06, 0.8);
+        break;
+      }
+      // plastik motor kapağı: aracın kendi şekli ve rengi
+      const gr0 = g.createLinearGradient(x, y, x + w, y + h); gr0.addColorStop(0, "#8d939b"); gr0.addColorStop(1, "#4b5056");
       g.fillStyle = gr0; rr(g, x, y + h * 0.03, w, h * 0.94, m * 0.06); g.fill();
       for (const [u, v] of [[0.05, 0.08], [0.95, 0.08], [0.05, 0.92], [0.95, 0.92]]) daire(x + w * u, y + h * v, m * 0.025, "#2a2d31");
-      const kx = x + w * 0.05, ky = y, kw = w * 0.9, kh = h * 0.97, kes = m * 0.16;
-      g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.moveTo(kx + 3, ky + 5); g.lineTo(kx + kw - kes + 3, ky + 5); g.lineTo(kx + kw + 3, ky + kes + 5); g.lineTo(kx + kw + 3, ky + kh + 5); g.lineTo(kx + 3, ky + kh + 5); g.closePath(); g.fill();
-      const gr = g.createLinearGradient(kx, ky, kx + kw * 0.6, ky + kh); gr.addColorStop(0, "#34373d"); gr.addColorStop(0.5, "#1f2125"); gr.addColorStop(1, "#151619");
-      g.fillStyle = gr; g.beginPath(); g.moveTo(kx, ky + m * 0.04); g.quadraticCurveTo(kx, ky, kx + m * 0.04, ky); g.lineTo(kx + kw - kes, ky); g.lineTo(kx + kw, ky + kes); g.lineTo(kx + kw, ky + kh - m * 0.04); g.quadraticCurveTo(kx + kw, ky + kh, kx + kw - m * 0.04, ky + kh); g.lineTo(kx + m * 0.04, ky + kh); g.quadraticCurveTo(kx, ky + kh, kx, ky + kh - m * 0.04); g.closePath(); g.fill();
-      g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 1.5; g.stroke();
-      // üst parlama ve oluk
+      const kx = x + w * 0.05, ky = y, kw = w * 0.9, kh = h * 0.97, sekil = ST.sekil || "pah";
+      const gr = g.createLinearGradient(kx, ky, kx + kw * 0.6, ky + kh); gr.addColorStop(0, tonla(ST.renk, 0.16)); gr.addColorStop(0.5, ST.renk); gr.addColorStop(1, tonla(ST.renk, -0.35));
+      const yol = () => {
+        if (sekil === "pah") { const kes = m * 0.16; g.beginPath(); g.moveTo(kx, ky + m * 0.04); g.quadraticCurveTo(kx, ky, kx + m * 0.04, ky); g.lineTo(kx + kw - kes, ky); g.lineTo(kx + kw, ky + kes); g.lineTo(kx + kw, ky + kh - m * 0.04); g.quadraticCurveTo(kx + kw, ky + kh, kx + kw - m * 0.04, ky + kh); g.lineTo(kx + m * 0.04, ky + kh); g.quadraticCurveTo(kx, ky + kh, kx, ky + kh - m * 0.04); g.closePath(); }
+        else if (sekil === "oval") rr(g, kx, ky, kw, kh, m * 0.24);
+        else if (sekil === "genis") { g.beginPath(); g.moveTo(kx - w * 0.03, ky + kh * 0.1); g.lineTo(kx + kw * 0.12, ky); g.lineTo(kx + kw * 0.88, ky); g.lineTo(kx + kw + w * 0.03, ky + kh * 0.1); g.lineTo(kx + kw + w * 0.03, ky + kh); g.lineTo(kx - w * 0.03, ky + kh); g.closePath(); }
+        else rr(g, kx, ky, kw, kh, m * 0.06);
+      };
+      g.fillStyle = "rgba(0,0,0,.35)"; g.save(); g.translate(3, 5); yol(); g.fill(); g.restore();
+      g.fillStyle = gr; yol(); g.fill(); g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 1.5; g.stroke();
       g.fillStyle = "rgba(255,255,255,.06)"; rr(g, kx + kw * 0.05, ky + kh * 0.04, kw * 0.7, kh * 0.08, 4); g.fill();
-      g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 2; g.beginPath(); g.moveTo(kx + kw * 0.08, ky + kh * 0.3); g.lineTo(kx + kw * 0.92, ky + kh * 0.3); g.stroke();
-      g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 1; g.beginPath(); g.moveTo(kx + kw * 0.08, ky + kh * 0.3 + 2); g.lineTo(kx + kw * 0.92, ky + kh * 0.3 + 2); g.stroke();
-      // sağ altta çapraz kabartmalar
-      g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = Math.max(2, m * 0.025);
-      for (let k = 0; k < 5; k++) { const ux = kx + kw * (0.52 + k * 0.085); g.beginPath(); g.moveTo(ux, ky + kh * 0.9); g.lineTo(ux + kw * 0.07, ky + kh * 0.7); g.stroke(); }
-      g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 1;
-      for (let k = 0; k < 5; k++) { const ux = kx + kw * (0.52 + k * 0.085) + 2; g.beginPath(); g.moveTo(ux, ky + kh * 0.9); g.lineTo(ux + kw * 0.07, ky + kh * 0.7); g.stroke(); }
-      // motor adı (kabartma yazı)
-      const ad = MOTOR_YAZI[j.cihaz.arac] || "16V";
-      g.font = `italic 800 ${Math.max(8, Math.min(kw * 0.13, kh * 0.1))}px 'Nunito', sans-serif`; g.textAlign = "right"; g.textBaseline = "middle";
-      g.fillStyle = "rgba(0,0,0,.6)"; g.fillText(ad, kx + kw * 0.92 + 1, ky + kh * 0.52 + 1.5);
-      g.fillStyle = "rgba(225,229,234,.82)"; g.fillText(ad, kx + kw * 0.92, ky + kh * 0.52);
+      if (sekil === "duz") { g.fillStyle = "rgba(0,0,0,.3)"; for (let k = 0; k < 7; k++) rr(g, kx + kw * (0.08 + k * 0.125), ky + kh * 0.08, kw * 0.07, kh * 0.18, 2), g.fill(); }
+      else if (sekil === "genis") { g.fillStyle = tonla(ST.renk, 0.1); rr(g, kx + kw * 0.2, ky + kh * 0.3, kw * 0.6, kh * 0.44, m * 0.08); g.fill(); g.strokeStyle = "rgba(0,0,0,.4)"; g.lineWidth = 1.5; g.stroke(); }
+      else if (sekil === "oval") { g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = 2; g.beginPath(); g.ellipse(kx + kw / 2, ky + kh * 0.62, kw * 0.36, kh * 0.22, 0, 0, Math.PI * 2); g.stroke(); }
+      else {
+        g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 2; g.beginPath(); g.moveTo(kx + kw * 0.08, ky + kh * 0.3); g.lineTo(kx + kw * 0.92, ky + kh * 0.3); g.stroke();
+        g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = Math.max(2, m * 0.025);
+        for (let k = 0; k < 5; k++) { const ux = kx + kw * (0.52 + k * 0.085); g.beginPath(); g.moveTo(ux, ky + kh * 0.9); g.lineTo(ux + kw * 0.07, ky + kh * 0.7); g.stroke(); }
+      }
+      if (ST.tur === "hibrit") { g.fillStyle = ST.vurgu || "#2f7fe0"; rr(g, kx + kw * 0.12, ky + kh * 0.86, kw * 0.76, kh * 0.04, 2); g.fill(); }
+      yaz(ky + kh * (sekil === "genis" ? 0.86 : sekil === "oval" ? 0.5 : 0.52), ST.tur === "hibrit" ? "#9cc8ff" : "rgba(225,229,234,.82)", sekil === "genis" || sekil === "oval" ? "center" : "right", sekil === "genis" || sekil === "oval" ? kx + kw / 2 : kx + kw * 0.92);
       break;
     }
     case "karter": {
@@ -5749,15 +6212,37 @@ function bilesenCiz(g, c, r, j, t) {
       // sarı yağ kapağı: tırtıllı, ortasında yağ damlası
       g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(cx + 1.5, cy + 2.5, m * 0.5, 0, Math.PI * 2); g.fill();
       daire(cx, cy, m * 0.5, "#0e0f11");
-      const gr = g.createRadialGradient(cx - m * 0.12, cy - m * 0.12, 1, cx, cy, m * 0.42); gr.addColorStop(0, t.macun ? "#ffe26a" : "#f5cf3a"); gr.addColorStop(1, t.macun ? "#e0a800" : "#c99412");
+      const yk = (MOTOR_STIL[j.cihaz.arac] || {}).yagKapak, gr = g.createRadialGradient(cx - m * 0.12, cy - m * 0.12, 1, cx, cy, m * 0.42);
+      if (yk) { gr.addColorStop(0, tonla(yk, 0.35)); gr.addColorStop(1, yk); }
+      else { gr.addColorStop(0, t.macun ? "#ffe26a" : "#f5cf3a"); gr.addColorStop(1, t.macun ? "#e0a800" : "#c99412"); }
       g.fillStyle = gr; g.beginPath();
       for (let k = 0; k <= 32; k++) { const a = (k / 32) * Math.PI * 2, R = m * (k % 2 ? 0.4 : 0.44); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); }
       g.closePath(); g.fill();
-      g.fillStyle = "rgba(80,55,0,.75)"; g.beginPath(); g.moveTo(cx, cy - m * 0.17); g.quadraticCurveTo(cx + m * 0.14, cy + m * 0.02, cx, cy + m * 0.14); g.quadraticCurveTo(cx - m * 0.14, cy + m * 0.02, cx, cy - m * 0.17); g.fill();
+      g.fillStyle = yk ? "rgba(220,225,230,.8)" : "rgba(80,55,0,.75)"; g.beginPath(); g.moveTo(cx, cy - m * 0.17); g.quadraticCurveTo(cx + m * 0.14, cy + m * 0.02, cx, cy + m * 0.14); g.quadraticCurveTo(cx - m * 0.14, cy + m * 0.02, cx, cy - m * 0.17); g.fill();
       if (t.macun) daire(cx - m * 0.16, cy - m * 0.16, m * 0.08, "rgba(255,255,255,.8)");
       break;
     }
     case "buji": {
+      const STb = MOTOR_STIL[j.cihaz.arac] || {};
+      if (STb.tur === "karbur") {
+        // eski motor: buji başlıkları ve kabloları
+        for (let k = 0; k < 4; k++) {
+          const bx = x + w * (0.11 + k * 0.255), by = y + h * 0.5;
+          daire(bx, by, Math.min(w * 0.07, h * 0.42), "#1b1c1f"); daire(bx, by, Math.min(w * 0.04, h * 0.25), d === "ariza" ? "#3a2614" : "#e9e5d8");
+        }
+        break;
+      }
+      if (STb.bobin === 8) {
+        // V8: iki sıra dörder bobin
+        g.fillStyle = "rgba(0,0,0,.35)"; rr(g, x + 2, y + 3, w, h, m * 0.15); g.fill();
+        for (let sira = 0; sira < 2; sira++) for (let k = 0; k < 4; k++) {
+          const bx = x + w * (0.04 + k * 0.245), by = y + h * (0.04 + sira * 0.5), bw = w * 0.2, bh = h * 0.44;
+          g.fillStyle = "#1c1e21"; rr(g, bx, by, bw, bh, 3); g.fill();
+          g.fillStyle = "#5b616a"; rr(g, bx + bw * 0.15, by + bh * 0.15, bw * 0.7, bh * 0.3, 2); g.fill();
+          g.fillStyle = d === "ariza" ? "#3a2614" : "#e9e5d8"; g.beginPath(); g.arc(bx + bw / 2, by + bh * 0.7, Math.min(bw, bh) * 0.18, 0, Math.PI * 2); g.fill();
+        }
+        break;
+      }
       // dört ateşleme bobini (bujilerin üstünde); arızalıda buji uçları kurumlu
       g.fillStyle = "rgba(0,0,0,.35)"; rr(g, x + 2, y + 3, w, h, m * 0.15); g.fill();
       g.fillStyle = "#121315"; rr(g, x, y, w, h, m * 0.15); g.fill();
@@ -5814,6 +6299,19 @@ function bilesenCiz(g, c, r, j, t) {
       break;
     }
     case "hava": {
+      if ((MOTOR_STIL[j.cihaz.arac] || {}).tur === "karbur" && j.cihaz.tur === "motor") {
+        // karbüratörün üstünde yuvarlak hava filtresi: krom kapak, kelebek somun, çevresinde filtre
+        const R = m * 0.5;
+        g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(cx + 3, cy + 5, R, 0, Math.PI * 2); g.fill();
+        daire(cx, cy, R, d === "ariza" ? "#6e5c3e" : "#ecdca0");
+        g.strokeStyle = d === "ariza" ? "rgba(30,20,10,.5)" : "rgba(120,100,40,.5)"; g.lineWidth = 1.5;
+        for (let k = 0; k < 36; k++) { const a = (k / 36) * Math.PI * 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * R * 0.8, cy + Math.sin(a) * R * 0.8); g.lineTo(cx + Math.cos(a) * R * 0.98, cy + Math.sin(a) * R * 0.98); g.stroke(); }
+        const gr = g.createRadialGradient(cx - R * 0.3, cy - R * 0.3, 2, cx, cy, R * 0.8); gr.addColorStop(0, "#f4f6f8"); gr.addColorStop(1, "#8f979f");
+        g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R * 0.78, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(0,0,0,.2)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R * 0.55, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = "#5a6068"; g.beginPath(); g.ellipse(cx, cy, R * 0.22, R * 0.08, 0, 0, Math.PI * 2); g.fill(); daire(cx, cy, R * 0.09, "#2a2d31");
+        break;
+      }
       // hava filtresi kutusu (kapağı açık): siyah kasa, kıskaçlar, içinde katlı filtre
       g.fillStyle = "rgba(0,0,0,.45)"; rr(g, x + 3, y + 5, w, h, m * 0.12); g.fill();
       const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#2d3035"); gr.addColorStop(1, "#141518");
@@ -5826,6 +6324,18 @@ function bilesenCiz(g, c, r, j, t) {
       break;
     }
     case "alternator": {
+      if (c.kutu) {
+        // DC-DC dönüştürücü: kanatlı kutu, turuncu soket, durum ışığı
+        g.fillStyle = "rgba(0,0,0,.4)"; rr(g, x + 2, y + 4, w, h, m * 0.12); g.fill();
+        const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#5d646d"); gr.addColorStop(1, "#2b2f35");
+        g.fillStyle = gr; rr(g, x, y, w, h, m * 0.12); g.fill();
+        g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = Math.max(1.5, m * 0.03);
+        for (let k = 1; k < 7; k++) { const xx = x + w * k / 7; g.beginPath(); g.moveTo(xx, y + h * 0.35); g.lineTo(xx, y + h * 0.9); g.stroke(); }
+        g.fillStyle = "#e8761a"; rr(g, x + w * 0.08, y + h * 0.08, w * 0.3, h * 0.2, 3); g.fill();
+        g.fillStyle = "#eef0f2"; g.font = `800 ${Math.max(7, m * 0.18)}px 'Nunito', sans-serif`; g.textAlign = "right"; g.textBaseline = "middle"; g.fillText("DC-DC", x + w * 0.92, y + h * 0.2);
+        daire(x + w * 0.88, y + h * 0.82, m * 0.06, TT.testT > 0 ? "#3fd07a" : d === "ariza" ? "#e2402f" : "#3a3f46");
+        break;
+      }
       // alternatör yukarıdan: havalandırmalı gövde, kasnak ve kayış
       const sol = c.x < 0.5;
       g.strokeStyle = "#0d0e10"; g.lineWidth = Math.max(3, m * 0.16); g.beginPath(); g.moveTo(cx, cy); g.lineTo(sol ? x + w * 1.6 : x - w * 0.6, cy + h * 0.25); g.stroke();
@@ -5845,6 +6355,120 @@ function bilesenCiz(g, c, r, j, t) {
       g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 1; for (let k = 0; k < 60; k++) { const xx = x + w * (0.06 + k * 0.0147); g.beginPath(); g.moveTo(xx, y + 2); g.lineTo(xx, y + h - 2); g.stroke(); }
       g.fillStyle = "#1b1d20"; rr(g, x, y - h * 0.1, w * 0.06, h * 1.2, 4); g.fill(); rr(g, x + w * 0.94, y - h * 0.1, w * 0.06, h * 1.2, 4); g.fill();
       daire(x + w * 0.97, y + h * 0.2, m * 0.28, "#2a2d31");
+      break;
+    }
+    case "govde": {
+      const D2 = TT.D, renkEski = j.cihaz.renk || "#9aa1a8", yeniR = j.cihaz.yeniRenk;
+      const boyaIs = j.arizalar.includes("k_boya") && yeniR && renkEski !== yeniR;
+      const ilerle = boyaIs ? (d === "boya" ? (t.temiz.govde || 0) : 1) : 0;
+      if (c.silik) {
+        const iz = aracCiz(g, r, renkEski, j.cihaz.arac, 0.32);
+        g.strokeStyle = "rgba(90,200,255,.45)"; g.lineWidth = 1.5; rr(g, iz.x, iz.y, iz.w, iz.h, iz.w * 0.28); g.stroke();
+        for (const dk of D2.dekor || []) dekorCiz(g, dk, tx, ty, { x: TT.bx, y: TT.by, w: TT.bw, h: TT.bh }, Math.min(TT.bw, TT.bh));
+        break;
+      }
+      g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 16; g.shadowOffsetX = -5; g.shadowOffsetY = 7;
+      const iz = aracCiz(g, r, renkEski, j.cihaz.arac);
+      g.restore();
+      if (boyaIs) {
+        BOYA_SIS = yeniR;
+        if (ilerle > 0) { g.save(); g.beginPath(); g.rect(r.x - 10, r.y - 10, r.w + 20, (r.h + 20) * ilerle); g.clip(); aracCiz(g, r, yeniR, j.cihaz.arac); g.restore(); }
+        if (ilerle > 0 && ilerle < 1) { const yy = r.y - 10 + (r.h + 20) * ilerle; const gr = g.createLinearGradient(0, yy - 14, 0, yy + 6); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(1, yeniR + "aa"); g.fillStyle = gr; g.fillRect(iz.x, yy - 14, iz.w, 20); }
+      }
+      if (d === "kir") {
+        // çamur: aracın üstünde kahverengi lekeler (temizlendikçe silinir)
+        const o = 1 - (t.temiz.govde || 0);
+        g.save(); rr(g, iz.x, iz.y, iz.w, iz.h, iz.w * 0.3); g.clip();
+        for (let k = 0; k < 26; k++) {
+          const u = ((k * 37) % 100) / 100, v = ((k * 61) % 100) / 100, R = iz.w * (0.06 + (k % 4) * 0.035);
+          g.fillStyle = `rgba(${92 + (k % 3) * 12},${70 + (k % 3) * 8},${44},${o * (0.45 + (k % 2) * 0.25)})`;
+          g.beginPath(); g.ellipse(iz.x + iz.w * u, iz.y + iz.h * v, R, R * 0.7, k, 0, Math.PI * 2); g.fill();
+        }
+        g.fillStyle = `rgba(90,72,50,${o * 0.3})`; g.fillRect(iz.x, iz.y + iz.h * 0.82, iz.w, iz.h * 0.18);
+        g.restore();
+      }
+      // boya kabininde yeni renk örneği
+      if (boyaIs && d === "boya") {
+        const R = Math.min(TT.bw, TT.bh) * 0.045, px = TT.bx + TT.bw - R * 2.2, py = TT.by + R * 2.2;
+        g.fillStyle = "rgba(0,0,0,.5)"; rr(g, px - R * 3.6, py - R * 1.3, R * 4.8, R * 2.6, 8); g.fill();
+        daire(px, py, R, yeniR); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(px, py, R, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = "#fff"; g.font = `800 ${Math.max(9, R * 0.75)}px 'Nunito', sans-serif`; g.textAlign = "right"; g.textBaseline = "middle"; g.fillText("Yeni renk", px - R * 1.4, py);
+      }
+      break;
+    }
+    case "parlak": {
+      const iz = aracIzi(r, j.cihaz.arac);
+      if (d === "mat") {
+        // matlaşmış boya: gri pus ve çizgiler; cilalandıkça açılır
+        const o = 1 - (t.temiz.parlak || 0);
+        g.save(); rr(g, iz.x, iz.y, iz.w, iz.h, iz.w * 0.3); g.clip();
+        g.fillStyle = `rgba(200,200,190,${o * 0.42})`; g.fillRect(iz.x, iz.y, iz.w, iz.h);
+        g.strokeStyle = `rgba(255,255,255,${o * 0.35})`; g.lineWidth = 1;
+        for (let k = 0; k < 18; k++) { const u = ((k * 29) % 100) / 100, v = ((k * 53) % 100) / 100; g.beginPath(); g.arc(iz.x + iz.w * u, iz.y + iz.h * v, iz.w * 0.12, k, k + 1.6); g.stroke(); }
+        g.restore();
+      } else if (j.arizalar.includes("y_cila") || j.arizalar.includes("y_dis")) {
+        // temiz ve parlak: dönen parıltılar
+        const z = performance.now() / 1000;
+        for (let k = 0; k < 5; k++) {
+          const u = 0.2 + ((k * 0.37 + z * 0.05) % 0.6), v = 0.1 + ((k * 0.23) % 0.8), s2 = iz.w * 0.05 * (0.6 + 0.4 * Math.sin(z * 3 + k));
+          const px = iz.x + iz.w * u, py = iz.y + iz.h * v;
+          g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.moveTo(px, py - s2); g.lineTo(px + s2 * 0.25, py - s2 * 0.25); g.lineTo(px + s2, py); g.lineTo(px + s2 * 0.25, py + s2 * 0.25); g.lineTo(px, py + s2); g.lineTo(px - s2 * 0.25, py + s2 * 0.25); g.lineTo(px - s2, py); g.lineTo(px - s2 * 0.25, py - s2 * 0.25); g.closePath(); g.fill();
+        }
+      }
+      break;
+    }
+    case "kaput": case "camurluk": case "kapi": case "tavan": case "bagaj": {
+      if (!d) break;
+      const o = 1 - (t.temiz[c.id] || 0);
+      g.save(); rr(g, x, y, w, h, m * 0.25); g.clip();
+      if (d === "gocuk" || d === "dolu") {
+        const n = d === "dolu" ? 14 : 3;
+        for (let k = 0; k < n; k++) {
+          const u = d === "dolu" ? 0.12 + ((k * 37) % 76) / 100 : [0.45, 0.62, 0.35][k], v = d === "dolu" ? 0.15 + ((k * 53) % 70) / 100 : [0.45, 0.6, 0.66][k];
+          const R = m * (d === "dolu" ? 0.09 : [0.32, 0.18, 0.14][k]), px = x + w * u, py = y + h * v;
+          const gr = g.createRadialGradient(px - R * 0.25, py - R * 0.25, R * 0.1, px, py, R);
+          gr.addColorStop(0, `rgba(0,0,0,${0.75 * o})`); gr.addColorStop(0.55, `rgba(0,0,0,${0.35 * o})`); gr.addColorStop(0.82, `rgba(255,255,255,${0.55 * o})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = gr; g.beginPath(); g.arc(px, py, R, 0, Math.PI * 2); g.fill();
+        }
+      } else if (d === "cizik") {
+        g.lineCap = "round";
+        for (let k = 0; k < 4; k++) {
+          const x0 = x + w * (0.1 + k * 0.05), y0 = y + h * (0.25 + k * 0.12), x1 = x + w * (0.85 - k * 0.04), y1 = y + h * (0.4 + k * 0.14);
+          g.strokeStyle = `rgba(240,240,235,${0.85 * o})`; g.lineWidth = Math.max(1.5, m * (k ? 0.025 : 0.05)); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+          g.strokeStyle = `rgba(90,90,90,${0.5 * o})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0 + 1.5); g.lineTo(x1, y1 + 1.5); g.stroke();
+        }
+        g.lineCap = "butt";
+      } else if (d === "solgun") {
+        const gr = g.createRadialGradient(cx, cy, m * 0.1, cx, cy, m * 0.8); gr.addColorStop(0, `rgba(235,232,220,${0.6 * o})`); gr.addColorStop(1, `rgba(235,232,220,${0.15 * o})`);
+        g.fillStyle = gr; g.fillRect(x, y, w, h);
+        g.fillStyle = `rgba(255,255,255,${0.25 * o})`; for (let k = 0; k < 10; k++) daire(x + w * ((k * 41) % 100) / 100, y + h * ((k * 67) % 100) / 100, m * 0.06, `rgba(255,255,255,${0.25 * o})`);
+      }
+      g.restore();
+      g.setLineDash([5, 4]); g.strokeStyle = `rgba(240,166,58,${0.25 + 0.5 * o})`; g.lineWidth = 1.5; rr(g, x, y, w, h, m * 0.25); g.stroke(); g.setLineDash([]);
+      break;
+    }
+    case "lambda": {
+      // lambda sondası: altıgen somun, gövde, kablo
+      g.strokeStyle = "#16181b"; g.lineWidth = Math.max(2, m * 0.1); g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(cx + m * 0.6, cy - m * 0.3, cx + m * 0.9, cy - m * 0.7); g.stroke();
+      g.fillStyle = "#c9ced6"; g.beginPath(); for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.lineTo(cx + Math.cos(a) * m * 0.48, cy + Math.sin(a) * m * 0.48); } g.closePath(); g.fill();
+      daire(cx, cy, m * 0.28, d === "ariza" ? "#3a2614" : "#8a929c"); daire(cx, cy, m * 0.12, "#2a2d31");
+      break;
+    }
+    case "katalitik": {
+      const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#e1e5e9"); gr.addColorStop(1, "#7f8790");
+      g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(cx + 2, cy + 3, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = 1.5; for (let k = 1; k < 6; k++) { g.beginPath(); g.moveTo(x + w * 0.2, y + h * k / 6); g.lineTo(x + w * 0.8, y + h * k / 6); g.stroke(); }
+      if (d === "ariza") { g.fillStyle = "rgba(30,20,10,.45)"; g.beginPath(); g.ellipse(cx, cy + h * 0.1, w * 0.3, h * 0.25, 0, 0, Math.PI * 2); g.fill(); }
+      break;
+    }
+    case "lastik0": case "lastik1": case "lastik2": case "lastik3": {
+      // lastik yukarıdan: diş izleri, ölçülünce basınç halkası
+      g.fillStyle = "rgba(0,0,0,.4)"; rr(g, x + 2, y + 3, w, h, w * 0.3); g.fill();
+      g.fillStyle = "#16171a"; rr(g, x, y, w, h, w * 0.3); g.fill();
+      g.strokeStyle = "#34373c"; g.lineWidth = Math.max(1.5, w * 0.08);
+      for (let k = 1; k < 9; k++) { const yy = y + h * k / 9; g.beginPath(); g.moveTo(x + w * 0.15, yy); g.lineTo(x + w * 0.5, yy + h * 0.03); g.lineTo(x + w * 0.85, yy); g.stroke(); }
+      if (t.olc[c.id]) { g.strokeStyle = "#3fd07a"; g.lineWidth = 2.5; rr(g, x - 3, y - 3, w + 6, h + 6, w * 0.35); g.stroke(); }
       break;
     }
     case "disk": case "anakart": {
@@ -5943,6 +6567,7 @@ function tamirCiz(j) {
   if (D.ozel !== "rot") { g.fillStyle = "rgba(0,0,0,.35)"; rr(g, b.x + 6, b.y + 8, b.w, b.h, 14); g.fill(); }
   if (D.ozel === "rot") aracUstten(g, b, j.cihaz.renk || "#9aa1a9", j.cihaz.arac);
   else if (D.bolme) motorBolmesiCiz(g, b, j, D);
+  else if (D.zemin) ozelZeminCiz(g, b, j, D);
   else { rr(g, b.x, b.y, b.w, b.h, Math.min(b.w, b.h) * 0.05); g.fillStyle = D.ic; g.fill(); g.strokeStyle = "#14161c"; g.lineWidth = 3; g.stroke(); }
   // bileşenler
   for (const c of cizimSirasi()) {
@@ -5993,6 +6618,8 @@ function tamirCiz(j) {
   for (const a of TT.anim) {
     const k = a.t / a.omur;
     if (a.tur === "konfeti") { g.fillStyle = a.r; g.fillRect(a.x, a.y, 6, 10); continue; }
+    if (a.tur === "su") { g.fillStyle = `rgba(150,210,255,${0.8 * (1 - k)})`; g.beginPath(); g.arc(a.x + Math.sin(a.t * 40) * 18, a.y + k * 26, 3 + k * 4, 0, Math.PI * 2); g.fill(); g.fillStyle = `rgba(255,255,255,${0.7 * (1 - k)})`; g.beginPath(); g.arc(a.x - 8 + k * 10, a.y - k * 12, 5 + k * 8, 0, Math.PI * 2); g.fill(); continue; }
+    if (a.tur === "boya") { g.fillStyle = (BOYA_SIS || "#c3262c") + Math.round((1 - k) * 120).toString(16).padStart(2, "0"); g.beginPath(); g.arc(a.x + (Math.random() - 0.5) * 30, a.y + (Math.random() - 0.5) * 30, 5 + k * 12, 0, Math.PI * 2); g.fill(); continue; }
     if (a.tur === "toz") { g.fillStyle = `rgba(200,190,170,${1 - k})`; g.beginPath(); g.arc(a.x + k * 20, a.y - k * 30, 4 + k * 6, 0, Math.PI * 2); g.fill(); continue; }
     g.strokeStyle = a.tur === "tak" || a.tur === "parilti" ? `rgba(127,224,172,${1 - k})` : a.tur === "akulu" ? `rgba(240,166,58,${1 - k})` : `rgba(255,255,255,${1 - k})`;
     g.lineWidth = 3; g.beginPath(); g.arc(a.x, a.y, 10 + k * 30, 0, Math.PI * 2); g.stroke();
@@ -6112,13 +6739,14 @@ function yoldaYazi() {
   return l.map((s) => `<div class="mg-paket">${IKON.kutu}<span><b>${s.kalem.reduce((t, k) => t + k[2], 0)} parça yolda</b><small>${s.hizli ? "Hızlı kurye" : "Standart kargo"} · ${s.kalan > 0 ? Math.ceil(s.kalan / (W.zamanK || 1)) + " sn" : "kapıda"}</small></span></div>`).join("");
 }
 function magazaCiz() {
-  const K = W.K, turler = [...acikTurler(), "sarf"];
+  const MAGAZA_EK = { muayene: ["hava", "katalitik"] };
+  const K = W.K, turler = [...acikTurler().filter((x) => Object.entries(PARCALAR).some(([id, p]) => p.tur === x || MAGAZA_EK[x]?.includes(id))), "sarf"];
   if (!turler.includes(PC.sekme)) PC.sekme = turler[0];
   const { n, t } = sepetToplam();
   const dolu = stokToplam(K), kap = stokKap(K);
   const eksik = eksikParcalar();
   const sekAd = (x) => (x === "sarf" ? "Yağ" : CIHAZLAR[x].kisa || CIHAZLAR[x].ad);
-  const satirlar = Object.entries(PARCALAR).filter(([, p]) => p.tur === PC.sekme).map(([id, p]) => {
+  const satirlar = Object.entries(PARCALAR).filter(([id, p]) => p.tur === PC.sekme || MAGAZA_EK[PC.sekme]?.includes(id)).map(([id, p]) => {
     const s = K.stok[id] || { o: 0, m: 0 };
     const adim = (kal) => `<div class="mg-adim"><button type="button" data-sepet="${id}~${kal}" data-yon="-1" aria-label="Azalt">−</button><b>${PC.sepet[id + "~" + kal] || 0}</b><button type="button" data-sepet="${id}~${kal}" data-yon="1" aria-label="Arttır">+</button></div>`;
     const ihtiyac = eksik.find((x) => x[0] === id);
@@ -6557,6 +7185,7 @@ function eylemYap(e) {
     case "koy": return eylemGonder("koy", [e.masa]);
     case "al": return eylemGonder("al", [e.masa]);
     case "tamir": { const j = masaIsi(e.masa); if (j) tamirAc(j); return; }
+    case "gelis": return toast("Araç lifte geliyor, yerleşmesini bekle.");
     case "raf": return eylemGonder("raf", []);
     case "raftan": return rafSecAc();
     case "pc": return pcAc();
