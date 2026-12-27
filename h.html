@@ -993,6 +993,14 @@ const OYUNLAR = [
     ikon: "tamir-kapak.webp",
     url: "tamir.html",
     grup: "tycoon",
+  },
+  {
+    id: "sanayi",
+    ad: "Sanayi Ustası",
+    aciklama: "Sanayi dükkanı: arabaları tamir et, rot ayarı yap, dükkanını büyüt",
+    ikon: "sanayi-kapak.webp",
+    url: "sanayi.html",
+    grup: "tycoon",
     etiket: "Yeni",
   },
   {
@@ -1344,7 +1352,7 @@ async function hesabiSil() {
     console.error(err);
     await A.signOut(auth).catch(() => {});
   }
-  try { Object.keys(localStorage).filter((k) => /^(kr-|gemi-|bilardo|park|penalti|lokanta|kulup|tamir)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
+  try { Object.keys(localStorage).filter((k) => /^(kr-|gemi-|bilardo|park|penalti|lokanta|kulup|tamir|sanayi)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
   sheetKapat($("#sheet-sil"));
   history.replaceState(null, "", location.pathname);
   toast("Hesabın silindi. Görüşmek üzere!");
@@ -2724,7 +2732,7 @@ service cloud.firestore {
         || exists(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(u));
     }
     function grupKoleksiyonu(kol) {
-      return kol in ['lokantaGruplari', 'kulupGruplari', 'tamirGruplari'];
+      return kol in ['lokantaGruplari', 'kulupGruplari', 'tamirGruplari', 'sanayiGruplari'];
     }
 
     match /{kol}/{gid} {
