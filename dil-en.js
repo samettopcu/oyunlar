@@ -3530,4 +3530,12 @@ window.DIL_SOZLUK = {
   "transfer istiyor": "wants a transfer",
   "Rövanşı kabul et": "Accept rematch",
   "{0} hazır: tekrar oyna": "{0} is ready: play again",
+  "Yolda benzin var: fren yapma!": "Fuel on the road: don't brake!",
+  "Benzine bastın, araç kayıyor!": "You hit the fuel, the car is sliding!",
+  "Tanker delindi, yola benzin akıyor!": "The tanker is punctured, fuel is spilling on the road!",
+  "Tanker alev aldı, uzaklaş!": "The tanker caught fire, get away!",
+  "Tanker patladı!": "The tanker exploded!",
+  "Alevlerin içindesin!": "You're in the flames!",
+  "Tanker patlamasına yakalandın.": "You were caught in the tanker explosion.",
+  "Araç alevlerin içinde kaldı.": "The car was caught in the flames.",
 };

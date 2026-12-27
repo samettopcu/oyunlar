@@ -1278,6 +1278,8 @@ const SEKILLER = {
   cekici: { L: 7.6, W: 2.1, H: 2.9 },
   polisSuv: { L: 4.6, W: 1.87, H: 1.68 },
   polisVan: { L: 4.45, W: 1.86, H: 1.85 },
+  tanker: { L: 12.47, W: 2.55, H: 3.7 },
+  tir: { L: 13.02, W: 2.55, H: 4.0 },
 };
 const L_MAX = 5.10, W_MAX = 1.90;
 const ENGEL_RENKLERI = ["#f2f2ee", "#1c1d21", "#9da3a8", "#4b5057", "#8f1c22", "#c3262c", "#1f3b66", "#2f6aa8", "#d8c9a8", "#2d5a3a", "#f2f2ee", "#9da3a8"];
@@ -2487,6 +2489,8 @@ const RESIMLI = {
   cekici: { src: "park-cekici.webp", w: 640, h: 227, y0: 26, y1: 199.3 },
   polisSuv: { src: "park-polis-suv.webp", w: 420, h: 212, y0: 17.1, y1: 188 },
   polisVan: { src: "park-polis-van.webp", w: 420, h: 207, y0: 9.9, y1: 185.8 },
+  tanker: { src: "park-tanker.webp", w: 1400, h: 376, y0: 46.3, y1: 332.7 },
+  tir: { src: "park-tir.webp", w: 1400, h: 376, y0: 47.7, y1: 321.9 },
 };
 for (const [ad, m] of Object.entries(RESIMLI)) {
   const im = new Image();
@@ -2721,7 +2725,7 @@ const YAN_PROFIL = {
   // üstü açık: arkada koltuk başlığı kemeri, kokpit açık, önde yalnızca ön cam
   roadster: { p: [[0, 0.3], [0, 0.6], [0.02, 0.7], [0.2, 0.745], [0.25, 0.755], [0.28, 0.84], [0.32, 0.85], [0.345, 0.76], [0.5, 0.75], [0.53, 1], [0.552, 0.99], [0.66, 0.72], [0.97, 0.6], [1, 0.5], [1, 0.25]], bel: 0.7, kapi: 2, acik: true },
 };
-const PROFIL_TIP = { polisSuv: "suv", polisVan: "mpv", sahin: "sahin", egea: "sedan", insignia: "uzun", mercedes: "uzun", bmw3: "uzun", s2000: "roadster", corolla: "sedan", albea: "sedan", megane: "sedan", maybach: "uzun", polis: "sedan", clio3: "hatch", clio: "hatch", fiesta: "hatch", togg: "suv", doblo: "mpv", kamyonet: "van", ambulans: "van" };
+const PROFIL_TIP = { polisSuv: "suv", polisVan: "mpv", sahin: "sahin", egea: "sedan", insignia: "uzun", mercedes: "uzun", bmw3: "uzun", s2000: "roadster", corolla: "sedan", albea: "sedan", megane: "sedan", maybach: "uzun", polis: "sedan", clio3: "hatch", clio: "hatch", fiesta: "hatch", togg: "suv", doblo: "mpv", kamyonet: "van", ambulans: "van", tanker: "van", tir: "van" };
 function renkParlak(renk) {
   const n = parseInt(renk.replace("#", "").slice(0, 6), 16);
   if (Number.isNaN(n)) return 0.5;
@@ -3583,7 +3587,7 @@ const ARAC_FIZIK = {
   insignia: { m: 1550, hcg: 0.53, iz: 1.59 }, togg: { m: 1950, hcg: 0.6, iz: 1.62 }, mercedes: { m: 1700, hcg: 0.53, iz: 1.6 }, bmw3: { m: 1560, hcg: 0.5, iz: 1.57 }, s2000: { m: 1260, hcg: 0.44, iz: 1.47 }, corolla: { m: 1350, hcg: 0.52, iz: 1.55 },
   albea: { m: 1080, hcg: 0.54, iz: 1.44 }, megane: { m: 1260, hcg: 0.53, iz: 1.51 }, maybach: { m: 2300, hcg: 0.55, iz: 1.66 },
   kamyonet: { m: 2200, hcg: 0.9, iz: 1.72 }, polis: { m: 1350, hcg: 0.53, iz: 1.54 }, ambulans: { m: 2700, hcg: 0.95, iz: 1.72 },
-  cekici: { m: 6500, hcg: 1.05, iz: 2.0 }, polisSuv: { m: 1900, hcg: 0.62, iz: 1.62 }, polisVan: { m: 1650, hcg: 0.72, iz: 1.58 },
+  cekici: { m: 6500, hcg: 1.05, iz: 2.0 }, tanker: { m: 22000, hcg: 1.35, iz: 2.05 }, tir: { m: 17000, hcg: 1.45, iz: 2.05 }, polisSuv: { m: 1900, hcg: 0.62, iz: 1.62 }, polisVan: { m: 1650, hcg: 0.72, iz: 1.58 },
 };
 const fizikAl = (sekil, L, W, H) => ARAC_FIZIK[sekil] || { m: L * W * H * 120, hcg: H * 0.36, iz: W - 0.3 };
 
@@ -3651,7 +3655,7 @@ function taklaAdim(G, dt, efekt, vs) {
       G.vz += jn / m; G.rollW += (ry * jn) / I;
       // sürtünme: tekerse lastik (kaydıkça artar), değilse sac ve cam
       const tekerde = teker && c > 0.35;
-      const mu = tekerde ? lastikMu(vs) : TAKLA.muGovde;
+      const mu = tekerde ? lastikMu(vs) * (G.tutus ?? 1) : TAKLA.muGovde;
       const vyP = vs - G.rollW * rz;
       let jt = -vyP / (1 / m + (rz * rz) / I);
       jt = sinirla(jt, -mu * jn, mu * jn);
@@ -4070,15 +4074,17 @@ function savrulAdim(G, dt, efekt) {
   const c = Math.cos(G.a), s = Math.sin(G.a);
   let vf = G.vx * c + G.vy * s, vs = -G.vx * s + G.vy * c;
   const kayma = Math.abs(vs);
+  // benzinli asfaltta lastik tutmaz: araç kızakta gibi kayar ve döner
+  const tut = kaygan(G.x, G.y); G.tutus = tut;
   vs = taklaAdim(G, dt, efekt, vs);
   const kesit = G.kesit, havada = kesit && G.z > 0.05;
   const yatik = Math.cos(G.roll || 0) < 0.5;                 // tavan ya da yan üstünde
   // ileri sürtünme: havada az, sac üstünde çok
-  vf = yaklas(vf, 0, (havada ? 0.6 : yatik ? 5.2 : kesit ? 3 : KAZA.ileriSurtunme) * dt);
+  vf = yaklas(vf, 0, (havada ? 0.6 : yatik ? 5.2 : kesit ? 3 : KAZA.ileriSurtunme * (tut < 1 ? 0.35 : 1)) * dt);
   // yanal sürtünme kesitteyse orada hesaplandı
-  if (!kesit) vs = yaklas(vs, 0, (yatik ? 6 : KAZA.yanSurtunme) * dt);
+  if (!kesit) vs = yaklas(vs, 0, (yatik ? 6 : KAZA.yanSurtunme * tut) * dt);
   G.vx = vf * c - vs * s; G.vy = vf * s + vs * c;
-  G.w = yaklas(G.w, 0, ((havada ? 0.4 : KAZA.donmeSonum) + Math.abs(G.w) * (havada ? 0.2 : 1.2)) * dt);
+  G.w = yaklas(G.w, 0, ((havada ? 0.4 : KAZA.donmeSonum * (tut < 1 ? 0.22 : 1)) + Math.abs(G.w) * (havada ? 0.2 : tut < 1 ? 0.18 : 1.2)) * dt);
   G.x += G.vx * dt; G.y += G.vy * dt; G.a += G.w * dt;
   const hiz = Math.hypot(G.vx, G.vy);
   // ses için: lastik kayması ve sac sürtünmesi
@@ -4088,7 +4094,7 @@ function savrulAdim(G, dt, efekt) {
     kivilcimEkle(efekt, G.x + (Math.random() - 0.5) * G.hx * c, G.y + (Math.random() - 0.5) * G.hx * s, G.vx, G.vy, 2);
     if (Math.random() < 0.3) dumanEkle(efekt, G.x, G.y, 1, true);
   }
-  if (efekt && !kesit && !yatik && (kayma > 0.8 || Math.abs(G.w) > 0.6)) {
+  if (efekt && tut === 1 && !kesit && !yatik && (kayma > 0.8 || Math.abs(G.w) > 0.6)) {
     lastikIzi(efekt, G, Math.min(1, (kayma + Math.abs(G.w) * 2) / 6));
     if ((kayma > 2.5 || Math.abs(G.w) > 2) && Math.random() < 0.35) dumanEkle(efekt, G.x - c * G.hx * 0.7, G.y - s * G.hx * 0.7, 1);
   }
@@ -4562,6 +4568,7 @@ function hasarCiz(c, arac, x, y, a, L, W) {
 
 /** Çarpışma sonrası ortak efektler: hasar, cam kırığı, kopan parçalar, kıvılcım, duman, ses */
 function kazaEfekti(E, A, aracA, B, aracB, T, siddet) {
+  tankerKontrol(aracA, aracB, T.px, T.py, siddet);
   if (aracA) hasarEkle(aracA, A, T.px, T.py, siddet);
   if (aracB) hasarEkle(aracB, B, T.px, T.py, siddet);
   if (siddet > 1.2) camKirigi(E, T.px, T.py, Math.min(30, 6 + siddet * 3));
@@ -5453,7 +5460,7 @@ const MOTOR_PROFIL = {
 };
 // korna frekansları (Hz): çoğu araçta iki ton
 const KORNA_TON = { sahin: [415], clio3: [420, 512], clio: [440, 540], fiesta: [452, 560], egea: [400, 498], doblo: [388, 478], insignia: [372, 462],
-  togg: [478, 602], mercedes: [348, 438], bmw3: [366, 458], s2000: [452, 560], corolla: [410, 512], albea: [405, 500], megane: [430, 530], maybach: [330, 416], kamyonet: [300, 372], polis: [360, 452], ambulans: [300, 372], cekici: [190, 240] };
+  togg: [478, 602], mercedes: [348, 438], bmw3: [366, 458], s2000: [452, 560], corolla: [410, 512], albea: [405, 500], megane: [430, 530], maybach: [330, 416], kamyonet: [300, 372], polis: [360, 452], ambulans: [300, 372], cekici: [190, 240], tanker: [138, 174], tir: [146, 184] };
 // kayıt dosyalarının çalındığı devir: bu devirde sabit tutulmuş 2–6 saniyelik bir döngü olmalı
 const MOTOR_KAYIT_DEVIR = 2000;
 
@@ -6789,7 +6796,7 @@ const TRF = {
   // manuel vites: her vitesin en yüksek hızı (vmax oranı) ve çekiş katsayısı
   VITES_ORAN: [0.2, 0.34, 0.5, 0.66, 0.83, 1.0],
   VITES_KAT: [1.1, 0.94, 0.8, 0.68, 0.585, 0.51],
-  TIPLER: ["clio", "clio3", "egea", "egea", "sahin", "sahin", "doblo", "fiesta", "kamyonet", "kamyonet", "insignia", "togg", "mercedes", "bmw3", "corolla", "corolla", "s2000", "albea", "albea", "megane", "megane", "maybach"],
+  TIPLER: ["clio", "clio3", "egea", "egea", "sahin", "sahin", "doblo", "fiesta", "kamyonet", "kamyonet", "insignia", "togg", "mercedes", "bmw3", "corolla", "corolla", "s2000", "albea", "albea", "megane", "megane", "maybach", "tanker", "tir"],
 };
 const YOL_G = TRF.SERIT * 4;
 const RAY_X = YOL_G / 2 + TRF.OMUZ + 0.25;
@@ -7010,7 +7017,7 @@ function trafikBaslat(mod) {
   T.levhalar = []; T.radarlar = []; T.edsler = []; T.kapanmalar = []; T.dubalar = []; T.isciler = []; T.yavaslamalar = []; T.refuj = new Map();
   T.kovala = null; T.ceza = 0; $("#t-polis").hidden = true; pkSifirla(); soygunSifirla(); nitroKur(); T.cezaBitis = null; T.cezaBitisAlt = null; T.ambulansT = 55 + Math.random() * 50;
   T.taklaYavas = false; T.can = 100; T.canT = 0; T.oyuncuG = null; T.kontrolT = 0; T.hurdaNeden = null; T.dinSes = null; T.toparlaUyari = false;
-  T.efekt = efektYap(); T.oyuncuArac = { renk: T.renk, sekil: T.ar.id }; T.dyn = []; T.yavasT = 0; T.yavasK = 0; T.selektorT = 0; T.selektorSon = -9;
+  T.efekt = efektYap(); T.oyuncuArac = { renk: T.renk, sekil: T.ar.id }; T.dyn = []; T.yaglar = []; T.patlamalar = []; T.flas = 0; T.yagRisk = 0; T.yagUyari = false; T.yavasT = 0; T.yavasK = 0; T.selektorT = 0; T.selektorSon = -9;
   T.omuzSure = 0; T.titresimT = 0; T.kazaOmuz = false;
   T.manuel = manuelMi() && !T.ar.elektrik; T.devir = 900; T.kesici = 0; T.otoVites = null;
   T.vites = "1";
@@ -7104,13 +7111,20 @@ function oyuncuSeridde(c, serit) {
 function seritBos(serit, y, aralik, haric) {
   const sx = seritX(serit);
   if (haric && haric.serit >= 0 && haric.serit !== serit && refujArada(seritX(haric.serit), sx, y - aralik - 8, y + aralik + 30)) return false;
-  return !T.araclar.some((o) => o !== haric && Math.abs(o.x - sx) < 2.4 && Math.abs(o.y - y) < aralik);
+  const ek = haric && haric.L > 6 ? (haric.L - 5) / 2 : 0;
+  return !T.araclar.some((o) => o !== haric && Math.abs(o.x - sx) < 2.4 && Math.abs(o.y - y) < aralik + ek + (o.L > 6 ? (o.L - 5) / 2 : 0));
 }
 
 function trafikDogur(y, serit, arkadan = false) {
-  const yon = T.mod === "cift" && serit < 2 ? -1 : 1;
+  let yon = T.mod === "cift" && serit < 2 ? -1 : 1;
   const sekil = TRF.TIPLER[Math.floor(T.rng() * TRF.TIPLER.length)];
   const S = SEKILLER[sekil];
+  const agir = sekil === "tanker" || sekil === "tir";
+  // tırlar sağ şeritlerde gider; arkadan hızla gelen araç olarak doğmaz
+  if (agir) {
+    if (arkadan) return false;
+    serit = yon < 0 ? 0 : T.mod === "cift" ? 3 : serit >= 2 ? serit : 2 + Math.floor(T.rng() * 2);
+  }
   if (!seritBos(serit, y, 12 + S.L)) return false;
   // her an en az iki şerit geçilebilir kalsın
   if (T.araclar.filter((o) => !o.omuz && Math.abs(o.y - y) < 9).length >= 2) return false;
@@ -7118,16 +7132,17 @@ function trafikDogur(y, serit, arkadan = false) {
   if (T.kapanmalar.some((k) => k.serit === serit && y > k.y0 - 60 && y < k.y1 + 25)) return false;
   let renk = ENGEL_RENKLERI[Math.floor(T.rng() * ENGEL_RENKLERI.length)];
   if ((sekil === "doblo" || sekil === "sahin") && T.rng() < 0.12) renk = "#e6b520";
+  if (agir) renk = sekil === "tanker" ? "#c9ced6" : "#eceeef";
   const zor = Math.min(1, T.mesafe / 8000);
   // sağ şerit yavaş, sol şerit hızlı; ağır araçlar yavaş, büyük sedanlar hızlı gider
   const sagdan = yon > 0 ? (T.mod === "cift" ? (serit === 3 ? 0 : 1) : 3 - serit) : serit === 0 ? 0 : 1;
-  const tipKat = { kamyonet: 0.86, doblo: 0.95, sahin: 0.93, clio3: 0.97, mercedes: 1.08, bmw3: 1.08, s2000: 1.1, corolla: 1.0, insignia: 1.05, togg: 1.04, albea: 0.95, megane: 1.0, maybach: 1.1 }[sekil] || 1;
-  let v = [11, 12.8, 14.2, 15.4][sagdan] * tipKat * (0.94 + T.rng() * 0.12) + zor * 3;
+  const tipKat = { kamyonet: 0.86, doblo: 0.95, sahin: 0.93, clio3: 0.97, mercedes: 1.08, bmw3: 1.08, s2000: 1.1, corolla: 1.0, insignia: 1.05, togg: 1.04, albea: 0.95, megane: 1.0, maybach: 1.1, tanker: 0.8, tir: 0.82 }[sekil] || 1;
+  let v = [11, 12.8, 14.2, 15.4][sagdan] * tipKat * (0.94 + T.rng() * 0.12) + zor * (agir ? 1.5 : 3);
   if (arkadan) v = Math.max(v, T.p.v + 4);
   T.araclar.push({
     sekil, renk, L: S.L, W: S.W, H: S.H, serit, hedefSerit: serit,
     x: seritX(serit), hedefX: seritX(serit), y, v, v0: v, yon, a: yon > 0 ? Math.PI / 2 : -Math.PI / 2,
-    onde: y > T.p.y, odul: false, sinyal: 0, sinyalYon: 0, degisT: 3 + T.rng() * 8, fren: false, vl: 0,
+    onde: y > T.p.y, odul: false, sinyal: 0, sinyalYon: 0, degisT: agir ? 1e9 : 3 + T.rng() * 8, fren: false, vl: 0, agir,
     sp: spriteAl(sekil, renk, T.olcek, true), gl: golgeAl(sekil, T.olcek),
   });
   return true;
@@ -8069,6 +8084,10 @@ function polisSurus(K, c, dt) {
   const vHedef = p.v + Math.sign(ey) * Math.min(Math.sqrt(2 * 6 * Math.abs(ey)), ey > 70 ? 15 : 10);
   let ivme = (vHedef - c.v) * 3;
   if (hv != null) ivme = Math.min(ivme, (hv - c.v) * 4);
+  if (T.yaglar && T.yaglar.length && kaygan(c.x, c.y) < 1) {
+    if (c.v > 7 && (ivme < -2 || Math.abs(c.vl || 0) > 1.5) && T.rng() < dt * 3) { yagdaKay(c); return; }
+    ivme = sinirla(ivme, -1.3, 0.8);
+  }
   c.v = sinirla(c.v + sinirla(ivme, -9.5, 8.5) * dt, 0, polisAzami());
   c.y += c.v * dt;
   const yanH = K.dal > 0 ? (K.pk ? 4.4 : 5.5) : 4.2;
@@ -8079,7 +8098,7 @@ function polisSurus(K, c, dt) {
   // trafiktekilere çarparsa ikisi de savrulur (polisi atlatmanın yolu)
   const G0 = { x: c.x, y: c.y, a: c.a, hx: c.L / 2 - 0.05, hy: c.W / 2 - 0.05 };
   for (const o of T.araclar) {
-    if (o === c || o.hayalet || Math.abs(o.y - c.y) > 7 || Math.abs(o.x - c.x) > 5) continue;
+    if (o === c || o.hayalet || Math.abs(o.y - c.y) > (o.L + c.L) / 2 + 1.5 || Math.abs(o.x - c.x) > 5) continue;
     const H = o.dyn || { x: o.x, y: o.y, a: o.a, hx: o.L / 2 - 0.05, hy: o.W / 2 - 0.05 };
     if (!obbTemas(G0, H)) continue;
     const A = trafikDyn(c), B = trafikDyn(o);
@@ -8397,7 +8416,12 @@ function trafikAracGuncelle(c, dt) {
   if (c.durdu) hedefV = 0;
   hedefV = Math.max(0, hedefV);
   c.fren = hedefV < c.v - 0.4;
-  c.v += sinirla(hedefV - c.v, -8 * dt, 2.5 * dt);
+  const tut = T.yaglar && T.yaglar.length ? kaygan(c.x, c.y) : 1;
+  if (tut < 1) {
+    // benzinde fren tutmaz: frenleyen ya da şerit değiştiren araç kayıp döner
+    c.v += sinirla(hedefV - c.v, -1.3 * dt, 0.6 * dt);
+    if (c.v > 5.5 && (c.fren || Math.abs(c.vl) > 0.45) && T.rng() < dt * (c.fren ? 2.8 : 1.3)) { yagdaKay(c); return; }
+  } else c.v += sinirla(hedefV - c.v, -8 * dt, 2.5 * dt);
   c.y += c.v * c.yon * dt;
 
   // şerit değiştirme (yalnızca gidiş yönündekiler, sinyal verip)
@@ -8561,16 +8585,18 @@ function oyuncuGuncelle(dt) {
   if (nit) pf = { vmax: pf.vmax * T.nitro.kat, ivme: pf.ivme * 1.5 };
   const bitti = T.durum === "bitti";
   const gaz = !bitti && (T.gaz || T.kl.gaz || nit), fren = bitti || T.fren || T.kl.fren;
+  const tut = T.faz === "yol" ? kaygan(p.x, p.y) : 1, yagda = tut < 1, frenG = yagda ? 1.6 : 10, gazK = yagda ? 0.3 : 1;
+  if (yagda && T.durum === "surus" && !T.yagUyari) { T.yagUyari = true; trafikUyari("Yolda benzin var: fren yapma!"); }
   if (nit && !fren) p.v += T.nitro.itis * (1 - Math.max(0, p.v) / pf.vmax) * dt;
   if (T.durum === "kaza") p.v = Math.max(0, p.v - 14 * dt);
   else if (T.manuel && T.vites === "R") {
-    if (gaz && p.v < 0.5) p.v = Math.max(-6, p.v - pf.ivme * 0.55 * dt);
+    if (gaz && p.v < 0.5) p.v = Math.max(-6, p.v - pf.ivme * 0.55 * dt * gazK);
     else p.v = yaklas(p.v, 0, (p.v > 0 ? 0.35 : 1.5) * dt);
-    if (fren) p.v = yaklas(p.v, 0, 10 * dt);
+    if (fren) p.v = yaklas(p.v, 0, frenG * dt);
     T.devir = 850 + Math.min(1, -p.v / 6) * 4200; T.kesici = 0;
   } else if (T.manuel && T.vites === "N") {
     p.v = p.v >= 0 ? Math.max(0, p.v - (0.35 + 0.0016 * p.v * p.v) * dt) : yaklas(p.v, 0, 1.5 * dt);
-    if (fren) p.v = yaklas(p.v, 0, 10 * dt);
+    if (fren) p.v = yaklas(p.v, 0, frenG * dt);
     T.devir += ((gaz ? 6000 : 850) - T.devir) * Math.min(1, dt * (gaz ? 3 : 2));
     T.kesici = 0;
   } else if (T.manuel) {
@@ -8579,7 +8605,7 @@ function oyuncuGuncelle(dt) {
     const r = Math.max(0, p.v) / vm;
     if (gaz) {
       const tork = r >= 1 ? 0 : (0.35 + 0.65 * yumusak(0.05, 0.4, r)) * (r > 0.92 ? 1 - (r - 0.92) * 8 : 1);
-      p.v += pf.ivme * TRF.VITES_KAT[i] * tork * dt;
+      p.v += pf.ivme * TRF.VITES_KAT[i] * tork * dt * gazK;
       T.kesici = r > 0.985 ? T.kesici + dt : 0;
     } else {
       // motor freni: düşük viteste daha güçlü
@@ -8588,7 +8614,7 @@ function oyuncuGuncelle(dt) {
     }
     if (p.v > vm) p.v = Math.max(vm, p.v - 5 * dt);
     if (p.v < 0) p.v = yaklas(p.v, 0, 6 * dt);
-    if (fren) p.v = yaklas(p.v, 0, 10 * dt);
+    if (fren) p.v = yaklas(p.v, 0, frenG * dt);
     if (p.v > pf.vmax) p.v = Math.max(pf.vmax, p.v - 3.5 * dt);   // nitro bitince yavaşça iner
     T.devir = Math.max(850, Math.min(6200, 850 + Math.min(1.04, r) * 5300));
     if (T.kesici > 0) T.devir -= (Math.sin(T.zaman * 60) > 0 ? 350 : 0);
@@ -8597,10 +8623,10 @@ function oyuncuGuncelle(dt) {
       const v = Math.max(0, p.v);
       // elektrik: kalkışta tam tork, sonra güç sınırı
       p.v += T.ar.elektrik
-        ? pf.ivme * (v < 0.45 * pf.vmax ? 1 : (0.45 * pf.vmax) / v) * (1 - (v / pf.vmax) ** 4) * dt
-        : pf.ivme * (1 - (v / pf.vmax) ** 2) * dt;
+        ? pf.ivme * (v < 0.45 * pf.vmax ? 1 : (0.45 * pf.vmax) / v) * (1 - (v / pf.vmax) ** 4) * dt * gazK
+        : pf.ivme * (1 - (v / pf.vmax) ** 2) * dt * gazK;
     } else p.v -= (0.35 + 0.0016 * p.v * p.v) * dt;
-    if (fren) p.v -= 10 * dt;
+    if (fren) p.v -= frenG * dt;
     p.v = Math.max(0, p.v > pf.vmax ? Math.max(pf.vmax, p.v - 3.5 * dt) : p.v);   // nitro bitince yavaşça iner
   }
   const yon = T.durum === "kaza" || T.durum === "bitti" ? 0 : (T.sag || T.kl.sag ? 1 : 0) - (T.sol || T.kl.sol ? 1 : 0);
@@ -8609,7 +8635,12 @@ function oyuncuGuncelle(dt) {
   // ön tekerlek tarafı ezildiyse rot kaymış: araç o tarafa çeker, direksiyonla düzeltilir
   const EZ = T.oyuncuArac && T.oyuncuArac.ezik;
   const cek = EZ && p.v > 3 ? sinirla((EZ.onSag - EZ.onSol) * 1.3, -0.4, 0.4) * (1 + Math.sin(T.zaman * 2.3) * 0.15) : 0;
-  p.vx += ((yon + cek) * yanal - p.vx) * Math.min(1, dt * (T.basik ? 7.6 : 6.5));
+  p.vx += ((yon + cek) * yanal - p.vx) * Math.min(1, dt * (yagda ? 0.7 : T.basik ? 7.6 : 6.5));
+  // benzinde sert fren ya da direksiyon: arka kayar, araç döner
+  if (yagda && T.durum === "surus" && p.v > 8) {
+    T.yagRisk = (T.yagRisk || 0) + dt * ((fren ? 2.8 : 0) + Math.abs(yon) * Math.min(1, p.v / 22) * 1.7 + 0.15);
+    if (T.yagRisk > 0.5) { yagdaSavrul(yon); return; }
+  } else T.yagRisk = Math.max(0, (T.yagRisk || 0) - dt * 0.8);
   p.x += p.vx * dt; p.y += p.v * dt;
   const sinir = RAY_X - 0.2 - T.ar.W / 2;
   T.surtunme = false;
@@ -8738,7 +8769,7 @@ function carpismaVar() {
   const p = T.p;
   const K = { x: p.x, y: p.y, a: p.a, hx: T.ar.L / 2 - 0.05, hy: T.ar.W / 2 - 0.05 };
   for (const c of T.araclar) {
-    if (c.hayalet || Math.abs(c.y - p.y) > 7 || Math.abs(c.x - p.x) > 5) continue;
+    if (c.hayalet || Math.abs(c.y - p.y) > (c.L + T.ar.L) / 2 + 1.5 || Math.abs(c.x - p.x) > 5) continue;
     // yuvarlak köşeli gövdeler: fotoğrafta boşluk görünen köşede çarpma sayılmaz
     if (yuvarlakDeger(K, ARAC_KOSE, { x: c.x, y: c.y, a: c.a, hx: c.L / 2 - 0.05, hy: c.W / 2 - 0.05 }, ARAC_KOSE)) return c;
   }
@@ -8863,6 +8894,266 @@ function trafikDyn(c) {
   T.dyn.push(G);
   return G;
 }
+// ============================================================
+//  TANKER: çarpınca yola benzin dökülür (kaygan zemin) ya da alev alıp patlar.
+//  Benzin gölünde lastik tutmaz: fren yapan, direksiyon kıran araç kayıp döner.
+// ============================================================
+const YAG_TUTUS = 0.13;                 // benzinli asfaltta lastiğin tutuşu (kuru asfalt: 1)
+const yagSekil = (g, a) => 0.8 + 0.13 * Math.sin(a * 3 + g.tohum) + 0.07 * Math.sin(a * 5 + g.tohum * 1.7);
+function yagIcinde(g, x, y) {
+  const dx = (x - g.x) / g.r, dy = (y - g.y) / (g.r * g.uz);
+  const d2 = dx * dx + dy * dy;
+  if (d2 > 1.5) return false;
+  if (d2 < 0.36) return true;
+  const k = yagSekil(g, Math.atan2(dy, dx));
+  return d2 < k * k;
+}
+/** Konumdaki zeminin tutuşu: 1 kuru asfalt, benzin gölünde çok düşük */
+function kaygan(x, y) {
+  const l = T.yaglar;
+  if (!l || !l.length || d.ekran !== "trafikoyun") return 1;
+  let en = 1;
+  for (const g of l) if (!g.yandi && yagIcinde(g, x, y)) en = Math.min(en, g.yanma > 0 ? 0.45 : YAG_TUTUS);
+  return en;
+}
+/** Yola benzin dök (yakında göl varsa onu büyütür). Ortak oyunda ev sahibi dökünce misafire de gider. */
+function yagDok(x, y, rMax, ek = {}) {
+  if (!T.yaglar) T.yaglar = [];
+  const yanma = ek.yanma || 0;
+  let g = T.yaglar.find((o) => !o.yandi && Math.hypot(o.x - x, (o.y - y) / o.uz) < o.r + 1.2);
+  if (g) { g.rMax = Math.min(10, Math.max(g.rMax, rMax * 0.8) + 0.5); if (yanma) g.yanma = Math.max(g.yanma, yanma); }
+  else {
+    g = { x, y, r: 0.5, rMax: Math.min(10, rMax), uz: ek.uz || 1.3 + Math.random() * 0.45, tohum: ek.tohum ?? Math.random() * 6.28, hiz: 1.15, yanma, yandi: false, t: 0 };
+    T.yaglar.push(g);
+    if (T.yaglar.length > 18) T.yaglar.splice(0, T.yaglar.length - 18);
+  }
+  if (T.online && ON.host && ON.ag && !ek.uzaktan) ON.ag.olay({ k: "yag", x: r2(x), y: r2(y), r: r2(rMax), u: r3(g.uz), s: r3(g.tohum), yn: yanma ? Math.round(yanma) : 0 });
+  return g;
+}
+/** Çarpışmada tanker var mı (misafirde ev sahibi karar verir) */
+function tankerKontrol(a, b, px, py, sid) {
+  if (d.ekran !== "trafikoyun" || !T.yaglar || (T.online && ON.misafir)) return;
+  for (const c of [a, b]) if (c && c.sekil === "tanker" && !c.patladi && T.araclar.includes(c)) tankerDarbe(c, px, py, sid);
+}
+function tankerDarbe(c, px, py, sid) {
+  if (sid < 1.1) return;
+  c.tankDarbe = (c.tankDarbe || 0) + sid;
+  const agir = sid >= 4.2 || c.tankDarbe > 9;
+  // sert darbe: tank alev alır, biraz sonra patlar
+  if (agir && !c.patlaT && T.rng() < (c.sizdi ? 0.65 : 0.5)) { tankerAlev(c, 0.3 + T.rng() * 0.7); return; }
+  if (!c.sizdi || sid > 2.2) {
+    c.sizdi = true; c.sizinti = Math.max(c.sizinti || 0, agir ? 8 : 5);
+    yagDok(px, py, agir ? 6.5 : 4.5);
+    if (Math.hypot(T.p.x - px, T.p.y - py) < 60) trafikUyari("Tanker delindi, yola benzin akıyor!");
+    // sızan benzin bazen tutuşur: kaçmaya birkaç saniye var
+    if (!c.patlaT && T.rng() < 0.12) tankerAlev(c, 2.5 + T.rng() * 2.5);
+  }
+}
+function tankerAlev(c, sure) {
+  c.patlaT = sure; c.alevli = true;
+  if (T.online && ON.host && ON.ag && c.nid != null) ON.ag.olay({ k: "talev", n: c.nid });
+  if (sure > 1.5 && Math.hypot(T.p.x - c.x, T.p.y - c.y) < 80) trafikUyari("Tanker alev aldı, uzaklaş!");
+}
+function tankerPatlat(c) {
+  if (c.patladi) return;
+  const G = c.dyn, x = G ? G.x : c.x, y = G ? G.y : c.y;
+  c.patladi = true; c.yanik = true; c.alevli = true; c.yanmaT = 16; c.patlaT = 0; c.sizinti = 0;
+  c.enkaz = true; c.durdu = true; c.dortlu = false;
+  T.sonYanan = [];
+  patlamaEtkisi(x, y, c);
+  if (T.online && ON.host && ON.ag && c.nid != null) ON.ag.olay({ k: "tpat", n: c.nid, x: r2(x), y: r2(y), b: T.sonYanan.filter((n) => n != null) });
+  const g = yagDok(x, y, 8.5, { yanma: 14 });
+  g.r = Math.max(g.r, 3.5);
+  // zincirleme: yakındaki tankerler de alev alır
+  for (const o of T.araclar) if (o !== c && o.sekil === "tanker" && !o.patladi && !o.patlaT && Math.hypot(o.x - x, o.y - y) < 24) { o.patlaT = 0.6 + T.rng() * 0.9; o.alevli = true; }
+}
+/** Patlama: ateş topu, şok dalgası, enkaz; yakındaki araçları savurur ve havaya kaldırır */
+function patlamaEtkisi(x, y, kaynak) {
+  T.patlamalar.push({ x, y, t: 0, tohum: Math.random() * 6.28 });
+  const E = T.efekt;
+  dumanEkle(E, x, y, 26, true);
+  kivilcimEkle(E, x, y, 0, 0, 60);
+  enkazEkle(E, { px: x, py: y }, { vx: 0, vy: 0 }, null, 9, kaynak, null);
+  camKirigi(E, x, y, 30);
+  const yak = Math.max(0, 1 - Math.hypot(T.p.x - x, T.p.y - y) / 130);
+  buyukPatlamaSesi(0.3 + yak * 0.7);
+  T.sarsinti = Math.max(T.sarsinti, 0.35 + yak * 1.05);
+  T.flas = Math.max(T.flas || 0, yak);
+  if (navigator.vibrate && yak > 0.3) navigator.vibrate([90, 40, 180]);
+  const R = 18;
+  if (!(T.online && ON.misafir)) for (const o of T.araclar) {
+    if (o === kaynak) continue;
+    const dx = o.x - x, dy = o.y - y, dd = Math.hypot(dx, dy);
+    if (dd > R || dd < 0.01) continue;
+    const k = 1 - dd / R, G = trafikDyn(o);
+    G.uyku = false;
+    const imp = (5 + k * 17) * Math.min(1, 4000 / G.m);
+    G.vx += (dx / dd) * imp; G.vy += (dy / dd) * imp; G.w += (T.rng() - 0.5) * 7 * k;
+    if (k > 0.45 && G.m < 5000 && !G.kesit) { kesitBaslat(G); G.vz = 2.5 + k * 5; G.rollW = (T.rng() < 0.5 ? -1 : 1) * (2 + k * 5); }
+    hasarEkle(o, G, o.x - (dx / dd) * o.W / 2, o.y - (dy / dd) * o.W / 2, 2 + k * 7);
+    if (k > 0.5) { o.yanik = true; o.yanmaT = 5 + T.rng() * 7; o.enkaz = true; T.sonYanan?.push(o.nid); }
+  }
+  oyuncuyaPatlama(x, y, R);
+}
+/** Kendi aracım patlamanın içindeyse: savrulur, havalanır, hasar alır (herkes kendi aracını hesaplar) */
+function oyuncuyaPatlama(x, y, R = 18) {
+  if (T.durum !== "surus" || T.faz !== "yol") return;
+  const p = T.p, dx = p.x - x, dy = p.y - y, dd = Math.hypot(dx, dy);
+  if (dd > R) return;
+  const k = 1 - dd / R;
+  let A = T.oyuncuG;
+  if (!A) { A = oyuncuGovdeYap(); T.oyuncuG = A; T.dyn.unshift(A); T.kontrolT = 0; }
+  A.uyku = false;
+  const imp = 4 + k * 15;
+  A.vx += (dx / (dd || 1)) * imp; A.vy += (dy / (dd || 1)) * imp; A.w += (Math.random() - 0.5) * 6 * k;
+  if (k > 0.5 && !A.kesit) { kesitBaslat(A); A.vz = 2 + k * 4.5; A.rollW = (Math.random() < 0.5 ? -1 : 1) * (1.5 + k * 4); }
+  trafikUyari("Tanker patladı!");
+  canDus(Math.pow(k, 1.4) * 115, "patlama");
+}
+/** Benzinde fren yapan trafik aracı: arkası kayar, döner */
+function yagdaKay(c) {
+  const G = trafikDyn(c);
+  G.uyku = false;
+  const s = T.rng() < 0.5 ? -1 : 1, agir = c.L > 8;
+  G.w += s * (agir ? 0.45 + T.rng() * 0.5 : 1.3 + T.rng() * 1.9);
+  const yan = s * (0.6 + T.rng() * 1.4);
+  G.vx += -Math.sin(G.a) * yan; G.vy += Math.cos(G.a) * yan;
+  c.dortlu = true;
+  if (T.rng() < 0.4) aiKorna(c, 0.4 + T.rng() * 0.4);
+}
+/** Oyuncu benzinde sert fren yaptı ya da direksiyonu kırdı */
+function yagdaSavrul(yon) {
+  const p = T.p;
+  const A = oyuncuGovdeYap();
+  A.w = (yon ? -yon : Math.random() < 0.5 ? -1 : 1) * (1.4 + Math.min(2.2, p.v * 0.07));
+  T.oyuncuG = A; T.dyn.unshift(A); T.kontrolT = 0; T.yagRisk = 0;
+  trafikUyari("Benzine bastın, araç kayıyor!");
+}
+function yagAdim(dt) {
+  if (!T.yaglar) return;
+  const ev = !(T.online && ON.misafir);
+  for (const g of T.yaglar) {
+    g.t += dt;
+    if (g.r < g.rMax) g.r = Math.min(g.rMax, g.r + g.hiz * dt * (1.3 - (g.r / g.rMax) * 0.9));
+    if (g.yanma > 0) {
+      g.yanma -= dt;
+      if (Math.random() < dt * (4 + g.r)) dumanEkle(T.efekt, g.x + (Math.random() - 0.5) * g.r * 1.4, g.y + (Math.random() - 0.5) * g.r * g.uz * 1.4, 1, true);
+      if (g.yanma <= 0) g.yandi = true;
+    }
+  }
+  if (ev) for (const c of T.araclar) {
+    if (c.sizinti > 0) {
+      c.sizinti -= dt; c.sizT = (c.sizT || 0) - dt;
+      if (c.sizT <= 0) { c.sizT = 0.55; const ca = Math.cos(c.a), sa = Math.sin(c.a); yagDok(c.x - ca * c.L * 0.3, c.y - sa * c.L * 0.3, 3.6 + T.rng() * 2.4); }
+    }
+    if (c.patlaT > 0) { c.patlaT -= dt; if (c.patlaT <= 0) tankerPatlat(c); }
+  }
+  let atesYakin = 0;
+  for (const c of T.araclar) if (c.yanmaT > 0) {
+    c.yanmaT -= dt;
+    if (Math.random() < dt * 6) dumanEkle(T.efekt, c.x + (Math.random() - 0.5) * c.L * 0.6 * Math.cos(c.a), c.y + (Math.random() - 0.5) * c.L * 0.6 * Math.sin(c.a), 1, true);
+    atesYakin = Math.max(atesYakin, 1 - Math.hypot(c.x - T.p.x, c.y - T.p.y) / 50);
+  }
+  for (const g of T.yaglar) if (g.yanma > 0) atesYakin = Math.max(atesYakin, 1 - Math.hypot(g.x - T.p.x, g.y - T.p.y) / 55);
+  // çıtırdayan ateş
+  if (atesYakin > 0 && Math.random() < dt * 14) Ses.gurultu(0.04 + Math.random() * 0.06, 0.05 + atesYakin * 0.12, 900 + Math.random() * 2400, 0, "bandpass", 2.5);
+  for (const pt of T.patlamalar) pt.t += dt;
+  T.patlamalar = T.patlamalar.filter((pt) => pt.t < 2.4);
+  T.flas = Math.max(0, (T.flas || 0) - dt * 1.8);
+  // yanan benzinin içinden geçen oyuncu
+  if (T.durum === "surus" && T.faz === "yol" && T.yaglar.some((g) => g.yanma > 0 && yagIcinde(g, T.p.x, T.p.y))) {
+    canDus(dt * 22, "ates");
+    if (!T.atesUyari || T.zaman - T.atesUyari > 3) { T.atesUyari = T.zaman; trafikUyari("Alevlerin içindesin!"); }
+  }
+  // geride kalan göller silinir
+  const ks = T.kisiler || [T.p];
+  T.yaglar = T.yaglar.filter((g) => ks.some((k) => g.y - k.y > -180 && g.y - k.y < 600));
+  if (T.yagUyari && !T.yaglar.some((g) => yagIcinde(g, T.p.x, T.p.y))) T.yagUyari = false;
+}
+function buyukPatlamaSesi(k) {
+  if (!Ses.c || !P.ayar.ses) return;
+  Ses.gurultu(2.2, 0.95 * k, 160, 0, "lowpass", 0.7);
+  Ses.gurultu(1.0, 0.75 * k, 600, 0.01, "bandpass", 0.6);
+  Ses.gurultu(0.35, 0.55 * k, 2400, 0, "bandpass", 0.9);
+  Ses.ton(34, 1.6, "sine", 0.8 * k); Ses.ton(52, 1.0, "sine", 0.55 * k, 0.04);
+  for (let i = 0; i < 9; i++) Ses.gurultu(0.06 + Math.random() * 0.2, 0.22 * k, 300 + Math.random() * 2200, 0.25 + Math.random() * 1.4, "bandpass", 2);
+}
+// ---------- çizim ----------
+function yagYolu(c, g, olcek = 1) {
+  c.beginPath();
+  for (let i = 0; i <= 28; i++) {
+    const a = (i / 28) * Math.PI * 2, k = yagSekil(g, a) * olcek;
+    const x = g.x + Math.cos(a) * g.r * k, y = g.y + Math.sin(a) * g.r * g.uz * k;
+    if (i) c.lineTo(x, y); else c.moveTo(x, y);
+  }
+  c.closePath();
+}
+function yagCiz(c, yMin, yMax) {
+  if (!T.yaglar || !T.yaglar.length) return;
+  for (const g of T.yaglar) {
+    if (g.y + g.r * g.uz < yMin || g.y - g.r * g.uz > yMax) continue;
+    if (g.yandi) { yagYolu(c, g, 1.05); c.fillStyle = "rgba(18,14,12,.62)"; c.fill(); continue; }
+    yagYolu(c, g); c.fillStyle = g.yanma > 0 ? "rgba(24,16,10,.7)" : "rgba(30,24,16,.55)"; c.fill();
+    // yağ tabakası: gökkuşağı yansıması
+    c.save(); yagYolu(c, g, 0.92); c.clip();
+    c.globalCompositeOperation = "screen";
+    for (let k = 0; k < 3; k++) {
+      const hue = (g.tohum * 60 + k * 90 + T.zaman * 10) % 360;
+      c.strokeStyle = `hsla(${hue}, 70%, 55%, 0.09)`; c.lineWidth = Math.max(0.3, g.r * 0.22);
+      c.beginPath(); c.ellipse(g.x + Math.sin(g.tohum + k) * g.r * 0.25, g.y + Math.cos(g.tohum * 2 + k) * g.r * 0.3, g.r * (0.3 + k * 0.17), g.r * g.uz * (0.25 + k * 0.15), g.tohum + k, 0, Math.PI * 2); c.stroke();
+    }
+    c.fillStyle = "rgba(255,255,255,.07)"; c.beginPath(); c.ellipse(g.x - g.r * 0.2, g.y + g.r * 0.2, g.r * 0.35, g.r * 0.18, 0.6, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+}
+function alevKumesi(c, x, y, rx, ry, guc, tohum) {
+  const n = Math.min(22, 5 + Math.round((rx + ry) * 1.7)), t = T.zaman;
+  for (let i = 0; i < n; i++) {
+    const a = tohum * 7 + i * 2.399, dd = Math.sqrt((i * 0.618 + tohum) % 1);
+    const fx = x + Math.cos(a) * rx * dd * 0.85, fy = y + Math.sin(a) * ry * dd * 0.85;
+    const tit = 0.75 + 0.35 * Math.sin(t * (9 + (i % 5)) + i * 1.7) + 0.15 * Math.sin(t * 23 + i);
+    const r = Math.max(0.05, (0.55 + (i % 3) * 0.25) * tit * guc);
+    const gr = c.createRadialGradient(fx, fy, 0, fx, fy, r);
+    gr.addColorStop(0, "rgba(255,246,200,0.95)"); gr.addColorStop(0.35, "rgba(255,170,50,0.8)"); gr.addColorStop(0.75, "rgba(220,60,15,0.35)"); gr.addColorStop(1, "rgba(150,20,5,0)");
+    c.fillStyle = gr; c.beginPath(); c.arc(fx, fy, r, 0, Math.PI * 2); c.fill();
+  }
+}
+function patlamaCiz(c, pt) {
+  const t = pt.t;
+  if (t < 0.9) { c.strokeStyle = `rgba(255,236,200,${0.55 * (1 - t / 0.9)})`; c.lineWidth = 0.8; c.beginPath(); c.arc(pt.x, pt.y, 3 + t * 42, 0, Math.PI * 2); c.stroke(); }
+  const R = 10 * (1 - Math.exp(-t * 7)) + t * 2, a = t < 0.2 ? 1 : Math.max(0, 1 - (t - 0.2) / 1.9);
+  if (a > 0) for (let i = 0; i < 10; i++) {
+    const an = pt.tohum + i * 0.628, dd = R * (0.25 + (i % 3) * 0.22);
+    const fx = pt.x + Math.cos(an) * dd, fy = pt.y + Math.sin(an) * dd, r = Math.max(0.1, R * (0.55 + (i % 2) * 0.25));
+    const gr = c.createRadialGradient(fx, fy, 0, fx, fy, r);
+    gr.addColorStop(0, `rgba(255,250,215,${a})`); gr.addColorStop(0.3, `rgba(255,180,60,${a * 0.85})`); gr.addColorStop(0.7, `rgba(220,70,20,${a * 0.45})`); gr.addColorStop(1, "rgba(120,20,5,0)");
+    c.fillStyle = gr; c.beginPath(); c.arc(fx, fy, r, 0, Math.PI * 2); c.fill();
+  }
+  if (t < 0.18) { c.fillStyle = `rgba(255,255,255,${1 - t / 0.18})`; c.beginPath(); c.arc(pt.x, pt.y, 6 + t * 40, 0, Math.PI * 2); c.fill(); }
+}
+function atesCiz(c, yMin, yMax) {
+  const var_ = (T.yaglar && T.yaglar.some((g) => g.yanma > 0)) || T.araclar.some((a) => a.yanmaT > 0 || (a.alevli && !a.patladi)) || (T.patlamalar && T.patlamalar.length);
+  if (!var_) return;
+  c.save(); c.globalCompositeOperation = "lighter";
+  for (const g of T.yaglar || []) if (g.yanma > 0 && g.y > yMin - 12 && g.y < yMax + 12) alevKumesi(c, g.x, g.y, g.r, g.r * g.uz, Math.min(1.9, 0.9 + g.yanma / 7), g.tohum);
+  for (const a of T.araclar) {
+    if (a.y < yMin - 10 || a.y > yMax + 10) continue;
+    const ca = Math.cos(a.a), sa = Math.sin(a.a);
+    if (a.yanmaT > 0) { const guc = Math.min(1.4, 0.5 + a.yanmaT / 8); for (const u of a.L > 8 ? [-0.3, 0, 0.3] : [0.25]) alevKumesi(c, a.x + ca * a.L * u, a.y + sa * a.L * u, a.W * 0.5, a.W * 0.5, guc, a.L * 3 + u * 7); }
+    else if (a.alevli && !a.patladi) alevKumesi(c, a.x + ca * a.L * 0.25, a.y + sa * a.L * 0.25, 0.9, 0.9, 0.9 + Math.sin(T.zaman * 20) * 0.1, 3.3);
+  }
+  for (const pt of T.patlamalar || []) patlamaCiz(c, pt);
+  c.restore();
+}
+/** Yanmış araç: kararmış gövde ve korlar */
+function yanikCiz(c, a) {
+  c.save(); c.translate(a.x, a.y); c.rotate(a.a);
+  c.fillStyle = "rgba(20,16,14,.74)";
+  yuvarlak(c, -a.L / 2 + 0.1, -a.W / 2 + 0.08, a.L - 0.2, a.W - 0.16, 0.3); c.fill();
+  c.fillStyle = `rgba(255,110,30,${0.18 + 0.08 * Math.sin(T.zaman * 5 + a.L)})`;
+  for (let i = 0; i < 6; i++) { c.beginPath(); c.arc((i / 5 - 0.5) * a.L * 0.8, Math.sin(i * 2.3) * a.W * 0.25, 0.25, 0, Math.PI * 2); c.fill(); }
+  c.restore();
+}
 /** Kontrolü kaybetmiş oyuncu: direksiyon ve pedallar yalnızca teker yerdeyken etkili; savrulma bitince sürüş geri gelir */
 function oyuncuKontrolu(A, dt) {
   T.kontrolT += dt;
@@ -8871,10 +9162,11 @@ function oyuncuKontrolu(A, dt) {
   const dik = !A.kesit && !(A.z > 0.03) && Math.cos(A.roll || 0) > 0.99;
   const gaz = T.gaz || T.kl.gaz, fren = T.fren || T.kl.fren;
   const yon = (T.sag || T.kl.sag ? 1 : 0) - (T.sol || T.kl.sol ? 1 : 0);
+  const tut = kaygan(A.x, A.y);
   if (dik) {
-    if (gaz && vf < T.perf.vmax) { const k = T.perf.ivme * 0.5 * dt; A.vx += ca * k; A.vy += sa * k; }
-    if (fren) { const v = Math.hypot(A.vx, A.vy); if (v > 0) { const d = Math.min(v, 7 * dt); A.vx -= (A.vx / v) * d; A.vy -= (A.vy / v) * d; } }
-    A.w += -yon * Math.min(1.8, 0.3 + Math.abs(vf) * 0.06) * dt * 2.5;
+    if (gaz && vf < T.perf.vmax) { const k = T.perf.ivme * 0.5 * dt * tut; A.vx += ca * k; A.vy += sa * k; }
+    if (fren) { const v = Math.hypot(A.vx, A.vy); if (v > 0) { const d = Math.min(v, 7 * dt * tut); A.vx -= (A.vx / v) * d; A.vy -= (A.vy / v) * d; } }
+    A.w += -yon * Math.min(1.8, 0.3 + Math.abs(vf) * 0.06) * dt * 2.5 * Math.sqrt(tut);
   }
   const sapma = Math.atan2(Math.sin(A.a - Math.PI / 2), Math.cos(A.a - Math.PI / 2));
   const hiz = Math.hypot(A.vx, A.vy);
@@ -8932,7 +9224,7 @@ function dinamikAdim(dt) {
   for (const G of T.dyn) {
     if (G.uyku) continue;
     for (const c of T.araclar) {
-      if (c.dyn === G || c.hayalet || Math.abs(c.y - G.y) > 8 || Math.abs(c.x - G.x) > 5) continue;
+      if (c.dyn === G || c.hayalet || Math.abs(c.y - G.y) > c.L / 2 + G.hx + 1.5 || Math.abs(c.x - G.x) > c.L / 2 + G.hx + 1) continue;
       const uzak = T.online && ON.misafir;
       if (uzak && T.zaman - (c.uzakDarbe ?? -9) < 0.4) continue;
       const H = c.dyn || (uzak ? uzakGovde(c) : govdeYap(c.x, c.y, c.a, c.L, c.W, c.H, 0, 0, c.vl || 0, c.v * c.yon, c.sekil));
@@ -9024,7 +9316,7 @@ function trafikSonuc() {
   const G0 = T.oyuncuG;
   const neden = T.cezaBitis ? T.cezaBitis : G0?.ters ? "Takla attın, araç ters döndü!" : G0?.yanYatti && !G0?.taklaOldu ? "Araç yan yattı" : G0?.taklaOldu ? "Takla attın!" : "Araç hurdaya döndü";
   $("#ts-baslik").textContent = rekor ? "Yeni rekor!" : neden;
-  const sonDarbe = T.hurdaNeden === "bariyer" ? "Son darbe bariyere oldu." : T.kazaOmuz ? "Son darbe emniyet şeridinde duran araca oldu." : T.hurdaNeden ? "Aracın daha fazla darbe kaldıramadı." : "";
+  const sonDarbe = T.hurdaNeden === "patlama" ? "Tanker patlamasına yakalandın." : T.hurdaNeden === "ates" ? "Araç alevlerin içinde kaldı." : T.hurdaNeden === "bariyer" ? "Son darbe bariyere oldu." : T.kazaOmuz ? "Son darbe emniyet şeridinde duran araca oldu." : T.hurdaNeden ? "Aracın daha fazla darbe kaldıramadı." : "";
   const paraSonu = T.soygun && !T.cezaBitisAlt ? (T.soygun.para > 0 ? `Çantadaki ${paraYazi(T.soygun.para)} polise kaldı.` : "Paranın hepsi yola saçıldı.") : "";
   $("#ts-alt").textContent = rekor ? `${virgul(T.mesafe / 1000)} km ile en uzak yolculuğun. ${neden}.` : [T.cezaBitisAlt || sonDarbe, paraSonu].filter(Boolean).join(" · ");
   $("#ts-mesafe").textContent = `${virgul(T.mesafe / 1000)} km`;
@@ -9081,6 +9373,7 @@ function trafikDongu(t) {
     if (T.online) { if (ON.host) trafikYonet(); onlineYarisAdim(dt); }
     else if (T.durum === "surus") { trafikYonet(); olaylarAdim(dt * ts); }
     efektAdim(T.efekt, dt * ts);
+    yagAdim(dt * ts);
     if (T.soygun) soygunAdim(dt * ts);
     if (T.nitro) nitroAdim(dt * ts);
     // sarkan tampon asfalta sürtünür
@@ -9351,6 +9644,7 @@ function trafikCiz(dt) {
   cevreKarolu(c, yMin, yMax, kx - xY, kx + xY, 1);
   dalgaCiz(c, yMin, yMax, kx - xY, kx + xY);
   izCiz(c, T.efekt, -RAY_X - 30, yMin, RAY_X + 30, yMax);
+  yagCiz(c, yMin, yMax);
   if (T.online) onlineYolCiz(c, yMin, yMax);
 
   // emniyet şeridindeki uyarı üçgenleri ve araç başında bekleyenler
@@ -9384,6 +9678,7 @@ function trafikCiz(dt) {
     if (a.y < yMin - 4 || a.y > yMax + 4) continue;
     if (!duz(a.roll, a.z)) { taklaCiz(c, { sp: a.sp, arac: a, sekil: a.sekil, kay: a.kay, x: a.x, y: a.y, a: a.a, roll: a.roll, z: a.z, L: a.L, W: a.W, H: a.H, renk: a.renk, ...tg }); continue; }
     spriteBas(c, hasarliSprite(a, a.sp), a.x, a.y, a.a);
+    if (a.yanik) yanikCiz(c, a);
     if (a.yuk) { c.save(); c.translate(a.x, a.y); c.rotate(a.a); const ys = a.yuk.sp; c.drawImage(ys.cv, -a.L / 2 + 0.3, -ys.h / ys.olcek / 2, ys.w / ys.olcek, ys.h / ys.olcek); c.restore(); }
     hasarCiz(c, a, a.x, a.y, a.a, a.L, a.W);
     if (a.kaput && !a.dyn) kaputCiz(c, a);
@@ -9410,6 +9705,7 @@ function trafikCiz(dt) {
   }
 
   dumanCiz(c, T.efekt);
+  atesCiz(c, yMin, yMax);
   // parçacıklar
   for (const q of T.parca) {
     const k = q.t / q.omur;
@@ -9425,6 +9721,7 @@ function trafikCiz(dt) {
   // ekran uzayı: hava, levhalar, kazanç yazıları ve sayaç
   c.setTransform(T.dpr, 0, 0, T.dpr, 0, 0);
   havaCiz(c, T.durum === "duraklat" ? 0 : dt, (T.oyuncuG ? Math.hypot(T.oyuncuG.vx, T.oyuncuG.vy) : p.v) * ppm);
+  if (T.flas > 0) { c.fillStyle = `rgba(255,214,150,${Math.min(0.75, T.flas * 0.75)})`; c.fillRect(0, 0, T.cw, T.ch); }
   for (const L of T.levhalar) if (L.y > yMin - 8 && L.y < yMax + 8) { const [ex, ey] = ekran(L.x, L.y); levhaCiz(c, L, ex, ey, Math.max(0.9, Math.min(1.5, ppm / 16))); }
   if (T.banka) bankaYaziCiz(c, ekran, yMin, yMax, ppm);
   c.textAlign = "center"; c.textBaseline = "middle";
@@ -9548,7 +9845,7 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => { if ((e.key === "k" || e.key === "K") && d.ekran === "trafikoyun") trafikKorna(false); const t = T_TUS[e.key]; if (t) T.kl[t] = false; });
 addEventListener("blur", () => { T.kl = { sol: false, sag: false, gaz: false, fren: false }; });
 
-Object.defineProperty(window, "__trafik", { get: () => ({ T, trafikBaslat, trafikEkrani, oyuncuCarpti, agirlik: (y) => agirlik(y), refujlar, refujArada, haritaSec, HARITALAR, HR: () => HR, pkYakalandi, soygunSifirla, paraKaybet }) });
+Object.defineProperty(window, "__trafik", { get: () => ({ T, trafikBaslat, trafikEkrani, oyuncuCarpti, agirlik: (y) => agirlik(y), refujlar, refujArada, haritaSec, HARITALAR, HR: () => HR, pkYakalandi, soygunSifirla, paraKaybet, trafikDogur, tankerPatlat, tankerDarbe, yagDok, kaygan }) });
 Object.defineProperty(window, "__online", { get: () => ({ ON, T, onlineOdayaGir, onlineDavetEt }) });
 Object.defineProperty(window, "__kaza", { get: () => ({ hasarliSprite, govdeYap, savrulAdim, efektYap, TAKLA, Ses, MOTOR_PROFIL, trafikSelektor, taklaCiz, spriteAl, yanDokuAl, altDokuAl, SEKILLER, atlasSoz, olayDogur, olaySec, OLAY_AGIRLIK, kovalamaBaslat, polisAtlatildi, polisDurdurdu }) });
 
@@ -10716,6 +11013,9 @@ function onlineOlay(o) {
       if (U) { Ses.aiKorna(U.sekil, 0.45, Math.hypot(U.x - T.p.x, U.y - T.p.y), o.tip); if (ON.host) yolVerIste(3.5, U); }
       break;
     case "vur": if (ON.host) vurUygula(o); break;
+    case "yag": if (!ON.host) yagDok(o.x, o.y, o.r, { uz: o.u, tohum: o.s, yanma: o.yn || 0, uzaktan: true }); break;
+    case "talev": if (!ON.host) { const m = ON.ayna.get(o.n); if (m) m.alevli = true; } break;
+    case "tpat": if (!ON.host) { const m = ON.ayna.get(o.n); if (m) { m.patladi = true; m.yanik = true; m.alevli = true; m.yanmaT = 14; } for (const n of o.b || []) { const y = ON.ayna.get(n); if (y) { y.yanik = true; y.yanmaT = 8; } } patlamaEtkisi(o.x, o.y, null); } break;
     case "ez": {
       const hedef = o.n === "p" ? U && U.arac : ON.ayna.get(o.n);
       if (hedef) ezikUygula(hedef, o);
