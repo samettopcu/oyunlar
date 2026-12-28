@@ -10702,14 +10702,45 @@ const benimId = () => d.user?.uid;
 const benimAd = () => d.profil?.displayName || d.user?.displayName || "Oyuncu";
 const benimAvatar = () => d.profil?.avatar || "kurt";
 
+// ---------- Aktarma: doğrudan bağlantı (WebRTC) kurulamazsa veri Realtime Database üstünden gider ----------
+// Firestore'un günlük yazma kotası (20 bin) dakikada yüzlerce yazmaya dayanmaz; Realtime Database'de böyle bir sınır yok.
+// Yol: canli/park/{oda}/konum/{uid} = { x: 0, z: 0, n, d }  (kuralları zaten yayınlı: herkes yalnızca kendi düğümüne yazar)
+const RTDB_ADRESLERI = [
+  "https://oyunlar-ed3e7-default-rtdb.europe-west1.firebasedatabase.app",
+  "https://oyunlar-ed3e7-default-rtdb.firebaseio.com",
+  "https://oyunlar-ed3e7-default-rtdb.asia-southeast1.firebasedatabase.app",
+];
+let _rtdbSoz = null;
+function rtdbAl() {
+  if (_rtdbSoz) return _rtdbSoz;
+  _rtdbSoz = (async () => {
+    const sure = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("zaman")), ms))]);
+    const dene = async (u) => { try { const r = await sure(fetch(u + "/.json?shallow=true", { cache: "no-store" }), 6000); return r.status === 401 || r.status === 200 ? u : null; } catch { return null; } };
+    const bulunan = (await Promise.all(RTDB_ADRESLERI.map(dene))).find(Boolean);
+    if (!bulunan) throw new Error("Realtime Database bulunamadı");
+    const R = await import(`${CDN}/firebase-database.js`);
+    return { R, db: R.getDatabase(app, bulunan) };
+  })();
+  _rtdbSoz.catch(() => { _rtdbSoz = null; });
+  return _rtdbSoz;
+}
 // ---------- Bağlantı ----------
 class OnlineBag {
   constructor(oda, ben, o, host, cb) {
     Object.assign(this, { oda, ben, o, host, cb, pc: null, dk: null, ok: null, rtc: false, sdpTamam: false, kapandi: false,
       relayN: 0, relayYaz: 0, relayAlN: 0, gidenOlay: [], olayNo: 0, aldigimOlay: 0, sonDurum: null, sonAlinanT: -1e9,
       sonGelen: performance.now(), ilkGelen: false, karsiPs: 0, karsiAlis: 0 });
+    // bağlantı bilgisi (SDP) Firestore'da kalır: oturum başına birkaç yazma
     this.ref = F.collection(db, "rooms", oda, "canli");
     this.dinle = F.onSnapshot(this.ref, (snap) => this.relayGeldi(snap), (e) => console.warn("Canlı veri okunamadı:", e));
+    this.rt = null; this.rtDinle = null;
+    rtdbAl().then(({ R, db: rdb }) => {
+      if (this.kapandi) return;
+      const kok = `canli/park/${oda}/konum`;
+      this.rt = { R, ben: R.ref(rdb, `${kok}/${ben}`) };
+      R.onDisconnect(this.rt.ben).remove().catch(() => {});
+      this.rtDinle = R.onValue(R.ref(rdb, `${kok}/${o}`), (x) => { const v = x.val(); if (v && v.d) this.aktarmaGeldi([v]); }, (e) => console.warn("Aktarma okunamadı:", e));
+    }).catch((e) => console.warn("Realtime Database yok, aktarma seyrek yapılacak:", e));
     this.rtcBaslat();
     this.zaman = setInterval(() => this.tik(), 50);
   }
@@ -10803,6 +10834,10 @@ class OnlineBag {
       if (id === this.o) { this.sdpGeldi(v); continue; }
       if (id.startsWith(this.o + "_") && v.n > this.relayAlN) yeni.push(v);
     }
+    this.aktarmaGeldi(yeni);
+  }
+  aktarmaGeldi(yeni) {
+    yeni = yeni.filter((v) => v.n > this.relayAlN);
     yeni.sort((a, b) => a.n - b.n);
     for (const v of yeni) {
       this.relayAlN = v.n;
@@ -10816,13 +10851,17 @@ class OnlineBag {
   tik() {
     if (this.kapandi) return;
     const simdi = performance.now();
-    // doğrudan bağlantı yoksa (ya da karşıya ulaşmamış olay varsa) Firestore'a yaz: 5 belgeye sırayla, saniyede ~4
+    // doğrudan bağlantı yoksa (ya da karşıya ulaşmamış olay varsa) aktarmaya yaz: Realtime Database (saniyede ~4), o yoksa Firestore (saniyede en çok 1)
     const bekleyen = this.gidenOlay.length && !this.rtc;
-    if (!this.rtc && (this.sonDurum || bekleyen) && simdi - this.relayYaz > 240) {
-      this.relayYaz = simdi;
-      const n = ++this.relayN;
+    const aralik = this.rt ? 240 : 1200;
+    if (!this.rtc && (this.sonDurum || bekleyen) && simdi - this.relayYaz > aralik) {
       const veri = JSON.stringify({ s: this.sonDurum, o: this.gidenOlay.slice(-40), a: this.aldigimOlay });
-      F.setDoc(F.doc(this.ref, `${this.ben}_${n % 5}`), { n, d: veri }).catch((e) => console.warn("Aktarma yazılamadı:", e));
+      if (veri !== this.sonVeri || simdi - this.relayYaz > 3000) {
+        this.relayYaz = simdi; this.sonVeri = veri;
+        const n = ++this.relayN;
+        if (this.rt) this.rt.R.set(this.rt.ben, { x: 0, z: 0, n, d: veri }).catch((e) => console.warn("Aktarma yazılamadı:", e));
+        else F.setDoc(F.doc(this.ref, `${this.ben}_${n % 5}`), { n, d: veri }).catch((e) => console.warn("Aktarma yazılamadı:", e));
+      }
     }
     if (this.ilkGelen && simdi - this.sonGelen > 12000) this.cb.koptu();
   }
@@ -10831,6 +10870,8 @@ class OnlineBag {
     this.kapandi = true;
     clearInterval(this.zaman);
     try { this.dinle(); } catch {}
+    try { this.rtDinle?.(); } catch {}
+    try { this.rt && this.rt.R.remove(this.rt.ben).catch(() => {}); } catch {}
     try { this.pc?.close(); } catch {}
   }
 }
