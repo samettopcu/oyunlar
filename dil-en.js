@@ -4502,4 +4502,5 @@ window.DIL_SOZLUK = {
   "{0}: kasaya bağlı": "{0}: chained to the vault",
   "Davet ettiğin arkadaşın kabul edince ikiniz de bankanın önünde, aynı kasaya halatla bağlı başlarsınız. Duvarı birlikte yıkıp kasayı birlikte sürüklersiniz; kasayla geçen her dakika ikinize de 1.000 altın.": "When your friend accepts, you both start in front of the bank, chained to the same vault. Rip out the wall and drag the vault together; every minute with the vault pays you both 1,000 gold.",
   "fren (oklar da olur).": "brake (arrows work too).",
+  "Korna, selektör, nitro, hız göstergesi, yön tuşları ve pedalların yerini ve boyutunu ayarla. Yatay ve dikey ekran ayrı kaydedilir.": "Move and resize the horn, flash, nitro, speedometer, steering buttons and pedals. Landscape and portrait are saved separately.",
 };

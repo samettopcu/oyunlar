@@ -960,7 +960,7 @@
     <h1 class="baslik">Ayarlar</h1>
     <div class="ayar-kutu"></div>
     <div class="ayar-grup">
-      <div class="ayar"><span>Trafik tuşları<small>Korna, selektör, hız göstergesi, vites ve pedalların yerini ve boyutunu ayarla. Yatay ve dikey ekran ayrı kaydedilir.</small></span><button class="mini" data-tus-duzen="ayarlar" type="button">Düzenle</button></div>
+      <div class="ayar"><span>Trafik tuşları<small>Korna, selektör, nitro, hız göstergesi, yön tuşları ve pedalların yerini ve boyutunu ayarla. Yatay ve dikey ekran ayrı kaydedilir.</small></span><button class="mini" data-tus-duzen="ayarlar" type="button">Düzenle</button></div>
     </div>
     <p class="kisayol-liste">Klavye: <kbd>W</kbd> veya <kbd>↑</kbd> gaz, <kbd>S</kbd> veya <kbd>↓</kbd> fren, <kbd>A</kbd> <kbd>D</kbd> veya <kbd>←</kbd> <kbd>→</kbd> direksiyon, <kbd>C</kbd> düzelt, <kbd>M</kbd> harita.
       Otomatik: <kbd>P</kbd> park, <kbd>R</kbd> geri, <kbd>N</kbd> boş, <kbd>E</kbd> ileri (D). Manuel: <kbd>Shift</kbd> debriyaj, <kbd>1</kbd> <kbd>2</kbd> <kbd>N</kbd> <kbd>R</kbd>, <kbd>H</kbd> el freni, <kbd>K</kbd> çalıştır.</p>
@@ -1095,7 +1095,7 @@
       <div class="td-butonlar">
         <button type="button" id="td-sol">Korna ve selektör solda</button>
         <button type="button" id="td-sifirla">Sıfırla</button>
-        <button type="button" class="ana" id="td-bitti">Bitti</button>
+        <button type="button" class="ana" id="td-bitti">Kaydet</button>
       </div>
     </div>
   </div>
@@ -6923,9 +6923,7 @@ function hudAyarAc(geri) {
   for (let y = 380; y < 560; y += 9) if (T.rng() < 0.55) trafikDogur(y + T.rng() * 4, Math.floor(T.rng() * 4));
   T.durum = "duraklat"; T.onceki = "surus";
   $("#t-ipucu").hidden = true;
-  // vites kolu da yerleştirilebilsin (otomatikte oyunda görünmez)
-  if (!T.kolu) T.kolu = vitesKolu($("#t-kolu"), [{ ust: "1", alt: "2" }, { ust: "3", alt: "4" }, { ust: "5", alt: "6" }], trafikVitesSec);
-  $("#t-vites").hidden = false;
+  $("#t-vites").hidden = true;   // trafikte vites hep otomatik: kol yok
   $("#don-uyari").hidden = true;
   trafikBoyutla();
   hudDuzenle(true);
