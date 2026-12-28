@@ -2151,9 +2151,27 @@ const stokVar = (K, p) => (K.stok[p]?.o || 0) + (K.stok[p]?.m || 0);
 const bolumAcik = (K, tur) => !CIHAZLAR[tur].bolum || K.bolum.includes(CIHAZLAR[tur].bolum);
 
 /** Kayıttan eksik alanları tamamla (eski ya da bozuk kayıtlar oyunu kırmasın) */
+/** Firestore iç içe diziyi kabul etmez (yoldaki siparişin kalemleri [[parça, kalite, adet]] gibi):
+ *  buluta yazarken içteki dizileri { __d: [...] } yap; yüklerken kayitDuzelt geri açar */
+function icDiziPaketle(v, dizide = false) {
+  if (Array.isArray(v)) { const a = v.map((x) => icDiziPaketle(x, true)); return dizide ? { __d: a } : a; }
+  if (v && typeof v === "object") { const o = {}; for (const [k, x] of Object.entries(v)) o[k] = icDiziPaketle(x, false); return o; }
+  return v;
+}
+function icDiziAc(v) {
+  if (Array.isArray(v)) return v.map(icDiziAc);
+  if (v && typeof v === "object") {
+    if (Array.isArray(v.__d) && Object.keys(v).length === 1) return v.__d.map(icDiziAc);
+    const o = {};
+    for (const [k, x] of Object.entries(v)) o[k] = icDiziAc(x);
+    return o;
+  }
+  return v;
+}
 function kayitDuzelt(k) {
   const y = yeniKayit();
   if (!k || typeof k !== "object") return y;
+  k = icDiziAc(k);
   const o = { ...y, ...k };
   const sayi = (v, a, b, d = a) => (Number.isFinite(+v) ? kis(Math.round(+v), a, b) : d);
   o.para = Number.isFinite(+o.para) ? Math.max(-99999, +o.para) : 0;
@@ -6907,6 +6925,19 @@ $("#pc-icerik").addEventListener("click", (e) => {
   }
   if (ne === "siparis") {
     const sepet = Object.entries(PC.sepet).map(([k, n]) => { const [p, kal] = k.split("~"); return [p, kal, n]; }).filter((x) => x[2] > 0);
+    if (misafirMi()) {
+      // ortak dükkanda sipariş ev sahibinde işlenir: önce burada denetle, gönderince sepeti boşalt
+      const K = W.K, n = sepet.reduce((t, k) => t + k[2], 0);
+      const tutar = sepet.reduce((t, [p, kal, a]) => t + parcaFiyat(p, kal) * a, 0) + (PC.hizli ? KURYE.hizli.ucret : 0);
+      if (!n) return;
+      if (stokToplam(K) + n > stokKap(K)) { toast("Depoda yer yok. Dükkan uygulamasından depoyu büyüt.", "hata"); sesCal("hata"); return; }
+      if (K.para < tutar) { toast("Kasada yeterli para yok.", "hata"); sesCal("hata"); return; }
+      eylemGonder("siparis", [sepet, PC.hizli ? 1 : 0]);
+      PC.sepet = {};
+      toast(`Sipariş verildi: ${PC.hizli ? "kurye" : "kargo"} yolda`);
+      uygulamaCiz();
+      return;
+    }
     eylemGonder("siparis", [sepet, PC.hizli ? 1 : 0]);
     return;
   }
@@ -7037,7 +7068,7 @@ function kaydet(acil = false, hemen = false) {
   U.sonKayit = simdi; U.kayitBekliyor = false; U.acilBekliyor = false;
   try {
     if (U.grup) { grupKaydet(v); return; }
-    F.updateDoc(F.doc(db, "users", benimId()), { [`games.${OYUN_ID}.kayit`]: v }).catch((e) => console.warn("Kayıt yazılamadı", e));
+    F.updateDoc(F.doc(db, "users", benimId()), { [`games.${OYUN_ID}.kayit`]: icDiziPaketle(v) }).catch((e) => console.warn("Kayıt yazılamadı", e));
   } catch (e) { console.warn("Kayıt yazılamadı", e); }
 }
 function otomatikKayit() {
@@ -7217,7 +7248,7 @@ function eylemUygula(tur, a, kim) {
     case "tamir": r = tamirKaydet(a[0], a[1], a[2] || [], a[3] || [], !!a[4], kim); break;
     case "kilit": if (a[1]) { if (!W.kilit[a[0]]) W.kilit[a[0]] = kimUidOf(kim); } else if (W.kilit[a[0]] === kimUidOf(kim)) delete W.kilit[a[0]]; r = true; break;
     case "iade": isIade(isBul(a[0])); r = true; break;
-    case "siparis": { const s = siparisVer(a[0] || [], !!a[1]); r = s.ok ? { yazi: `Sipariş verildi: ${a[1] ? "kurye" : "kargo"} yolda` } : { hata: s.neden === "depo" ? "Depoda yer yok. Dükkan uygulamasından depoyu büyüt." : s.neden === "para" ? "Kasada yeterli para yok." : "Sepet boş." }; if (s.ok && kim === W.sef) PC.sepet = {}; break; }
+    case "siparis": { const s = siparisVer(a[0] || [], !!a[1]); r = s.ok ? { yazi: `Sipariş verildi: ${a[1] ? "kurye" : "kargo"} yolda` } : { hata: s.neden === "depo" ? "Depoda yer yok. Dükkan uygulamasından depoyu büyüt." : s.neden === "para" ? "Kasada yeterli para yok." : "Sepet boş." }; if (s.ok && (kim === W.sef || !CN.acik)) PC.sepet = {}; break; }
     case "satinAl": r = satinAl(a[0], a[1] || undefined); break;
     case "isCikar": r = isCikar(a[0], a[1]); break;
     case "fiyatOran": K.fiyatOran = kis(+a[0] || 1, 0.6, 1.8); r = true; break;
@@ -7912,7 +7943,7 @@ $("#og-kur-tamam").addEventListener("click", (e) => mesgul(e.currentTarget, asyn
   kayit.stil.ad = tabelaAdi;
   const ref = F.doc(F.collection(db, GRUP_KOL));
   try {
-    await F.setDoc(ref, { ad, sahip: benimId(), uyeler, uyeBilgi, kayit: JSON.parse(JSON.stringify(kayit)), olustu: F.serverTimestamp(), guncel: F.serverTimestamp() });
+    await F.setDoc(ref, { ad, sahip: benimId(), uyeler, uyeBilgi, kayit: icDiziPaketle(JSON.parse(JSON.stringify(kayit))), olustu: F.serverTimestamp(), guncel: F.serverTimestamp() });
     $("#og-kur").hidden = true;
     toast(`${ad} kuruldu. Arkadaşların menüsünde görecek.`);
   } catch (err) { toast("Kurulamadı: " + hataMesaji(err), "hata"); }
@@ -7994,7 +8025,7 @@ async function grupAc(id) {
 function grupKaydet(v) {
   const g = U.grup;
   if (!g || g.atildi || misafirMi()) return Promise.resolve();
-  return F.updateDoc(grupRef(g.id), { kayit: v, guncel: F.serverTimestamp() }).catch((e) => console.warn("Ortak kayıt yazılamadı", e));
+  return F.updateDoc(grupRef(g.id), { kayit: icDiziPaketle(v), guncel: F.serverTimestamp() }).catch((e) => console.warn("Ortak kayıt yazılamadı", e));
 }
 function grupAtildi(g, yazi) {
   g.atildi = true;
