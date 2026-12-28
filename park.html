@@ -910,7 +910,7 @@
         <rect x="33" y="45" width="17" height="15" rx="1.5" fill="#4a5057" stroke="#22262a" stroke-width="1.2"/><circle cx="41.5" cy="52.5" r="3" stroke="#d4af37" stroke-width="1.2"/>
         <rect x="10" y="66" width="12" height="22" rx="4" fill="#f4f4f2"/><rect x="12.3" y="75" width="3.5" height="3" fill="#2f6bff"/><rect x="16" y="75" width="3.5" height="3" fill="#ff3b30"/>
         <rect x="60" y="70" width="12" height="22" rx="4" fill="#f4f4f2"/><rect x="62.3" y="79" width="3.5" height="3" fill="#2f6bff"/><rect x="66" y="79" width="3.5" height="3" fill="#ff3b30"/></svg>
-      <div class="mod-yazi"><b>Online kasa soygunu</b><small>İkiniz de aynı kasaya çelik halatla bağlısınız: duvarı birlikte yıkar, kasayı birlikte sürüklersiniz. Polis ikinizi de kovalar, önünüzü keser, barikat kurar. Kasayla geçen her dakika ikinize de 1.000 altın.</small></div>
+      <div class="mod-yazi"><b>Online kasa soygunu</b><small>İkinizin de ayrı kasası var: herkes kendi duvarını yıkar, kendi kasasını sürükler. Polis ikinizi de kovalar, önünüzü keser, barikat kurar. Kasanla geçen her dakika +1.000 altın.</small></div>
       <button class="mini" data-online="kasa" type="button">Arkadaş seç</button>
     </div>
     <div class="mod-kart o-kart">
@@ -8022,7 +8022,8 @@ function mermiCiz(c) {
 //  Gaza kökle ya da geri-ileri yapıp halatı asıl: duvar yıkılır, kasa sürüklenir.
 //  Kasa ağır: virajda savrulur, çarptığı aracı fena ezer. Polis çok: arkadan kovalar,
 //  önde yavaşlayıp yolu keser, ileride barikat kurar (aradaki boşluktan hasarsız geçmeye çalış).
-//  Kasayla geçen her dakika +1.000 altın. Online'da ikiniz aynı kasaya bağlısınız (kasayı ev sahibi yönetir).
+//  Kasayla geçen her dakika +1.000 altın. Online'da herkesin kendi kasası var: kendi kasanı kendi cihazın yönetir,
+//  arkadaşının kasası ağdan gelir (ona çarparsan yalnızca sen tepki verirsin, onunkini kendi cihazı hesaplar).
 // ============================================================
 const KASA = { L: 2.6, W: 2.3, H: 1.9, m: 4200, halat: 5.8, k: 52000, sonum: 9000, surtunme: 1.5, surukle: 0.0012, cekis: 2.4, para: 1000000, dkOdul: 1000, duvar: 100 };
 const BARIKAT_ODUL = 300, BARIKAT_ARAC_ODUL = 60;
@@ -8038,16 +8039,19 @@ function kasaSifirla() {
   T.kasa = {
     K: kasaGovde(X + 15.3, 0, Math.PI), faz: "duvar", duvar: KASA.duvar, gergin: false, onceGergin: false, halatBoy: KASA.halat, duvarHalat: null,
     onde: [], barikatlar: [], sonrakiOn: 650, sonrakiBarikat: 1100, delik: null, moloz: [], temasT: -9, sonYazi: "", kaza: 0, barikatGecis: 0, bonus: 0,
-    uzak: null, uzakT: 0, ortak: false, cekis: 0, uzakCekis: 0,
+    uzak: null, uzakT: 0, uzakK: null, uzakFaz: "duvar", uzakDelik: null, uzakMoloz: [], uzakTemasT: -9, cekis: 0,
   };
   T.geriVites = true;
   $("#t-ipucu").textContent = "Halatı ger: gaza kökle ya da frenle geri gidip gaza bas";
 }
-/** halatın kasadaki bağlantı noktası (online'da iki halat: ön yüzün iki yanı) */
-function kasaBaglanti(K, i, n) {
-  const ofs = n > 1 ? (i === 0 ? -0.55 : 0.55) * K.hy : 0, c = Math.cos(K.a), s = Math.sin(K.a);
-  return [K.x + K.hx * c - ofs * s, K.y + K.hx * s + ofs * c];
+/** halatın kasadaki bağlantı noktası: ön yüzün ortası */
+function kasaBaglanti(K) {
+  const c = Math.cos(K.a), s = Math.sin(K.a);
+  return [K.x + K.hx * c, K.y + K.hx * s];
 }
+/** Online: iki kasa bankada yan yana; ev sahibininki sağda (y +), misafirinki solda */
+const KASA_ONLINE_Y = 2.4;
+const kasaBasY = (host) => (host ? KASA_ONLINE_Y : -KASA_ONLINE_Y);
 const aracKanca = (x, y, a, L) => [x - Math.cos(a) * (L / 2 - 0.15), y - Math.sin(a) * (L / 2 - 0.15)];
 const kasaNoktaHiz = (K, px, py) => [K.vx - K.w * (py - K.y), K.vy + K.w * (px - K.x)];
 function kasaAracKutle() { return (ARAC_FIZIK[T.ar.id]?.m || 1300) * 1.15; }
@@ -8088,48 +8092,21 @@ function kasaAdim(dt) {
   const KS = T.kasa;
   if (!KS || T.durum === "sonuc") return;
   const K = KS.K, p = T.p;
-  const misafir = T.online && ON.misafir;
-  const n = KS.ortak ? 2 : 1, ben = misafir ? 1 : 0;
   const bagli = !KS.koptu && T.durum !== "izle";
-  // misafir: kasayı ev sahibinden gelen son durumdan tahmin eder, yalnızca kendi halatının çekişini hisseder
-  if (misafir && KS.uzak) {
-    const U = KS.uzak, yas = Math.min(0.3, Math.max(0, (performance.now() - KS.uzakT) / 1000));
-    const tx = U.x + U.vx * yas, ty = U.y + U.vy * yas, ta = U.a + U.w * yas;
-    const k = Math.min(1, dt * 6);
-    if (Math.hypot(tx - K.x, ty - K.y) > 8) { K.x = tx; K.y = ty; K.a = ta; }
-    else { K.x += (tx - K.x) * k + U.vx * dt; K.y += (ty - K.y) * k + U.vy * dt; K.a += Math.atan2(Math.sin(ta - K.a), Math.cos(ta - K.a)) * k + U.w * dt; }
-    K.vx = U.vx; K.vy = U.vy; K.w = U.w;
-    if (U.faz !== KS.faz) { if (U.faz === "cek" && KS.faz === "duvar") duvarYikildi(); KS.faz = U.faz; }
-  }
-  if (KS.faz === "duvar") { kasaDuvarAdim(dt, ben, n); return; }
-  // halat(lar)
+  if (T.online) uzakKasaAdim(dt);
+  if (KS.faz === "duvar") { kasaDuvarAdim(dt); if (uzakKasaVar()) kasaBenimCarpismam(dt); return; }
+  // halat
   KS.gergin = false;
   if (bagli) {
-    const { h: H, v: vH } = benimKanca(), A = kasaBaglanti(K, ben, n);
-    const f = halatKuvvet(H, vH, A, kasaNoktaHiz(K, A[0], A[1]), KS.halatBoy + (misafir ? 0.3 : 0));
+    const { h: H, v: vH } = benimKanca(), A = kasaBaglanti(K);
+    const f = halatKuvvet(H, vH, A, kasaNoktaHiz(K, A[0], A[1]), KS.halatBoy);
     if (f) {
-      if (misafir) f.F = Math.min(f.F, 26000);
       KS.gergin = f.F > 800;
       arabayaKuvvet(-f.F * f.nx, -f.F * f.ny, dt, H);
-      if (!misafir) kasaKuvvet(K, A, f.F, f.nx, f.ny, dt);
+      kasaKuvvet(K, A, f.F, f.nx, f.ny, dt);
     }
   }
-  // online ev sahibi: arkadaşın halatı da kasayı çeker (onun konumu ağdan)
-  if (T.online && ON.host && KS.ortak && !KS.uzakKoptu) {
-    const U = ON.u;
-    if (U && U.ilk && U.durum !== "izle" && U.durum !== "koptu") {
-      const H = aracKanca(U.x, U.y, U.a, U.L), A = kasaBaglanti(K, 1, 2);
-      const dx = H[0] - A[0], dy = H[1] - A[1], d = Math.hypot(dx, dy), boy = KS.halatBoy + 0.35;
-      if (d > boy) {
-        const nx = dx / d, ny = dy / d;
-        // arkadaşın aracının çekişi: kasaya doğru yalnızca ileri çekebildiği kadar (onun da motoru var)
-        const F = Math.min(18000 * (d - boy) + 1200 * Math.max(0, (U.vx || 0) * nx + (U.v || 0) * ny - (K.vx * nx + K.vy * ny)), 14000);
-        kasaKuvvet(K, A, F, nx, ny, dt);
-      }
-    }
-  }
-  T.cekisK = KS.gergin ? KASA.cekis * (KS.ortak ? 0.8 : 1) : 0;
-  if (misafir) { kasaBenimCarpismam(dt); return; }
+  T.cekisK = KS.gergin ? KASA.cekis : 0;
   // sürtünme: çelik asfaltta kayar; hızlandıkça biraz daha zorlanır
   const sp = Math.hypot(K.vx, K.vy);
   if (sp > 1e-4) { const dus = (KASA.surtunme + KASA.surukle * sp * sp) * dt, k = Math.max(0, sp - dus) / sp; K.vx *= k; K.vy *= k; }
@@ -8148,11 +8125,11 @@ function kasaAdim(dt) {
   if (hiz > 2) lastikIzi(T.efekt, K, 0.05);
 }
 /** Duvar yıkılana kadar kasa yerinden oynamaz: halat gergin, araç ileri gidemez */
-function kasaDuvarAdim(dt, ben, n) {
+function kasaDuvarAdim(dt) {
   const KS = T.kasa, K = KS.K, p = T.p;
   if (T.durum !== "surus" && T.durum !== "sayac" && T.durum !== "bekle") return;
   if (T.oyuncuG) return;
-  const A = kasaBaglanti(K, ben, n), H = aracKanca(p.x, p.y, p.a, T.ar.L);
+  const A = kasaBaglanti(K), H = aracKanca(p.x, p.y, p.a, T.ar.L);
   if (KS.duvarHalat == null) KS.duvarHalat = Math.hypot(H[0] - A[0], H[1] - A[1]) + 0.35;
   const dx = H[0] - A[0], dy = H[1] - A[1], d = Math.hypot(dx, dy);
   KS.gergin = false;
@@ -8185,18 +8162,21 @@ function kasaDuvarAdim(dt, ben, n) {
 }
 function kasaDuvarHasar(m) {
   const KS = T.kasa;
-  if (T.online && ON.misafir) { KS.uzakCekis = (KS.uzakCekis || 0) + m; return; }   // misafir asılınca ev sahibine bildirir
   KS.duvar -= m;
   if (KS.duvar <= 0 && KS.faz === "duvar") duvarYikildi();
 }
 /** Duvar yıkıldı: moloz ve toz, kasa delikten dışarı fırlar */
+/** Duvardaki delik ve önüne saçılan moloz (iki kasa için ayrı tohum) */
+function delikYap(y, tohum) {
+  const X = BENZ.X0, r = mulberry32(tohum), moloz = [];
+  for (let i = 0; i < 34; i++) moloz.push({ x: X + 10.4 + r() * 3.4, y: y + (r() - 0.5) * (T.online ? 4.2 : 6.5), r: 0.12 + r() * 0.28, a: r() * 6.3, k: r() < 0.3 ? "#9b958a" : r() < 0.6 ? "#c9c2b4" : "#b3ab9c" });
+  return { delik: { x: X + 13.1, y }, moloz };
+}
 function duvarYikildi() {
   const KS = T.kasa, K = KS.K, X = BENZ.X0;
   KS.faz = "cek"; KS.duvar = 0;
-  KS.delik = { x: X + 13.1, y: K.y };
-  const r = mulberry32(4242);
-  KS.moloz = [];
-  for (let i = 0; i < 34; i++) KS.moloz.push({ x: X + 10.4 + r() * 3.4, y: K.y + (r() - 0.5) * 6.5, r: 0.12 + r() * 0.28, a: r() * 6.3, k: r() < 0.3 ? "#9b958a" : r() < 0.6 ? "#c9c2b4" : "#b3ab9c" });
+  ({ delik: KS.delik, moloz: KS.moloz } = delikYap(K.y, 4242 + (K.y > 0 ? 1 : 0)));
+  const r = mulberry32(4343);
   for (let i = 0; i < 16; i++) T.efekt.enkaz.push({ tur: "p", gen: 0.2 + r() * 0.3, boy: 0.14 + r() * 0.2, renk: r() < 0.5 ? "#c9c2b4" : "#9b958a", x: X + 13 + (r() - 0.5), y: K.y + (r() - 0.5) * 3, z: 0.6, vx: -4 - r() * 6, vy: (r() - 0.5) * 6, vz: 2 + r() * 3, aci: r() * 6, donus: (r() - 0.5) * 18, dur: false });
   for (let i = -2; i <= 2; i++) dumanEkle(T.efekt, X + 13.2, K.y + i * 0.9, 4);
   // kasa delikten araca doğru fırlar
@@ -8211,7 +8191,38 @@ function duvarYikildi() {
   if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
 }
 
-// ---------- Kasanın çarpışmaları (ev sahibinde ya da tek kişilikte) ----------
+// ---------- Online: arkadaşın kasası (konumu ağdan; çizim ve çarpışma için tahmin edilir) ----------
+function uzakKasaAdim(dt) {
+  const KS = T.kasa;
+  if (!KS.uzakK) KS.uzakK = kasaGovde(BENZ.X0 + 15.3, kasaBasY(!ON.host), Math.PI);
+  const U = KS.uzak, K = KS.uzakK;
+  if (!U) return;
+  // son gelen durumdan bu yana geçen süre kadar ileri al, aradaki farkı yumuşak kapat
+  const yas = Math.min(0.3, Math.max(0, (performance.now() - KS.uzakT) / 1000));
+  const tx = U.x + U.vx * yas, ty = U.y + U.vy * yas, ta = U.a + U.w * yas, k = Math.min(1, dt * 6);
+  if (Math.hypot(tx - K.x, ty - K.y) > 8) { K.x = tx; K.y = ty; K.a = ta; }
+  else {
+    K.x += U.vx * dt; K.y += U.vy * dt; K.a += U.w * dt;
+    K.x += (tx - K.x) * k; K.y += (ty - K.y) * k; K.a += Math.atan2(Math.sin(ta - K.a), Math.cos(ta - K.a)) * k;
+  }
+  K.vx = U.vx; K.vy = U.vy; K.w = U.w;
+  if (U.faz !== KS.uzakFaz) {
+    if (U.faz === "cek" && KS.uzakFaz === "duvar") uzakDuvarYikildi();
+    KS.uzakFaz = U.faz;
+  }
+}
+/** Arkadaşın duvarı yıkıldı: onun deliği ve tozu */
+function uzakDuvarYikildi() {
+  const KS = T.kasa, y = KS.uzakK.y, X = BENZ.X0;
+  ({ delik: KS.uzakDelik, moloz: KS.uzakMoloz } = delikYap(y, 4242 + (y > 0 ? 1 : 0)));
+  for (let i = -1; i <= 1; i++) dumanEkle(T.efekt, X + 13.2, y + i * 0.9, 3);
+  if (Math.hypot(X + 13 - T.p.x, y - T.p.y) < 40) { Ses.darbe(6, true); Ses.gurultu(0.5, 0.6, 220); T.sarsinti = Math.max(T.sarsinti, 0.3); }
+  trafikUyari(`${ON.u?.ad || "Arkadaşın"} da kasasını çıkardı!`);
+}
+/** Arkadaşın kasası yolda mı (bankanın içinde değil, bağlantı da kopmadı) */
+const uzakKasaVar = () => T.online && T.kasa?.uzakK && T.kasa.uzakFaz !== "duvar" && ON.u && ON.u.durum !== "koptu";
+
+// ---------- Kasanın çarpışmaları (her cihaz kendi kasasını hesaplar) ----------
 function kasaCarpisma(dt) {
   const KS = T.kasa, K = KS.K;
   const otopark = K.x > RAY_X - 1 && K.y > BENZ.Y0 - 4 && K.y < BENZ.Y1 + 4;
@@ -8258,7 +8269,7 @@ function kasaCarpisma(dt) {
     Ses.gurultu(0.08, 0.18, 1400);
   }
   // online: arkadaşın aracı (konumu ağdan): kasa ona çarpınca seker, onun tepkisini kendi cihazı hesaplar
-  if (T.online && ON.host && ON.u && ON.u.ilk && ON.u.durum !== "koptu") {
+  if (T.online && ON.u && ON.u.ilk && ON.u.durum !== "koptu") {
     const U = ON.u, hurda = U.durum === "izle";
     if (Math.abs(U.y - K.y) < 6 && Math.abs(U.x - K.x) < 6) {
       const B = govdeYap(U.x, U.y, U.a, U.L, U.W, U.H || 1.5, 0, 0, hurda ? 0 : U.vx || 0, hurda ? 0 : U.v || 0, U.sekil);
@@ -8267,12 +8278,36 @@ function kasaCarpisma(dt) {
       if (tm) darbeUygula(K, B, tm);
     }
   }
-  // araçlar: kasa ağır, çarptığını savurur ve fena ezer
+  // online: iki kasa birbirine çarparsa herkes yalnızca kendi kasasını iter (ikisi birlikte gerçek çarpışma eder)
+  if (uzakKasaVar()) {
+    const KU = T.kasa.uzakK;
+    if (Math.abs(KU.y - K.y) < 6 && Math.abs(KU.x - K.x) < 6) {
+      const B = { ...KU }, tm = obbTemas(K, B);
+      if (tm) {
+        const sid = darbeUygula(K, B, tm);
+        if (sid > 0.8 && T.zaman - KS.uzakTemasT > 0.4) { Ses.darbe(Math.min(5, sid), sid > 2); kivilcimEkle(T.efekt, tm.px, tm.py, K.vx * 0.3, K.vy * 0.3, 6); }
+        KS.uzakTemasT = T.zaman;
+      }
+    }
+  }
+  // araçlar: kasa ağır, çarptığını savurur ve fena ezer. Misafirde araçlar ev sahibinde: kendi kasamı iterim, ona bildiririm
+  const uzak = T.online && ON.misafir;
   for (const c of T.araclar) {
     if (c.hayalet || Math.abs(c.y - K.y) > c.L / 2 + K.hx + 1.5 || Math.abs(c.x - K.x) > c.L / 2 + K.hx + 1) continue;
-    const H = c.dyn || govdeYap(c.x, c.y, c.a, c.L, c.W, c.H, 0, 0, c.vl || 0, (c.v || 0) * (c.yon || 1), c.sekil);
+    const H = uzak ? uzakGovde(c) : c.dyn || govdeYap(c.x, c.y, c.a, c.L, c.W, c.H, 0, 0, c.vl || 0, (c.v || 0) * (c.yon || 1), c.sekil);
     const tm = obbTemas(K, H);
     if (!tm) continue;
+    if (uzak) {
+      // az önce çarptık: yalnızca ayır (ev sahibinin tepkisi gelene kadar içinden geçmeyelim)
+      if (T.zaman - (c.kasaDarbe ?? -9) < 0.4) { K.x -= tm.nx * tm.d; K.y -= tm.ny * tm.d; continue; }
+      const K0 = { x: K.x, y: K.y, a: K.a, vx: K.vx, vy: K.vy, w: K.w };
+      const sid = darbeUygula(K, H, tm);
+      c.kasaDarbe = T.zaman;
+      if (sid > 0) uzakVurGonder(c, K0, H, true);
+      if (sid > 0.3) kazaEfekti(T.efekt, K, null, H, null, tm, sid);
+      if (sid > 2.2) kasaParaSac(sid * 900);
+      continue;
+    }
     const B = trafikDyn(c);
     B.uyku = false;
     const sid = darbeUygula(K, B, tm);
@@ -8287,36 +8322,36 @@ function kasaCarpisma(dt) {
 }
 /** benim aracım kasaya değdi (sert frende kasa arkadan bindirir) */
 function kasaBenimCarpismam(dt) {
-  const KS = T.kasa, K = KS.K, G = T.oyuncuG;
-  if (KS.faz === "duvar" || (T.hayaletT || 0) > 0) return;
+  const KS = T.kasa;
+  if ((T.hayaletT || 0) > 0) return;
   // sürerken, kaza anında savrulurken ve araç hurdaya dönüp yolda kaldığında da kasa çarpar (içinden geçmez)
-  if (T.durum !== "surus" && !G) return;
-  const p = T.p;
+  if (T.durum !== "surus" && !T.oyuncuG) return;
+  if (KS.faz !== "duvar") aracKasaCarp(KS.K, false);
+  // arkadaşın kasası: salt okunur, yalnızca ben tepki veririm
+  if (uzakKasaVar()) aracKasaCarp(KS.uzakK, true);
+}
+function aracKasaCarp(K, uzakKasa) {
+  const KS = T.kasa, G = T.oyuncuG, p = T.p;
   const A = G || oyuncuGovdeYap();
   if (Math.abs(K.x - A.x) > 6 || Math.abs(K.y - A.y) > 6) return;
   const tm = obbTemas(A, K);
   if (!tm) return;
-  const misafir = T.online && ON.misafir;
   const once = [A.vx, A.vy];
-  let sid;
-  if (misafir) {
-    // misafirde kasa salt okunur: yalnızca kendimi iterim
-    const B = { ...K };
-    sid = darbeUygula(A, B, tm);
-  } else sid = darbeUygula(A, K, tm);
+  const sid = darbeUygula(A, uzakKasa ? { ...K } : K, tm);
   const dv = Math.hypot(A.vx - once[0], A.vy - once[1]);
-  const tekrar = T.zaman - KS.temasT < (misafir ? 0.9 : 0.4);
-  KS.temasT = T.zaman;
+  const anahtar = uzakKasa ? "uzakTemasT" : "temasT";
+  const tekrar = T.zaman - KS[anahtar] < (uzakKasa ? 0.9 : 0.4);
+  KS[anahtar] = T.zaman;
   if (sid > 0.6 && !tekrar) { Ses.darbe(Math.min(5, sid), sid > 2); T.sarsinti = Math.max(T.sarsinti, Math.min(0.6, 0.1 + dv * 0.07)); if (sid > 1.2) kazaEfekti(T.efekt, A, A.arac, K, null, tm, sid); }
   if (G) { G.uyku = false; return; }
   if (T.durum !== "surus") return;
   if (!T.oyuncuG) {
     const ca = Math.cos(A.a), sa = Math.sin(A.a), vs = -A.vx * sa + A.vy * ca;
-    if (Math.abs(A.w) > 0.6 || Math.abs(vs) > 3.2) { T.oyuncuG = A; T.dyn.unshift(A); T.kontrolT = 0; trafikUyari("Kasa arkadan bindirdi!"); }
+    if (Math.abs(A.w) > 0.6 || Math.abs(vs) > 3.2) { T.oyuncuG = A; T.dyn.unshift(A); T.kontrolT = 0; trafikUyari(uzakKasa ? "Arkadaşının kasasına çarptın!" : "Kasa arkadan bindirdi!"); }
     else if (T.faz === "benzinlik") { p.x = A.x; p.y = A.y; p.v = A.vx * Math.cos(p.a) + A.vy * Math.sin(p.a); }
     else { p.x = A.x; p.y = A.y; p.v = Math.max(0, A.vy); p.vx = sinirla(A.vx, -5.4, 5.4); }
   }
-  canDus(darbeHasari(dv) * (tekrar ? 0.06 : misafir ? 0.12 : 0.2), "kasa");
+  canDus(darbeHasari(dv) * (tekrar ? 0.06 : 0.2), "kasa");
 }
 /** Kasanın kapağı darbelerde aralanır, banknotlar savrulur */
 function kasaParaSac(m) {
@@ -8479,12 +8514,13 @@ function kasaZeminCiz(c, yMin, yMax) {
     if (b.y < yMin - 6 || b.y > yMax + 6) continue;
     b.araclar.forEach((o, i) => { if (!o.dyn && !o.enkaz && o.barikatSira === 1) yayaCiz(c, { x: o.x + 0.4, y: o.y + 2.9, a: -Math.PI / 2, renk: POLIS_LACI, sac: "#1b1b1b", faz: 0, durum: "bekle", el: true, unlem: 0 }, T.zaman); });
   }
-  // yıkılan duvar: delik ve moloz
-  if (KS.delik && yMin < 60 && yMax > -60) {
-    const { x, y } = KS.delik;
+  // yıkılan duvar: delik ve moloz (online'da arkadaşınki de)
+  if (yMin < 60 && yMax > -60) for (const [delik, moloz] of [[KS.delik, KS.moloz], [KS.uzakDelik, KS.uzakMoloz]]) {
+    if (!delik) continue;
+    const { x, y } = delik, o = T.online ? 0.75 : 1;   // iki delik yan yana sığsın
     c.fillStyle = "#26221e";
-    c.beginPath(); c.moveTo(x - 0.5, y - 1.9); c.lineTo(x + 0.4, y - 2.2); c.lineTo(x + 1.9, y - 1.7); c.lineTo(x + 2.1, y + 1.6); c.lineTo(x + 0.6, y + 2.25); c.lineTo(x - 0.6, y + 1.8); c.lineTo(x - 0.2, y + 0.4); c.closePath(); c.fill();
-    for (const m of KS.moloz) {
+    c.beginPath(); c.moveTo(x - 0.5, y - 1.9 * o); c.lineTo(x + 0.4, y - 2.2 * o); c.lineTo(x + 1.9, y - 1.7 * o); c.lineTo(x + 2.1, y + 1.6 * o); c.lineTo(x + 0.6, y + 2.25 * o); c.lineTo(x - 0.6, y + 1.8 * o); c.lineTo(x - 0.2, y + 0.4 * o); c.closePath(); c.fill();
+    for (const m of moloz) {
       c.save(); c.translate(m.x, m.y); c.rotate(m.a);
       c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(-m.r + 0.06, -m.r * 0.7 - 0.06, m.r * 2, m.r * 1.4);
       c.fillStyle = m.k; c.fillRect(-m.r, -m.r * 0.7, m.r * 2, m.r * 1.4);
@@ -8507,25 +8543,32 @@ function halatCiz(c, H, A, boy, gx, gy) {
 function kasaCiz(c, yMin, yMax) {
   const KS = T.kasa;
   if (!KS) return;
+  const gx = T.yatay ? GOLGE.y : GOLGE.x, gy = T.yatay ? GOLGE.x : -GOLGE.y;
+  // arkadaşın kasası ve halatı (online)
+  const KU = T.online ? KS.uzakK : null;
+  if (KU && KU.y > yMin - 12 && KU.y < yMax + 12) {
+    const U = ON.u, uzakIc = KS.uzakFaz === "duvar";
+    if (U && U.ilk && !["izle", "koptu", "bitti", "sonuc"].includes(U.durum)) {
+      const H = aracKanca(U.x, U.y, U.a, U.L), A = kasaBaglanti(KU);
+      halatCiz(c, H, A, uzakIc ? Math.hypot(H[0] - A[0], H[1] - A[1]) : KS.halatBoy, gx, gy);
+    }
+    kasaGovdeCiz(c, KU, uzakIc, KS.uzak ? KS.uzak.duvar : KASA.duvar, gx, gy, true);
+  }
   const K = KS.K;
   if (K.y < yMin - 12 || K.y > yMax + 12) return;
-  const gx = T.yatay ? GOLGE.y : GOLGE.x, gy = T.yatay ? GOLGE.x : -GOLGE.y;
-  const n = KS.ortak ? 2 : 1;
-  // halatlar
+  // halat
   if (!KS.koptu && T.durum !== "izle") {
-    const ben = T.online && ON.misafir ? 1 : 0;
-    halatCiz(c, T.oyuncuG ? aracKanca(T.oyuncuG.x, T.oyuncuG.y, T.oyuncuG.a, T.ar.L) : aracKanca(T.p.x, T.p.y, T.p.a, T.ar.L), kasaBaglanti(K, ben, n), KS.faz === "duvar" ? KS.duvarHalat || KS.halatBoy : KS.halatBoy, gx, gy);
+    halatCiz(c, T.oyuncuG ? aracKanca(T.oyuncuG.x, T.oyuncuG.y, T.oyuncuG.a, T.ar.L) : aracKanca(T.p.x, T.p.y, T.p.a, T.ar.L), kasaBaglanti(K), KS.faz === "duvar" ? KS.duvarHalat || KS.halatBoy : KS.halatBoy, gx, gy);
   }
-  if (KS.ortak && T.online && ON.u && ON.u.ilk && !KS.uzakKoptu && ON.u.durum !== "izle") {
-    const U = ON.u, diger = T.online && ON.misafir ? 0 : 1;
-    halatCiz(c, aracKanca(U.x, U.y, U.a, U.L), kasaBaglanti(K, diger, n), KS.halatBoy + 0.25, gx, gy);
-  }
-  const ic = KS.faz === "duvar";
+  kasaGovdeCiz(c, K, KS.faz === "duvar", KS.duvar, gx, gy, false);
+}
+/** Kasanın kendisi; bankanın içindeyken yarı saydam, duvarda çatlaklar */
+function kasaGovdeCiz(c, K, ic, duvar, gx, gy, uzak) {
   if (ic) {
     // kasa binanın içinde: yarı saydam ve kesik çizgili görünür; duvarda çatlaklar büyür
-    const A = kasaBaglanti(K, 0, 1), hasar = 1 - Math.max(0, KS.duvar) / KASA.duvar;
+    const A = kasaBaglanti(K), hasar = 1 - Math.max(0, duvar) / KASA.duvar;
     c.strokeStyle = `rgba(40,36,32,${0.35 + hasar * 0.5})`; c.lineWidth = 0.05 + hasar * 0.04;
-    const r = mulberry32(99);
+    const r = mulberry32(uzak ? 98 : 99);
     c.beginPath();
     for (let i = 0; i < 9; i++) {
       const a = r() * Math.PI * 2, uz = (0.4 + r() * 1.6) * (0.25 + hasar);
@@ -8561,7 +8604,7 @@ function kasaCiz(c, yMin, yMax) {
   c.beginPath(); c.arc(0, 0, 0.36, 0, Math.PI * 2); c.stroke();
   c.beginPath(); for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI; c.moveTo(Math.cos(a) * 0.5, Math.sin(a) * 0.5); c.lineTo(-Math.cos(a) * 0.5, -Math.sin(a) * 0.5); } c.stroke();
   c.fillStyle = "#e7c55a"; c.beginPath(); c.arc(0, 0, 0.12, 0, Math.PI * 2); c.fill();
-  if (ic) { c.globalAlpha = 1; c.setLineDash([0.3, 0.2]); c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 0.07; c.strokeRect(-L / 2, -W / 2, L, W); c.setLineDash([]); }
+  if (ic) { c.globalAlpha = 1; c.setLineDash([0.3, 0.2]); c.strokeStyle = uzak ? "rgba(255,255,255,.45)" : "rgba(255,255,255,.85)"; c.lineWidth = 0.07; c.strokeRect(-L / 2, -W / 2, L, W); c.setLineDash([]); }
   c.restore();
   c.globalAlpha = 1;
 }
@@ -12570,17 +12613,17 @@ function rakipDurum(s) {
   if (T.kasa) {
     const KS = T.kasa;
     if (s.kbo != null) { U.kasaBonus = s.kbo; U.kasaKaza = s.kkz || 0; }
-    if (ON.misafir && s.kz) {
+    if (s.kz) {
       const z = s.kz;
-      KS.uzak = { x: z[0], y: z[1], a: z[2], vx: z[3], vy: z[4], w: z[5], faz: z[6] ? "cek" : "duvar" };
+      KS.uzak = { x: z[0], y: z[1], a: z[2], vx: z[3], vy: z[4], w: z[5], faz: z[6] ? "cek" : "duvar", duvar: z[7] ?? KASA.duvar };
       KS.uzakT = performance.now() - (ON.rtt / 2) * 1000;
-      if (T.soygun && z[7] != null) T.soygun.para = z[7];
+    }
+    if (ON.misafir && s.kb) {
       // barikatlar: misafir yalnızca uyarı ve işaret için bilir
       const yeni = (s.kb || []).map(([y, bosX]) => KS.barikatlar.find((b) => Math.abs(b.y - y) < 1) || { y, bosX, araclar: [], uyardi: false, gecti: false });
       KS.barikatlar = yeni;
       for (const b of yeni) if (!b.uyardi && b.y - T.p.y < 230 && b.y > T.p.y) { b.uyardi = true; trafikUyari("İleride polis barikatı! Boşluktan geç"); }
     }
-    if (ON.host && s.kc && KS.faz === "duvar") { KS.duvar -= s.kc; if (KS.duvar <= 0) duvarYikildi(); }
   }
   U.roll = s.r || 0; U.z = s.z || 0; U.kay = s.k || 0;
   U.yolda = s.du !== "bekle";
@@ -12686,11 +12729,11 @@ function uzakGovde(c) {
   return G;
 }
 /** Misafir bir araca çarptı: ev sahibine çarpma anını bildir, o kendi aracına uygular */
-function uzakVurGonder(c, A0, B) {
+function uzakVurGonder(c, A0, B, kasa = false) {
   if (!ON.ag || c.nid == null) return;
   c.vurT = performance.now() + 450;
   c.vx = B.vx; c.vy = B.vy; c.w = B.w;
-  ON.ag.olay({ k: "vur", n: c.nid, rx: r2(A0.x - c.x), ry: r2(A0.y - c.y), a: r3(A0.a), vx: r2(A0.vx), vy: r2(A0.vy), w: r3(A0.w || 0), bvx: r2(B.vx), bvy: r2(B.vy), bw: r3(B.w) });
+  ON.ag.olay({ k: "vur", n: c.nid, rx: r2(A0.x - c.x), ry: r2(A0.y - c.y), a: r3(A0.a), vx: r2(A0.vx), vy: r2(A0.vy), w: r3(A0.w || 0), bvx: r2(B.vx), bvy: r2(B.vy), bw: r3(B.w), ...(kasa ? { ks: 1 } : {}) });
 }
 function vurUygula(o) {
   const c = T.araclar.find((x) => x.nid === o.n);
@@ -12698,11 +12741,14 @@ function vurUygula(o) {
   const G = trafikDyn(c);
   G.uyku = false;
   const S = SEKILLER[ON.u.sekil] || SEKILLER.sahin;
-  const A = govdeYap(G.x + o.rx, G.y + o.ry, o.a, ON.u.L, ON.u.W, S.H, 0, o.w, o.vx, o.vy, ON.u.sekil);
+  // misafirin aracı ya da kasası çarptı
+  const A = o.ks ? Object.assign(kasaGovde(G.x + o.rx, G.y + o.ry, o.a), { vx: o.vx, vy: o.vy, w: o.w })
+    : govdeYap(G.x + o.rx, G.y + o.ry, o.a, ON.u.L, ON.u.W, S.H, 0, o.w, o.vx, o.vy, ON.u.sekil);
   const tm = obbTemas(A, G);
   if (tm) {
     const sid = darbeUygula(A, G, tm);
     if (sid > 0.3) kazaEfekti(T.efekt, A, null, G, c, tm, sid);
+    if (o.ks && sid > 0.3) { hasarEkle(c, G, tm.px, tm.py, sid * 1.3); c.kasaVurdu = true; if (c.barikatRef) c.barikatRef.temas = true; }
   } else { G.vx = o.bvx; G.vy = o.bvy; G.w = o.bw; }
   c.oyuncuVurdu = true;
 }
@@ -12791,9 +12837,14 @@ function onlineOyunBaslat() {
   ON.hpSecti = false; ON.hpOSecti = false; ON.hpBitti = null; ON.hpYakalaT = 0; ON.hpThief = null;
   if (kacis) {
     // bankanın önünde yan yana: ikisi de yola dönük
-    T.p = { x: BENZ.X0 + 6.6, y: host ? 2.6 : -2.6, v: 0, vx: 0, a: Math.PI };
+    T.p = { x: BENZ.X0 + 6.6, y: kasa ? kasaBasY(host) : host ? 2.6 : -2.6, v: 0, vx: 0, a: Math.PI };
     T.faz = "benzinlik"; T.kamX = BENZ.X0 + 7.6;
-    if (kasa && T.kasa) { T.kasa.ortak = true; T.kasa.duvarHalat = null; }
+    if (kasa && T.kasa) {
+      // herkesin kendi kasası: ikisi bankada yan yana, her biri kendi aracının arkasında
+      T.kasa.K = kasaGovde(BENZ.X0 + 15.3, kasaBasY(host), Math.PI);
+      T.kasa.uzakK = kasaGovde(BENZ.X0 + 15.3, kasaBasY(!host), Math.PI);
+      T.kasa.duvarHalat = null;
+    }
   } else {
     // benzinlik yok: ikisi de yolun başında. Hırsız Polis'te hırsız 45 m önde başlar
     const hirsiz = ON.rol === "hirsiz";
@@ -12862,11 +12913,10 @@ function onlineAdim(dt) {
   if (T.lastik && lastikSay(T.lastik)) s.lp = lastikMaske(T.lastik);
   if (ON.mod === "kacis" || ON.mod === "hp" || ON.mod === "kasa") s.ks = r2(ON.yarisT);
   if (ON.mod === "kasa" && T.kasa) {
+    // herkes kendi kasasını yollar; barikatları ev sahibi
     const KS = T.kasa, K = KS.K;
-    if (ON.host) {
-      s.kz = [r2(K.x), r2(K.y), r3(K.a), r2(K.vx), r2(K.vy), r3(K.w), KS.faz === "duvar" ? 0 : 1, T.soygun ? T.soygun.para : 0];
-      s.kb = KS.barikatlar.filter((b) => !b.gecti).map((b) => [r2(b.y), r2(b.bosX)]);
-    } else if (KS.uzakCekis > 0) { s.kc = Math.round(KS.uzakCekis * 10) / 10; KS.uzakCekis = 0; }
+    s.kz = [r2(K.x), r2(K.y), r3(K.a), r2(K.vx), r2(K.vy), r3(K.w), KS.faz === "duvar" ? 0 : 1, Math.round(Math.max(0, KS.duvar))];
+    if (ON.host) s.kb = KS.barikatlar.filter((b) => !b.gecti).map((b) => [r2(b.y), r2(b.bosX)]);
     s.kbo = KS.bonus; s.kkz = KS.kaza;
   }
   if (ON.host && (ON.ag.rtc ? simdi - ON.sonTrafik > 95 : true)) { ON.sonTrafik = simdi; s.tr = trafikAnlik(); }
@@ -13010,9 +13060,9 @@ function onlineSonuc(sonuc) {
     } else if (ON.mod === "kasa") {
       $("#to-baslik").textContent = "Soygun bitti!"; $("#to-baslik").classList.remove("kotu");
       const dk = T.soygun?.dk || 0;
-      $("#to-alt").textContent = ON.koptu ? `${oAd} bağlantıyı kaybetti.` : dk ? `Kasayla ${dk} dakika kaçtınız. Kasadaki ${paraYazi(T.soygun?.para || 0)} polise kaldı.` : "Kasayla bir dakika dolmadan yakalandınız.";
+      $("#to-alt").textContent = ON.koptu ? `${oAd} bağlantıyı kaybetti.` : dk ? `Kasanla ${dk} dakika kaçtın. Kasandaki ${paraYazi(T.soygun?.para || 0)} polise kaldı.` : "Kasanla bir dakika dolmadan yakalandın.";
       satirlar = [["Kaçış süresi", sure(ON.yarisT), sure(U?.ks), false], ["Mesafe", km(T.mesafe), km(U?.mesafe), false],
-        ["Polis kazası", sayi((T.pk?.kaza || 0) + (T.kasa?.kaza || 0)), sayi((T.pk?.kaza || 0) + (U?.kasaKaza || 0)), false], ["Kasadaki para", paraYazi(T.soygun?.para || 0), paraYazi(U?.para ?? T.soygun?.para ?? 0), false]];
+        ["Polis kazası", sayi((T.pk?.kaza || 0) + (T.kasa?.kaza || 0)), sayi((T.pk?.kaza || 0) + (U?.kasaKaza || 0)), false], ["Kasadaki para", paraYazi(T.soygun?.para || 0), paraYazi(U?.para ?? 0), (T.soygun?.para || 0) > (U?.para || 0)]];
     } else if (ON.mod === "kacis") {
       $("#to-alt").textContent = sonuc === "kazandin" ? `${oAd}'dan daha uzağa kaçtın.` : sonuc === "berabere" ? "İkiniz de aynı yerde yakalandınız." : `${oAd} senden daha uzağa kaçtı.`;
       satirlar = [["Mesafe", km(T.mesafe), km(U?.mesafe), T.mesafe > (U?.mesafe || 0)], ["Kaçış süresi", sure(ON.yarisT), sure(U?.ks), ON.yarisT > (U?.ks || 0)],
@@ -13040,9 +13090,8 @@ function onlineKoptu(bilerek) {
   if (ON.mod === "yaris" && !ON.sonuc && ON.oBitis == null) { if (ON.benBitis == null) ON.benBitis = ON.yarisT; onlineSonuc("kazandin"); }
   else if (ON.mod === "hp" && !ON.sonuc) { $("#t-hp").hidden = true; onlineSonuc("kazandin"); }
   else if (ON.mod === "kasa" && T.durum === "surus") {
-    // ev sahibi kasayla tek başına devam eder; misafirin kasası ev sahibindeydi, o da biter
-    if (ON.host) { if (T.kasa) T.kasa.uzakKoptu = true; }
-    else { T.durum = "izle"; onlineSonucDene(); }
+    // ev sahibi kendi kasasıyla tek başına devam eder; misafirin polisi ve trafiği ev sahibindeydi, o biter
+    if (!ON.host) { T.durum = "izle"; onlineSonucDene(); }
   }
   else if (ON.mod === "kacis" && T.durum === "surus") { T.durum = "izle"; onlineSonucDene(); }
   else onlineSonucDene();
@@ -13164,7 +13213,7 @@ function onlineHud() {
   } else if (ON.mod === "kacis") {
     yazi = `${ad}: ${virgul((U?.mesafe || 0) / 1000)} km · ${paraYazi(U?.para ?? SOYGUN_PARA)}${U && ["izle"].includes(U.durum) ? " · yakalandı" : ""}`;
   } else if (ON.mod === "kasa") {
-    yazi = `${ad}: ${U && ["izle"].includes(U.durum) ? "yakalandı, kasayı sen çekiyorsun" : U && U.durum === "koptu" ? "bağlantı koptu" : "kasaya bağlı"}`;
+    yazi = `${ad}: ${paraYazi(U?.para ?? KASA.para)}${U && ["izle"].includes(U.durum) ? " · yakalandı" : U && U.durum === "koptu" ? " · bağlantı koptu" : ""}`;
   } else if (ON.mod === "yaris") {
     const kalan = Math.max(0, ON.D - T.p.y);
     $("#t-il-ben").style.setProperty("--p", `${Math.min(100, (Math.max(0, T.p.y) / ON.D) * 100).toFixed(1)}%`);
@@ -13197,7 +13246,7 @@ async function onlineArkadasEkrani() {
   ekran("online");
   $("#o-baslik").textContent = ON.mod === "hp" ? `Hırsız Polis · ${ON.hpRol === "polis" ? "sen polissin" : "sen hırsızsın"}` : onlineModAdi();
   $("#o-aciklama").textContent = ON.mod === "kasa"
-    ? "Davet ettiğin arkadaşın kabul edince ikiniz de bankanın önünde, aynı kasaya halatla bağlı başlarsınız. Duvarı birlikte yıkıp kasayı birlikte sürüklersiniz; kasayla geçen her dakika ikinize de 1.000 altın."
+    ? "Davet ettiğin arkadaşın kabul edince ikiniz de bankanın önünde, kendi kasanıza halatla bağlı başlarsınız. Herkes kendi duvarını yıkıp kendi kasasını sürükler; kasanla geçen her dakika +1.000 altın."
     : ON.mod === "kacis"
     ? "Davet ettiğin arkadaşın kabul edince ikiniz de bankanın önünden 100.000 dolarla yola çıkarsınız. Polisler ikinizi de kovalar; en uzağa kaçan kazanır."
     : ON.mod === "hp"
