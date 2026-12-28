@@ -7876,10 +7876,11 @@ function kasaCarpisma(dt) {
     Ses.gurultu(0.08, 0.18, 1400);
   }
   // online: arkadaşın aracı (konumu ağdan): kasa ona çarpınca seker, onun tepkisini kendi cihazı hesaplar
-  if (T.online && ON.host && ON.u && ON.u.ilk && !["izle", "koptu"].includes(ON.u.durum)) {
-    const U = ON.u;
+  if (T.online && ON.host && ON.u && ON.u.ilk && ON.u.durum !== "koptu") {
+    const U = ON.u, hurda = U.durum === "izle";
     if (Math.abs(U.y - K.y) < 6 && Math.abs(U.x - K.x) < 6) {
-      const B = govdeYap(U.x, U.y, U.a, U.L, U.W, U.H || 1.5, 0, 0, U.vx || 0, U.v || 0, U.sekil);
+      const B = govdeYap(U.x, U.y, U.a, U.L, U.W, U.H || 1.5, 0, 0, hurda ? 0 : U.vx || 0, hurda ? 0 : U.v || 0, U.sekil);
+      if (hurda || U.durum === "kaza") { B.m *= 3; B.I *= 3; }
       const tm = obbTemas(K, B);
       if (tm) darbeUygula(K, B, tm);
     }
@@ -7904,11 +7905,13 @@ function kasaCarpisma(dt) {
 }
 /** benim aracım kasaya değdi (sert frende kasa arkadan bindirir) */
 function kasaBenimCarpismam(dt) {
-  const KS = T.kasa, K = KS.K;
-  if (T.durum !== "surus" || KS.faz === "duvar" || (T.hayaletT || 0) > 0) return;
+  const KS = T.kasa, K = KS.K, G = T.oyuncuG;
+  if (KS.faz === "duvar" || (T.hayaletT || 0) > 0) return;
+  // sürerken, kaza anında savrulurken ve araç hurdaya dönüp yolda kaldığında da kasa çarpar (içinden geçmez)
+  if (T.durum !== "surus" && !G) return;
   const p = T.p;
-  if (Math.abs(K.x - p.x) > 6 || Math.abs(K.y - p.y) > 6) return;
-  const A = T.oyuncuG || oyuncuGovdeYap();
+  const A = G || oyuncuGovdeYap();
+  if (Math.abs(K.x - A.x) > 6 || Math.abs(K.y - A.y) > 6) return;
   const tm = obbTemas(A, K);
   if (!tm) return;
   const misafir = T.online && ON.misafir;
@@ -7922,7 +7925,9 @@ function kasaBenimCarpismam(dt) {
   const dv = Math.hypot(A.vx - once[0], A.vy - once[1]);
   const tekrar = T.zaman - KS.temasT < (misafir ? 0.9 : 0.4);
   KS.temasT = T.zaman;
-  if (sid > 0.6 && !tekrar) { Ses.darbe(Math.min(5, sid), sid > 2); T.sarsinti = Math.max(T.sarsinti, Math.min(0.6, 0.1 + dv * 0.07)); }
+  if (sid > 0.6 && !tekrar) { Ses.darbe(Math.min(5, sid), sid > 2); T.sarsinti = Math.max(T.sarsinti, Math.min(0.6, 0.1 + dv * 0.07)); if (sid > 1.2) kazaEfekti(T.efekt, A, A.arac, K, null, tm, sid); }
+  if (G) { G.uyku = false; return; }
+  if (T.durum !== "surus") return;
   if (!T.oyuncuG) {
     const ca = Math.cos(A.a), sa = Math.sin(A.a), vs = -A.vx * sa + A.vy * ca;
     if (Math.abs(A.w) > 0.6 || Math.abs(vs) > 3.2) { T.oyuncuG = A; T.dyn.unshift(A); T.kontrolT = 0; trafikUyari("Kasa arkadan bindirdi!"); }
@@ -10494,7 +10499,7 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => { if ((e.key === "k" || e.key === "K") && d.ekran === "trafikoyun") trafikKorna(false); const t = T_TUS[e.key]; if (t) T.kl[t] = false; });
 addEventListener("blur", () => { T.kl = { sol: false, sag: false, gaz: false, fren: false }; });
 
-Object.defineProperty(window, "__trafik", { get: () => ({ T, trafikBaslat, trafikEkrani, oyuncuCarpti, agirlik: (y) => agirlik(y), refujlar, refujArada, haritaSec, HARITALAR, HR: () => HR, pkYakalandi, soygunSifirla, paraKaybet, trafikDogur, tankerPatlat, tankerDarbe, yagDok, kaygan }) });
+Object.defineProperty(window, "__trafik", { get: () => ({ T, trafikHurda, trafikBaslat, trafikEkrani, oyuncuCarpti, agirlik: (y) => agirlik(y), refujlar, refujArada, haritaSec, HARITALAR, HR: () => HR, pkYakalandi, soygunSifirla, paraKaybet, trafikDogur, tankerPatlat, tankerDarbe, yagDok, kaygan }) });
 Object.defineProperty(window, "__online", { get: () => ({ ON, T, onlineOdayaGir, onlineDavetEt }) });
 Object.defineProperty(window, "__kaza", { get: () => ({ hasarliSprite, govdeYap, savrulAdim, efektYap, TAKLA, Ses, MOTOR_PROFIL, trafikSelektor, taklaCiz, spriteAl, yanDokuAl, altDokuAl, SEKILLER, atlasSoz, olayDogur, olaySec, OLAY_AGIRLIK, kovalamaBaslat, polisAtlatildi, polisDurdurdu }) });
 
@@ -12440,12 +12445,16 @@ function onlineAdim(dt) {
 
 // ---------- İki sürücü birbirine değerse: herkes kendi aracının tepkisini hesaplar ----------
 function rakipTemas() {
-  const U = ON.u;
-  if (!U || !U.ilk || !U.yolda || T.durum !== "surus" || (T.hayaletT || 0) > 0 || U.hayalet > 0 || U.durum === "kaza" || U.durum === "izle") return;
-  if (Math.abs(U.y - T.p.y) > 7 || Math.abs(U.x - T.p.x) > 4) return;
-  const A = T.oyuncuG || oyuncuGovdeYap();
+  const U = ON.u, G = T.oyuncuG;
+  if (!U || !U.ilk || !U.yolda || U.durum === "koptu" || (T.hayaletT || 0) > 0 || U.hayalet > 0) return;
+  if (T.durum !== "surus" && !(G && (T.durum === "kaza" || T.durum === "izle"))) return;
+  const A = G || oyuncuGovdeYap();
+  if (Math.abs(U.y - A.y) > 7 || Math.abs(U.x - A.x) > 4) return;
   const S = SEKILLER[U.sekil] || SEKILLER.sahin;
-  const B = govdeYap(U.x, U.y, U.a, U.L, U.W, S.H, 0, 0, U.vx, U.v, U.sekil);
+  // arkadaşın aracı kaza yaptıysa ya da hurdaysa yolda yatan ağır bir enkazdır: içinden geçilmez, itince zor kıpırdar
+  const enkaz = U.durum === "kaza" || U.durum === "izle";
+  const B = govdeYap(U.x, U.y, U.a, U.L, U.W, S.H, 0, 0, U.durum === "izle" ? 0 : U.vx, U.durum === "izle" ? 0 : U.v, U.sekil);
+  if (enkaz) { B.m *= 3; B.I *= 3; }
   const tm = obbTemas(A, B);
   if (!tm) return;
   const tekrar = T.zaman - (ON.temasT ?? -9) < 0.35;
@@ -12455,8 +12464,12 @@ function rakipTemas() {
     A.x -= tm.nx * tm.d; A.y -= tm.ny * tm.d;
     if (!T.oyuncuG) {
       T.p.x = A.x; T.p.y = A.y;
-      const fark = (T.p.vx * tm.nx + T.p.v * tm.ny) - (U.vx * tm.nx + U.v * tm.ny);
+      const fark = (T.p.vx * tm.nx + T.p.v * tm.ny) - (B.vx * tm.nx + B.vy * tm.ny);
       if (fark > 0) { T.p.vx -= tm.nx * fark; T.p.v = Math.max(0, T.p.v - tm.ny * fark); }
+    } else {
+      const fark = (A.vx * tm.nx + A.vy * tm.ny) - (B.vx * tm.nx + B.vy * tm.ny);
+      if (fark > 0) { A.vx -= tm.nx * fark; A.vy -= tm.ny * fark; }
+      A.uyku = false;
     }
     return;
   }
