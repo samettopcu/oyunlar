@@ -4503,4 +4503,13 @@ window.DIL_SOZLUK = {
   "Davet ettiğin arkadaşın kabul edince ikiniz de bankanın önünde, aynı kasaya halatla bağlı başlarsınız. Duvarı birlikte yıkıp kasayı birlikte sürüklersiniz; kasayla geçen her dakika ikinize de 1.000 altın.": "When your friend accepts, you both start in front of the bank, chained to the same vault. Rip out the wall and drag the vault together; every minute with the vault pays you both 1,000 gold.",
   "fren (oklar da olur).": "brake (arrows work too).",
   "Korna, selektör, nitro, hız göstergesi, yön tuşları ve pedalların yerini ve boyutunu ayarla. Yatay ve dikey ekran ayrı kaydedilir.": "Move and resize the horn, flash, nitro, speedometer, steering buttons and pedals. Landscape and portrait are saved separately.",
+  "MİT özel harekat geliyor! Lastiklerine ateş edecekler": "Special ops van incoming! They'll shoot at your tires",
+  "Yine MİT aracı peşinde!": "Another special ops van is on your tail!",
+  "MİT ateş ediyor! Zikzak yap, araçların arkasına saklan": "Special ops are shooting! Weave and hide behind other cars",
+  "Lastik patladı!": "Tire blown!",
+  "Dört lastiğin de patladı! Jantların üstünde gidiyorsun": "All four tires blown! You're riding on the rims",
+  "Lastiğin patladı! ({0}/4)": "Tire blown! ({0}/4)",
+  "MİT aracı kaza yaptı! +{0}": "Special ops van crashed! +{0}",
+  "MİT aracı devre dışı! +{0} altın": "Special ops van down! +{0} gold",
+  "Lastikler": "Tires",
 };
