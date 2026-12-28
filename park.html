@@ -1192,6 +1192,12 @@ const ARACLAR = [
     yazi: "Uzun sedan. Hızlı ama park ederken boyunu hesaba kat.",
   },
   {
+    id: "p308", marka: "Peugeot", ad: "Peugeot 308", L: 4.28, W: 1.82, H: 1.50, wb: 2.61, arkaC: 0.74, donus: 37,
+    vIleri: 5.9, vGeri: 3.0, ivme: 2.7, fiyat: 5000, carpan: 1.3,
+    renkler: ["#b9bec4", "#1c1d21", "#f1f1ef", "#9b1b22", "#2c4f86"],
+    yazi: "Geniş ve yuvarlak hatlı hatchback. Kısa arkası sayesinde geri park ederken rahat.",
+  },
+  {
     id: "megane", marka: "Renault", ad: "Renault Megane 2 Sedan", L: 4.50, W: 1.78, H: 1.46, wb: 2.69, arkaC: 0.92, donus: 36,
     vIleri: 6.0, vGeri: 3.0, ivme: 2.7, fiyat: 6000, carpan: 1.35,
     renkler: ["#b4b9bf", "#1c1d21", "#f1f1ef", "#7a1420", "#24406b"],
@@ -1202,6 +1208,12 @@ const ARACLAR = [
     vIleri: 5.0, vGeri: 2.6, ivme: 1.9, fiyat: 7500, carpan: 1.5,
     renkler: ["#f2f2ef", "#b4b9be", "#d8c9a8", "#2e4a6e", "#e6b520"],
     yazi: "En yüksek araç. Geniş dönüyor, otoyolda ağır.",
+  },
+  {
+    id: "caddy", marka: "Volkswagen", ad: "Volkswagen Caddy", L: 4.41, W: 1.79, H: 1.82, wb: 2.68, arkaC: 0.80, donus: 34,
+    vIleri: 5.2, vGeri: 2.7, ivme: 2.1, fiyat: 8000, carpan: 1.5,
+    renkler: ["#1c1d21", "#f2f2ef", "#b4b9be", "#5a6068", "#1f4f8a"],
+    yazi: "Yüksek ve kutu gibi hafif ticari. Doblo'dan biraz daha çevik, otoyolda daha hızlı.",
   },
   {
     id: "corolla", marka: "Toyota", ad: "Toyota Corolla", L: 4.63, W: 1.78, H: 1.44, wb: 2.70, arkaC: 1.0, donus: 36,
@@ -1240,7 +1252,7 @@ const ARACLAR = [
     yazi: "Uzun lüks sedan. Otoyolda çok hızlı, dar park yerinde zorlu.",
   },
   {
-    id: "maybach", marka: "Mercedes-Maybach", ad: "Mercedes-Maybach S680", L: 5.10, W: 1.90, H: 1.51, wb: 3.17, arkaC: 1.06, donus: 37,
+    id: "maybach", marka: "Mercedes-Benz", ad: "Mercedes-Maybach S680", L: 5.10, W: 1.90, H: 1.51, wb: 3.17, arkaC: 1.06, donus: 37,
     vIleri: 6.8, vGeri: 3.0, ivme: 3.2, fiyat: 40000, carpan: 2.4,
     renkler: ["#b6bbc1", "#1c1d21", "#f2f2ef", "#3d4b5c", "#5b1e24"],
     yazi: "Çift renkli V12 makam aracı. Otoyolun en hızlısı, en uzun araç: park yerine sığdırmak ustalık ister.",
@@ -1273,6 +1285,8 @@ const SEKILLER = {
   albea: { L: 4.19, W: 1.70, H: 1.49 },
   megane: { L: 4.50, W: 1.78, H: 1.46 },
   maybach: { L: 5.10, W: 1.90, H: 1.51 },
+  p308: { L: 4.28, W: 1.82, H: 1.50 },
+  caddy: { L: 4.41, W: 1.79, H: 1.82 },
   polis: { L: 4.63, W: 1.84, H: 1.45 },
   ambulans: { L: 5.1, W: 1.86, H: 2.45 },
   cekici: { L: 7.6, W: 2.1, H: 2.9 },
@@ -2409,6 +2423,8 @@ const PROFIL = {
   albea: { rOn: 0.3, rArka: 0.24, kaput: 0.25, cam: 0.15, tavan: 0.27, arkaCam: 0.14, kabin: 0.84, far: "ince" },
   megane: { rOn: 0.4, rArka: 0.3, kaput: 0.25, cam: 0.16, tavan: 0.25, arkaCam: 0.15, kabin: 0.83, far: "ince" },
   maybach: { rOn: 0.36, rArka: 0.3, kaput: 0.25, cam: 0.14, tavan: 0.3, arkaCam: 0.15, kabin: 0.84, far: "ince" },
+  p308: { rOn: 0.46, rArka: 0.34, kaput: 0.25, cam: 0.17, tavan: 0.34, arkaCam: 0.12, kabin: 0.82, far: "ince" },
+  caddy: { rOn: 0.3, rArka: 0.14, kaput: 0.18, cam: 0.13, tavan: 0.65, arkaCam: 0.0, kabin: 0.93, rayli: true, far: "kare" },
   togg: { rOn: 0.36, rArka: 0.26, kaput: 0.22, cam: 0.14, tavan: 0.42, arkaCam: 0.1, kabin: 0.86, far: "ince" },
 };
 const TAKSI = "#e6b520";
@@ -2421,13 +2437,13 @@ function aracYolu(ctx, L, W, p) {
 //  Kuşbakışı araç atlası (park-araclar.webp): her model için [boya | detay]
 //  boya: gri gölge + maske (renkle çarpılır), detay: cam, far, parlama
 // ------------------------------------------------------------
-const ATLAS = { img: null, hazir: false, S: 80, w: 448, h: 200, sira: ["sahin", "clio", "egea", "doblo", "kamyonet", "clio3", "fiesta", "insignia", "togg", "mercedes", "bmw3", "s2000", "corolla", "albea", "megane", "maybach"] };
+const ATLAS = { img: null, hazir: false, S: 80, w: 448, h: 200, sira: ["sahin", "clio", "egea", "doblo", "kamyonet", "clio3", "fiesta", "insignia", "togg", "mercedes", "bmw3", "s2000", "corolla", "albea", "megane", "maybach", "p308", "caddy"] };
 const atlasSoz = new Promise((tamam) => {
   const im = new Image();
   im.onload = () => { ATLAS.img = im; ATLAS.hazir = true; spriteOnbellek.clear(); tamam(true); };
   // uygulama içinde (Kodular WebView gibi) yerel dosya ?v= ekiyle bulunamayabilir: düz adla bir daha dene
   im.onerror = () => { if (im.src.includes("?")) im.src = "park-araclar.webp"; else tamam(false); };
-  im.src = "park-araclar.webp?v=maybach";
+  im.src = "park-araclar.webp?v=caddy";
 });
 
 function atlasSprite(sekil, renk, olcek, tekerlekli, parca = null) {
@@ -2666,7 +2682,7 @@ function aracSprite(sekil, renk, olcek, tekerlekli = true, parca = null) {
 }
 
 function tekerlekCiz(c, x, W, dlk, sekil) {
-  const tl = sekil === "doblo" || sekil === "kamyonet" ? 0.66 : 0.6, tg = 0.22;
+  const tl = sekil === "doblo" || sekil === "caddy" || sekil === "kamyonet" ? 0.66 : 0.6, tg = 0.22;
   for (const s of [-1, 1]) {
     c.save(); c.translate(x, s * (W / 2 - 0.12)); c.rotate(dlk);
     c.fillStyle = "#121314"; yuvarlak(c, -tl / 2, -tg / 2, tl, tg, 0.06); c.fill();
@@ -2725,7 +2741,7 @@ const YAN_PROFIL = {
   // üstü açık: arkada koltuk başlığı kemeri, kokpit açık, önde yalnızca ön cam
   roadster: { p: [[0, 0.3], [0, 0.6], [0.02, 0.7], [0.2, 0.745], [0.25, 0.755], [0.28, 0.84], [0.32, 0.85], [0.345, 0.76], [0.5, 0.75], [0.53, 1], [0.552, 0.99], [0.66, 0.72], [0.97, 0.6], [1, 0.5], [1, 0.25]], bel: 0.7, kapi: 2, acik: true },
 };
-const PROFIL_TIP = { polisSuv: "suv", polisVan: "mpv", sahin: "sahin", egea: "sedan", insignia: "uzun", mercedes: "uzun", bmw3: "uzun", s2000: "roadster", corolla: "sedan", albea: "sedan", megane: "sedan", maybach: "uzun", polis: "sedan", clio3: "hatch", clio: "hatch", fiesta: "hatch", togg: "suv", doblo: "mpv", kamyonet: "van", ambulans: "van", tanker: "van", tir: "van" };
+const PROFIL_TIP = { polisSuv: "suv", polisVan: "mpv", sahin: "sahin", egea: "sedan", insignia: "uzun", mercedes: "uzun", bmw3: "uzun", s2000: "roadster", corolla: "sedan", albea: "sedan", megane: "sedan", maybach: "uzun", p308: "hatch", caddy: "mpv", polis: "sedan", clio3: "hatch", clio: "hatch", fiesta: "hatch", togg: "suv", doblo: "mpv", kamyonet: "van", ambulans: "van", tanker: "van", tir: "van" };
 function renkParlak(renk) {
   const n = parseInt(renk.replace("#", "").slice(0, 6), 16);
   if (Number.isNaN(n)) return 0.5;
@@ -3593,6 +3609,7 @@ const ARAC_FIZIK = {
   fiesta: { m: 1100, hcg: 0.52, iz: 1.46 }, egea: { m: 1250, hcg: 0.54, iz: 1.52 }, doblo: { m: 1450, hcg: 0.74, iz: 1.51 },
   insignia: { m: 1550, hcg: 0.53, iz: 1.59 }, togg: { m: 1950, hcg: 0.6, iz: 1.62 }, mercedes: { m: 1700, hcg: 0.53, iz: 1.6 }, bmw3: { m: 1560, hcg: 0.5, iz: 1.57 }, s2000: { m: 1260, hcg: 0.44, iz: 1.47 }, corolla: { m: 1350, hcg: 0.52, iz: 1.55 },
   albea: { m: 1080, hcg: 0.54, iz: 1.44 }, megane: { m: 1260, hcg: 0.53, iz: 1.51 }, maybach: { m: 2300, hcg: 0.55, iz: 1.66 },
+  p308: { m: 1280, hcg: 0.54, iz: 1.53 }, caddy: { m: 1520, hcg: 0.72, iz: 1.54 },
   kamyonet: { m: 2200, hcg: 0.9, iz: 1.72 }, polis: { m: 1350, hcg: 0.53, iz: 1.54 }, ambulans: { m: 2700, hcg: 0.95, iz: 1.72 },
   cekici: { m: 6500, hcg: 1.05, iz: 2.0 }, tanker: { m: 22000, hcg: 1.35, iz: 2.05 }, tir: { m: 17000, hcg: 1.45, iz: 2.05 }, polisSuv: { m: 1900, hcg: 0.62, iz: 1.62 }, polisVan: { m: 1650, hcg: 0.72, iz: 1.58 },
 };
@@ -3713,7 +3730,7 @@ function taklaAdim(G, dt, efekt, vs) {
 // ------------------------------------------------------------
 function tekerVerisi(sekil, L) {
   const ar = ARACLAR.find((a) => a.id === sekil);
-  if (ar) return { wb: ar.wb, arkaC: ar.arkaC, r: sekil === "doblo" ? 0.33 : 0.31 };
+  if (ar) return { wb: ar.wb, arkaC: ar.arkaC, r: sekil === "doblo" || sekil === "caddy" ? 0.33 : 0.31 };
   if (sekil === "kamyonet") return { wb: 3.0, arkaC: 1.0, r: 0.35 };
   if (sekil === "ambulans") return { wb: 3.0, arkaC: 1.15, r: 0.35 };
   if (sekil === "polis") return { wb: 2.7, arkaC: 0.98, r: 0.31 };
@@ -4738,7 +4755,7 @@ function seviyelerGoster() {
 }
 
 let alOnay = null, magazaMarka = null;
-const MARKALAR = () => [...new Set(ARACLAR.map((a) => a.marka))];
+const MARKALAR = () => [...new Set(ARACLAR.map((a) => a.marka))].sort((a, b) => a.localeCompare(b, "tr"));
 function markalarHtml() {
   return `<div class="marka-grid">${MARKALAR().map((m) => {
     const liste = ARACLAR.filter((a) => a.marka === m);
@@ -4749,7 +4766,7 @@ function markalarHtml() {
     const durum = kullanilan ? "Kullanıyorsun" : senin ? `${senin} araç senin` : `${sayi(ucuz)} altından`;
     return `<button class="marka-kart${kullanilan ? " secili-urun" : ""}" data-marka="${esc(m)}" type="button">
       <img src="arac-${vitrin.id}.webp" alt="" loading="lazy"${senin ? "" : ' class="kilitli"'}>
-      <span class="marka-ad"><b>${esc(m).replace(/-/g, "\u2011")}</b><small>${liste.length} model · ${durum}</small></span>
+      <span class="marka-ad"><b>${esc(m).replace(/-/g, "\u2011")}</b><small><span>${liste.length} model</span> · <span>${durum}</span></small></span>
     </button>`;
   }).join("")}</div>`;
 }
@@ -5462,12 +5479,18 @@ const MOTOR_PROFIL = {
   // Mercedes-Maybach S680, 6.0 V12 biturbo: kadife gibi pürüzsüz, derin uğultu
   maybach: { tip: "benzin", sil: 12, rolanti: 600, kirmizi: 6000, dengesiz: 0.02, titreme: 0.02, genislik: 0.66, taban: 0.34,
     rez: [[74, 4, 1.0], [210, 3, 0.62], [540, 3, 0.28], [1300, 2, 0.08]], bogaz: 1150, emme: 0.16, govde: 0.95, tak: 0.01, takF: 2700, turbo: 0.06, turboF: [2000, 6000], kabin: 0, yol: 0.3, ses: 0.58, yukari: 0.07, asagi: 0.14 },
+  // Peugeot 308, 1.6 VTi benzinli: canlı, biraz metalik
+  p308: { tip: "benzin", sil: 4, rolanti: 820, kirmizi: 6500, dengesiz: 0.07, titreme: 0.05, genislik: 0.56, taban: 0.4,
+    rez: [[100, 3, 1.0], [300, 3, 0.56], [800, 3, 0.36], [1850, 2, 0.14]], bogaz: 1900, emme: 0.27, govde: 0.55, tak: 0.03, takF: 2900, turbo: 0, kabin: 0.04, yol: 0.47, ses: 0.36, yukari: 0.1, asagi: 0.17 },
+  // Volkswagen Caddy, 2.0 TDI dizel: Doblo'dan daha bastırılmış tıkırtı, turbo ıslığı
+  caddy: { tip: "dizel", sil: 4, rolanti: 800, kirmizi: 4800, dengesiz: 0.1, titreme: 0.07, genislik: 0.5, taban: 0.5,
+    rez: [[74, 3, 1.0], [190, 3, 0.62], [470, 3, 0.32], [1150, 2, 0.12]], bogaz: 1000, emme: 0.16, govde: 0.8, tak: 0.6, takF: 2900, takF2: 1250, turbo: 0.18, turboF: [2000, 6000], kabin: 0.45, kabinF: 112, disli: 0.04, disliK: 95, yol: 0.62, ses: 0.33, yukari: 0.17, asagi: 0.28 },
   // Togg T10X: elektrik motoru ıslığı, inverter, düşük hızda yaya uyarı sesi
   togg: { tip: "elektrik", vin: 2.6, eF: 150, invF: 6900, avas: 0.5, yol: 0.55, ses: 1.0 },
 };
 // korna frekansları (Hz): çoğu araçta iki ton
 const KORNA_TON = { sahin: [415], clio3: [420, 512], clio: [440, 540], fiesta: [452, 560], egea: [400, 498], doblo: [388, 478], insignia: [372, 462],
-  togg: [478, 602], mercedes: [348, 438], bmw3: [366, 458], s2000: [452, 560], corolla: [410, 512], albea: [405, 500], megane: [430, 530], maybach: [330, 416], kamyonet: [300, 372], polis: [360, 452], ambulans: [300, 372], cekici: [190, 240], tanker: [138, 174], tir: [146, 184] };
+  togg: [478, 602], mercedes: [348, 438], bmw3: [366, 458], s2000: [452, 560], corolla: [410, 512], albea: [405, 500], megane: [430, 530], maybach: [330, 416], p308: [425, 525], caddy: [392, 486], kamyonet: [300, 372], polis: [360, 452], ambulans: [300, 372], cekici: [190, 240], tanker: [138, 174], tir: [146, 184] };
 // kayıt dosyalarının çalındığı devir: bu devirde sabit tutulmuş 2–6 saniyelik bir döngü olmalı
 const MOTOR_KAYIT_DEVIR = 2000;
 
@@ -6797,13 +6820,14 @@ const TRF = {
     fiesta: { vmax: 31.3, ivme: 5.4 }, doblo: { vmax: 26.9, ivme: 4.4 }, egea: { vmax: 33.0, ivme: 5.6 },
     insignia: { vmax: 39.0, ivme: 6.6 }, togg: { vmax: 34.7, ivme: 7.6 }, mercedes: { vmax: 41.0, ivme: 7.2 }, bmw3: { vmax: 40.5, ivme: 7.9 }, s2000: { vmax: 41.5, ivme: 8.3 }, corolla: { vmax: 36.0, ivme: 6.3 },
     albea: { vmax: 29.5, ivme: 4.7 }, megane: { vmax: 33.5, ivme: 5.6 }, maybach: { vmax: 44.5, ivme: 7.7 },
+    p308: { vmax: 33.8, ivme: 5.7 }, caddy: { vmax: 29.0, ivme: 4.8 },
     polis: { vmax: 38, ivme: 6.8 }, polisSuv: { vmax: 37, ivme: 6.6 }, polisVan: { vmax: 35, ivme: 6.0 },
   },
   GOSTERGE_MAKS: 240,
   // manuel vites: her vitesin en yüksek hızı (vmax oranı) ve çekiş katsayısı
   VITES_ORAN: [0.2, 0.34, 0.5, 0.66, 0.83, 1.0],
   VITES_KAT: [1.1, 0.94, 0.8, 0.68, 0.585, 0.51],
-  TIPLER: ["clio", "clio3", "egea", "egea", "sahin", "sahin", "doblo", "fiesta", "kamyonet", "kamyonet", "insignia", "togg", "mercedes", "bmw3", "corolla", "corolla", "s2000", "albea", "albea", "megane", "megane", "maybach", "tanker", "tir"],
+  TIPLER: ["clio", "clio3", "egea", "egea", "sahin", "sahin", "doblo", "fiesta", "kamyonet", "kamyonet", "insignia", "togg", "mercedes", "bmw3", "corolla", "corolla", "s2000", "albea", "albea", "megane", "megane", "maybach", "p308", "p308", "caddy", "caddy", "tanker", "tir"],
 };
 const YOL_G = TRF.SERIT * 4;
 const RAY_X = YOL_G / 2 + TRF.OMUZ + 0.25;
@@ -7143,7 +7167,7 @@ function trafikDogur(y, serit, arkadan = false) {
   const zor = Math.min(1, T.mesafe / 8000);
   // sağ şerit yavaş, sol şerit hızlı; ağır araçlar yavaş, büyük sedanlar hızlı gider
   const sagdan = yon > 0 ? (T.mod === "cift" ? (serit === 3 ? 0 : 1) : 3 - serit) : serit === 0 ? 0 : 1;
-  const tipKat = { kamyonet: 0.86, doblo: 0.95, sahin: 0.93, clio3: 0.97, mercedes: 1.08, bmw3: 1.08, s2000: 1.1, corolla: 1.0, insignia: 1.05, togg: 1.04, albea: 0.95, megane: 1.0, maybach: 1.1, tanker: 0.8, tir: 0.82 }[sekil] || 1;
+  const tipKat = { kamyonet: 0.86, doblo: 0.95, sahin: 0.93, clio3: 0.97, mercedes: 1.08, bmw3: 1.08, s2000: 1.1, corolla: 1.0, insignia: 1.05, togg: 1.04, albea: 0.95, megane: 1.0, maybach: 1.1, p308: 1.0, caddy: 0.95, tanker: 0.8, tir: 0.82 }[sekil] || 1;
   let v = [11, 12.8, 14.2, 15.4][sagdan] * tipKat * (0.94 + T.rng() * 0.12) + zor * (agir ? 1.5 : 3);
   if (arkadan) v = Math.max(v, T.p.v + 4);
   T.araclar.push({
@@ -8226,7 +8250,7 @@ function levhaCiz(c, L, ex, ey, olcek) {
 // ---------- Emniyet şeridinde duran araçlar ----------
 // Şeritte sıkışan trafiği emniyet şeridinden geçmek hile sayılır: orada arızalı araçlar durur,
 // üçgen ve dörtlüleri yanar; emniyet şeridinde makas ödülü verilmez.
-const OMUZ_TIPLER = ["clio", "egea", "sahin", "doblo", "fiesta", "kamyonet", "kamyonet", "insignia", "clio3", "corolla", "albea", "megane"];
+const OMUZ_TIPLER = ["clio", "egea", "sahin", "doblo", "fiesta", "kamyonet", "kamyonet", "insignia", "clio3", "corolla", "albea", "megane", "p308", "caddy"];
 function omuzDogur(y, taraf) {
   const sekil = OMUZ_TIPLER[Math.floor(T.rng() * OMUZ_TIPLER.length)];
   const S = SEKILLER[sekil];

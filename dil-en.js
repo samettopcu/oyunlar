@@ -4457,4 +4457,10 @@ window.DIL_SOZLUK = {
   "Temizlik setini arabanın üstünde basılı tut.": "Hold the cleaning kit on the car.",
   "İş tamam. {0}: elinle kapat (kenardakine dokun), sonra test et.": "Job done. {0}: close it by hand (tap the one at the edge), then test.",
   "Yeni renk": "New color",
+  "Geniş ve yuvarlak hatlı hatchback. Kısa arkası sayesinde geri park ederken rahat.": "Wide, rounded hatchback. Its short rear makes reversing into a space easy.",
+  "Yüksek ve kutu gibi hafif ticari. Doblo'dan biraz daha çevik, otoyolda daha hızlı.": "Tall, boxy light van. A bit nimbler than the Doblo and faster on the highway.",
+  "{0} model": "{0} models",
+  "1 model": "1 model",
+  "1 araç senin": "1 car is yours",
+  "1 model. Satın aldığın aracı burada seçip rengini değiştirebilirsin.": "1 model. Choose a car you've bought here and change its color.",
 };
