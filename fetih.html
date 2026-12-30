@@ -147,7 +147,8 @@ a{color:inherit;text-decoration:none}
     <div class="ayar"><span>Bot sayısı</span><div class="sayac"><button id="botEksi" type="button">−</button><b id="botSay">3</b><button id="botArti" type="button">+</button></div></div>
     <div class="ayar"><span>Başlangıç barışı</span><div class="secim" id="sBaris"><button data-v="0">Yok</button><button data-v="5">5 dk</button><button data-v="10" class="on">10 dk</button><button data-v="15">15 dk</button></div></div>
     <div class="ayar"><span>Zorluk</span><div class="secim" id="sZor"><button data-v="0">Kolay</button><button data-v="1" class="on">Orta</button><button data-v="2">Zor</button></div></div>
-    <button class="btn" id="basla" type="button">Oyunu başlat</button>
+    <button class="btn" id="devam" type="button" hidden style="flex-direction:column;height:62px;line-height:1.15">Kayıtlı oyuna devam et<small style="font-size:12.5px;font-weight:700"></small></button>
+    <button class="btn" id="basla" type="button">Yeni oyun başlat</button>
     <div class="yakinda">Arkadaşlarla online oda (gruplar) bir sonraki güncellemede geliyor.</div>
   </div>
   <h3 class="bolum">Nasıl oynanır</h3>
@@ -1051,7 +1052,7 @@ function elemeKontrol() {
   if (G.oyuncular.every((o) => o.id === G.ben || o.elendi || G.rel[G.ben][o.id] === 2)) oyunBitti(true);
 }
 function oyunBitti(kazandi) {
-  G.bitti = true;
+  G.bitti = true; kayitSil();
   modalAc(`<h2>${kazandi ? "Zafer!" : "Yenildin"}</h2><p>${kazandi ? "Bütün rakiplerin elendi ya da müttefikin oldu. Haritanın hakimi sensin." : "Binan ve birimin kalmadı."}</p>
     <p>Süre: ${Math.floor(G.zaman / 60)} dk · Çağ: ${CAGLAR[ben().cag].ad}</p>
     <div class="satir2"><button class="btn" data-a="yeni">Yeni oyun</button><button class="btn ikinci" data-a="izle">Haritaya bak</button></div>`);
@@ -1869,12 +1870,14 @@ function kontrolKur() {
     const b = insaBaslat(G.ben, tur, YERLES.i, YERLES.j, ins);
     if (!b) { toast("Buraya kurulamaz."); return; }
     if (!ins.length) toast("Köylün yok: bina yarım kaldı.");
+    // ev, çiftlik, kule ve karakol üst üste kurulabilir: kurma modu açık kalır, kamera bir yana kayar
+    if (["ev", "ciftlik", "kule", "karakol"].includes(tur) && yeterli(G.ben, BINA[tur].bedel)) { kamH.x += BINA[tur].w + 0.5; toast(`${BINA[tur].ad} kuruldu. Bir tane daha kurmak için kaydır, bitince "Bitti"ye bas.`); $("#yVaz").textContent = "Bitti"; return; }
     yerlesBitir(); SEC.clear(); SEC.add(b.id); panelCiz();
   };
   $("#yVaz").onclick = () => { yerlesBitir(); };
   $("#modal").addEventListener("click", modalTik);
 }
-function yerlesBitir() { YERLES.tur = null; $("#yerles").hidden = true; $("#yanlar").hidden = false; panelCiz(); }
+function yerlesBitir() { $("#yVaz").textContent = "Vazgeç"; YERLES.tur = null; $("#yerles").hidden = true; $("#yanlar").hidden = false; panelCiz(); }
 
 // ============================================================
 //  Arayüz
@@ -2041,14 +2044,14 @@ function teklifGoster() {
 }
 function durdurMenu() {
   G.durdu = true;
-  modalAc(`<h2>Oyun durdu</h2><p>${Math.floor(G.zaman / 60)} dakikadır oynuyorsun.</p><div class="satir2"><button class="btn" data-a="devam">Devam et</button></div><div class="satir2"><button class="btn ikinci" data-a="yeni">Menüye dön</button></div>`, "dur");
+  modalAc(`<h2>Oyun durdu</h2><p>${Math.floor(G.zaman / 60)} dakikadır oynuyorsun.</p><div class="satir2"><button class="btn" data-a="devam">Devam et</button></div><div class="satir2"><button class="btn ikinci" data-a="yeni">Kaydet ve menüye dön</button></div><p style="margin-top:10px">Oyun her 20 saniyede bir ve uygulamadan çıkınca bu cihaza kendiliğinden kaydedilir.</p>`, "dur");
 }
 function modalTik(e) {
   const a = e.target.closest("[data-a]")?.dataset.a;
   if (e.target.id === "modal" && modalTur !== "teklif") { if (modalTur === "dur") G.durdu = false; modalKapat(); return; }
   if (a === "kapat") modalKapat();
   if (a === "devam") { G.durdu = false; modalKapat(); }
-  if (a === "yeni") { location.reload(); }
+  if (a === "yeni") { if (!G.bitti) kaydet(); location.reload(); }
   if (a === "izle") { modalKapat(); }
   if (a === "dip") dipAc();
   if (a === "tkabul" || a === "tred") {
@@ -2103,32 +2106,75 @@ function dongu(t) {
   uiT -= dt; if (uiT <= 0) { uiT = 0.25; kaynakCiz(); if (!$("#panel").hidden || SEC.size) panelCiz(); }
   miniT -= dt; if (miniT <= 0) { miniT = 0.5; miniCiz(); }
 }
-async function oyunuBaslat(ayar) {
+// ---------- kayıt: bu cihazda saklanır, 20 saniyede bir ve uygulamadan çıkınca ----------
+const KAYIT_ANAHTAR = "fetih-kayit-v1";
+function kaydet() {
+  if (!G.oyuncular.length || G.bitti || !KT) return;
+  try {
+    const km = []; for (let k = 0; k < N * N; k++) if (KT[k] >= 0) km.push(k, Math.round(KM[k]));
+    const v = {
+      ayar: G.ayar, seed: G.seed, zaman: G.zaman, id: G.id, ateskes: G.ateskes, ateskesBildi: G.ateskesBildi, rel: G.rel, relZaman: G.relZaman, anlasma: G.anlasma,
+      kt: Array.from(KT, (x) => String.fromCharCode(66 + x)).join(""), km,
+      oy: G.oyuncular.map((o) => ({ ...o, tek: [...o.tek], oz: undefined })),
+      bn: G.binalar.map((b) => ({ id: b.id, p: b.p, tur: b.tur, i: b.i, j: b.j, hp: b.hp, max: b.max, insa: b.insa, kuyruk: b.kuyruk, t: b.t, top: b.top })),
+      br: G.birimler.map((u) => ({ id: u.id, p: u.p, tur: u.tur, x: u.x, z: u.z, hp: u.hp, max: u.max, emir: u.emir, tasi: u.tasi, yon: u.yon })),
+      kam: [kamH.x, kamH.z, kamH.hd],
+    };
+    localStorage.setItem(KAYIT_ANAHTAR, JSON.stringify(v));
+  } catch (e) { console.warn("Kaydedilemedi", e); }
+}
+const kayitOku = () => { try { return JSON.parse(localStorage.getItem(KAYIT_ANAHTAR) || "null"); } catch { return null; } };
+const kayitSil = () => { try { localStorage.removeItem(KAYIT_ANAHTAR); } catch {} };
+addEventListener("pagehide", kaydet);
+document.addEventListener("visibilitychange", () => { if (document.hidden) kaydet(); });
+
+async function oyunuBaslat(ayar, kayit = null) {
   $("#yuk").hidden = false;
   await new Promise((r) => setTimeout(r, 30));
   if (!(await threeYukle())) { $("#yuk").textContent = "3D yüklenemedi. İnternetini kontrol et."; return; }
-  const kisi = ayar.bot + 1, seed = (Math.random() * 1e9) | 0;
+  if (kayit) ayar = kayit.ayar;
+  const kisi = ayar.bot + 1, seed = kayit ? kayit.seed : (Math.random() * 1e9) | 0;
+  G.ayar = { ...ayar }; G.seed = seed;
   const yerler = haritaYap(ayar.boyut, kisi, seed);
-  G.oyuncular = [];
-  for (let p = 0; p < kisi; p++) G.oyuncular.push({ id: p, ad: p === 0 ? "Sen" : ULKE_ADLARI[p - 1], renk: RENKLER[p], bot: p > 0, zor: ayar.zor, cag: 0, elendi: false, k: { yemek: 200, odun: 220, tas: 100, demir: 0, altin: 0, petrol: 0 }, tek: new Set() });
-  G.rel = G.oyuncular.map((a) => G.oyuncular.map((b) => (a.id === b.id ? 3 : 1)));
-  G.ateskes = ayar.baris * 60; G.ateskesBildi = !G.ateskes;
-  G.relZaman = G.oyuncular.map(() => G.oyuncular.map(() => 0));
+  if (kayit) {
+    // haritayı aynı tohumdan yeniden kur, sonra biten kaynakları uygula
+    KT.fill(-1); KM.fill(0);
+    for (let k = 0; k < N * N; k++) { const t = kayit.kt.charCodeAt(k) - 66; if (t >= 0) KT[k] = t; else if (T[k] === 4) T[k] = 0; }
+    for (let n = 0; n < kayit.km.length; n += 2) KM[kayit.km[n]] = kayit.km[n + 1];
+    for (const t of KAY) G.kayListe[t] = [];
+    for (let k = 0; k < N * N; k++) if (KT[k] >= 0) G.kayListe[KAY[KT[k]]].push(k);
+    G.oyuncular = kayit.oy.map((o) => ({ ...o, tek: new Set(o.tek), oz: {} }));
+    Object.assign(G, { rel: kayit.rel, relZaman: kayit.relZaman, ateskes: kayit.ateskes, ateskesBildi: kayit.ateskesBildi, anlasma: kayit.anlasma || [], zaman: kayit.zaman });
+  } else {
+    G.oyuncular = [];
+    for (let p = 0; p < kisi; p++) G.oyuncular.push({ id: p, ad: p === 0 ? "Sen" : ULKE_ADLARI[p - 1], renk: RENKLER[p], bot: p > 0, zor: ayar.zor, cag: 0, elendi: false, k: { yemek: 200, odun: 220, tas: 100, demir: 0, altin: 0, petrol: 0 }, tek: new Set() });
+    G.rel = G.oyuncular.map((a) => G.oyuncular.map((b) => (a.id === b.id ? 3 : 1)));
+    G.ateskes = ayar.baris * 60; G.ateskesBildi = !G.ateskes;
+    G.relZaman = G.oyuncular.map(() => G.oyuncular.map(() => 0));
+  }
   await gorunumKur();
-  G.oyuncular.forEach((o, p) => {
-    const [ci, cj] = yerler[p];
-    const b = binaYap(p, "cadir", ci, cj, true);
-    for (let n = 0; n < 2; n++) { const [x, z] = cevreBos(b); birimYap(p, "koylu", x, z); }
-  });
-  for (const u of G.birimler) if (!u.mesh) R.birimEkle(u);
+  if (kayit) {
+    for (const v of kayit.bn) { const b = binaYap(v.p, v.tur, v.i, v.j, true); G.E.delete(b.id); Object.assign(b, v); G.E.set(b.id, b); for (let a = 0; a < b.w; a++) for (let c = 0; c < b.w; c++) BLK[kIdx(b.i + a, b.j + c)] = b.id; }
+    for (const v of kayit.br) { const u = birimYap(v.p, v.tur, v.x, v.z); G.E.delete(u.id); Object.assign(u, v, { yol: [], dogZ: -9 }); G.E.set(u.id, u); }
+    G.id = kayit.id; bolgeHesapla();
+    for (const b of G.binalar) R.binaYenile(b);
+    [kamH.x, kamH.z, kamH.hd] = kayit.kam; kamH.d = kamH.hd + 14;
+  } else {
+    G.oyuncular.forEach((o, p) => {
+      const [ci, cj] = yerler[p];
+      const b = binaYap(p, "cadir", ci, cj, true);
+      for (let n = 0; n < 2; n++) { const [x, z] = cevreBos(b); birimYap(p, "koylu", x, z); }
+    });
+    const cad = G.binalar.find((b) => b.p === G.ben);
+    [kamH.x, kamH.z] = merkez(cad); kamH.z += 2; kamH.d = 44; kamH.hd = 19;
+  }
   for (const b of G.binalar) if (!b.mesh) R.binaEkle(b);
-  const cad = G.binalar.find((b) => b.p === G.ben);
-  [kamH.x, kamH.z] = merkez(cad); kamH.z += 2; kamH.d = 44; kamH.hd = 19;
   kontrolKur();
   $("#menu").hidden = true; $("#oyun").hidden = false; $("#yuk").hidden = true;
   boyutla(); bolgeCiz();
   requestAnimationFrame(dongu);
-  toast("Çadırına dokun, köylü üret. Köylüne dokunup ağaca ya da çalıya dokun.");
+  setInterval(kaydet, 20000);
+  toast(kayit ? `Kaldığın yerden devam: ${Math.floor(G.zaman / 60)}. dakika.` : "Çadırına dokun, köylü üret. Köylüne dokunup ağaca ya da çalıya dokun.");
 }
 
 // ---------- menü ----------
@@ -2136,7 +2182,11 @@ const ayar = { boyut: 96, bot: 3, zor: 1, baris: 10 };
 for (const [id, key] of [["#sBoyut", "boyut"], ["#sZor", "zor"], ["#sBaris", "baris"]]) $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; ayar[key] = +b.dataset.v; for (const x of $(id).children) x.classList.toggle("on", x === b); });
 $("#botEksi").onclick = () => { ayar.bot = Math.max(1, ayar.bot - 1); $("#botSay").textContent = ayar.bot; };
 $("#botArti").onclick = () => { ayar.bot = Math.min(7, ayar.bot + 1); $("#botSay").textContent = ayar.bot; };
-$("#basla").onclick = () => oyunuBaslat(ayar);
+$("#basla").onclick = () => { kayitSil(); oyunuBaslat(ayar); };
+{
+  const k = kayitOku();
+  if (k) { const b = $("#devam"); b.hidden = false; b.querySelector("small").textContent = `${Math.floor(k.zaman / 60)}. dakika · ${CAGLAR[k.oy[0].cag].ad} · ${k.ayar.bot} bot`; b.onclick = () => oyunuBaslat(ayar, k); }
+}
 // menü resmi: küçük bir harita çizimi
 (function heroCiz() {
   const cv = $("#heroC"), c = cv.getContext("2d"); cv.width = 320; cv.height = 200;
