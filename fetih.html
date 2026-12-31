@@ -66,6 +66,63 @@ a{color:inherit;text-decoration:none}
 .etiketler span{padding:2px 8px;border-radius:8px;background:var(--panel2);font-size:12px;font-weight:700}
 .etiketler.birim span{background:rgba(47,127,224,.2);color:#b9d6ff}
 .chip.baris{color:#9fe0b3}
+.rozet{display:inline-block;padding:3px 9px;border-radius:8px;background:rgba(232,185,58,.9);color:#2a1d05;font-weight:800;font-size:12px;margin-bottom:6px}
+.hero canvas{animation:kay 40s ease-in-out infinite alternate;transform-origin:30% 40%}
+@keyframes kay{from{transform:scale(1.15) translate(0,0)}to{transform:scale(1.35) translate(-6%,-4%)}}
+@media (prefers-reduced-motion:reduce){.hero canvas{animation:none}}
+.btn.buyuk{height:60px;font-size:19px;margin-top:18px}
+.hizli{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hizli button{display:flex;flex-direction:column;align-items:flex-start;padding:12px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--cizgi);text-align:left}
+.hizli b{font-weight:800;font-size:15px}.hizli small{color:var(--soluk);font-size:12.5px;margin-top:2px}
+.kayit-kart{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:start;margin-top:10px;padding:10px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--cizgi)}
+.kmini{width:72px;height:72px;border-radius:10px;image-rendering:pixelated;background:#222}
+.kbilgi b{font-family:var(--bf);font-weight:800;font-size:19px;line-height:1.1}.kbilgi>small{display:block;color:var(--soluk);font-size:12.5px}
+.kchip{font-size:13px;font-weight:700;margin-top:3px}
+.kdots{display:flex;gap:4px;margin-top:5px}.kdots i{width:12px;height:12px;border-radius:50%}.kdots i.el{opacity:.25;outline:1px solid #fff}
+.kbtn{grid-column:1/-1;display:flex;gap:6px}.kbtn .mini{flex:1;height:40px;font-size:14px}
+details{border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--cizgi);padding:0 12px}
+details summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:800;font-size:15.5px;display:flex;justify-content:space-between}
+details summary::after{content:"+";color:var(--altin);font-size:18px;line-height:1}details[open] summary::after{content:"−"}
+details summary::-webkit-details-marker{display:none}
+details p{padding-bottom:10px}
+.kur-baslik{font-family:var(--bf);font-weight:800;font-size:36px;margin-top:4px}
+#kurulum .geri{height:40px}
+.alan{display:flex;flex-direction:column;gap:6px;margin-top:12px}.alan>span{font-weight:800;font-size:14px}
+.alan input{height:46px;border-radius:12px;border:0;background:var(--panel2);color:var(--tabak);font:800 16px var(--font);padding:0 12px}
+.renkler{display:flex;gap:8px;flex-wrap:wrap}.renkler button{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25)}
+.renkler button.on{box-shadow:0 0 0 3px var(--gece),0 0 0 5px var(--tabak)}
+.ayar.dikey{flex-direction:column;align-items:flex-start}.secim.genis{flex-wrap:wrap}
+.not{margin-top:8px;color:var(--soluk);font-size:13.5px}
+#onizleme{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:14px auto 0;border-radius:14px;image-rendering:pixelated;box-shadow:0 0 0 2px var(--panel2)}
+.yenile{display:block;margin:8px auto 0;height:36px;padding:0 14px;border-radius:10px;background:var(--panel2);font-weight:800;font-size:14px}
+.rakipler{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.rakipler span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9px;background:var(--panel2);font-size:13px;font-weight:700}
+.rakipler i{width:12px;height:12px;border-radius:50%}
+.baslat-cubuk{position:sticky;bottom:0;margin:18px -18px 0;padding:12px 18px calc(var(--sb) + 14px);background:linear-gradient(180deg,rgba(22,18,13,0),var(--gece) 30%)}
+.baslat-cubuk p{color:var(--soluk);font-size:13px;text-align:center}.baslat-cubuk .btn{margin-top:8px}
+.yuk-ic{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px;text-align:center}
+.yuk-ic b{font-size:40px}.yuk-ic span{font-family:var(--font);font-size:16px;color:var(--soluk)}
+.yuk-bar{width:220px;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.yuk-bar i{display:block;width:40%;height:100%;background:var(--altin);border-radius:3px;animation:yb 1.1s ease-in-out infinite}
+@keyframes yb{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.yuk-ic small{max-width:300px;font-family:var(--font);font-size:13.5px;font-weight:600;color:#cfc3a8;margin-top:10px}
+.dur-ust{display:flex;gap:12px;align-items:center}.dur-ust>i{width:44px;height:44px;border-radius:12px;flex:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25)}
+.ozet{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.ozet div{padding:9px 6px;border-radius:12px;background:var(--panel);text-align:center}.ozet b{display:block;font-family:var(--bf);font-size:20px;line-height:1.1}.ozet small{color:var(--soluk);font-size:11.5px;font-weight:700}
+.mliste{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.mliste button{display:flex;flex-direction:column;align-items:flex-start;padding:12px 14px;border-radius:13px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--cizgi);text-align:left}
+.mliste b{font-weight:800;font-size:15.5px}.mliste small{color:var(--soluk);font-size:12.5px;margin-top:1px}
+.mliste .ana{background:var(--altin);color:#2a1d05;align-items:center;box-shadow:inset 0 -4px 0 var(--altin2)}
+.mliste .cik b{color:#ffb19f}
+.mgeri{height:32px;color:var(--soluk);font-weight:800;font-size:14px;margin:-6px 0 4px}
+.tablo{overflow-x:auto;margin-top:12px}
+.tablo table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.tablo th{color:var(--soluk);font-weight:700;font-size:11.5px;text-align:right;padding:4px 5px;white-space:nowrap}.tablo th:first-child{text-align:left}
+.tablo td{padding:7px 5px;border-top:1px solid var(--cizgi);text-align:right;font-weight:700}.tablo td:first-child{text-align:left;white-space:nowrap}
+.tablo td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.tablo tr.el td{opacity:.45}
+.tablo .durum{margin-left:4px;font-size:10.5px}
+.son{margin:-4px -4px 0;padding:16px;border-radius:14px;text-align:center}
+.son.zafer{background:linear-gradient(170deg,#f3d27e,#c4931d);color:#2a1d05}.son.yenilgi{background:linear-gradient(170deg,#5a3a30,#2f1f19)}
+.son h2{font-size:38px;padding:0}.son small{font-weight:800;font-size:12px;opacity:.75}.son p{margin-top:4px}
+
 .pkapat{position:sticky;float:right;top:0;margin:-4px -6px 0 6px;width:32px;height:32px;border-radius:10px;background:var(--panel2);font-weight:800;font-size:15px;color:var(--soluk)}
 .mk{position:relative}
 .mx{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:12px;background:var(--panel2);font-weight:800;font-size:16px;color:var(--soluk);z-index:1}
@@ -151,31 +208,78 @@ a{color:inherit;text-decoration:none}
 <body>
 <div id="menu">
   <div class="ust"><a class="geri" href="h.html">‹ Ana sayfa</a></div>
-  <div class="hero"><canvas id="heroC"></canvas><div class="hero-y"><h1>Fetih Çağı</h1><p>Bir çadır ve iki köylüyle başla. Kaynak topla, köyünü büyüt, ordunu kur, sınırlarını genişlet.</p></div></div>
-  <div class="kart">
-    <h2>Yeni oyun</h2>
-    <p>Botlara karşı oyna. Harita her oyunda yeniden oluşur.</p>
-    <div class="ayar"><span>Harita</span><div class="secim" id="sBoyut"><button data-v="64">Küçük</button><button data-v="96" class="on">Orta</button><button data-v="128">Büyük</button></div></div>
-    <div class="ayar"><span>Bot sayısı</span><div class="sayac"><button id="botEksi" type="button">−</button><b id="botSay">3</b><button id="botArti" type="button">+</button></div></div>
-    <div class="ayar"><span>Başlangıç barışı</span><div class="secim" id="sBaris"><button data-v="0">Yok</button><button data-v="5">5 dk</button><button data-v="10" class="on">10 dk</button><button data-v="15">15 dk</button></div></div>
-    <div class="ayar"><span>Zorluk</span><div class="secim" id="sZor"><button data-v="0">Kolay</button><button data-v="1" class="on">Orta</button><button data-v="2">Zor</button></div></div>
-    <button class="btn" id="devam" type="button" hidden style="flex-direction:column;height:62px;line-height:1.15">Kayıtlı oyuna devam et<small style="font-size:12.5px;font-weight:700"></small></button>
-    <button class="btn" id="basla" type="button">Yeni oyun başlat</button>
-    <div class="yakinda">Arkadaşlarla online oda (gruplar) bir sonraki güncellemede geliyor.</div>
-  </div>
-  <h3 class="bolum">Nasıl oynanır</h3>
-  <div class="kurallar">
-    <p><b>Kamera:</b> tek parmakla kaydır, iki parmakla yakınlaştır. Sağ üstteki küçük haritaya dokununca oraya gider.</p>
-    <p><b>Seç ve emret:</b> birimine dokun, sonra gideceği yere dokun. Ağaca, taşa, madene, çalıya dokunursan köylü toplar; düşmana dokunursan saldırır. Seçili birime tekrar dokunursan yakındaki aynı türler de seçilir.</p>
-    <p><b>Köyü büyüt:</b> "İnşa" ile bina seç, haritayı kaydırıp ortadaki hayalet binayı yerleştir. Yalnızca kendi sınırının içine kurabilirsin; karakol sınırı genişletir. Her ev nüfusu 5 artırır.</p>
-    <p><b>Çağlar:</b> çadırdan Krallık ve Sanayi çağına geç: süvari, pazar, fabrika, tüfekli ve tank açılır. Tank için petrol gerekir.</p>
-    <p><b>Fetih:</b> düşman binasının canı bitince bina senin olur, sınırı da seninle gelir. Binası ve birimi kalmayan elenir.</p>
-    <p><b>Başlangıç barışı:</b> oyun başında herkes barışta. Süre bitene kadar kimse savaş ilan edemez, köyünü rahatça büyütürsün. Sonra botlar en yakın komşularına saldırır; uzaktakiler erken gelmez. Biri sana yürüyünce uyarı çıkar.</p>
-    <p><b>Gelişim:</b> 4 çağ var: Köy, Krallık, Barut, Sanayi. Ambar, çadır, demirci, kütüphane, şifahane, kule, atölye ve fabrikada toplam 19 geliştirme araştırılır. Sağdaki "Gelişim" düğmesi bütün ağacı gösterir.</p>
-    <p><b>Seri üretim:</b> bina panelinde "5'li" ile tek dokunuşta 5 birlik, "Sürekli" ile kaynak ve nüfus oldukça hiç durmadan üretim. Talim alanı, Montaj hattı ve Elektrik üretimi hızlandırır.</p>
-    <p><b>Savaş önleme belgesi:</b> barıştaki komşunla 10 dakikalık saldırmazlık belgesi imzalayabilirsin. Bir bot sana savaş açmadan önce haraç karşılığı belge teklif eder; reddedersen savaş başlar.</p>
-    <p><b>Diplomasi:</b> barış ve ittifak teklif et, savaş ilan et, kaynak takası ya da dakikalık ticaret anlaşması yap. Pazardan kaynak alıp satabilirsin.</p>
-  </div>
+  <section id="anaEkran">
+    <div class="hero"><canvas id="heroC"></canvas><div class="hero-y"><span class="rozet">Gerçek zamanlı strateji</span><h1>Fetih Çağı</h1><p>Bir çadır ve iki köylüyle başla. Kaynak topla, köyünü büyüt, 4 çağ boyunca ilerle, sınırlarını genişlet.</p></div></div>
+    <div id="kayitBolum" hidden>
+      <h2 class="bolum">Kayıtlı oyunlar</h2>
+      <div id="kayitListe"></div>
+    </div>
+    <button class="btn buyuk" id="yeniAc" type="button">Yeni oyun kur</button>
+    <div class="hizli">
+      <button type="button" id="hizliBasla"><b>Hızlı başla</b><small>Orta harita, 3 bot, orta zorluk</small></button>
+      <button type="button" id="yardimAc"><b>Nasıl oynanır</b><small>Kontroller ve kurallar</small></button>
+    </div>
+    <h2 class="bolum" id="yardimBaslik">Nasıl oynanır</h2>
+    <div class="kurallar" id="kurallar">
+      <details open><summary>Kamera ve kontroller</summary>
+        <p><b>Kamera:</b> tek parmakla kaydır, iki parmakla yakınlaştır. Sağ üstteki küçük haritaya dokununca oraya gider.</p>
+        <p><b>Seç ve emret:</b> birimine dokun, sonra gideceği yere dokun. Ağaca, taşa, madene, çalıya dokunursan köylü toplar; düşmana dokunursan saldırır. Seçili birime tekrar dokunursan yakındaki aynı türler de seçilir.</p>
+        <p><b>Kısayollar:</b> "Boş köylü" bekleyen köylüyü bulur, "Ordu" bütün askerleri seçer. Panelin sağ üstündeki ✕ seçimi kapatır.</p>
+      </details>
+      <details><summary>Köy ve ekonomi</summary>
+        <p><b>Köyü büyüt:</b> "İnşa" ile bina seç, haritayı kaydırıp ortadaki hayalet binayı yerleştir. Yalnızca kendi sınırının içine kurabilirsin; karakol sınırı genişletir. Her ev nüfusu 5 artırır. Ev, çiftlik, kule ve karakol üst üste kurulabilir.</p>
+        <p><b>Seri üretim:</b> bina panelinde "5'li" ile tek dokunuşta 5 birlik, "Sürekli" ile kaynak ve nüfus oldukça hiç durmadan üretim.</p>
+        <p><b>Pazar:</b> fazla kaynağını altına çevir, eksik olanı satın al.</p>
+      </details>
+      <details><summary>Çağlar ve gelişim</summary>
+        <p>4 çağ var: Köy, Krallık, Barut, Sanayi. Çağı çadırdan atlarsın. Ambar, çadır, demirci, kütüphane, şifahane, kule, atölye ve fabrikada 23 geliştirme araştırılır. Sağdaki "Gelişim" düğmesi bütün ağacı gösterir.</p>
+      </details>
+      <details><summary>Savaş ve fetih</summary>
+        <p><b>Fetih:</b> düşman binasının canı bitince bina senin olur, sınırı da seninle gelir. Mancınık, top ve obüs ise binayı yıkar. Binası ve birimi kalmayan elenir.</p>
+        <p><b>Birlikler:</b> mızraklı atlıyı, atlı okçuyu ve topu, okçu yayayı yener. Hekim yaralıları iyileştirir. Zırh hasarı azaltır.</p>
+      </details>
+      <details><summary>Diplomasi</summary>
+        <p><b>Başlangıç barışı:</b> oyun başında herkes barışta. Süre bitince botlar en yakın komşularına saldırır; biri sana yürüyünce uyarı çıkar.</p>
+        <p><b>Savaş önleme belgesi:</b> barıştaki komşunla 10 dakikalık saldırmazlık belgesi imzalayabilirsin. Bir bot sana savaş açmadan önce haraç karşılığı belge teklif eder; reddedersen savaş başlar.</p>
+        <p><b>Ticaret:</b> barış ve ittifak teklif et, kaynak takası ya da dakikalık ticaret anlaşması yap.</p>
+      </details>
+      <details><summary>Kayıt</summary>
+        <p>Oyun 20 saniyede bir ve uygulamadan çıkınca otomatik kayda yazılır. Oyun içindeki ☰ menüsünden 3 ayrı kayıt yuvasına da elle kaydedebilirsin.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="kurulum" hidden>
+    <button class="geri" id="kurGeri" type="button">‹ Geri</button>
+    <h1 class="kur-baslik">Yeni oyun</h1>
+    <div class="kart">
+      <h2>Hükümdar</h2>
+      <label class="alan"><span>Ülkenin adı</span><input id="kAd" maxlength="22" placeholder="Benim Beyliğim" autocomplete="off"></label>
+      <div class="alan"><span>Renk</span><div class="renkler" id="kRenk"></div></div>
+    </div>
+    <div class="kart">
+      <h2>Harita</h2>
+      <div class="ayar"><span>Boyut</span><div class="secim" id="sBoyut"><button data-v="64">Küçük</button><button data-v="96" class="on">Orta</button><button data-v="128">Büyük</button></div></div>
+      <div class="ayar dikey"><span>Arazi</span><div class="secim genis" id="sTip"><button data-v="karisik" class="on">Karışık</button><button data-v="ova">Ova</button><button data-v="goller">Göller</button><button data-v="dagli">Dağlık</button><button data-v="orman">Orman</button></div></div>
+      <p class="not" id="tipNot"></p>
+      <div class="ayar"><span>Kaynaklar</span><div class="secim" id="sKaynak"><button data-v="0.6">Az</button><button data-v="1" class="on">Normal</button><button data-v="1.6">Bol</button></div></div>
+      <canvas id="onizleme" width="192" height="192" aria-label="Harita önizlemesi"></canvas>
+      <button type="button" class="yenile" id="kYenile">Başka harita</button>
+    </div>
+    <div class="kart">
+      <h2>Rakipler</h2>
+      <div class="ayar"><span>Bot sayısı</span><div class="sayac"><button id="botEksi" type="button">−</button><b id="botSay">3</b><button id="botArti" type="button">+</button></div></div>
+      <div class="rakipler" id="rakipler"></div>
+      <div class="ayar"><span>Zorluk</span><div class="secim" id="sZor"><button data-v="0">Kolay</button><button data-v="1" class="on">Orta</button><button data-v="2">Zor</button></div></div>
+      <p class="not" id="zorNot"></p>
+    </div>
+    <div class="kart">
+      <h2>Kurallar</h2>
+      <div class="ayar dikey"><span>Başlangıç barışı</span><div class="secim genis" id="sBaris"><button data-v="0">Yok</button><button data-v="5">5 dk</button><button data-v="10" class="on">10 dk</button><button data-v="15">15 dk</button><button data-v="25">25 dk</button></div></div>
+      <div class="ayar"><span>Başlangıç kaynağı</span><div class="secim" id="sBas"><button data-v="1" class="on">Normal</button><button data-v="2">Bol</button><button data-v="4">Çok bol</button></div></div>
+    </div>
+    <div class="baslat-cubuk"><p id="kOzet"></p><button class="btn" id="basla" type="button">Oyunu başlat</button></div>
+  </section>
 </div>
 
 <div id="oyun" hidden>
@@ -200,7 +304,7 @@ a{color:inherit;text-decoration:none}
 
 <div class="modal" id="modal" hidden><div class="mk" id="mk"></div></div>
 <div class="toast" id="toast"></div>
-<div class="yuk" id="yuk" hidden>Harita hazırlanıyor…</div>
+<div class="yuk" id="yuk" hidden><div class="yuk-ic"><b>Fetih Çağı</b><span id="yukYazi">Harita hazırlanıyor…</span><div class="yuk-bar"><i></i></div><small id="yukIpucu"></small></div></div>
 
 <script type="module">
 // ============================================================
@@ -389,7 +493,7 @@ function gecilir(i, j) {
 // ---------- harita ----------
 function haritaYap(boyut, oyuncuSay, seed) {
   N = boyut;
-  const r = rngYap(seed), gu = gurultuYap(r), gn = gurultuYap(r);
+  const r = rngYap(seed), gu = gurultuYap(r), gn = gurultuYap(r), AR = ARAZI[G.ayar?.tip] || ARAZI.karisik, KB = G.ayar?.kaynak || 1;
   T = new Uint8Array(N * N); KT = new Int8Array(N * N).fill(-1); KM = new Float32Array(N * N); BLK = new Int32Array(N * N); SAH = new Int8Array(N * N).fill(-1);
   const E = new Float32Array(N * N);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -398,7 +502,7 @@ function haritaYap(boyut, oyuncuSay, seed) {
     let e = gu(i / 15, j / 15) - (kenar < 1 ? (1 - kenar) * 0.25 : 0);
     const m = gn(i / 11 + 40, j / 11 + 40);
     E[k] = e;
-    T[k] = e < 0.3 ? 2 : e < 0.335 ? 1 : e > 0.71 ? 3 : m > 0.6 ? 4 : 0;
+    T[k] = e < AR.su ? 2 : e < AR.su + 0.035 ? 1 : e > AR.dag ? 3 : m > AR.orman ? 4 : 0;
   }
   // nehirler: dağdan suya doğru yürü, arada sığ geçitler bırak
   for (let n = 0; n < Math.max(2, N / 40); n++) {
@@ -451,10 +555,10 @@ function haritaYap(boyut, oyuncuSay, seed) {
   }
   const alan = (N * N) / 9216;
   const dagit = (tur, adet, boy, mik) => { for (let n = 0; n < adet; n++) kume(tur, 4 + Math.floor(r() * (N - 8)), 4 + Math.floor(r() * (N - 8)), boy, mik); };
-  dagit("yemek", 10 * alan, 4, 150); dagit("tas", 10 * alan, 5, 400); dagit("demir", 9 * alan, 5, 400); dagit("altin", 7 * alan, 4, 400); dagit("petrol", 7 * alan, 3, 500);
+  dagit("yemek", 10 * alan * KB, 4, 150); dagit("tas", 10 * alan * KB, 5, 400); dagit("demir", 9 * alan * KB, 5, 400); dagit("altin", 7 * alan * KB, 4, 400); dagit("petrol", 7 * alan * KB, 3, 500);
   // köşe yükseklikleri
   HC = new Float32Array((N + 1) * (N + 1));
-  const tYuk = (k) => T[k] === 2 ? -0.45 : T[k] === 1 ? 0.02 : T[k] === 3 ? 0.9 + (E[k] - 0.71) * 9 : 0.1 + (E[k] - 0.4) * 0.5;
+  const tYuk = (k) => T[k] === 2 ? -0.45 : T[k] === 1 ? 0.02 : T[k] === 3 ? 0.9 + (E[k] - AR.dag) * 9 : 0.1 + (E[k] - 0.4) * 0.5;
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
     let s = 0, n = 0, su = false;
     for (const [a, b] of [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]]) if (icinde(a, b)) { const k = kIdx(a, b); s += tYuk(k); n++; if (T[k] === 2) su = true; }
@@ -659,7 +763,11 @@ function birimGuncelle(u, dt) {
   }
   if (e.t === "insa") {
     const b = G.E.get(e.id);
-    if (!b || b.p !== u.p || b.insa >= 1) { u.emir = null; const once = u.onceki; u.onceki = null; if (b && b.p === u.p && b.tur === "ciftlik" && !ciftlikIscisi(b)) emirVer(u, { t: "ciftlik", id: b.id }); else if (once) emirVer(u, once); return; }
+    if (!b || b.p !== u.p || b.insa >= 1) {
+      u.emir = null;
+      let sonraki = null, sd = 12; for (const x of G.binalar) if (x.p === u.p && x.insa < 1) { const d2 = binaUzak(x, u.x, u.z); if (d2 < sd) { sd = d2; sonraki = x; } }
+      if (sonraki) { const o2 = u.onceki; emirVer(u, { t: "insa", id: sonraki.id }); u.onceki = o2; return; }
+      const once = u.onceki; u.onceki = null; if (b && b.p === u.p && b.tur === "ciftlik" && !ciftlikIscisi(b)) emirVer(u, { t: "ciftlik", id: b.id }); else if (once) emirVer(u, once); return; }
     if (binaUzak(b, u.x, u.z) <= 1.2) {
       u.yol = []; u.calis = G.zaman; u.calisHiz = 2.2; u.yon = Math.atan2(merkez(b)[0] - u.x, merkez(b)[1] - u.z); const s = BINA[b.tur].sure;
       const hz = oyuncu(u.p).tek.has("mimarlik") ? 1.3 : 1; b.insa = Math.min(1, b.insa + (dt * hz) / s); b.hp = Math.min(b.max, b.hp + (b.max * 0.9 * dt * hz) / s);
@@ -743,12 +851,13 @@ function vur(a, h) {
     if (h.w) {
       if (h.insa < 1 || a.w || d?.sinif === "kusatma") { R.yikildi?.(h); binaSil(h); if (h.p === G.ben) toast(`${BINA[h.tur].ad} yıkıldı.`); }
       else fethet(h, a.p);
-    } else { R.oldu?.(h); birimSil(h); }
+    } else { R.oldu?.(h); birimSil(h); if (G.ist) { G.ist[a.p].oldur++; G.ist[h.p].kayip++; } }
   }
 }
 function fethet(b, p) {
   const eski = b.p;
-  b.p = p; b.hp = b.max * 0.3; b.kuyruk = []; b.t = 0; b.top = null;
+  b.p = p; b.hp = b.max * 0.3; b.kuyruk = []; b.t = 0; b.top = null; b.tekrar = null;
+  if (G.ist) { G.ist[p].fetih++; G.ist[eski].kayipBina++; }
   for (const u of G.birimler) if (u.emir && u.emir.id === b.id && u.p === eski) u.emir = null;
   bolgeHesapla(); R.binaYenile?.(b); R.fetih?.(b, p);
   if (p === G.ben) toast(`${oyuncu(eski).ad}: ${BINA[b.tur].ad} fethedildi!`);
@@ -1113,9 +1222,12 @@ function elemeKontrol() {
 }
 function oyunBitti(kazandi) {
   G.bitti = true; kayitSil();
-  modalAc(`<h2>${kazandi ? "Zafer!" : "Yenildin"}</h2><p>${kazandi ? "Bütün rakiplerin elendi ya da müttefikin oldu. Haritanın hakimi sensin." : "Binan ve birimin kalmadı."}</p>
-    <p>Süre: ${Math.floor(G.zaman / 60)} dk · Çağ: ${CAGLAR[ben().cag].ad}</p>
-    <div class="satir2"><button class="btn" data-a="yeni">Yeni oyun</button><button class="btn ikinci" data-a="izle">Haritaya bak</button></div>`);
+  const ist = G.ist?.[G.ben] || {};
+  modalAc(`<div class="son ${kazandi ? "zafer" : "yenilgi"}"><small>${kazandi ? "Oyun bitti" : "Oyun bitti"}</small><h2>${kazandi ? "Zafer!" : "Yenildin"}</h2><p>${kazandi ? "Bütün rakiplerin elendi ya da müttefikin oldu. Haritanın hakimi sensin." : "Binan ve birimin kalmadı."}</p></div>
+    <div class="ozet"><div><b>${Math.floor(G.zaman / 60)} dk</b><small>Süre</small></div><div><b>${CAGLAR[ben().cag].ad.split(" ")[0]}</b><small>Çağ</small></div><div><b>${ben().tek.size}</b><small>Geliştirme</small></div>
+      <div><b>${ist.oldur || 0}</b><small>Öldürülen</small></div><div><b>${ist.kayip || 0}</b><small>Kayıp</small></div><div><b>${ist.fetih || 0}</b><small>Fethedilen bina</small></div></div>
+    ${istAc()}
+    <div class="satir2"><button class="btn" data-a="yeni">Ana menü</button><button class="btn ikinci" data-a="izle">Haritaya bak</button></div>`, "son");
 }
 const ben = () => oyuncu(G.ben);
 
@@ -1123,6 +1235,8 @@ const ben = () => oyuncu(G.ben);
 //  Görüntü (three.js)
 // ============================================================
 const R = { oluler: [], yikilan: [], mermiler: [] };
+const AYAR = { can: "secili", kamera: 1, efekt: 1, yazi: 1 };
+try { Object.assign(AYAR, JSON.parse(localStorage.getItem("fetih-ayarlar") || "{}")); } catch {}
 let rend, sahne, kam, ray, arazi, bolgeTex, bolgeVeri, agacM, kayM, agacIdx, kayIdx, hayalet, isaretM, sinirM, dekorIdx;
 const kamH = { x: 48, z: 48, d: 40, hd: 20, vx: 0, vz: 0, tut: false };
 const U_ZAMAN = { value: 0 };
@@ -1359,6 +1473,7 @@ function psKur() {
   PS.m = new THREE.Points(g, PS.mat); PS.m.frustumCulled = false; PS.m.renderOrder = 6; sahne.add(PS.m);
 }
 function pt(x, y, z, vx, vy, vz, omur, b0, b1, renk, a0 = 1, g = 0, sur = 0) {
+  if (AYAR.efekt < 1 && Math.random() > AYAR.efekt) return;
   const i = PS.i; PS.i = (i + 1) % PS.n;
   PS.pos[i * 3] = x; PS.pos[i * 3 + 1] = y; PS.pos[i * 3 + 2] = z; PS.vel[i * 3] = vx; PS.vel[i * 3 + 1] = vy; PS.vel[i * 3 + 2] = vz;
   PS.yas[i] = 0; PS.omur[i] = omur; PS.b0[i] = b0; PS.b1[i] = b1; PS.a0[i] = a0; PS.g[i] = g; PS.sur[i] = sur;
@@ -1635,7 +1750,7 @@ R.cag = (p, c) => {
   for (const b of G.binalar) if (b.p === p && b.tur === "cadir") { const [x, z] = merkez(b), y = yer(x, z); for (let k = 0; k < 40; k++) pt(x + rs(1.2), y + 0.2, z + rs(1.2), rs(0.5), 1.4 + Math.random() * 1.5, rs(0.5), 1.4, 0.18, 0.04, Math.random() < 0.5 ? "#ffd84a" : "#fff3c0", 1, 0.6, 0.6); }
 };
 const YAZI_RENK = { yemek: "#ff8a7a", odun: "#e0b47c", tas: "#e2e4e8", demir: "#a9c0dc", altin: "#ffd84a", petrol: "#c6c6d6" };
-R.teslim = (u, tur, mik) => { if (u.p === G.ben && mik >= 1 && yakin(u.x, u.z, 22)) R.yazi(u.x, yer(u.x, u.z) + 0.65, u.z, `+${Math.floor(mik)} ${KAY_AD[tur]}`, YAZI_RENK[tur]); };
+R.teslim = (u, tur, mik) => { if (AYAR.yazi && u.p === G.ben && mik >= 1 && yakin(u.x, u.z, 22)) R.yazi(u.x, yer(u.x, u.z) + 0.65, u.z, `+${Math.floor(mik)} ${KAY_AD[tur]}`, YAZI_RENK[tur]); };
 R.yazi = (x, y, z, metin, renk) => {
   if (!kam) return;
   V3s.set(x, y, z).project(kam);
@@ -1718,7 +1833,7 @@ function ciz(dt) {
       V1.set(u.x - Math.sin(u.yon) * 0.1, yy + 0.3 + zipla, u.z - Math.cos(u.yon) * 0.1); Q1.setFromAxisAngle(EY, u.yon); V2.setScalar(0.6 + Math.min(1, u.tasi.mik / TASI) * 0.5); M4.compose(V1, Q1, V2);
       R.yuk.setMatrixAt(yn, M4); R.yuk.instanceColor.array.set(rgb(KAY_RENK[u.tasi.tur] === "#26262e" ? "#3a3a46" : KAY_RENK[u.tasi.tur]), yn * 3); yn++;
     }
-    if (u.hp < u.max && (SEC.has(u.id) || G.zaman - (u.vurulZ ?? -9) < 4)) cubuk(u.x, yy + birimBoy(u.tur), u.z, 0.42, Math.max(0, u.hp / u.max), iliskiRenk(u.p));
+    if (u.hp < u.max && (AYAR.can === "hep" || SEC.has(u.id) || G.zaman - (u.vurulZ ?? -9) < 4)) cubuk(u.x, yy + birimBoy(u.tur), u.z, 0.42, Math.max(0, u.hp / u.max), iliskiRenk(u.p));
   }
   for (let n = R.oluler.length - 1; n >= 0; n--) {
     const o = R.oluler[n]; o.t += dt;
@@ -1890,7 +2005,7 @@ function kontrolKur() {
     if (pinch && ptr.size >= 2) { const [a, b] = [...ptr.values()]; kamH.hd = pinch.kd * pinch.d / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)); return; }
     if (surukle) {
       if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 9) surukle.hareket = true;
-      if (surukle.hareket) { const s = kamH.d * 0.0021 * (900 / Math.max(innerHeight, 400)); kamH.x -= dx * s; kamH.z -= dy * s * 1.25; kamH.vx = -dx * s; kamH.vz = -dy * s * 1.25; p.sonT = performance.now(); }
+      if (surukle.hareket) { const s = kamH.d * 0.0021 * (900 / Math.max(innerHeight, 400)) * AYAR.kamera; kamH.x -= dx * s; kamH.z -= dy * s * 1.25; kamH.vx = -dx * s; kamH.vz = -dy * s * 1.25; p.sonT = performance.now(); }
     }
   });
   const bitir = (e) => {
@@ -1927,9 +2042,11 @@ function kontrolKur() {
     let ins = [...SEC].map((id) => G.E.get(id)).filter((u) => u && !u.w && u.tur === "koylu" && u.p === G.ben);
     if (!ins.length) { const bos = G.birimler.filter((u) => u.p === G.ben && u.tur === "koylu").sort((a, b) => (!!a.emir - !!b.emir) || Math.hypot(a.x - kamH.x, a.z - kamH.z) - Math.hypot(b.x - kamH.x, b.z - kamH.z)); ins = bos.slice(0, 2); }
     if (!yeterli(G.ben, BINA[tur].bedel)) { toast("Kaynağın yetmiyor."); return; }
-    const b = insaBaslat(G.ben, tur, YERLES.i, YERLES.j, ins);
+    const mesgul = ins.length && ins.every((u) => u.emir?.t === "insa");
+    const b = insaBaslat(G.ben, tur, YERLES.i, YERLES.j, ins.filter((u) => u.emir?.t !== "insa"));
     if (!b) { toast("Buraya kurulamaz."); return; }
     if (!ins.length) toast("Köylün yok: bina yarım kaldı.");
+    else if (mesgul) toast("Köylüler eldeki inşaatı bitirince buna geçecek.");
     // ev, çiftlik, kule ve karakol üst üste kurulabilir: kurma modu açık kalır, kamera bir yana kayar
     if (["ev", "ciftlik", "kule", "karakol"].includes(tur) && yeterli(G.ben, BINA[tur].bedel)) { kamH.x += BINA[tur].w + 0.5; toast(`${BINA[tur].ad} kuruldu. Bir tane daha kurmak için kaydır, bitince "Bitti"ye bas.`); $("#yVaz").textContent = "Bitti"; return; }
     yerlesBitir(); SEC.clear(); SEC.add(b.id); panelCiz();
@@ -2121,7 +2238,41 @@ function teklifGoster() {
 }
 function durdurMenu() {
   G.durdu = true;
-  modalAc(`<h2>Oyun durdu</h2><p>${Math.floor(G.zaman / 60)} dakikadır oynuyorsun.</p><div class="satir2"><button class="btn" data-a="devam">Devam et</button></div><div class="satir2"><button class="btn ikinci" data-a="yeni">Kaydet ve menüye dön</button></div><p style="margin-top:10px">Oyun her 20 saniyede bir ve uygulamadan çıkınca bu cihaza kendiliğinden kaydedilir.</p>`, "dur");
+  const o = ben(), nuf = nufus(G.ben), asker = G.birimler.filter((u) => u.p === G.ben && askeriMi(u.tur)).length, bina = G.binalar.filter((b) => b.p === G.ben).length;
+  const kayit = kayitOku("oto");
+  modalAc(`<div class="dur-ust"><i style="background:${o.renk}"></i><div><h2>${esc(o.ad)}</h2><p>${CAGLAR[o.cag].ad} · ${Math.floor(G.zaman / 60)}. dakika · oyun duraklatıldı</p></div></div>
+    <div class="ozet">
+      <div><b>${nuf}/${nufusSiniri(G.ben)}</b><small>Nüfus</small></div><div><b>${asker}</b><small>Asker</small></div><div><b>${bina}</b><small>Bina</small></div>
+      <div><b>${Math.round(ordu(G.ben))}</b><small>Ordu gücü</small></div><div><b>${o.tek.size}/${Object.keys(TEK).length}</b><small>Geliştirme</small></div><div><b>${G.oyuncular.filter((q) => !q.elendi && q.id !== G.ben).length}</b><small>Rakip</small></div>
+    </div>
+    <div class="mliste">
+      <button type="button" data-a="devam" class="ana"><b>Devam et</b></button>
+      <button type="button" data-a="kaydetAc"><b>Kaydet</b><small>${kayit ? `Otomatik kayıt: ${tarihYaz(kayit.tarih)}` : "3 kayıt yuvası"}</small></button>
+      <button type="button" data-a="ist"><b>Ülkeler ve istatistik</b><small>Kim ne durumda</small></button>
+      <button type="button" data-a="ayarlar"><b>Ayarlar</b><small>Kamera, efektler, can çubukları</small></button>
+      <button type="button" data-a="yardim"><b>Nasıl oynanır</b></button>
+      <button type="button" data-a="yeni" class="cik"><b>Kaydet ve ana menüye dön</b></button>
+    </div>`, "dur");
+}
+function kaydetAc() {
+  modalAc(`<button class="mgeri" type="button" data-a="dur">‹ Menü</button><h2>Kaydet</h2><p>Bir yuva seç. Doluysa üzerine yazılır. Otomatik kayıt ayrıca 20 saniyede bir tutulur.</p><div class="mliste">` +
+    ["1", "2", "3"].map((sl) => { const k = kayitOku(sl); return `<button type="button" data-kslot="${sl}"><b>Kayıt ${sl}</b><small>${k ? `${esc(k.oy[0].ad)} · ${Math.floor(k.zaman / 60)}. dk · ${tarihYaz(k.tarih)} · üzerine yaz` : "Boş"}</small></button>`; }).join("") + `</div>`, "dur");
+}
+function istAc(son) {
+  const satir = G.oyuncular.map((o) => {
+    const ist = G.ist?.[o.id] || {}, r = o.id === G.ben ? "" : `<span class="durum d${G.rel[G.ben][o.id]}">${ILISKI[G.rel[G.ben][o.id]]}</span>`;
+    return `<tr class="${o.elendi ? "el" : ""}"><td><i style="background:${o.renk}"></i>${esc(o.ad)} ${o.elendi ? "<small>elendi</small>" : r}</td><td>${o.cag + 1}</td><td>${G.birimler.filter((u) => u.p === o.id).length}</td><td>${G.binalar.filter((b) => b.p === o.id).length}</td><td>${o.tek.size}</td><td>${ist.oldur || 0}</td><td>${ist.fetih || 0}</td></tr>`;
+  }).join("");
+  return `<div class="tablo"><table><thead><tr><th>Ülke</th><th>Çağ</th><th>Nüfus</th><th>Bina</th><th>Gel.</th><th>Öldürdü</th><th>Fetih</th></tr></thead><tbody>${satir}</tbody></table></div>`;
+}
+function ayarlarAc() {
+  const sec = (k, l) => `<div class="secim">${l.map(([v, ad]) => `<button type="button" data-ayar="${k}" data-v="${v}" class="${String(AYAR[k]) === String(v) ? "on" : ""}">${ad}</button>`).join("")}</div>`;
+  modalAc(`<button class="mgeri" type="button" data-a="dur">‹ Menü</button><h2>Ayarlar</h2>
+    <div class="ayar dikey"><span>Kamera kaydırma hızı</span>${sec("kamera", [[0.7, "Yavaş"], [1, "Normal"], [1.4, "Hızlı"]])}</div>
+    <div class="ayar dikey"><span>Efektler (duman, toz, kıvılcım)</span>${sec("efekt", [[0.35, "Az"], [1, "Çok"]])}</div>
+    <div class="ayar dikey"><span>Can çubukları</span>${sec("can", [["secili", "Seçili ve vurulan"], ["hep", "Bütün yaralılar"]])}</div>
+    <div class="ayar dikey"><span>Toplanan kaynak yazıları</span>${sec("yazi", [[1, "Açık"], [0, "Kapalı"]])}</div>
+    <p class="not">Ayarlar bu cihazda saklanır. Telefon ısınırsa efektleri azalt.</p>`, "dur");
 }
 function modalTik(e) {
   const a = e.target.closest("[data-a]")?.dataset.a;
@@ -2129,6 +2280,15 @@ function modalTik(e) {
   if (a === "kapat") modalKapat();
   if (a === "devam") { G.durdu = false; modalKapat(); }
   if (a === "yeni") { if (!G.bitti) kaydet(); location.reload(); }
+  if (a === "dur") durdurMenu();
+  if (a === "kaydetAc") kaydetAc();
+  if (a === "ist") modalAc(`<button class="mgeri" type="button" data-a="dur">‹ Menü</button><h2>Ülkeler</h2><p>${Math.floor(G.zaman / 60)}. dakika. Gel. = araştırılan geliştirme sayısı.</p>${istAc()}`, "dur");
+  if (a === "ayarlar") ayarlarAc();
+  if (a === "yardim") modalAc(`<button class="mgeri" type="button" data-a="dur">‹ Menü</button><h2>Nasıl oynanır</h2><div class="kurallar">${$("#kurallar").innerHTML}</div>`, "dur");
+  const ks = e.target.closest("[data-kslot]");
+  if (ks) { toast(kaydet(ks.dataset.kslot) ? `Kayıt ${ks.dataset.kslot} kaydedildi.` : "Kaydedilemedi: telefonda yer kalmamış olabilir."); kaydetAc(); }
+  const ay = e.target.closest("[data-ayar]");
+  if (ay) { const v = ay.dataset.v; AYAR[ay.dataset.ayar] = isNaN(+v) ? v : +v; try { localStorage.setItem("fetih-ayarlar", JSON.stringify(AYAR)); } catch {} ayarlarAc(); }
   if (a === "izle") { modalKapat(); }
   if (a === "dip") dipAc();
   if (a === "tkabul" || a === "tred") {
@@ -2186,8 +2346,9 @@ function dongu(t) {
 }
 // ---------- kayıt: bu cihazda saklanır, 20 saniyede bir ve uygulamadan çıkınca ----------
 const KAYIT_ANAHTAR = "fetih-kayit-v1";
-function kaydet() {
-  if (!G.oyuncular.length || G.bitti || !KT) return;
+const slotAnahtar = (s = "oto") => s === "oto" ? KAYIT_ANAHTAR : `fetih-kayit-${s}`;
+function kaydet(slot = "oto") {
+  if (!G.oyuncular.length || G.bitti || !KT || !G.ayar) return false;
   try {
     const km = []; for (let k = 0; k < N * N; k++) if (KT[k] >= 0) km.push(k, Math.round(KM[k]));
     const v = {
@@ -2196,22 +2357,22 @@ function kaydet() {
       oy: G.oyuncular.map((o) => ({ ...o, tek: [...o.tek], oz: undefined })),
       bn: G.binalar.map((b) => ({ id: b.id, p: b.p, tur: b.tur, i: b.i, j: b.j, hp: b.hp, max: b.max, insa: b.insa, kuyruk: b.kuyruk, t: b.t, top: b.top, tekrar: b.tekrar, umod: b.umod })),
       br: G.birimler.map((u) => ({ id: u.id, p: u.p, tur: u.tur, x: u.x, z: u.z, hp: u.hp, max: u.max, emir: u.emir, tasi: u.tasi, yon: u.yon })),
-      kam: [kamH.x, kamH.z, kamH.hd],
+      kam: [kamH.x, kamH.z, kamH.hd], tarih: Date.now(), ist: G.ist,
     };
-    localStorage.setItem(KAYIT_ANAHTAR, JSON.stringify(v));
-  } catch (e) { console.warn("Kaydedilemedi", e); }
+    localStorage.setItem(slotAnahtar(slot), JSON.stringify(v)); return true;
+  } catch (e) { console.warn("Kaydedilemedi", e); return false; }
 }
-const kayitOku = () => { try { return JSON.parse(localStorage.getItem(KAYIT_ANAHTAR) || "null"); } catch { return null; } };
-const kayitSil = () => { try { localStorage.removeItem(KAYIT_ANAHTAR); } catch {} };
-addEventListener("pagehide", kaydet);
+const kayitOku = (s = "oto") => { try { return JSON.parse(localStorage.getItem(slotAnahtar(s)) || "null"); } catch { return null; } };
+const kayitSil = (s = "oto") => { try { localStorage.removeItem(slotAnahtar(s)); } catch {} };
+addEventListener("pagehide", () => kaydet());
 document.addEventListener("visibilitychange", () => { if (document.hidden) kaydet(); });
 
 async function oyunuBaslat(ayar, kayit = null) {
-  $("#yuk").hidden = false;
+  $("#yuk").hidden = false; $("#yukYazi").textContent = kayit ? "Kayıt açılıyor…" : "Harita hazırlanıyor…"; $("#yukIpucu").textContent = "İpucu: " + IPUCLARI[Math.floor(Math.random() * IPUCLARI.length)];
   await new Promise((r) => setTimeout(r, 30));
-  if (!(await threeYukle())) { $("#yuk").textContent = "3D yüklenemedi. İnternetini kontrol et."; return; }
+  if (!(await threeYukle())) { $("#yukYazi").textContent = "3D yüklenemedi. İnternetini kontrol edip sayfayı yenile."; return; }
   if (kayit) ayar = kayit.ayar;
-  const kisi = ayar.bot + 1, seed = kayit ? kayit.seed : (Math.random() * 1e9) | 0;
+  const kisi = ayar.bot + 1, seed = kayit ? kayit.seed : ayar.seed ?? ((Math.random() * 1e9) | 0);
   G.ayar = { ...ayar }; G.seed = seed;
   const yerler = haritaYap(ayar.boyut, kisi, seed);
   if (kayit) {
@@ -2225,17 +2386,20 @@ async function oyunuBaslat(ayar, kayit = null) {
     Object.assign(G, { rel: kayit.rel, relZaman: kayit.relZaman, ateskes: kayit.ateskes, ateskesBildi: kayit.ateskesBildi, anlasma: kayit.anlasma || [], zaman: kayit.zaman });
   } else {
     G.oyuncular = [];
-    for (let p = 0; p < kisi; p++) G.oyuncular.push({ id: p, ad: p === 0 ? "Sen" : ULKE_ADLARI[p - 1], renk: RENKLER[p], bot: p > 0, zor: ayar.zor, cag: 0, elendi: false, k: { yemek: 200, odun: 220, tas: 100, demir: 0, altin: 0, petrol: 0 }, tek: new Set() });
+    const rs2 = renkSirasi(ayar.renk || 0), b0 = ayar.bas || 1;
+    for (let p = 0; p < kisi; p++) G.oyuncular.push({ id: p, ad: p === 0 ? ayar.ad || "Sen" : ULKE_ADLARI[p - 1], renk: rs2[p], bot: p > 0, zor: ayar.zor, cag: 0, elendi: false, k: { yemek: 200 * b0, odun: 220 * b0, tas: 100 * b0, demir: b0 > 1 ? 100 * b0 : 0, altin: b0 > 1 ? 80 * b0 : 0, petrol: 0 }, tek: new Set() });
     G.rel = G.oyuncular.map((a) => G.oyuncular.map((b) => (a.id === b.id ? 3 : 1)));
     G.ateskes = ayar.baris * 60; G.ateskesBildi = !G.ateskes;
     G.relZaman = G.oyuncular.map(() => G.oyuncular.map(() => 0));
   }
+  G.ist = kayit?.ist || G.oyuncular.map(() => ({ oldur: 0, kayip: 0, fetih: 0, kayipBina: 0 }));
   G.pakt = kayit?.pakt || G.oyuncular.map(() => G.oyuncular.map(() => 0));
   await gorunumKur();
   if (kayit) {
+    G.id = kayit.id + 1;
     for (const v of kayit.bn) { const b = binaYap(v.p, v.tur, v.i, v.j, true); G.E.delete(b.id); Object.assign(b, v); G.E.set(b.id, b); for (let a = 0; a < b.w; a++) for (let c = 0; c < b.w; c++) BLK[kIdx(b.i + a, b.j + c)] = b.id; }
     for (const v of kayit.br) { const u = birimYap(v.p, v.tur, v.x, v.z); G.E.delete(u.id); Object.assign(u, v, { yol: [], dogZ: -9 }); G.E.set(u.id, u); }
-    G.id = kayit.id; bolgeHesapla();
+    bolgeHesapla();
     for (const b of G.binalar) R.binaYenile(b);
     [kamH.x, kamH.z, kamH.hd] = kayit.kam; kamH.d = kamH.hd + 14;
   } else {
@@ -2252,28 +2416,104 @@ async function oyunuBaslat(ayar, kayit = null) {
   $("#menu").hidden = true; $("#oyun").hidden = false; $("#yuk").hidden = true;
   boyutla(); bolgeCiz();
   requestAnimationFrame(dongu);
-  setInterval(kaydet, 20000);
+  setInterval(() => kaydet(), 20000);
   toast(kayit ? `Kaldığın yerden devam: ${Math.floor(G.zaman / 60)}. dakika.` : "Çadırına dokun, köylü üret. Köylüne dokunup ağaca ya da çalıya dokun.");
 }
 
 // ---------- menü ----------
-const ayar = { boyut: 96, bot: 3, zor: 1, baris: 10 };
-for (const [id, key] of [["#sBoyut", "boyut"], ["#sZor", "zor"], ["#sBaris", "baris"]]) $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; ayar[key] = +b.dataset.v; for (const x of $(id).children) x.classList.toggle("on", x === b); });
-$("#botEksi").onclick = () => { ayar.bot = Math.max(1, ayar.bot - 1); $("#botSay").textContent = ayar.bot; };
-$("#botArti").onclick = () => { ayar.bot = Math.min(7, ayar.bot + 1); $("#botSay").textContent = ayar.bot; };
-$("#basla").onclick = () => { kayitSil(); oyunuBaslat(ayar); };
-{
-  const k = kayitOku();
-  if (k) { const b = $("#devam"); b.hidden = false; b.querySelector("small").textContent = `${Math.floor(k.zaman / 60)}. dakika · ${CAGLAR[k.oy[0].cag].ad} · ${k.ayar.bot} bot`; b.onclick = () => oyunuBaslat(ayar, k); }
+const ARAZI = {
+  karisik: { ad: "Karışık", su: 0.3, dag: 0.71, orman: 0.6, not: "Her şeyden biraz: göller, nehirler, dağlar ve ormanlar." },
+  ova: { ad: "Ova", su: 0.22, dag: 0.8, orman: 0.64, not: "Geniş düzlükler, az su ve dağ. Ordular kolay yürür, savunmak zordur." },
+  goller: { ad: "Göller", su: 0.37, dag: 0.75, orman: 0.6, not: "Büyük göller ve kıyılar. Karadan geçitler daralır." },
+  dagli: { ad: "Dağlık", su: 0.27, dag: 0.62, orman: 0.58, not: "Sarp dağlar doğal sur gibidir. Geçitleri tutan kazanır." },
+  orman: { ad: "Orman", su: 0.28, dag: 0.73, orman: 0.48, not: "Sık ormanlar: bol odun, dar yollar." },
+};
+const BOYUT_AD = { 64: "Küçük", 96: "Orta", 128: "Büyük" };
+const ZOR_NOT = ["Botlar yavaş gelişir, geç saldırır.", "Dengeli rakipler.", "Botlar hızlı toplar, kalabalık ordu kurar."];
+const IPUCLARI = ["Çiftlikler bitmez: çalılar tükenince köylülerini çiftliğe gönder.", "Mızraklılar atlılara karşı en ucuz çözümdür.", "Karakol sınırını genişletir, yeni madenlere ulaşırsın.", "Barış bitmeden en az bir kule ve kışla kur.", "Bir bot belge teklif ederse ordu gücüne bak: zayıfsan imzala.", "Pazarda fazla odunu altına çevirip çağ atlayabilirsin.", "Hekimler savaştan dönen askerleri iyileştirir.", "Mancınık ve top binayı yıkar, fethetmek için yaya ve atlı kullan."];
+const ayar = { boyut: 96, bot: 3, zor: 1, baris: 10, tip: "karisik", kaynak: 1, bas: 1, ad: "", renk: 0 };
+try { Object.assign(ayar, JSON.parse(localStorage.getItem("fetih-son-ayar") || "{}")); } catch {}
+ayar.seed = (Math.random() * 1e9) | 0;
+const renkSirasi = (r) => [RENKLER[r], ...RENKLER.filter((_, i) => i !== r)];
+const SECIMLER = [["#sBoyut", "boyut"], ["#sZor", "zor"], ["#sBaris", "baris"], ["#sTip", "tip"], ["#sKaynak", "kaynak"], ["#sBas", "bas"]];
+function kurulumCiz() {
+  for (const [id, key] of SECIMLER) for (const x of $(id).children) x.classList.toggle("on", String(ayar[key]) === x.dataset.v);
+  $("#botSay").textContent = ayar.bot;
+  $("#kRenk").innerHTML = RENKLER.map((c, i) => `<button type="button" data-renk="${i}" class="${i === ayar.renk ? "on" : ""}" style="background:${c}" aria-label="Renk ${i + 1}"></button>`).join("");
+  const rs2 = renkSirasi(ayar.renk);
+  $("#rakipler").innerHTML = Array.from({ length: ayar.bot }, (_, n) => `<span><i style="background:${rs2[n + 1]}"></i>${ULKE_ADLARI[n]}</span>`).join("");
+  $("#tipNot").textContent = ARAZI[ayar.tip].not;
+  $("#zorNot").textContent = ZOR_NOT[ayar.zor];
+  $("#kOzet").textContent = `${BOYUT_AD[ayar.boyut]} ${ARAZI[ayar.tip].ad.toLocaleLowerCase("tr")} harita · ${ayar.bot} rakip · ${BOT_ZOR[ayar.zor].ad} · ${ayar.baris ? `${ayar.baris} dk barış` : "barış yok"}`;
+  onizlemeIste();
 }
-// menü resmi: küçük bir harita çizimi
+let onizT;
+function onizlemeIste() { clearTimeout(onizT); onizT = setTimeout(onizlemeCiz, 60); }
+function haritaResmi(cv, ay, seed, kisi, binalar) {
+  G.ayar = ay;
+  const yerler = haritaYap(ay.boyut, kisi, seed);
+  const c = cv.getContext("2d"), S = cv.width / N, im = c.createImageData(N, N);
+  const rk = [[121, 168, 76], [217, 201, 141], [63, 134, 189], [139, 133, 121], [47, 107, 45]], kr = { yemek: [194, 58, 58], tas: [200, 200, 205], demir: [92, 111, 134], altin: [242, 197, 53], petrol: [20, 20, 25] };
+  for (let k = 0; k < N * N; k++) { const r = KT[k] > 1 ? kr[KAY[KT[k]]] : KT[k] === 0 ? kr.yemek : rk[T[k]]; im.data.set([...r, 255], k * 4); }
+  const ara = document.createElement("canvas"); ara.width = ara.height = N; ara.getContext("2d").putImageData(im, 0, 0);
+  c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height); c.drawImage(ara, 0, 0, cv.width, cv.height);
+  return { yerler, S, c };
+}
+function onizlemeCiz() {
+  const kisi = ayar.bot + 1, { yerler, S, c } = haritaResmi($("#onizleme"), ayar, ayar.seed, kisi), rs2 = renkSirasi(ayar.renk);
+  yerler.forEach(([i, j], p) => { c.fillStyle = rs2[p] + "55"; c.beginPath(); c.arc((i + 1) * S, (j + 1) * S, 7 * S, 0, 7); c.fill(); c.fillStyle = rs2[p]; c.strokeStyle = "#fff"; c.lineWidth = p === 0 ? 2 : 1; c.beginPath(); c.arc((i + 1) * S, (j + 1) * S, p === 0 ? 5 : 3.5, 0, 7); c.fill(); c.stroke(); });
+}
+const tarihYaz = (t) => t ? new Date(t).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+const SLOTLAR = ["oto", "1", "2", "3"];
+const slotAd = (s) => s === "oto" ? "Otomatik kayıt" : `Kayıt ${s}`;
+function kayitlarCiz() {
+  const l = SLOTLAR.map((s) => [s, kayitOku(s)]).filter(([, k]) => k);
+  $("#kayitBolum").hidden = !l.length;
+  $("#kayitListe").innerHTML = l.map(([s, k]) => {
+    const o = k.oy[0], nuf = k.br.filter((u) => u.p === 0).length, bina = k.bn.filter((b) => b.p === 0).length, asker = k.br.filter((u) => u.p === 0 && u.tur !== "koylu").length;
+    return `<div class="kayit-kart"><canvas class="kmini" width="96" height="96" data-kmini="${s}"></canvas><div class="kbilgi">
+      <b>${slotAd(s)}</b><small>${tarihYaz(k.tarih)}${k.tarih ? " · " : ""}${Math.floor(k.zaman / 60)}. dakika</small>
+      <div class="kchip"><span style="color:${o.renk}">●</span> ${esc(o.ad)} · ${CAGLAR[o.cag].ad}</div>
+      <div class="kchip">${nuf} nüfus · ${asker} asker · ${bina} bina</div>
+      <div class="kdots">${k.oy.slice(1).map((q) => `<i style="background:${q.renk}" class="${q.elendi ? "el" : ""}" title="${esc(q.ad)}"></i>`).join("")}</div>
+      </div><div class="kbtn"><button class="mini" type="button" data-devam="${s}">Devam et</button><button class="mini k" type="button" data-ksil="${s}">Sil</button></div></div>`;
+  }).join("");
+  // küçük harita resimleri
+  for (const [s, k] of l) {
+    const cv = $(`[data-kmini="${s}"]`);
+    try {
+      const { S, c } = haritaResmi(cv, { tip: "karisik", kaynak: 1, ...k.ayar }, k.seed, k.ayar.bot + 1);
+      for (const b of k.bn) { c.fillStyle = k.oy[b.p].renk; c.fillRect(b.i * S - 1, b.j * S - 1, BINA[b.tur].w * S + 2, BINA[b.tur].w * S + 2); }
+    } catch (e) {}
+  }
+}
+$("#kayitListe").addEventListener("click", (e) => {
+  const d = e.target.closest("[data-devam]"), sl = e.target.closest("[data-ksil]");
+  if (d) { const k = kayitOku(d.dataset.devam); if (k) oyunuBaslat(ayar, k); }
+  if (sl) { if (sl.dataset.emin) { kayitSil(sl.dataset.ksil); kayitlarCiz(); } else { sl.dataset.emin = 1; sl.textContent = "Emin misin?"; setTimeout(() => { if (sl.isConnected) { delete sl.dataset.emin; sl.textContent = "Sil"; } }, 3000); } }
+});
+for (const [id, key] of SECIMLER) $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; ayar[key] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; if (key === "boyut" || key === "tip" || key === "kaynak") ayar.seed = (Math.random() * 1e9) | 0; kurulumCiz(); });
+$("#kRenk").addEventListener("click", (e) => { const b = e.target.closest("[data-renk]"); if (b) { ayar.renk = +b.dataset.renk; kurulumCiz(); } });
+$("#botEksi").onclick = () => { ayar.bot = Math.max(1, ayar.bot - 1); ayar.seed = (Math.random() * 1e9) | 0; kurulumCiz(); };
+$("#botArti").onclick = () => { ayar.bot = Math.min(7, ayar.bot + 1); ayar.seed = (Math.random() * 1e9) | 0; kurulumCiz(); };
+$("#kYenile").onclick = () => { ayar.seed = (Math.random() * 1e9) | 0; onizlemeIste(); };
+$("#kAd").value = ayar.ad || ""; $("#kAd").oninput = () => { ayar.ad = $("#kAd").value.trim(); };
+const ekranGoster = (kurulum) => { $("#anaEkran").hidden = kurulum; $("#kurulum").hidden = !kurulum; scrollTo(0, 0); if (kurulum) kurulumCiz(); };
+$("#yeniAc").onclick = () => ekranGoster(true);
+$("#kurGeri").onclick = () => { ekranGoster(false); kayitlarCiz(); };
+$("#yardimAc").onclick = () => $("#yardimBaslik").scrollIntoView({ behavior: "smooth" });
+const yeniOyun = (a) => { try { localStorage.setItem("fetih-son-ayar", JSON.stringify({ ...a, seed: undefined })); } catch {} kayitSil("oto"); oyunuBaslat(a); };
+$("#basla").onclick = () => yeniOyun(ayar);
+$("#hizliBasla").onclick = () => yeniOyun({ ...ayar, boyut: 96, bot: 3, zor: 1, baris: 10, tip: "karisik", kaynak: 1, bas: 1, seed: (Math.random() * 1e9) | 0 });
+kayitlarCiz();
+// menü resmi: yavaşça kayan harita
 (function heroCiz() {
-  const cv = $("#heroC"), c = cv.getContext("2d"); cv.width = 320; cv.height = 200;
+  const cv = $("#heroC"), c = cv.getContext("2d"); cv.width = 480; cv.height = 300;
   const r = rngYap(7), g = gurultuYap(r);
-  for (let y = 0; y < 50; y++) for (let x = 0; x < 80; x++) { const e = g(x / 12, y / 12); c.fillStyle = e < 0.3 ? "#3f86bd" : e < 0.34 ? "#d9c98d" : e > 0.7 ? "#8b8579" : e > 0.55 ? "#4f7f3a" : "#79a84c"; c.fillRect(x * 4, y * 4, 4, 4); }
-  for (const [x, y, k] of [[60, 60, 0], [230, 70, 1], [150, 140, 2]]) { c.fillStyle = RENKLER[k] + "66"; c.beginPath(); c.arc(x, y, 34, 0, 7); c.fill(); c.fillStyle = RENKLER[k]; c.beginPath(); c.moveTo(x, y - 12); c.lineTo(x - 10, y + 6); c.lineTo(x + 10, y + 6); c.fill(); }
+  for (let y = 0; y < 75; y++) for (let x = 0; x < 120; x++) { const e = g(x / 14, y / 14); c.fillStyle = e < 0.3 ? "#3f86bd" : e < 0.34 ? "#d9c98d" : e > 0.7 ? "#8b8579" : e > 0.55 ? "#4f7f3a" : "#79a84c"; c.fillRect(x * 4, y * 4, 4, 4); }
+  for (const [x, y, k] of [[90, 90, 0], [350, 100, 1], [220, 210, 2], [400, 240, 4]]) { c.fillStyle = RENKLER[k] + "55"; c.beginPath(); c.arc(x, y, 46, 0, 7); c.fill(); c.strokeStyle = RENKLER[k]; c.lineWidth = 3; c.stroke(); c.fillStyle = "#efe4cb"; c.beginPath(); c.moveTo(x, y - 16); c.lineTo(x - 13, y + 8); c.lineTo(x + 13, y + 8); c.fill(); c.fillStyle = RENKLER[k]; c.beginPath(); c.moveTo(x, y - 16); c.lineTo(x - 6, y - 5); c.lineTo(x + 6, y - 5); c.fill(); }
 })();
-window.__f = { G, ordu, birimYap, binaYap, tekBitti, vur, get N() { return N; }, BINA, BIRIM, adim, ben, insaOlur, insaBaslat, uretEkle, kamH, SEC, oyunuBaslat, teklifEt, iliskiKur };
+window.__f = { G, ordu, insaOlur, insaBaslat, birimYap, binaYap, tekBitti, vur, get N() { return N; }, BINA, BIRIM, adim, ben, insaOlur, insaBaslat, uretEkle, kamH, SEC, oyunuBaslat, teklifEt, iliskiKur };
 </script>
 </body>
 </html>
