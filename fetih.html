@@ -282,6 +282,18 @@ details p{padding-bottom:10px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .yuk{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:var(--gece);font-family:var(--bf);font-size:24px;font-weight:800}
 @media (orientation:landscape) and (max-height:520px){#panel{right:134px;max-height:38vh}#mini{width:100px;height:100px}#yanlar{top:calc(var(--st) + 150px);flex-direction:row;flex-wrap:wrap;max-width:260px;justify-content:flex-end}}
+
+/* Fetih Çağı — şehir hizmetleri paneli */
+.sehir-baslik{margin:18px 0 8px;font-size:16px;font-weight:900;letter-spacing:.02em;color:#f1d28a}
+.sehir-hizmet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:8px 0 4px}
+.sehir-hizmet{min-width:0;padding:11px 12px;border:1px solid rgba(244,236,220,.12);border-radius:13px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018));display:flex;flex-direction:column;gap:6px}
+.sehir-hizmet span{font-size:12px;color:var(--soluk);font-weight:800}
+.sehir-hizmet b{font-size:15px;color:var(--tabak);font-variant-numeric:tabular-nums}
+.sehir-hizmet i{height:6px;border-radius:99px;overflow:hidden;background:rgba(0,0,0,.28);display:block}
+.sehir-hizmet i em{height:100%;display:block;border-radius:99px;background:linear-gradient(90deg,#5aa77a,#9bd58c)}
+.sehir-hizmet small{font-size:10px;line-height:1.35;color:var(--soluk)}
+@media(max-width:520px){.sehir-hizmet-grid{grid-template-columns:1fr 1fr;gap:7px}.sehir-hizmet{padding:9px}.sehir-hizmet b{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -330,6 +342,7 @@ details p{padding-bottom:10px}
       <details><summary>Çağlar ve gelişim</summary>
         <p>7 çağ var: Köy, Krallık, Barut, Sanayi, Modern, Bilgi ve Gelecek. Çağı çadırdan atlarsın; her çağ yeni binalar, birlikler ve geliştirmeler açar. Sağdaki "Gelişim" düğmesi bütün çağları ve araştırmaları gösterir.</p>
         <p><b>Mutluluk:</b> üstteki yüz simgesi halkının mutluluğu. Mutlu halk %20'ye kadar hızlı çalışır, mutsuz halk yavaşlar. Çeşme, park, hamam, tiyatro, hastane ve stadyum mutluluğu artırır; kalabalık ve her yeni çağ beklentiyi yükseltir.</p>
+        <p><b>Şehir hizmetleri:</b> Krallık çağında Su İşleri ve su kulesi kurarak her seviyede 420 kişilik su kapasitesi kazan. Barut çağında İtfaiye yakındaki bina yangınlarını söndürür; Sanayi çağında Emniyet merkezi hırsızlığı önler. Fabrika, maden ve petrol kirliliğini park, meydan ve güneş enerjisiyle dengele. Hazine ekranında su kapasitesini, güvenliği ve hava kalitesini takip et.</p>
         <p><b>Gelir:</b> kervansaray, banka, tren istasyonu, maden, AVM, dikey çiftlik ve füzyon santrali her dakika kendiliğinden kaynak getirir. Yükseltildikçe gelir artar.</p>
         <p><b>Yeni şehir yapıları:</b> Toplu konut sitesi 120 nüfus kapasitesi sağlar; kent meydanı mutluluğu artırır; güneş enerji parkı ve lojistik merkezi düzenli altın geliri üretir.</p>
         <p><b>Seviyeler:</b> binalar 5 seviyeye kadar yükselir: 2. seviye Krallık, 3. Barut, 4. Sanayi, 5. Modern çağda açılır.</p>
@@ -548,8 +561,11 @@ const BINA = {
   kentMeydani: { ad: "Kent meydanı", cag: 2, w: 3, hp: 1100, bedel: { tas: 320, odun: 180, altin: 100 }, mutlu: 10, alan: 3, sure: 52, gecer: true, ac: "Çeşme, banklar, aydınlatma ve yeşil alanlarıyla şehrin buluşma noktası: +10 mutluluk." },
   gunes: { ad: "Güneş enerji parkı", cag: 5, w: 2, hp: 1250, bedel: { tas: 250, demir: 300, altin: 250 }, gelir: { altin: 35 }, alan: 3, sure: 58, ac: "Güneş panelleriyle çalışan enerji tesisi: dakikada 35 altın gelir." },
   lojistik: { ad: "Lojistik merkezi", cag: 4, w: 3, hp: 1550, bedel: { tas: 340, demir: 270, altin: 190 }, gelir: { altin: 55 }, alan: 4, sure: 62, ac: "Depolar, yükleme alanı ve dağıtım merkezi: dakikada 55 altın gelir." },
+  suIsleri: { ad: "Su işleri ve su kulesi", cag: 1, w: 2, hp: 820, bedel: { odun: 160, tas: 220, altin: 70 }, alan: 3, sure: 42, ac: "Şehre temiz su sağlar. Her seviye 420 kişilik su kapasitesi ekler; kuraklıkta tarımı korur." },
+  itfaiye: { ad: "İtfaiye", cag: 2, w: 2, hp: 1050, bedel: { odun: 180, tas: 240, altin: 110 }, mutlu: 2, alan: 3, sure: 48, ac: "Yakınındaki binalarda çıkan yangınları hızla söndürür ve yangının yayılmasını önler." },
+  emniyet: { ad: "Emniyet merkezi", cag: 3, w: 2, hp: 1120, bedel: { tas: 260, demir: 90, altin: 180 }, mutlu: 2, alan: 3, sure: 50, ac: "Şehir güvenliğini artırır. Hırsızlık ve eşkıya olaylarını önler; halkın huzurunu yükseltir." },
 };
-const BINA_SIRA = ["ev", "konutSitesi", "ekmekci", "bakkal", "kasap", "terzi", "kahvehane", "ciftlik", "hayvan", "ambar", "agac", "firin", "altinArayici", "petrolKuyusu", "gunes", "liman", "cesme", "kisla", "ordugah", "demirci", "kule", "karakol", "ahir", "pazar", "lojistik", "kutuphane", "sifahane", "park", "kentMeydani", "hamam", "kervansaray", "okul", "tiyatro", "universite", "banka", "hastane", "istasyon", "maden", "apartman", "belediye", "stadyum", "avm", "havalimani", "gokdelen", "teknopark", "dikey", "fuzyon", "uzay", "atolye", "kale", "fabrika", "cadir"];
+const BINA_SIRA = ["ev", "konutSitesi", "ekmekci", "bakkal", "kasap", "terzi", "kahvehane", "ciftlik", "hayvan", "ambar", "agac", "firin", "altinArayici", "petrolKuyusu", "gunes", "liman", "cesme", "kisla", "ordugah", "demirci", "kule", "karakol", "ahir", "pazar", "lojistik", "kutuphane", "sifahane", "park", "kentMeydani", "hamam", "kervansaray", "okul", "tiyatro", "universite", "banka", "hastane", "istasyon", "maden", "apartman", "belediye", "stadyum", "avm", "havalimani", "gokdelen", "teknopark", "dikey", "fuzyon", "uzay", "atolye", "kale", "fabrika", "suIsleri", "itfaiye", "emniyet", "cadir"];
 const BIRIM = {
   koylu: { ad: "Köylü", sinif: "koylu", hp: 40, hiz: 1.7, hasar: 3, men: 0.9, cd: 1.2, bedel: { yemek: 50 }, sure: 9, ac: "Kaynak toplar, bina kurar." },
   kilic: { ad: "Kılıçlı", sinif: "yaya", hp: 95, hiz: 1.55, hasar: 9, men: 0.95, cd: 1, zirh: 0.15, bedel: { yemek: 60, demir: 20 }, sure: 11, bina: 1.6, ac: "Sağlam yaya, binalara iyi vurur." },
@@ -753,7 +769,7 @@ function uretHiz(b) {
 /** Mutluluğun parçaları: hazine ekranında tek tek gösterilir */
 const ESNAF_BINA = {}; for (const [k, d] of Object.entries(BINA)) if (d.esnaf) ESNAF_BINA[d.esnaf] = d;
 function mutHesap(o, bina) {
-  const t = o.tek, p = o.id, l = [["Temel", 55], ["Çarşı ve dükkanlar", G.esnafMut?.[p] || 0], ["Çağın beklentisi", -o.cag * 4], ["Binalar", Math.round(bina || 0)], ["Teknoloji", (t.has("matbaa") ? 5 : 0) + (t.has("sosyal") ? 10 : 0)], ["Birlik toplantısı", o.etki?.birlik > G.zaman ? 5 : 0], ["Salgın", o.etki?.salgin > G.zaman ? -10 : 0], ["Kalabalık", -Math.round(Math.max(0, (G.nufC?.[p] || 0) - 25) * 0.18)], ["Vergi", -Math.round((o.vergi ?? 10) * 0.5)]];
+  const t = o.tek, p = o.id, l = [["Temel", 55], ["Çarşı ve dükkanlar", G.esnafMut?.[p] || 0], ["Çağın beklentisi", -o.cag * 4], ["Binalar", Math.round(bina || 0)], ["Şehir altyapısı", G.hizmetMut?.[p] || 0], ["Teknoloji", (t.has("matbaa") ? 5 : 0) + (t.has("sosyal") ? 10 : 0)], ["Birlik toplantısı", o.etki?.birlik > G.zaman ? 5 : 0], ["Salgın", o.etki?.salgin > G.zaman ? -10 : 0], ["Kalabalık", -Math.round(Math.max(0, (G.nufC?.[p] || 0) - 25) * 0.18)], ["Vergi", -Math.round((o.vergi ?? 10) * 0.5)]];
   return { t: Math.max(0, Math.min(100, Math.round(l.reduce((a, x) => a + x[1], 0)))), l };
 }
 /** Mutluluk çarpanı: mutlu halk daha hızlı çalışır, mutsuz halk yavaşlar */
@@ -776,7 +792,7 @@ function toplaCarpan(p, tur) {
   if (G.okulC?.[p]) c *= 1.1;
   if (G.belC?.[p]) c *= 1.2;
   if (tur === "yemek" && t.has("genetik")) c *= 1.5;
-  if (tur === "yemek" && o.etki?.kurak > G.zaman) c *= 0.6;
+  if (tur === "yemek" && o.etki?.kurak > G.zaman) c *= (G.suKapC?.[p] || 0) >= nufus(p) * 0.65 ? 0.82 : 0.6;
   if (G.fuzC?.[p]) c *= 1.25;
   if (o.etki?.birlik > G.zaman) c *= 1.1;
   return c * mutF(p);
@@ -808,7 +824,7 @@ function gurultuYap(r) {
 // ============================================================
 //  Oyun durumu
 // ============================================================
-let N = 96, YOL, yolKirli = true, T, KT, KM, BLK, SAH, HC;   // taş tipi, kaynak türü, miktar, bina, sahip, köşe yükseklikleri
+let N = 96, YOL, yolKirli = true, yolAgiKirli = true, yolKontrolZ = 0, T, KT, KM, BLK, SAH, HC;   // yol ağı ve görsel katman ayrı izlenir
 const G = { oyuncular: [], birimler: [], binalar: [], E: new Map(), id: 1, zaman: 0, hiz: 1, durdu: false, bitti: false, ben: 0, rel: [], anlasma: [], teklifler: [], kayListe: {}, saldiriUyari: 0 };
 const kIdx = (i, j) => j * N + i;
 const icinde = (i, j) => i >= 0 && j >= 0 && i < N && j < N;
@@ -1056,8 +1072,8 @@ function bolgeHesapla() {
     }
     for (let n = 0; n < yeni.length; n += 2) SAH[yeni[n]] = yeni[n + 1];
   }
-  // Sınır veya sahiplik değişince yol rengi/katmanı da yenilensin.
-  yolKirli = true;
+  // Sınır veya sahiplik değişince sokaklar yeni mülkiyete göre tekrar bağlansın.
+  yolKirli = true; yolAgiKirli = true;
   R.bolgeCiz?.();
 }
 /** Binanın hemen çevresinde su var mı (liman için) */
@@ -1544,6 +1560,19 @@ function binaYollari(b) {
   if (!c) return;
   for (const [i, j] of yolPlanla(bas[0], bas[1], c, b.p)) yolEkle(i, j, b.p);
 }
+/** Yol ağını tamamlanmış binalardan baştan kurar. Kayıt/işgal/sınır güncellemelerinde eski veya sahipsiz yol kareleri kalmaz. */
+function yolAginiYenile(zorla = false) {
+  if (!zorla && !yolAgiKirli) return;
+  if (!YOL || !G.binalar?.length) { yolAgiKirli = false; return; }
+  YOL.fill(0);
+  const binalar = [...G.binalar].filter((b) => b.insa >= 1 && G.oyuncular[b.p] && !G.oyuncular[b.p].elendi)
+    .sort((a, b) => (a.tur === "cadir" ? 0 : 1) - (b.tur === "cadir" ? 0 : 1) || a.id - b.id);
+  for (const b of binalar) binaYollari(b);
+  yolAgiKirli = false;
+  yolKirli = true;
+}
+function yolHucreSayisi() { let n = 0; if (YOL) for (let i = 0; i < YOL.length; i++) n += YOL[i]; return n; }
+
 /** Sokak planı: yalnız dört yöne gider (merdiven gibi çapraz yol olmaz), dönüşten kaçınır, var olan yollardan gitmeyi yeğler */
 let YPG = null, YPS = null, YPP = null, YPST = 0;
 function yolPlanla(si, sj, hedef, p) {
@@ -2443,7 +2472,9 @@ function onbellek() {
   yolButce = 20;
   const P = G.oyuncular.length;
   G.nufC = new Array(P).fill(0); G.koyluC = new Array(P).fill(0); G.sinirC = new Array(P).fill(0); G.okulC = new Array(P).fill(false); G.belC = new Array(P).fill(false);
-  G.uniC = new Array(P).fill(false); G.tpC = new Array(P).fill(false); G.fuzC = new Array(P).fill(false); G.hastC = new Array(P).fill(false); G.gelC = G.oyuncular.map(() => ({})); const mut = new Array(P).fill(0), balik = new Array(P).fill(0), pg = new Array(P).fill(0);
+  G.uniC = new Array(P).fill(false); G.tpC = new Array(P).fill(false); G.fuzC = new Array(P).fill(false); G.hastC = new Array(P).fill(false); G.gelC = G.oyuncular.map(() => ({}));
+  G.suKapC = new Array(P).fill(80); G.itfC = new Array(P).fill(0); G.emnC = new Array(P).fill(0); G.kirC = new Array(P).fill(0); G.hizmetMut = new Array(P).fill(0);
+  const mut = new Array(P).fill(0), balik = new Array(P).fill(0), pg = new Array(P).fill(0);
   izW = Math.ceil(N / IZ); if (izB.length !== izW * izW) { izB = Array.from({ length: izW * izW }, () => []); izY = Array.from({ length: izW * izW }, () => []); }
   for (const l of izB) l.length = 0; for (const l of izY) l.length = 0;
   for (const u of G.birimler) {
@@ -2457,11 +2488,26 @@ function onbellek() {
     if (b.insa >= 1) {
       const d = BINA[b.tur];
       if (d.pop) G.sinirC[b.p] += d.pop + ((b.sev || 1) - 1) * 5;
+      if (b.tur === "suIsleri") G.suKapC[b.p] += 420 + ((b.sev || 1) - 1) * 140;
+      if (b.tur === "itfaiye") G.itfC[b.p]++;
+      if (b.tur === "emniyet") G.emnC[b.p]++;
+      const kir = { fabrika: 14, petrolKuyusu: 10, firin: 8, maden: 8, demirci: 5, altinArayici: 4, fuzyon: 4, park: -8, kentMeydani: -5, gunes: -8, dikey: -5, konutSitesi: -3, suIsleri: -1, belediye: -2 }[b.tur] || 0;
+      G.kirC[b.p] += kir;
       if (d.mutlu) mut[b.p] += binaMutlu(b);
       if (d.gelir) { const g = G.gelC[b.p], k = gelirKat(b); for (const r in d.gelir) g[r] = (g[r] || 0) + d.gelir[r] * k; }
       if (b.tur === "universite") G.uniC[b.p] = true; else if (b.tur === "teknopark") G.tpC[b.p] = true; else if (b.tur === "fuzyon") G.fuzC[b.p] = true; else if (b.tur === "hastane") G.hastC[b.p] = true;
     }
     const ci = Math.min(izW - 1, ((b.i + b.w / 2) / IZ) | 0), cj = Math.min(izW - 1, ((b.j + b.w / 2) / IZ) | 0); izY[cj * izW + ci].push(b);
+  }
+  // Su, güvenlik ve hava kalitesi nüfus büyüdükçe gerçek bir şehir hizmeti ihtiyacına dönüşür.
+  for (let p = 0; p < P; p++) {
+    const pop = G.nufC[p] || 0, suOran = (G.suKapC[p] || 0) / Math.max(1, pop), kir = Math.max(0, G.kirC[p] || 0);
+    let puan = 0;
+    if (pop > 110) puan += suOran >= 1 ? 3 : suOran >= 0.65 ? -1 : -Math.min(8, Math.ceil((0.65 - suOran) * 12));
+    puan += Math.min(2, G.itfC[p] || 0);
+    puan += Math.min(4, (G.emnC[p] || 0) * 2);
+    if (kir >= 70) puan -= 7; else if (kir >= 45) puan -= 4; else if (kir >= 25) puan -= 2; else if (kir <= 8 && pop > 30) puan += 2;
+    G.hizmetMut[p] = puan;
   }
   // esnaf: dükkanlar nüfusun ihtiyacı kadar satar; halkın çoğu doyarsa mutluluk artar
   G.esnafC = G.oyuncular.map(() => ({})); G.esnafMut = new Array(P).fill(0);
@@ -2486,6 +2532,72 @@ function izgaraGez(x, z, r, l, f) {
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) for (const v of l[j * izW + i]) f(v);
 }
 let ordT = 0;
+function kentHizmetleri(dt) {
+  G.kentHizmetTik = (G.kentHizmetTik || 0) - dt;
+  if (G.kentHizmetTik > 0) return;
+  G.kentHizmetTik = 0.5;
+  const adimSure = 0.5;
+  // Süren yangınlar: itfaiye menzil içindeyse hızlı söndürür, yoksa hasar ve yayılma riski vardır.
+  for (const b of G.binalar) {
+    if (!(b.yangin > 0) || b.hp <= 0) continue;
+    const [x, z] = merkez(b); let istasyon = null, enYakin = Infinity;
+    for (const s of G.binalar) if (s.p === b.p && s.tur === "itfaiye" && s.insa >= 1) {
+      const [sx, sz] = merkez(s), d = hyp(sx - x, sz - z);
+      if (d < enYakin) { enYakin = d; istasyon = s; }
+    }
+    const mudahale = istasyon && enYakin <= 13;
+    b.yangin = Math.max(0, b.yangin - (mudahale ? 2.35 + 0.18 * ((istasyon.sev || 1) - 1) : 0.48));
+    b.hp = Math.max(Math.max(1, b.max * 0.18), b.hp - (mudahale ? 0.18 : 1.35));
+    if (!mudahale) {
+      b.yanginYay = (b.yanginYay ?? 5) - adimSure;
+      if (b.yangin > 7 && b.yanginYay <= 0) {
+        b.yanginYay = 5;
+        if (rnd() < 0.14) {
+          const yakinBinalar = G.binalar.filter((x2) => x2.id !== b.id && x2.p === b.p && x2.insa >= 1 && !(x2.yangin > 0) && hyp(merkez(x2)[0] - x, merkez(x2)[1] - z) <= 3.2);
+          if (yakinBinalar.length) { const hedef = yakinBinalar[Math.floor(rnd() * yakinBinalar.length)]; hedef.yangin = 12 + rnd() * 10; hedef.yanginYay = 4; }
+        }
+      }
+    }
+    if (b.yangin <= 0 && !b.yanginBitti) {
+      b.yanginBitti = 1;
+      if (b.p === G.ben) toast(`${BINA[b.tur].ad} yangını söndürüldü.`);
+    }
+  }
+  // Yeni şehir yangınları: düzenli aralıklarla çıkar, itfaiye kapsaması hasarı büyük ölçüde azaltır.
+  for (const o of G.oyuncular) {
+    if (o.elendi) continue;
+    const p = o.id;
+    const kent = G.binalar.filter((b) => b.p === p && b.insa >= 1 && !["itfaiye", "emniyet", "suIsleri", "kule", "karakol", "kale"].includes(b.tur));
+    if (o.yanginZ == null) o.yanginZ = G.zaman + 150 + rnd() * 110;
+    if (G.zaman >= o.yanginZ) {
+      o.yanginZ = G.zaman + 210 + rnd() * 170;
+      if (kent.length >= 5 && rnd() < 0.68) {
+        const adaylar = kent.filter((b) => !(b.yangin > 0));
+        if (adaylar.length) {
+          const b = adaylar[Math.floor(rnd() * adaylar.length)], [x, z] = merkez(b);
+          b.yangin = 22 + rnd() * 16; b.yanginYay = 5; b.yanginBitti = 0;
+          const destek = G.binalar.some((s) => s.p === p && s.tur === "itfaiye" && s.insa >= 1 && hyp(merkez(s)[0] - x, merkez(s)[1] - z) <= 13);
+          olayBildir(p, "Şehirde yangın!", `${o.ad} ülkesinde ${BINA[b.tur].ad.toLowerCase()} binasında yangın çıktı.${destek ? " İtfaiye ekipleri müdahaleye başladı." : " Yakında itfaiye yok; bina zarar görebilir."}`);
+        }
+      }
+    }
+    if (o.hirsizZ == null) o.hirsizZ = G.zaman + 190 + rnd() * 110;
+    if (G.zaman >= o.hirsizZ) {
+      o.hirsizZ = G.zaman + 230 + rnd() * 160;
+      if (kent.length >= 4 && rnd() < 0.38) {
+        const polis = G.binalar.filter((b) => b.p === p && b.tur === "emniyet" && b.insa >= 1).length;
+        if (polis && rnd() < Math.min(0.95, 0.62 + polis * 0.14)) {
+          olayBildir(p, "Hırsızlık önlendi", `${o.ad} emniyeti şüphelileri yakaladı; hazineden kaynak çalınamadı.`);
+        } else {
+          const kayip = Math.min(o.k.altin, 18 + Math.round((G.nufC?.[p] || 0) * 0.18));
+          o.k.altin -= kayip;
+          olayBildir(p, "Hırsızlık!", `${o.ad} şehrinde hırsızlık yaşandı: ${Math.round(kayip)} altın kaybedildi. Emniyet merkezi kurarak önleyebilirsin.`);
+        }
+      }
+    }
+  }
+}
+
 function adim(dt) {
   G.adimNo = (G.adimNo || 0) + 1; if (G.adimNo % 60 === 1) YOL_ON.clear();
   G.zaman += dt;
@@ -2498,6 +2610,7 @@ function adim(dt) {
   for (const u of [...G.birimler]) if (u.hp > 0) birimGuncelle(u, dt);
   ayristir();
   for (const b of [...G.binalar]) if (b.hp > 0) binaGuncelle(b, dt);
+  kentHizmetleri(dt);
   anlasmaGuncelle(dt);
   ticGuncelle(dt);
   seferGuncelle(dt);
@@ -2705,7 +2818,7 @@ let rend, sahne, kam, ray, arazi, bolgeTex, bolgeVeri, agacM, kayM, agacIdx, kay
 const kamH = { x: 48, z: 48, d: 40, hd: 20, vx: 0, vz: 0, tut: false };
 const U_ZAMAN = { value: 0 };
 const geoCache = new Map(), malzeme = {};
-const BINA_YUK = { ekmekci: 0.8, bakkal: 0.7, kasap: 0.7, terzi: 0.7, kahvehane: 0.7, hayvan: 0.6, agac: 0.9, firin: 1.8, altinArayici: 1.7, petrolKuyusu: 1.0, liman: 1.0, cesme: 0.6, hamam: 1.0, kervansaray: 0.95, tiyatro: 0.8, universite: 1.5, banka: 1.1, istasyon: 1.0, maden: 1.5, stadyum: 0.9, avm: 1.0, havalimani: 1.2, gokdelen: 3.3, teknopark: 1.3, dikey: 2.4, fuzyon: 1.2, uzay: 3.0, park: 0.55, okul: 1.25, hastane: 1.15, apartman: 1.6, belediye: 1.7, ordugah: 1.0, cadir: 1.7, ev: 0.95, ciftlik: 0.45, ambar: 1.05, kisla: 1.2, kule: 2.3, karakol: 1.7, ahir: 1.15, pazar: 0.95, fabrika: 1.95, demirci: 1.1, kutuphane: 1.15, sifahane: 0.85, atolye: 1.0, kale: 2.5 };
+const BINA_YUK = { suIsleri: 1.65, itfaiye: 1.35, emniyet: 1.25, ekmekci: 0.8, bakkal: 0.7, kasap: 0.7, terzi: 0.7, kahvehane: 0.7, hayvan: 0.6, agac: 0.9, firin: 1.8, altinArayici: 1.7, petrolKuyusu: 1.0, liman: 1.0, cesme: 0.6, hamam: 1.0, kervansaray: 0.95, tiyatro: 0.8, universite: 1.5, banka: 1.1, istasyon: 1.0, maden: 1.5, stadyum: 0.9, avm: 1.0, havalimani: 1.2, gokdelen: 3.3, teknopark: 1.3, dikey: 2.4, fuzyon: 1.2, uzay: 3.0, park: 0.55, okul: 1.25, hastane: 1.15, apartman: 1.6, belediye: 1.7, ordugah: 1.0, cadir: 1.7, ev: 0.95, ciftlik: 0.45, ambar: 1.05, kisla: 1.2, kule: 2.3, karakol: 1.7, ahir: 1.15, pazar: 0.95, fabrika: 1.95, demirci: 1.1, kutuphane: 1.15, sifahane: 0.85, atolye: 1.0, kale: 2.5 };
 const birimBoy = (t) => atliMi(t) ? 0.92 : t === "robot" ? 0.85 : aracMi(t) || havaMi(t) ? 0.7 : 0.62;
 const birimGolge = (t) => t === "tank" || t === "topcu" ? 2.1 : t === "helikopter" ? 1.6 : aracMi(t) ? 1.8 : atliMi(t) ? 1.5 : t === "dron" ? 0.8 : 1;
 const hash = (i, j) => { const s = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -3020,6 +3133,23 @@ function evGeo(l, renk, sev, cag) {
     }
     l.push(parca(new B.BoxGeometry(0.14, 0.08, 0.12), "#d7d9dc", -dw / 2 + 0.1, ust + 0.07, -dd / 2 + 0.1));
   }
+  // Evlerin ön cephesine küçük ama kameradan seçilebilen sokak ölçekli detaylar.
+  const onYeni = dd / 2, kapiYeni = dw / 2 - 0.13;
+  l.push(parca(new B.BoxGeometry(0.3, 0.035, 0.18), cag >= 3 ? "#c8c6c0" : "#8a6239", kapiYeni, 0.035, onYeni + 0.16));
+  l.push(parca(new B.BoxGeometry(0.34, 0.035, 0.07), cag >= 3 ? renk : "#6b4a2a", kapiYeni, 0.43, onYeni + 0.07));
+  l.push(parca(new B.BoxGeometry(0.035, 0.17, 0.035), "#5a3d22", kapiYeni - 0.18, 0.2, onYeni + 0.05));
+  l.push(parca(new B.SphereGeometry(0.055, 7, 5), cag >= 4 ? "#fff0b0" : "#f3d34a", kapiYeni - 0.18, 0.31, onYeni + 0.05));
+  for (const sx of [-1, 1]) {
+    l.push(parca(new B.BoxGeometry(0.16, 0.045, 0.08), "#8a6239", sx * 0.36, 0.085, onYeni + 0.18));
+    for (let k = 0; k < 3; k++) l.push(parca(new B.SphereGeometry(0.035, 6, 4), ["#e86a9a", "#f3d34a", "#ffffff"][k], sx * 0.36 - 0.045 + k * 0.045, 0.13, onYeni + 0.18));
+  }
+  if (cag <= 2) {
+    l.push(parca(new B.BoxGeometry(0.13, 0.28, 0.13), "#8a7562", -dw * 0.28, ust + 0.08, -dd * 0.2));
+    l.push(parca(new B.BoxGeometry(0.17, 0.045, 0.17), "#6e6258", -dw * 0.28, ust + 0.23, -dd * 0.2));
+  } else if (cag >= 3 && cag <= 4) {
+    l.push(parca(new B.BoxGeometry(0.16, 0.11, 0.12), "#c4cbd0", -dw * 0.31, 0.28, -dd / 2 - 0.035));
+    l.push(parca(new B.BoxGeometry(0.1, 0.035, 0.025), "#6c8798", -dw * 0.31, 0.29, -dd / 2 - 0.1));
+  }
 }
 /** Merkez binası: çadır → han → taş belediye → tuğla belediye → cam kule */
 function cadirGeo(l, renk, cag, bayrak) {
@@ -3311,6 +3441,54 @@ function binaGeo(tur, renk, sev = 1, stil = 0) {
     l.push(parca(new B.BoxGeometry(0.5, 0.24, 0.46), "#b8925c", -0.86, 0.16, 0.82));
     l.push(parca(new B.BoxGeometry(0.52, 0.04, 0.48), "#7a5530", -0.86, 0.3, 0.82));
     for (const x of [-1.18, 1.18]) { l.push(parca(new B.CylinderGeometry(0.018, 0.022, 0.55, 5), "#454b50", x, 0.29, 1.12)); l.push(parca(new B.SphereGeometry(0.045, 7, 5), "#fff0b0", x, 0.58, 1.12)); }
+  } else if (tur === "suIsleri") {
+    // Su kulesi, dört taşıyıcı ayak, mavi depo tankı ve pompa binası.
+    l.push(parca(new B.BoxGeometry(1.94, 0.055, 1.94), "#aaa99f", 0, 0.028, 0));
+    for (const [x, z] of [[-0.55, -0.48], [0.08, -0.48], [-0.55, 0.15], [0.08, 0.15]])
+      l.push(parca(new B.CylinderGeometry(0.035, 0.045, 0.92, 6), "#737d84", x, 0.52, z));
+    l.push(parca(new B.CylinderGeometry(0.43, 0.43, 0.48, 14), "#4b8fc7", -0.235, 1.12, -0.165));
+    l.push(parca(new B.SphereGeometry(0.43, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), "#6bb5e4", -0.235, 1.36, -0.165));
+    l.push(parca(new B.CylinderGeometry(0.44, 0.44, 0.045, 14), renk, -0.235, 0.89, -0.165));
+    l.push(parca(new B.BoxGeometry(0.74, 0.58, 0.72), "#d9d9d1", 0.56, 0.32, 0.48));
+    l.push(parca(new B.BoxGeometry(0.8, 0.07, 0.78), renk, 0.56, 0.64, 0.48));
+    l.push(parca(new B.BoxGeometry(0.22, 0.32, 0.025), "#39546a", 0.56, 0.22, 0.85));
+    l.push(parca(new B.CylinderGeometry(0.045, 0.045, 0.38, 8), "#aeb9c2", 0.07, 0.42, 0.52));
+    l.push(parca(new B.TorusGeometry(0.11, 0.025, 5, 12).rotateX(Math.PI / 2), "#c5d9e4", 0.07, 0.61, 0.52));
+    for (const x of [-0.86, 0.86]) { l.push(parca(new B.CylinderGeometry(0.018, 0.024, 0.45, 5), "#454b50", x, 0.24, 0.88)); l.push(parca(new B.SphereGeometry(0.045, 7, 5), "#fff0b0", x, 0.48, 0.88)); }
+  } else if (tur === "itfaiye") {
+    // İtfaiye garajı, iki araç kapısı, kırmızı kule ve uyarı lambası.
+    l.push(parca(new B.BoxGeometry(1.94, 0.06, 1.94), "#aaa99f", 0, 0.03, 0));
+    l.push(parca(new B.BoxGeometry(1.34, 0.74, 1.02), "#e8e4db", -0.12, 0.42, -0.12));
+    l.push(parca(new B.BoxGeometry(1.42, 0.09, 1.1), renk, -0.12, 0.82, -0.12));
+    for (const x of [-0.48, 0.25]) {
+      l.push(parca(new B.BoxGeometry(0.46, 0.46, 0.035), "#49535b", x, 0.32, 0.41));
+      for (let k = 0; k < 4; k++) l.push(parca(new B.BoxGeometry(0.43, 0.018, 0.025), "#aeb9c2", x, 0.12 + k * 0.12, 0.435));
+      l.push(parca(new B.BoxGeometry(0.5, 0.055, 0.08), "#f3f0e8", x, 0.59, 0.43));
+    }
+    l.push(parca(new B.BoxGeometry(0.13, 0.34, 0.035), "#d8452f", -0.12, 0.58, 0.47));
+    l.push(parca(new B.BoxGeometry(0.34, 0.12, 0.035), "#d8452f", -0.12, 0.58, 0.47));
+    l.push(parca(new B.BoxGeometry(0.34, 1.02, 0.34), "#d5d0c6", 0.72, 0.52, -0.46));
+    l.push(parca(new B.BoxGeometry(0.38, 0.12, 0.38), renk, 0.72, 1.06, -0.46));
+    l.push(parca(new B.CylinderGeometry(0.08, 0.08, 0.07, 8), "#f3d34a", 0.72, 1.15, -0.46));
+    l.push(parca(new B.BoxGeometry(0.32, 0.18, 0.025), "#f3f0e8", 0.72, 0.8, -0.275));
+    for (const x of [-0.88, 0.88]) { l.push(parca(new B.CylinderGeometry(0.018, 0.024, 0.5, 5), "#454b50", x, 0.27, 0.84)); l.push(parca(new B.SphereGeometry(0.045, 7, 5), "#fff0b0", x, 0.54, 0.84)); }
+  } else if (tur === "emniyet") {
+    // Belediye tipi emniyet binası: mavi saçak, giriş saçağı ve otopark çizgileri.
+    l.push(parca(new B.BoxGeometry(1.94, 0.06, 1.94), "#aaa99f", 0, 0.03, 0));
+    l.push(parca(new B.BoxGeometry(1.3, 0.76, 0.96), "#e4e5e4", -0.08, 0.42, -0.12));
+    l.push(parca(new B.BoxGeometry(1.4, 0.1, 1.05), "#315f8a", -0.08, 0.83, -0.12));
+    for (const x of [-0.48, 0.12]) {
+      l.push(parca(new B.BoxGeometry(0.2, 0.25, 0.025), "#47799b", x, 0.52, 0.38));
+      l.push(parca(new B.BoxGeometry(0.24, 0.035, 0.045), "#f2f3ed", x, 0.375, 0.4));
+    }
+    l.push(parca(new B.BoxGeometry(0.24, 0.42, 0.035), "#3b5367", 0.48, 0.25, 0.39));
+    l.push(parca(new B.BoxGeometry(0.42, 0.08, 0.16), "#f3f0e8", -0.08, 0.99, 0.2));
+    l.push(parca(new B.BoxGeometry(0.08, 0.26, 0.035), "#2f7fe0", -0.08, 0.99, 0.29));
+    l.push(parca(new B.BoxGeometry(0.27, 0.07, 0.035), "#2f7fe0", -0.08, 0.99, 0.29));
+    l.push(parca(new B.CylinderGeometry(0.016, 0.022, 0.7, 5), "#555d65", 0.82, 0.39, -0.68));
+    l.push(parca(new B.BoxGeometry(0.28, 0.18, 0.025), renk, 0.82, 0.71, -0.68));
+    for (const x of [-0.78, -0.38, 0.02]) l.push(parca(new B.BoxGeometry(0.22, 0.025, 0.46), "#e6e6df", x, 0.07, 0.92));
+    for (const x of [-0.9, 0.9]) { l.push(parca(new B.CylinderGeometry(0.018, 0.024, 0.48, 5), "#454b50", x, 0.26, 0.84)); l.push(parca(new B.SphereGeometry(0.045, 7, 5), "#fff0b0", x, 0.52, 0.84)); }
   } else if (BINA[tur].esnaf) {
     const yeni = stil >= 3, d = BINA[tur].esnaf, duvarR = { ekmek: "#efdcb8", gida: "#e8e4da", et: "#f2f0ea", giyim: "#e6d6ea", keyif: "#c99a6a" }[d], tabela = { ekmek: "#d9902e", gida: "#3fae5c", et: "#c23a2e", giyim: "#8a4fb0", keyif: "#6b3f1f" }[d];
     l.push(parca(new B.BoxGeometry(0.96, 0.05, 0.96), yeni ? "#b9b6ae" : "#a89a80", 0, 0.025, 0));
@@ -3948,7 +4126,7 @@ const YOL_RENK = ["#a88b5e", "#a39d92", "#a39d92", "#6d6a66", "#4f5054", "#46494
 function yolCiz() {
   yolKirli = false;
   const P = [], C = [], c = new THREE.Color(), cim = new THREE.Color("#79a552");
-  let H = 0.055;
+  let H = 0.095;
   const kon = (x, z) => yer(x, z) + H;
   const quad = (x1, z1, x2, z2) => { P.push(x1, kon(x1, z1), z1, x1, kon(x1, z2), z2, x2, kon(x2, z1), z1, x2, kon(x2, z1), z1, x1, kon(x1, z2), z2, x2, kon(x2, z2), z2); for (let k = 0; k < 6; k++) C.push(c.r, c.g, c.b); };
   const acik = (i, j) => { if (!icinde(i, j)) return false; const k = kIdx(i, j); if (!YOL[k]) return false; if (BLK[k]) { const b = G.E.get(BLK[k]); return !!(b && BINA[b.tur].gecer); } return true; };
@@ -3960,7 +4138,7 @@ function yolCiz() {
     const R = acik(i + 1, j), Dn = acik(i, j + 1);
     if (kat < 2) {
       const g = kat === 0 ? (t === 2 ? 0.36 : t === 1 ? 0.31 : 0.33) : t === 2 ? 0.26 : 0.25;
-      H = kat === 0 ? 0.05 : 0.057;
+      H = kat === 0 ? 0.09 : 0.098;
       if (kat === 0) { c.set(t === 2 ? "#bdb9ae" : t === 1 ? "#878174" : YOL_RENK[cg]); if (t === 0) c.lerp(cim, 0.5); }
       else { c.set(YOL_RENK[cg]); c.offsetHSL(0, 0, (h - 0.5) * (t === 1 ? 0.09 : 0.04)); }
       quad(cx - g, cz - g, cx + g, cz + g);
@@ -3968,7 +4146,7 @@ function yolCiz() {
       if (Dn) quad(cx - g, cz + g, cx + g, j + 1.5 - g);
       if (R && Dn && acik(i + 1, j + 1)) quad(cx + g, cz + g, i + 1.5 - g, j + 1.5 - g);   // meydanlarda boşluk kalmasın
     } else {
-      H = 0.064;
+      H = 0.106;
       if (t === 1) { c.set(YOL_RENK[cg]); c.offsetHSL(0, 0, -0.07); const a = (h * 7) % 1, b2 = (h * 13) % 1; quad(cx - 0.2 + a * 0.2, cz - 0.18, cx - 0.12 + a * 0.2, cz - 0.1); quad(cx + b2 * 0.16 - 0.05, cz + 0.06, cx + b2 * 0.16 + 0.03, cz + 0.14); }
       else if (t === 2 && cg >= 4) {
         const L = acik(i - 1, j), U = acik(i, j - 1);
@@ -3980,8 +4158,8 @@ function yolCiz() {
   }
   if (yolM) { sahne.remove(yolM); yolM.geometry.dispose(); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); geo.computeVertexNormals();
-  yolM = new THREE.Mesh(geo, R.yolMat ||= new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1 }));
-  yolM.renderOrder = 4; sahne.add(yolM);
+  yolM = new THREE.Mesh(geo, R.yolMat ||= new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+  yolM.renderOrder = 8; yolM.frustumCulled = false; sahne.add(yolM);
 }
 // ---------- şehir hayatı: yollarda yürüyen halk ve çağa göre araçlar ----------
 const TR = { ajan: [], t: 0, M: null };
@@ -4132,6 +4310,10 @@ function ciz(dt) {
     if (ins ? true : b.hp < b.max && (SEC.has(b.id) || G.zaman - (b.vurulZ ?? -9) < 5)) cubuk(cx, yb + BINA_YUK[b.tur] * (ins ? 0.5 + 0.5 * b.insa : 1) + 0.3, cz, b.w * 0.7, ins ? b.insa : b.hp / b.max, ins ? "#e8b93a" : iliskiRenk(b.p));
     // dumanlar ve ateş
     if (!ins) {
+      if (b.yangin > 0) {
+        if (Math.random() < dt * 12) ates(cx + rs(b.w * 0.22), yb + BINA_YUK[b.tur] * 0.42, cz + rs(b.w * 0.22), 1.1);
+        if (Math.random() < dt * 8) duman(cx + rs(b.w * 0.2), yb + BINA_YUK[b.tur] * 0.72, cz + rs(b.w * 0.2), "#4a4540", 1.0);
+      }
       if (b.tur === "ekmekci" && oyuncu(b.p).cag < 3 && Math.random() < dt * 1.2) duman(b.i + 0.74, yb + 0.8, b.j + 0.3, "#d8d2c8", 0.5);
       if (b.tur === "firin" && Math.random() < dt * 4) duman(b.i + 0.55, yb + 1.9, b.j + 0.55, "#5e5a55", 1.1);
       if (b.tur === "petrolKuyusu" && Math.random() < dt * 0.8) duman(b.i + 1.55, yb + 0.9, b.j + 0.5, "#4a4744", 0.6);
@@ -4194,7 +4376,10 @@ function ciz(dt) {
     hayalet.ek.forEach((m, a) => { m.visible = n > 1; m.geometry = hayalet.model.geometry; m.position.copy(hayalet.model.position); m.position.x += [-2, -1, 1, 2][a] * w; });
     $("#yKur").disabled = !YERLES.ok;
   } else hayalet.visible = false;
-  if (yolKirli && U_ZAMAN.value - yolT > 1) { yolT = U_ZAMAN.value; yolCiz(); }
+  if (yolAgiKirli) yolAginiYenile();
+  // Beklenmeyen kayıt/harita durumlarında yol ağı tamamen boş kalırsa otomatik kurtar.
+  if (U_ZAMAN.value - yolKontrolZ > 6) { yolKontrolZ = U_ZAMAN.value; if (yolHucreSayisi() === 0 && G.binalar.some((b) => b.insa >= 1)) yolAginiYenile(true); }
+  if (yolKirli && U_ZAMAN.value - yolT > 0.35) { yolT = U_ZAMAN.value; yolCiz(); }
   trafik(dt);
   psGuncelle(dt * (G.durdu ? 0 : 1));
   rend.render(sahne, kam);
@@ -4448,6 +4633,15 @@ function hazineAc() {
   h += `<h3 style="margin:14px 0 4px;font-size:15px">Mutluluk: ${m.t} (${mutAd(m.t)}) · çalışma hızı %${Math.round(mutF(G.ben) * 100)}</h3>`;
   for (const [ad, x] of m.l) if (x) h += `<div class="hz-satir"><span>${ad}</span><b class="${x < 0 ? "eksi" : "arti"}">${x > 0 ? "+" : ""}${x}</b></div>`;
   h += `<div class="alt" style="margin-top:8px">Park, çeşme, hamam, tiyatro, hastane ve stadyum mutluluğu artırır.</div>`;
+  const su = G.suKapC?.[G.ben] || 80, pop = G.nufC?.[G.ben] || 0, suYuzde = Math.min(100, Math.round((su / Math.max(1, pop)) * 100));
+  const itf = G.itfC?.[G.ben] || 0, emn = G.emnC?.[G.ben] || 0, kir = Math.max(0, G.kirC?.[G.ben] || 0);
+  const durum = kir >= 70 ? "Yoğun kirlilik" : kir >= 45 ? "Kirli" : kir >= 25 ? "Orta" : "Temiz";
+  h += `<h3 class="sehir-baslik">Şehir hizmetleri</h3><div class="sehir-hizmet-grid">
+    <div class="sehir-hizmet"><span>💧 Su şebekesi</span><b>${Math.round(su)} / ${pop}</b><i><em style="width:${suYuzde}%"></em></i><small>${suYuzde >= 100 ? "Kapasite yeterli" : `Yaklaşık ${Math.max(0, pop - su)} kişi ek kapasite gerekli`}</small></div>
+    <div class="sehir-hizmet"><span>🚒 İtfaiye</span><b>${itf} istasyon</b><i><em style="width:${Math.min(100, itf * 50)}%"></em></i><small>${itf ? "Yangınlara otomatik müdahale" : "Yangın riski yüksek"}</small></div>
+    <div class="sehir-hizmet"><span>🛡️ Emniyet</span><b>${emn} merkez</b><i><em style="width:${Math.min(100, emn * 50)}%"></em></i><small>${emn ? "Hırsızlık olaylarını önler" : "Güvenlik desteği yok"}</small></div>
+    <div class="sehir-hizmet"><span>🌿 Hava kalitesi</span><b>${durum}</b><i><em style="width:${Math.max(4, 100 - Math.min(100, kir))}%"></em></i><small>Kirlilik puanı ${kir} · park ve temiz enerji ile azalt</small></div>
+  </div>`;
   modalAc(h, "hazine");
 }
 /** Panelde binanın mutluluk, gelir ve uzay sayacı satırı */
@@ -4459,6 +4653,10 @@ function binaEkBilgi(b) {
   if (d.esnaf) { const e = G.esnafC?.[b.p]?.[d.esnaf]; if (e) { const m = Math.round(e.satis * (d.kap * (1 + 0.5 * ((b.sev || 1) - 1))) / (e.kap || 1)); l.push(`${m} müşteri · dakikada ${Math.round(m * e.fiyatK)} altın`); l.push(e.satis >= nufus(b.p) ? "halkın hepsi alışveriş yapabiliyor" : `halkın %${Math.round((e.satis / Math.max(1, nufus(b.p))) * 100)}'i alışveriş yapabiliyor: ${Math.ceil((nufus(b.p) - e.satis) / d.kap)} dükkan daha gerek`); if (d.tuket && ben().k.yemek < 40 && b.p === G.ben) l.push("yemek bitti: satış durdu"); } }
   if ((b.tur === "kervansaray" || b.tur === "fabrika") && b.p === G.ben) { const n = G.birimler.filter((u) => u.p === b.p && u.emir?.sefer?.ev === b.id).length; l.push(n ? `${n} kervanı yolda` : "kervan hazırlanıyor"); }
   if (b.tur === "uzay" && b.uzayZ != null) l.push(`Fırlatmaya ${sureYaz(Math.max(0, UZAY_SURE - (G.zaman - b.uzayZ)))}`);
+  if (b.tur === "suIsleri") l.push(`şehir su kapasitesi ${Math.round(G.suKapC?.[b.p] || 80)} kişi`);
+  if (b.tur === "itfaiye") l.push(`${G.itfC?.[b.p] || 0} itfaiye istasyonu · yakın yangınları söndürür`);
+  if (b.tur === "emniyet") l.push(`${G.emnC?.[b.p] || 0} emniyet merkezi · şehir güvenliği`);
+  if (b.yangin > 0) l.push(`YANGIN · yaklaşık ${Math.ceil(b.yangin)} sn`);
   return l.length ? `<small class="cans" style="color:#f3d27e">${l.join(" · ")}</small>` : "";
 }
 function kaynakCiz() {
@@ -4665,7 +4863,7 @@ let modalTur = null;
 const kapatBtn = (a = "kapat") => `<button class="mx" type="button" data-a="${a}" aria-label="Kapat">✕</button>`;
 function modalAc(html, tur = "") { modalTur = tur; $("#mk").innerHTML = (tur === "teklif" ? "" : kapatBtn(tur === "dur" ? "devam" : "kapat")) + html; $("#modal").hidden = false; ikonDoldur(); }
 function modalKapat() { if (modalTur === "dur") G.durdu = false; $("#modal").hidden = true; modalTur = null; teklifGoster(); }
-const INSA_GRUP = [["Konut ve tarım", ["ev", "konutSitesi", "ciftlik", "ambar", "apartman", "gokdelen"]], ["Dükkanlar", ["ekmekci", "bakkal", "kasap", "terzi", "kahvehane"]], ["Üretim makineleri", ["hayvan", "agac", "firin", "maden", "altinArayici", "petrolKuyusu", "gunes", "dikey", "fuzyon"]], ["Ticaret ve gelir", ["pazar", "liman", "kervansaray", "banka", "istasyon", "avm", "lojistik"]], ["Toplum ve mutluluk", ["cesme", "park", "kentMeydani", "hamam", "tiyatro", "sifahane", "hastane", "stadyum"]], ["Bilim ve yönetim", ["kutuphane", "okul", "universite", "teknopark", "belediye", "cadir", "uzay"]], ["Ordu", ["kisla", "ordugah", "ahir", "demirci", "atolye", "fabrika", "havalimani"]], ["Savunma ve sınır", ["kule", "karakol", "kale"]]];
+const INSA_GRUP = [["Konut ve tarım", ["ev", "konutSitesi", "ciftlik", "ambar", "apartman", "gokdelen"]], ["Dükkanlar", ["ekmekci", "bakkal", "kasap", "terzi", "kahvehane"]], ["Üretim makineleri", ["hayvan", "agac", "firin", "maden", "altinArayici", "petrolKuyusu", "gunes", "dikey", "fuzyon"]], ["Ticaret ve gelir", ["pazar", "liman", "kervansaray", "banka", "istasyon", "avm", "lojistik"]], ["Şehir hizmetleri", ["suIsleri", "itfaiye", "emniyet"]], ["Toplum ve mutluluk", ["cesme", "park", "kentMeydani", "hamam", "tiyatro", "sifahane", "hastane", "stadyum"]], ["Bilim ve yönetim", ["kutuphane", "okul", "universite", "teknopark", "belediye", "cadir", "uzay"]], ["Ordu", ["kisla", "ordugah", "ahir", "demirci", "atolye", "fabrika", "havalimani"]], ["Savunma ve sınır", ["kule", "karakol", "kale"]]];
 function insaMenu() {
   const o = ben();
   let h = `<h2>İnşa et</h2><p>Bir bina seç, haritayı kaydırıp ortadaki hayaleti sınırının içine yerleştir.</p>`;
@@ -5107,6 +5305,8 @@ async function oyunuBaslat(ayar, kayit = null, net = null) {
     const cad = G.binalar.find((b) => b.p === G.ben) || G.binalar[0];
     [kamH.x, kamH.z] = merkez(cad); kamH.z += 2; kamH.d = 44; kamH.hd = 19;
   }
+  // Eski kayıtların yol verisi eksik/bozuk olsa bile gerçek binalardan ağı yeniden üret.
+  yolAginiYenile(true);
   for (const b of G.binalar) if (!b.mesh) R.binaEkle(b);
   kontrolKur();
   $("#menu").hidden = true; $("#oyun").hidden = false; $("#yuk").hidden = true;
@@ -5525,7 +5725,7 @@ netGeriDon();
   for (let y = 0; y < 75; y++) for (let x = 0; x < 120; x++) { const e = g(x / 14, y / 14); c.fillStyle = e < 0.3 ? "#3f86bd" : e < 0.34 ? "#d9c98d" : e > 0.7 ? "#8b8579" : e > 0.55 ? "#4f7f3a" : "#79a84c"; c.fillRect(x * 4, y * 4, 4, 4); }
   for (const [x, y, k] of [[90, 90, 0], [350, 100, 1], [220, 210, 2], [400, 240, 4]]) { c.fillStyle = RENKLER[k] + "55"; c.beginPath(); c.arc(x, y, 46, 0, 7); c.fill(); c.strokeStyle = RENKLER[k]; c.lineWidth = 3; c.stroke(); c.fillStyle = "#efe4cb"; c.beginPath(); c.moveTo(x, y - 16); c.lineTo(x - 13, y + 8); c.lineTo(x + 13, y + 8); c.fill(); c.fillStyle = RENKLER[k]; c.beginPath(); c.moveTo(x, y - 16); c.lineTo(x - 6, y - 5); c.lineTo(x + 6, y - 5); c.fill(); }
 })();
-window.__f = { ticSev, ticHacim, ticYolKur, ambargoKoy, fethet, destekGonder, askerIste, kaydet, kayitOku, baskent, gorus, cevreBos, get SAH() { return SAH; }, ayristir, onbellek, iliskiKur: (...a) => iliskiKur(...a), HABER, bolgeHesapla, bolgeCiz, ikon, IKON, modalKapat, get T() { return T; }, get KT() { return KT; }, get BLK() { return BLK; }, G, ordu, komut, NET, hesapOzet, netIlerle, tamDurum, sevEkle, nufusSiniri, insaOlur, insaBaslat, birimYap, binaYap, tekBitti, vur, get N() { return N; }, BINA, BIRIM, adim, ben, insaOlur, insaBaslat, uretEkle, kamH, SEC, oyunuBaslat, teklifEt, iliskiKur };
+window.__f = { ticSev, ticHacim, ticYolKur, ambargoKoy, fethet, destekGonder, askerIste, kaydet, kayitOku, baskent, gorus, cevreBos, get SAH() { return SAH; }, ayristir, onbellek, iliskiKur: (...a) => iliskiKur(...a), HABER, bolgeHesapla, bolgeCiz, ikon, IKON, modalKapat, get T() { return T; }, get KT() { return KT; }, get BLK() { return BLK; }, G, ordu, komut, NET, hesapOzet, netIlerle, tamDurum, sevEkle, nufusSiniri, insaOlur, insaBaslat, birimYap, binaYap, tekBitti, vur, get N() { return N; }, get yolHucre() { return yolHucreSayisi(); }, get yolAgDurum() { return { kirli: yolAgiKirli, mesh: yolM?.geometry?.getAttribute("position")?.count || 0 }; }, BINA, BIRIM, adim, ben, insaOlur, insaBaslat, uretEkle, kamH, SEC, oyunuBaslat, teklifEt, iliskiKur };
 </script>
 </body>
 </html>
