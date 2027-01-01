@@ -138,6 +138,7 @@ a{color:inherit;text-decoration:none}
 .hizli button{display:flex;flex-direction:column;align-items:flex-start;padding:12px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--cizgi);text-align:left}
 .hizli b{font-weight:800;font-size:15px}.hizli small{color:var(--soluk);font-size:12.5px;margin-top:2px}
 .kayit-kart{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:start;margin-top:10px;padding:10px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--cizgi)}
+.kayit-araclar{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}.kayit-islem{display:flex;gap:8px;flex-wrap:wrap}.kayit-islem .mini{min-height:36px;padding:0 12px}.kayit-bos{padding:14px;border:1px dashed var(--cizgi);border-radius:14px;color:var(--soluk);font-size:13px;line-height:1.5;background:rgba(255,255,255,.025)}
 .kmini{width:72px;height:72px;border-radius:10px;image-rendering:pixelated;background:#222}
 .kbilgi b{font-family:var(--bf);font-weight:800;font-size:19px;line-height:1.1}.kbilgi>small{display:block;color:var(--soluk);font-size:12.5px}
 .kchip{font-size:13px;font-weight:700;margin-top:3px}
@@ -288,8 +289,16 @@ details p{padding-bottom:10px}
   <div class="ust"><a class="geri" href="h.html">‹ Ana sayfa</a></div>
   <section id="anaEkran">
     <div class="hero"><canvas id="heroC"></canvas><div class="hero-y"><span class="rozet">Gerçek zamanlı strateji</span><h1>Fetih Çağı</h1><p>Bir çadır ve iki köylüyle başla. Kaynak topla, köyünü büyüt, 4 çağ boyunca ilerle, sınırlarını genişlet.</p></div></div>
-    <div id="kayitBolum" hidden>
+    <div id="kayitBolum">
       <h2 class="bolum">Kayıtlı oyunlar</h2>
+      <div class="kayit-araclar">
+        <span id="kayitNot" class="not">Kayıtların bu cihazda aranıyor…</span>
+        <div class="kayit-islem">
+          <button class="mini" id="kayitYedekAl" type="button">Yedek indir</button>
+          <button class="mini" id="kayitYedekYukle" type="button">Yedek yükle</button>
+          <input id="kayitDosya" type="file" accept=".json,application/json" hidden>
+        </div>
+      </div>
       <div id="kayitListe"></div>
     </div>
     <button class="btn buyuk" id="yeniAc" type="button">Yeni oyun kur</button>
@@ -4826,7 +4835,35 @@ function kaydet(slot = "oto") {
     return kayitYaz(slotAnahtar(slot), v);
   } catch (e) { console.warn("Kaydedilemedi", e); return false; }
 }
-const kayitOku = (s = "oto") => { try { const x = localStorage.getItem(slotAnahtar(s)); if (!x) return null; return JSON.parse(x.startsWith("LZ1") ? LZ.a(x.slice(3)) : x); } catch { return null; } };
+function kayitCoz(x) {
+  try {
+    if (!x) return null;
+    const raw = x.startsWith("LZ1") ? LZ.a(x.slice(3)) : x;
+    const k = JSON.parse(raw);
+    if (!k || typeof k !== "object" || !Array.isArray(k.oy) || !k.oy.length) return null;
+    if (!Array.isArray(k.bn)) k.bn = [];
+    if (!Array.isArray(k.br)) k.br = [];
+    if (!Array.isArray(k.km)) k.km = [];
+    if (!Array.isArray(k.rel)) return null;
+    if (!k.ayar || !Number(k.ayar.boyut) || !Number.isFinite(Number(k.seed))) return null;
+    return k;
+  } catch { return null; }
+}
+const kayitOku = (s = "oto") => {
+  const aday = s === "oto"
+    ? [slotAnahtar(s), "fetih-kayit-v0", "fetih-kayit", "fetih-kayit-oto", "fetih-autosave"]
+    : [slotAnahtar(s), `fetih-kayit-v0-${s}`, `fetih-save-${s}`];
+  for (const key of aday) {
+    try {
+      const x = localStorage.getItem(key); if (!x) continue;
+      const k = kayitCoz(x); if (!k) continue;
+      // Eski anahtarda bulunan kayıt yeni anahtara taşınır; kaynak kayıt korunur.
+      if (key !== slotAnahtar(s)) { try { kayitYaz(slotAnahtar(s), k); } catch {} }
+      return k;
+    } catch {}
+  }
+  return null;
+};
 const kayitSil = (s = "oto") => { try { localStorage.removeItem(slotAnahtar(s)); } catch {} };
 addEventListener("pagehide", () => kaydet());
 document.addEventListener("visibilitychange", () => { if (document.hidden) kaydet(); });
@@ -5206,26 +5243,69 @@ const tarihYaz = (t) => t ? new Date(t).toLocaleString("tr-TR", { day: "numeric"
 const SLOTLAR = ["oto", "1", "2", "3"];
 const slotAd = (s) => s === "oto" ? "Otomatik kayıt" : `Kayıt ${s}`;
 function kayitlarCiz() {
-  const l = SLOTLAR.map((s) => [s, kayitOku(s)]).filter(([, k]) => k);
-  $("#kayitBolum").hidden = !l.length;
-  $("#kayitListe").innerHTML = l.map(([s, k]) => {
-    const o = k.oy[0], nuf = k.br.filter((u) => u.p === 0).length, bina = k.bn.filter((b) => b.p === 0).length, asker = k.br.filter((u) => u.p === 0 && u.tur !== "koylu").length;
-    return `<div class="kayit-kart"><canvas class="kmini" width="96" height="96" data-kmini="${s}"></canvas><div class="kbilgi">
-      <b>${slotAd(s)}</b><small>${tarihYaz(k.tarih)}${k.tarih ? " · " : ""}${Math.floor(k.zaman / 60)}. dakika</small>
-      <div class="kchip"><span style="color:${o.renk}">●</span> ${esc(o.ad)} · ${CAGLAR[o.cag].ad}</div>
+  const bolum = $("#kayitBolum"), liste = $("#kayitListe"), not = $("#kayitNot");
+  bolum.hidden = false;
+  let l = [];
+  try { l = SLOTLAR.map((slot) => [slot, kayitOku(slot)]).filter(([, k]) => k); }
+  catch (e) { console.warn("Kayıt listesi okunamadı", e); }
+  not.textContent = l.length
+    ? `${l.length} kayıt bulundu. İstersen kayıtlarını JSON dosyası olarak yedekleyebilirsin.`
+    : "Bu dosyada kayıt bulunamadı. Önceki sürümün kayıtları başka bir HTML dosyasında kaldıysa, o dosyayı aynı tarayıcıda açıp yedek alarak buraya yükleyebilirsin.";
+  if (!l.length) {
+    liste.innerHTML = '<div class="kayit-bos">Henüz bu dosyaya ait kayıt yok. Oyun sırasında otomatik kayıt alınır; ayrıca oyun menüsünden 3 ayrı yuvaya elle kaydedebilirsin.</div>';
+    return;
+  }
+  liste.innerHTML = l.map(([slot, k]) => {
+    const o = k.oy?.[0] || { ad: "Oyuncu", cag: 0, renk: "#d9aa55" };
+    const nuf = (k.br || []).filter((u) => u.p === 0).length;
+    const bina = (k.bn || []).filter((b) => b.p === 0).length;
+    const asker = (k.br || []).filter((u) => u.p === 0 && u.tur !== "koylu" && u.tur !== "cocuk").length;
+    const cag = CAGLAR[o.cag]?.ad || "Bilinmeyen çağ";
+    return `<div class="kayit-kart"><canvas class="kmini" width="96" height="96" data-kmini="${slot}"></canvas><div class="kbilgi">
+      <b>${slotAd(slot)}</b><small>${tarihYaz(k.tarih)}${k.tarih ? " · " : ""}${Math.floor((Number(k.zaman) || 0) / 60)}. dakika</small>
+      <div class="kchip"><span style="color:${o.renk || "#d9aa55"}">●</span> ${esc(o.ad || "Oyuncu")} · ${cag}</div>
       <div class="kchip">${nuf} nüfus · ${asker} asker · ${bina} bina</div>
-      <div class="kdots">${k.oy.slice(1).map((q) => `<i style="background:${q.renk}" class="${q.elendi ? "el" : ""}" title="${esc(q.ad)}"></i>`).join("")}</div>
-      </div><div class="kbtn"><button class="mini" type="button" data-devam="${s}">Devam et</button><button class="mini k" type="button" data-ksil="${s}">Sil</button></div></div>`;
+      <div class="kdots">${(k.oy || []).slice(1).map((q) => `<i style="background:${q.renk || "#888"}" class="${q.elendi ? "el" : ""}" title="${esc(q.ad || "Rakip")}"></i>`).join("")}</div>
+      </div><div class="kbtn"><button class="mini" type="button" data-devam="${slot}">Devam et</button><button class="mini k" type="button" data-ksil="${slot}">Sil</button></div></div>`;
   }).join("");
-  // küçük harita resimleri
-  for (const [s, k] of l) {
-    const cv = $(`[data-kmini="${s}"]`);
+  for (const [slot, k] of l) {
+    const cv = $(`[data-kmini="${slot}"]`);
     try {
-      const { S, c } = haritaResmi(cv, { tip: "karisik", kaynak: 1, ...k.ayar }, k.seed, k.ayar.bot + 1);
-      for (const b of k.bn) { c.fillStyle = k.oy[b.p].renk; c.fillRect(b.i * S - 1, b.j * S - 1, BINA[b.tur].w * S + 2, BINA[b.tur].w * S + 2); }
-    } catch (e) {}
+      const ay = { tip: "karisik", kaynak: 1, ...(k.ayar || {}) };
+      const { S, c } = haritaResmi(cv, ay, k.seed, Math.max(2, (k.ayar?.bot || 1) + 1));
+      for (const b of (k.bn || [])) if (BINA[b.tur]) { c.fillStyle = k.oy[b.p]?.renk || "#888"; c.fillRect(b.i * S - 1, b.j * S - 1, BINA[b.tur].w * S + 2, BINA[b.tur].w * S + 2); }
+    } catch (e) { console.warn("Kayıt küçük haritası çizilemedi", e); }
   }
 }
+function kayitYedegiIndir() {
+  const saves = SLOTLAR.map((slot) => ({ slot, data: kayitOku(slot) })).filter((x) => x.data);
+  if (!saves.length) { alert("Yedeklenecek kayıt bulunamadı."); return; }
+  const blob = new Blob([JSON.stringify({ oyun: "Fetih Çağı", surum: 1, disariAktarma: new Date().toISOString(), saves }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = `fetih-kayit-yedegi-${new Date().toISOString().slice(0,10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+async function kayitYedegiYukle(file) {
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    const rows = Array.isArray(parsed?.saves) ? parsed.saves : [{ slot: "oto", data: parsed?.data || parsed }];
+    let count = 0;
+    for (const row of rows) {
+      const slot = ["oto", "1", "2", "3"].includes(String(row.slot)) ? String(row.slot) : "oto";
+      let data = row.data;
+      if (typeof data === "string") data = kayitCoz(data);
+      else if (data && typeof data === "object") data = kayitCoz(JSON.stringify(data));
+      if (!data) continue;
+      if (kayitYaz(slotAnahtar(slot), data)) count++;
+    }
+    kayitlarCiz();
+    alert(count ? `${count} kayıt başarıyla geri yüklendi.` : "Dosyada uyumlu kayıt bulunamadı.");
+  } catch (e) { alert("Kayıt yedeği okunamadı. Dosyanın geçerli Fetih Çağı JSON yedeği olduğundan emin ol."); }
+}
+$("#kayitYedekAl").addEventListener("click", kayitYedegiIndir);
+$("#kayitYedekYukle").addEventListener("click", () => $("#kayitDosya").click());
+$("#kayitDosya").addEventListener("change", (e) => { kayitYedegiYukle(e.target.files?.[0]); e.target.value = ""; });
 $("#kayitListe").addEventListener("click", (e) => {
   const d = e.target.closest("[data-devam]"), sl = e.target.closest("[data-ksil]");
   if (d) { const k = kayitOku(d.dataset.devam); if (k) oyunuBaslat(ayar, k); }
@@ -5250,6 +5330,8 @@ const yeniOyun = (a) => { try { localStorage.setItem("fetih-son-ayar", JSON.stri
 $("#basla").onclick = () => { if (NET.ayarla) { NET.ayarla = false; $("#basla").textContent = "Oyunu başlat"; $("#kurulum").hidden = true; $("#lobi").hidden = false; NET.R.set(nref("kayit"), JSON.stringify({ lobi: lobiAyari() })).catch(() => {}); lobiCiz(); return; } yeniOyun(ayar); };
 $("#hizliBasla").onclick = () => yeniOyun({ ...ayar, boyut: 96, bot: 3, zor: 1, baris: 10, tip: "karisik", kaynak: 1, bas: 1, seed: (Math.random() * 1e9) | 0 });
 kayitlarCiz();
+addEventListener("pageshow", () => kayitlarCiz());
+addEventListener("focus", () => kayitlarCiz());
 const onlineHata = (e) => { $("#onlineNot").textContent = e?.message || "Bağlanılamadı."; $("#onlineNot").classList.add("hata"); };
 $("#odaKurBtn").onclick = async () => { $("#odaKurBtn").disabled = true; $("#onlineNot").textContent = "Oda kuruluyor…"; try { await odaKur(); } catch (e) { onlineHata(e); } $("#odaKurBtn").disabled = false; };
 $("#katilBtn").onclick = async () => { const k = $("#katilKod").value.trim(); if (k.length < 5) { onlineHata({ message: "5 harfli oda kodunu yaz." }); return; } $("#katilBtn").disabled = true; $("#onlineNot").textContent = "Bağlanılıyor…"; try { await odayaKatil(k); } catch (e) { onlineHata(e); } $("#katilBtn").disabled = false; };
