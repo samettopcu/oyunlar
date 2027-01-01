@@ -1533,9 +1533,46 @@ function yolEkle(i, j, p) {
   YOL[k] = 1; yolKirli = true;
 }
 /** Sokaklar: çadırın çevresi meydan olur; öteki binaların yalnız kapı tarafına sokak döşenir, sokak en kısa ve mevcut yollara bağlanan yoldan çadıra gider */
+/** Yol için yürünebilir kare; başka ülkenin arazisine ve kapalı bina alanına girme. */
+function yolKaresiUygun(i, j, p) {
+  if (!icinde(i, j)) return false;
+  const k = kIdx(i, j);
+  if (SAH[k] !== p || T[k] === 2 || T[k] === 3 || KT[k] >= 0) return false;
+  if (BLK[k]) { const b = G.E.get(BLK[k]); if (!b || !BINA[b.tur]?.gecer) return false; }
+  return true;
+}
+/** Yeni bir sokak kolunu mevcut yola en kısa dört-yönlü bağlantıyla bağlar. */
+function yolAgaBaglan(si, sj, p) {
+  if (!yolKaresiUygun(si, sj, p)) return [];
+  const toplam = N * N, bas = kIdx(si, sj);
+  if (YOL[bas] && SAH[bas] === p) return [[si, sj]];
+  const once = new Int32Array(toplam); once.fill(-2);
+  const kuyruk = new Int32Array(toplam); let basN = 0, sonN = 0, hedef = -1;
+  once[bas] = -1; kuyruk[sonN++] = bas;
+  const yonler = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+  while (basN < sonN) {
+    const k = kuyruk[basN++];
+    if (k !== bas && YOL[k] && SAH[k] === p) { hedef = k; break; }
+    const i = k % N, j = (k / N) | 0;
+    for (const [di, dj] of yonler) {
+      const x = i + di, z = j + dj;
+      if (!yolKaresiUygun(x, z, p)) continue;
+      const nk = kIdx(x, z);
+      if (once[nk] !== -2) continue;
+      once[nk] = k; kuyruk[sonN++] = nk;
+    }
+  }
+  if (hedef < 0) return [];
+  const yol = [];
+  for (let k = hedef; k >= 0; k = once[k]) yol.push([k % N, (k / N) | 0]);
+  yol.reverse();
+  return yol;
+}
+/** Bina başına tek kapı bağlantısı üretir; bütün cepheyi asfaltlayıp meydanı doldurmaz. */
 function binaYollari(b) {
   if (b.tur === "ciftlik" || b.tur === "park") return;
   const kok = oyuncu(b.p)?.bot && !IZGARA_DISI.has(b.tur) && adaKok(b.p);
+  // Botların planlı ızgara mahallelerini koru; oyuncu şehirlerinde dar yol ağacı kullanılır.
   if (kok && adaIci(kok, b.i, b.j, b.w)) {
     const ax = b.i - adaMod(b.i - kok[0], 6), az = b.j - adaMod(b.j - kok[1], 4);
     for (let a = -1; a <= 5; a++) { yolEkle(ax + a, az - 1, b.p); yolEkle(ax + a, az + 3, b.p); }
@@ -1544,29 +1581,38 @@ function binaYollari(b) {
     if (c && c !== b) for (const [i, j] of yolPlanla(b.i, az + 3, c, b.p)) if (adaMod(i - kok[0], 6) === 5 || adaMod(j - kok[1], 4) === 3) yolEkle(i, j, b.p);
     return;
   }
-  if (b.tur === "cadir") { for (let a = -1; a <= b.w; a++) for (let c = -1; c <= b.w; c++) if (a < 0 || c < 0 || a >= b.w || c >= b.w) yolEkle(b.i + a, b.j + c, b.p); return; }
-  // kapı önü (güney), olmazsa arka, sağ, sol
-  const yanlar = [[(a) => [b.i + a, b.j + b.w], [b.i + (b.w >> 1), b.j + b.w]], [(a) => [b.i + a, b.j - 1], [b.i + (b.w >> 1), b.j - 1]], [(a) => [b.i + b.w, b.j + a], [b.i + b.w, b.j + (b.w >> 1)]], [(a) => [b.i - 1, b.j + a], [b.i - 1, b.j + (b.w >> 1)]]];
-  const olur = (i, j) => { if (!icinde(i, j)) return false; const k = kIdx(i, j); if (YOL[k]) return true; if (T[k] === 2 || T[k] === 3 || KT[k] >= 0 || SAH[k] !== b.p) return false; if (BLK[k]) { const x = G.E.get(BLK[k]); return !!(x && BINA[x.tur].gecer); } return true; };
-  let bas = null;
-  for (const [kare, orta] of yanlar) {
-    if (!olur(orta[0], orta[1])) continue;
-    bas = orta; for (let a = -1; a <= b.w; a++) { const [i, j] = kare(a); yolEkle(i, j, b.p); }
-    break;
+  const orta = b.w >> 1;
+  // Kapı önü adayları: güney, kuzey, doğu, batı. Her bina yalnız bir noktadan bağlanır.
+  const aday = [
+    [b.i + orta, b.j + b.w],
+    [b.i + orta, b.j - 1],
+    [b.i + b.w, b.j + orta],
+    [b.i - 1, b.j + orta],
+  ].filter(([i, j]) => yolKaresiUygun(i, j, b.p));
+  if (!aday.length) return;
+  // Şehir merkezinin kendisi yol ağının köküdür; yalnız kapı önüne kısa bir giriş koy.
+  if (b.tur === "cadir") {
+    const kapi = aday[0];
+    yolEkle(kapi[0], kapi[1], b.p);
+    return;
   }
-  if (!bas) return;
-  const [bx, bz] = merkez(b);
-  let c = null, cd = 30; for (const x of G.binalar) if (x.p === b.p && x.tur === "cadir" && x.insa >= 1) { const d = hyp(merkez(x)[0] - bx, merkez(x)[1] - bz); if (d < cd) { cd = d; c = x; } }
-  if (!c) return;
-  for (const [i, j] of yolPlanla(bas[0], bas[1], c, b.p)) yolEkle(i, j, b.p);
+  let enIyi = [];
+  for (const [i, j] of aday) {
+    const rota = yolAgaBaglan(i, j, b.p);
+    if (rota.length && (!enIyi.length || rota.length < enIyi.length)) enIyi = rota;
+    if (enIyi.length <= 2) break;
+  }
+  for (const [i, j] of enIyi) yolEkle(i, j, b.p);
 }
-/** Yol ağını tamamlanmış binalardan baştan kurar. Kayıt/işgal/sınır güncellemelerinde eski veya sahipsiz yol kareleri kalmaz. */
+/** Yol ağını tamamlanmış binalardan kompakt biçimde yeniden kur. */
 function yolAginiYenile(zorla = false) {
   if (!zorla && !yolAgiKirli) return;
   if (!YOL || !G.binalar?.length) { yolAgiKirli = false; return; }
   YOL.fill(0);
-  const binalar = [...G.binalar].filter((b) => b.insa >= 1 && G.oyuncular[b.p] && !G.oyuncular[b.p].elendi)
-    .sort((a, b) => (a.tur === "cadir" ? 0 : 1) - (b.tur === "cadir" ? 0 : 1) || a.id - b.id);
+  const binalar = [...G.binalar]
+    .filter((b) => b.insa >= 1 && G.oyuncular[b.p] && !G.oyuncular[b.p].elendi)
+    .sort((a, b) => a.p - b.p || (a.tur === "cadir" ? -1 : 0) - (b.tur === "cadir" ? -1 : 0) || a.id - b.id);
+  // Önce her hükümdarlığın merkez çadırını ekle, sonra yapıları mevcut ağa bağla.
   for (const b of binalar) binaYollari(b);
   yolAgiKirli = false;
   yolKirli = true;
@@ -1606,7 +1652,7 @@ function yolPlanla(si, sj, hedef, p) {
 function binaBitti(b) {
   b.insa = 1; b.hp = Math.max(b.hp, b.max * 0.95);
   for (const u of G.birimler) if (u.emir?.t === "insa" && u.emir.id === b.id) u.insaS = (u.insaS || 0) + 1;
-  R.binaYenile?.(b); R.bitti?.(b); binaYollari(b);
+  R.binaYenile?.(b); R.bitti?.(b); yolAgiKirli = true;
   if (b.p === G.ben) toast(`${BINA[b.tur].ad} tamamlandı.`);
   if (BINA[b.tur].alan) bolgeHesapla();
 }
@@ -4137,7 +4183,7 @@ function yolCiz() {
     const s2 = SAH[kIdx(i, j)], cg = s2 >= 0 ? oyuncu(s2).cag : 0, t = tipOf(cg), cx = i + 0.5, cz = j + 0.5, h = hash(i, j);
     const R = acik(i + 1, j), Dn = acik(i, j + 1);
     if (kat < 2) {
-      const g = kat === 0 ? (t === 2 ? 0.36 : t === 1 ? 0.31 : 0.33) : t === 2 ? 0.26 : 0.25;
+      const g = kat === 0 ? (t === 2 ? 0.27 : t === 1 ? 0.245 : 0.235) : t === 2 ? 0.215 : 0.195;
       H = kat === 0 ? 0.09 : 0.098;
       if (kat === 0) { c.set(t === 2 ? "#bdb9ae" : t === 1 ? "#878174" : YOL_RENK[cg]); if (t === 0) c.lerp(cim, 0.5); }
       else { c.set(YOL_RENK[cg]); c.offsetHSL(0, 0, (h - 0.5) * (t === 1 ? 0.09 : 0.04)); }
