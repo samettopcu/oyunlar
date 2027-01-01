@@ -1056,6 +1056,8 @@ function bolgeHesapla() {
     }
     for (let n = 0; n < yeni.length; n += 2) SAH[yeni[n]] = yeni[n + 1];
   }
+  // Sınır veya sahiplik değişince yol rengi/katmanı da yenilensin.
+  yolKirli = true;
   R.bolgeCiz?.();
 }
 /** Binanın hemen çevresinde su var mı (liman için) */
@@ -3946,7 +3948,7 @@ const YOL_RENK = ["#a88b5e", "#a39d92", "#a39d92", "#6d6a66", "#4f5054", "#46494
 function yolCiz() {
   yolKirli = false;
   const P = [], C = [], c = new THREE.Color(), cim = new THREE.Color("#79a552");
-  let H = 0.035;
+  let H = 0.055;
   const kon = (x, z) => yer(x, z) + H;
   const quad = (x1, z1, x2, z2) => { P.push(x1, kon(x1, z1), z1, x1, kon(x1, z2), z2, x2, kon(x2, z1), z1, x2, kon(x2, z1), z1, x1, kon(x1, z2), z2, x2, kon(x2, z2), z2); for (let k = 0; k < 6; k++) C.push(c.r, c.g, c.b); };
   const acik = (i, j) => { if (!icinde(i, j)) return false; const k = kIdx(i, j); if (!YOL[k]) return false; if (BLK[k]) { const b = G.E.get(BLK[k]); return !!(b && BINA[b.tur].gecer); } return true; };
@@ -3958,7 +3960,7 @@ function yolCiz() {
     const R = acik(i + 1, j), Dn = acik(i, j + 1);
     if (kat < 2) {
       const g = kat === 0 ? (t === 2 ? 0.36 : t === 1 ? 0.31 : 0.33) : t === 2 ? 0.26 : 0.25;
-      H = kat === 0 ? 0.03 : 0.037;
+      H = kat === 0 ? 0.05 : 0.057;
       if (kat === 0) { c.set(t === 2 ? "#bdb9ae" : t === 1 ? "#878174" : YOL_RENK[cg]); if (t === 0) c.lerp(cim, 0.5); }
       else { c.set(YOL_RENK[cg]); c.offsetHSL(0, 0, (h - 0.5) * (t === 1 ? 0.09 : 0.04)); }
       quad(cx - g, cz - g, cx + g, cz + g);
@@ -3966,7 +3968,7 @@ function yolCiz() {
       if (Dn) quad(cx - g, cz + g, cx + g, j + 1.5 - g);
       if (R && Dn && acik(i + 1, j + 1)) quad(cx + g, cz + g, i + 1.5 - g, j + 1.5 - g);   // meydanlarda boşluk kalmasın
     } else {
-      H = 0.042;
+      H = 0.064;
       if (t === 1) { c.set(YOL_RENK[cg]); c.offsetHSL(0, 0, -0.07); const a = (h * 7) % 1, b2 = (h * 13) % 1; quad(cx - 0.2 + a * 0.2, cz - 0.18, cx - 0.12 + a * 0.2, cz - 0.1); quad(cx + b2 * 0.16 - 0.05, cz + 0.06, cx + b2 * 0.16 + 0.03, cz + 0.14); }
       else if (t === 2 && cg >= 4) {
         const L = acik(i - 1, j), U = acik(i, j - 1);
@@ -3979,7 +3981,7 @@ function yolCiz() {
   if (yolM) { sahne.remove(yolM); yolM.geometry.dispose(); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); geo.computeVertexNormals();
   yolM = new THREE.Mesh(geo, R.yolMat ||= new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1 }));
-  yolM.renderOrder = 1; sahne.add(yolM);
+  yolM.renderOrder = 4; sahne.add(yolM);
 }
 // ---------- şehir hayatı: yollarda yürüyen halk ve çağa göre araçlar ----------
 const TR = { ajan: [], t: 0, M: null };
@@ -5039,7 +5041,10 @@ async function oyunuBaslat(ayar, kayit = null, net = null) {
   const yerler = haritaYap(ayar.boyut, kisi, seed);
   if (kayit?.tam) {
     const K = kayit;
-    for (let k = 0; k < N * N; k++) { T[k] = K.T.charCodeAt(k) - 48; KT[k] = K.KT.charCodeAt(k) - 66; KM[k] = 0; YOL[k] = K.YOL.charCodeAt(k) === 49 ? 1 : 0; }
+    // Eski/senkron kayıtlarında YOL alanı bulunmayabilir. Bu durumda yol ağı
+    // aşağıda binalardan yeniden oluşturulur; eksik veri sıfır yol olarak kalmaz.
+    const yolKaydiVar = typeof K.YOL === "string" && K.YOL.length >= N * N && K.YOL.includes("1");
+    for (let k = 0; k < N * N; k++) { T[k] = K.T.charCodeAt(k) - 48; KT[k] = K.KT.charCodeAt(k) - 66; KM[k] = 0; YOL[k] = yolKaydiVar && K.YOL.charCodeAt(k) === 49 ? 1 : 0; }
     for (let n = 0; n < K.KM.length; n += 2) KM[K.KM[n]] = K.KM[n + 1];
     G.kayListe = K.kl; Object.assign(G, K.G); botT = K.L.botT; dipT = K.L.dipT; elT = K.L.elT; ordT = K.L.ordT;
     G.oyuncular = K.oy.map((o) => ({ ...o, tek: new Set(o.tek), oz: {} }));
@@ -5072,6 +5077,11 @@ async function oyunuBaslat(ayar, kayit = null, net = null) {
     for (const v of kayit.bn) { const b = binaYap(v.p, v.tur, v.i, v.j, true); G.E.delete(b.id); Object.assign(b, v); G.E.set(b.id, b); for (let a = 0; a < b.w; a++) for (let c = 0; c < b.w; c++) BLK[kIdx(b.i + a, b.j + c)] = b.id; }
     for (const v of kayit.br) { const u = birimYap(v.p, v.tur, v.x, v.z); G.E.delete(u.id); Object.assign(u, v); G.E.set(u.id, u); }
     G.id = gid; G.rs = kayit.G.rs; G.adimNo = kayit.G.adimNo || 0; bolgeHesapla(); yolKirli = true;
+    if (!yolKaydiVar || !YOL.some((v) => v === 1)) {
+      YOL.fill(0);
+      for (const b of [...G.binalar].sort((a, b) => (a.tur === "cadir" ? 0 : 1) - (b.tur === "cadir" ? 0 : 1) || a.id - b.id)) if (b.insa >= 1) binaYollari(b);
+      yolKirli = true;
+    }
     for (const b of G.binalar) R.binaYenile(b);
     const cad = G.binalar.find((b) => b.p === G.ben) || G.birimler.find((u) => u.p === G.ben);
     if (cad) { [kamH.x, kamH.z] = cad.w ? merkez(cad) : [cad.x, cad.z]; kamH.d = 30; kamH.hd = 19; }
@@ -5081,7 +5091,9 @@ async function oyunuBaslat(ayar, kayit = null, net = null) {
     for (const v of kayit.br) { const u = birimYap(v.p, v.tur, v.x, v.z); G.E.delete(u.id); Object.assign(u, v, { yol: [], yolT: 0 }); if (v.dogZ === undefined) u.dogZ = G.zaman - 1; G.E.set(u.id, u); }
     bolgeHesapla();
     for (const b of G.binalar) R.binaYenile(b);
-    if (kayit.yol && kayit.yolS === 2) { for (let k = 0; k < N * N; k++) YOL[k] = kayit.yol.charCodeAt(k) === 49 ? 1 : 0; yolKirli = true; } else { YOL.fill(0); for (const b of [...G.binalar].sort((x, y) => (x.tur === "cadir" ? 0 : 1) - (y.tur === "cadir" ? 0 : 1) || x.id - y.id)) if (b.insa >= 1) binaYollari(b); yolKirli = true; }
+    const yolKaydiVar = typeof kayit.yol === "string" && kayit.yolS === 2 && kayit.yol.length >= N * N && kayit.yol.includes("1");
+    if (yolKaydiVar) { for (let k = 0; k < N * N; k++) YOL[k] = kayit.yol.charCodeAt(k) === 49 ? 1 : 0; yolKirli = true; }
+    else { YOL.fill(0); for (const b of [...G.binalar].sort((x, y) => (x.tur === "cadir" ? 0 : 1) - (y.tur === "cadir" ? 0 : 1) || x.id - y.id)) if (b.insa >= 1) binaYollari(b); yolKirli = true; }
     [kamH.x, kamH.z, kamH.hd] = kayit.kam; kamH.d = kamH.hd + 14;
   } else {
     G.oyuncular.forEach((o, p) => {
