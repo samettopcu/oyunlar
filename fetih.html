@@ -336,7 +336,7 @@ details p{padding-bottom:10px}
         <p><b>Birlikler:</b> mızraklı atlıyı, atlı okçuyu ve topu, okçu yayayı yener. Hekim yaralıları iyileştirir. Zırh hasarı azaltır. Helikopter ve dron uçar: dağ ve nehir dinlemez, onlara yalnız menzilli askerler ve kuleler vurabilir. Havacılık araştırması savaş uçağını, stratejik bombardıman bombardıman uçağını, füze teknolojisi füze rampasını ve muhribi, güdümlü füze çok namlulu roketatarı açar.</p>
         <p><b>Devriye ve alarm:</b> boşta kalan askerlerin durdukları yerin çevresinde devriye gezer. Düşmanı gören asker, kule ya da saldırıya uğrayan köylü yerini bildirir; yakındaki askerler oraya koşar. Savaş ilan edilince askerler ordugâhta ya da düşmana bakan sınırda toplanır. Bir yerden ayrılmasını istemediğin askerlere panelden "Nöbet tutsun" de.</p>
         <p><b>Üretim makineleri:</b> hayvan çiftliği (yemek), ağaç çiftliği (odun, Krallık Çağı'ndan), yüksek fırın (demir, Barut Çağı'ndan), altın arama cihazı ve petrol kuyusu (Sanayi'den) kaynak tüketmeden sürekli üretir. Seviye atlatınca ve fabrikadaki "Makineleşme" geliştirmesiyle artar.</p>
-        <p><b>Nüfus sınırı:</b> evlerin kadar nüfusun olur, ama her çağın bir tavanı var: Köy 200, Krallık 260, Barut 330, Sanayi 420, Modern 520, Bilgi 620, Gelecek 720. Çağ atlayınca tavan yükselir; apartman ve gökdelen daha çok kişi barındırır.</p>
+        <p><b>Nüfus kapasitesi:</b> çağdan bağımsızdır. Tamamlanmış ev, apartman, gökdelen ve nüfus kapasitesi sağlayan diğer binaların toplamı kadar insan yaşayabilir. Konut sayısını artırdıkça nüfus sınırın da yükselir; son çağda da sabit bir üst sınır yoktur.</p>
         <p><b>Dükkanlar:</b> fırın, bakkal, kasap, terzi ve kahvehane nüfusun ihtiyacı kadar satış yapar. Her dükkan 15-20 kişiye hizmet eder, kişi başı altın kazandırır; fırın ve kasap biraz yemek harcar. Bir ihtiyacı halkın çoğuna karşılarsan mutluluk artar. Dükkan paneli kaç dükkan daha gerektiğini söyler. Çağ atladıkça dükkanlar modernleşir.</p>
         <p><b>Kervan seferleri:</b> kervansaray barıştaki ülkelere sürekli kervan yollar: Krallık'ta develer, Barut'ta at arabaları, Sanayi'den sonra tırlar. Fazla kaynağını götürüp satar, dönüşte senin az olanını %30 kârla getirir. Fabrika da demiri sanayi malına çevirip tırla satar. Kervanlar savaşta yağmalanabilir.</p>
         <p><b>Ticaret kervanları:</b> takas, anlaşma, haraç, yardım ve hediyeler artık yolla gider: Köy çağında hamallar, sonra atlı yük arabaları, Sanayi'den sonra kamyonlar; uzak bir ülkeye havalimanın varsa kargo uçağı. Yük kervan varınca gelir. Savaştaki düşman kervanı yolda yağmalayabilir.</p>
@@ -936,11 +936,17 @@ function rnd() { let x = G.rs >>> 0 || 1; x ^= x << 13; x >>>= 0; x ^= x >>> 17;
 /** Tohumlu karıştırma (Fisher–Yates). Rastgele karşılaştırıcılı sort motorlara/derleyici katmanlarına göre farklı sonuç verir, online'da senkron bozar */
 function karistir(a) { for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[k]; a[k] = t; } return a; }
 const dusman = (a, b) => a !== b && G.rel[a][b] === 0;
-/** Çağın nüfus sınırı: her çağda şehirler büyür */
-const POP_CAG = [200, 260, 330, 420, 520, 620, 720];
-const popMax = (p) => POP_CAG[Math.min(6, oyuncu(p).cag)] || 200;
+/** Nüfus sınırı çağdan değil, tamamlanmış konutların toplam kapasitesinden hesaplanır. */
 const nufus = (p) => G.nufC && G.nufC[p] != null ? G.nufC[p] : G.birimler.reduce((n, u) => n + (u.p === p ? 1 : 0), 0);
-function nufusSiniri(p) { if (G.sinirC && G.sinirC[p] != null) return G.sinirC[p]; let s = 0; for (const b of G.binalar) if (b.p === p && b.insa >= 1 && BINA[b.tur].pop) s += BINA[b.tur].pop + ((b.sev || 1) - 1) * 5; return Math.min(popMax(p), s); }
+function nufusSiniri(p) {
+  if (G.sinirC && G.sinirC[p] != null) return Math.max(0, G.sinirC[p]);
+  let s = 0;
+  for (const b of G.binalar) {
+    const d = BINA[b.tur];
+    if (b.p === p && b.insa >= 1 && d?.pop) s += d.pop + Math.max(0, (b.sev || 1) - 1) * 5;
+  }
+  return s;
+}
 const yeterli = (p, bedel) => Object.entries(bedel).every(([k, v]) => oyuncu(p).k[k] >= v);
 function ode(p, bedel) { if (!yeterli(p, bedel)) return false; for (const [k, v] of Object.entries(bedel)) oyuncu(p).k[k] -= v; return true; }
 const bedelYaz = (b) => Object.entries(b).map(([k, v]) => `${v} ${KAY_AD[k]}`).join(", ");
@@ -987,10 +993,22 @@ function binaYap(p, tur, i, j, hazir) {
   return b;
 }
 function binaSil(b) {
+  // Bu binada çalışan köylüleri serbest bırak; varsa önceki görevlerine dönsünler.
+  for (const u of G.birimler) if (u.emir?.t === "insa" && u.emir.id === b.id) {
+    const onceki = u.onceki; u.onceki = null; u.emir = null; u.yol = []; u.yolT = 0;
+    if (onceki) emirVer(u, onceki);
+  }
   for (let a = 0; a < b.w; a++) for (let c = 0; c < b.w; c++) if (BLK[kIdx(b.i + a, b.j + c)] === b.id) BLK[kIdx(b.i + a, b.j + c)] = 0;
-  G.binalar.splice(G.binalar.indexOf(b), 1); G.E.delete(b.id); R.sil?.(b); bolgeHesapla();
+  const i = G.binalar.indexOf(b); if (i >= 0) G.binalar.splice(i, 1);
+  G.E.delete(b.id); SEC.delete(b.id); R.sil?.(b); bolgeHesapla(); yolKirli = true;
 }
 function birimSil(u) { if (u.es) { const e2 = G.E.get(u.es); if (e2 && e2.es === u.id) { e2.es = null; e2.dul = u.ad; } } const i = G.birimler.indexOf(u); if (i >= 0) { G.birimler.splice(i, 1); if (G.nufC) G.nufC[u.p]--; } G.E.delete(u.id); R.sil?.(u); SEC.delete(u.id); }
+/** Terhis ölüm değildir: eşini dul bırakmadan askeri birlik kadrodan çıkar. */
+function birimTerhis(u) {
+  if (u.es) { const es = G.E.get(u.es); if (es && es.es === u.id) { es.es = null; es.dul = null; } u.es = null; }
+  const i = G.birimler.indexOf(u); if (i >= 0) { G.birimler.splice(i, 1); if (G.nufC) G.nufC[u.p]--; }
+  G.E.delete(u.id); R.sil?.(u); SEC.delete(u.id);
+}
 
 const KOMSU4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 let SAH_D = null;
@@ -2206,7 +2224,8 @@ function botDusun(p) {
   const kur = (t, ci = mx, cj = mz, r = 12, kisi = 2) => { if (!yeterli(p, BINA[t].bedel) || (BINA[t].cag || 0) > o.cag) return false; const y = yerBul(p, t, Math.floor(ci), Math.floor(cj), r); if (!y) return false; const ins = koylu.filter((u) => u.emir?.t !== "insa").sort((a, b) => hyp(a.x - y[0], a.z - y[1]) - hyp(b.x - y[0], b.z - y[1])).slice(0, kisi); return !!(ins.length && insaBaslat(p, t, y[0], y[1], ins)); };
   const kurMutlu = () => { for (const t of ["stadyum", "tiyatro", "hamam", "park", "cesme"]) if ((BINA[t].cag || 0) <= o.cag && say(t) < (t === "stadyum" ? 1 : t === "park" || t === "cesme" ? 3 : 2) && !yapiliyor(t) && kur(t)) return true; return false; };
   const sinir = nufusSiniri(p), n = benim.length, bSay = G.binalar.length;
-  if (n >= sinir - 2 && sinir < 200 && !yapiliyor("ev") && n < Z.koylu + Z.ordu + 4) for (let c = 0; c < 5 && kur("ev", mx, mz, 14, 1); c++);
+  // Nüfus kapasitesine yaklaşınca bot da çağ tavanına bakmadan konut kurar.
+  if (sinir > 0 && n >= sinir - 2 && !yapiliyor("ev")) for (let c = 0; c < 3 && kur("ev", mx, mz, 14, 1); c++);
   if (koylu.length >= 7 && !say("kisla")) kur("kisla");
   else if (koylu.length >= 10 && !say("ambar")) { const k = enYakinKaynak("odun", mx, mz, 16); if (k >= 0) kur("ambar", k % N, (k / N) | 0, 5) || kur("ambar"); }
   else if (say("kisla") && asker.length >= 4 && !say("ordugah")) kur("ordugah");
@@ -2222,7 +2241,7 @@ function botDusun(p) {
   else if (o.cag >= 2 && !say("okul")) kur("okul");
   else if (o.cag >= 3 && !say("hastane")) kur("hastane");
   else if (o.cag >= 4 && !say("belediye")) kur("belediye");
-  else if (o.cag >= 4 && n >= sinir - 3 && sinir < popMax(p)) kur("apartman");
+  else if (o.cag >= 4 && n >= sinir - 3 && !yapiliyor("apartman")) kur("apartman");
   else if (koylu.length >= 12 && say("kule") < 2 + o.cag && o.k.tas > 220) kur("kule");
   else if (koylu.length >= 9 && G.zaman - (o.sonKarakol || 0) > 80 && yeterli(p, { odun: 260, tas: 150 })) {
     o.sonKarakol = G.zaman;
@@ -2253,7 +2272,7 @@ function botDusun(p) {
       [o.cag >= 4 && !say("havalimani") && asker.length >= 8, () => kur("havalimani")],
       [o.cag >= 4 && !say("avm"), () => kur("avm")],
       [o.cag >= 5 && !say("teknopark"), () => kur("teknopark")],
-      [o.cag >= 5 && n >= sinir - 3 && sinir < popMax(p), () => kur("gokdelen")],
+      [o.cag >= 5 && n >= sinir - 3 && !yapiliyor("gokdelen"), () => kur("gokdelen")],
       [o.cag >= 6 && !say("fuzyon"), () => kur("fuzyon")],
       [o.cag >= 6 && say("dikey") < 2, () => kur("dikey")],
       [mt < 75, kurMutlu],
@@ -2444,7 +2463,7 @@ function onbellek() {
   for (let p = 0; p < P; p++) { const o = G.oyuncular[p], g = G.gelC[p]; if (balik[p]) g.yemek = (g.yemek || 0) + balik[p] * 24 * (o.tek.has("denizcilik") ? 1.5 : 1) * (o.etki?.balik > G.zaman ? 2 : 1); if (pg[p]) g.petrol = (g.petrol || 0) + pg[p] * 30; }
   // mutluluk: her çağda halk daha çok şey bekler, kalabalık huzuru kaçırır
   G.mutBina = mut; G.mutC = G.oyuncular.map((o, p) => mutHesap(o, mut[p]).t);
-  for (let p = 0; p < P; p++) G.sinirC[p] = Math.min(popMax(p), G.sinirC[p]);
+  // G.sinirC yalnızca tamamlanmış konut kapasitesini tutar; çağ bazlı tavan uygulanmaz.
 }
 function izgaraGez(x, z, r, l, f) {
   const i0 = Math.max(0, ((x - r - 2) / IZ) | 0), i1 = Math.min(izW - 1, ((x + r + 2) / IZ) | 0), j0 = Math.max(0, ((z - r - 2) / IZ) | 0), j1 = Math.min(izW - 1, ((z + r + 2) / IZ) | 0);
@@ -4110,6 +4129,23 @@ function komutUygula(p, c) {
     case "tek": if (benimMi(p, b) && !tekEkle(b, c.id) && sen) toast("Şu an araştırılamıyor."); break;
     case "tekO": { const l = G.binalar.filter((x) => x.p === p && x.tur === TEK[c.id]?.bina && x.insa >= 1).sort((a, x) => a.kuyruk.length - x.kuyruk.length); if (l[0] && tekEkle(l[0], c.id)) { if (sen) toast(`${TEK[c.id].ad} araştırılıyor.`); } else if (sen) toast("Şu an araştırılamıyor."); break; }
     case "sev": if (benimMi(p, b) && !sevEkle(b) && sen) toast("Kaynağın yetmiyor."); break;
+    case "yik": {
+      if (!benimMi(p, b)) break;
+      const merkezSay = G.binalar.filter((x) => x.p === p && x.tur === "cadir").length;
+      if (b.tur === "cadir" && merkezSay <= 1) { if (sen) toast("Son çadırını yıkamazsın; ülkenin merkezi ayakta kalmalı."); break; }
+      const ad = BINA[b.tur]?.ad || "Bina"; binaSil(b);
+      if (sen) toast(`${ad} yıkıldı. Kaynak iadesi yapılmadı.`);
+      break;
+    }
+    case "terhis": {
+      let n = 0;
+      for (const id of c.ids || []) {
+        const u = G.E.get(id);
+        if (benimMi(p, u) && !u.w && askeriMi(u.tur) && !u.hukumdar) { birimTerhis(u); n++; }
+      }
+      if (sen) toast(n ? `${n} asker terhis edildi.` : "Terhis edilecek uygun asker bulunamadı.");
+      break;
+    }
     case "vergi": { const o = oyuncu(p); if (o) o.vergi = Math.max(0, Math.min(50, Math.round((+c.v || 0) / 5) * 5)); break; }
     case "ad": if (benimMi(p, b) && BOLGE_TUR.has(b.tur)) b.bolgeAd = String(c.ad || "").replace(/[<>&"]/g, "").trim().slice(0, 24) || null; break;
     case "tamir": { if (!benimMi(p, b)) break; const l = G.birimler.filter((u) => u.p === p && u.tur === "koylu" && u.emir?.t !== "insa").sort((a, x) => (!!a.emir - !!x.emir) || binaUzak(b, a.x, a.z) - binaUzak(b, x.x, x.z)).slice(0, 3); for (const u of l) { const o2 = once(u); emirVer(u, { t: "insa", id: b.id }); u.onceki = o2; } if (sen) toast(l.length ? `${l.length} köylü tamire gidiyor.` : "Köylün yok."); break; }
@@ -4267,7 +4303,7 @@ function kaynakCiz() {
     $("#menuBtn").onclick = durdurMenu;
     $("#ch-nuf").onclick = () => {
       let e = 0, k = 0, c = 0, evli = 0; for (const u of G.birimler) if (u.p === G.ben) { if (u.tur === "koylu") { if (cinsOf(u)) { k++; if (u.es) evli++; } else e++; } else if (u.tur === "cocuk") c++; }
-      const o = ben(), tavan = nufusSiniri(G.ben) >= popMax(G.ben), neden = nufus(G.ben) >= nufusSiniri(G.ben) ? (tavan ? ` Bu çağın nüfus sınırı dolu (${popMax(G.ben)}).${o.cag < 6 ? ` Çağ atlayınca ${POP_CAG[o.cag + 1]} olur.` : ""}` : " Doğum duruyor: ev yeri yok, ev kur.") : o.k.yemek < 30 ? " Doğum duruyor: yemek yok." : !o.dogO ? " Doğum için evli çift gerekir." : "";
+      const o = ben(), kapasite = nufusSiniri(G.ben), neden = nufus(G.ben) >= kapasite ? (kapasite > 0 ? " Konut kapasitesi dolu; yeni ev, apartman veya gökdelen kur." : " Doğum için önce konut inşa et.") : o.k.yemek < 30 ? " Doğum duruyor: yemek yok." : !o.dogO ? " Doğum için evli çift gerekir." : "";
       toast(`Köylüler: ${e} erkek, ${k} kadın, ${c} çocuk; ${evli} evli çift. Doğum: dakikada ${(o.dogO || 0).toFixed(1)} bebek.${neden}`);
     };
     for (const k of KAY) $("#ch-" + k).onclick = () => (k === "altin" ? hazineAc() : toast(`${KAY_AD[k]}: ${Math.floor(ben().k[k])}`));
@@ -4386,6 +4422,10 @@ function panelCiz() {
       if (d.uret) h += `<div class="alt" style="margin-top:6px">Haritaya dokunarak toplanma noktası seç.</div>`;
       if (v.tur === "pazar") h += `<div class="uretler"><button class="ub" type="button" data-pazar><b>Pazarı aç</b><small>Al, sat</small></button></div>`;
     }
+    if (v.p === G.ben) {
+      const sonMerkez = v.tur === "cadir" && G.binalar.filter((x) => x.p === G.ben && x.tur === "cadir").length <= 1;
+      h += `<div class="uretler"><button class="ub kirmizi" type="button" data-yik ${sonMerkez ? "disabled" : ""}><b>Binayı yık</b><small>${sonMerkez ? "Son merkez binası yıkılamaz" : "Seçili binayı kaldır · kaynak iadesi yok"}</small></button></div>`;
+    }
     panelYaz(el, h);
   } else {
     const say = {}; for (const u of l) say[u.tur] = (say[u.tur] || 0) + 1;
@@ -4401,6 +4441,8 @@ function panelCiz() {
     h += `<div class="can"><i style="width:${(toplamHp / max) * 100}%"></i></div>`;
     if (v.p === G.ben && say.koylu) { const nb = l.some((u) => u.tur === "koylu" && u.nobet); h += `<div class="uretler"><button class="ub" type="button" data-insa><b>İnşa et</b><small>Bina seç</small></button>${l.every((u) => u.tur === "koylu") ? `<button class="ub" type="button" data-nobet="${nb ? 0 : 1}"><b>${nb ? "Kendi çalışsın" : "Beklesin"}</b><small>${nb ? "Boşta kalınca kendine iş bulur" : "Emir verene kadar yerinde bekler"}</small></button>` : ""}</div>`; }
     if (v.p === G.ben && l.every((u) => u.p === G.ben && askeriMi(u.tur))) { const nb = l.some((u) => u.nobet); h += `<div class="uretler"><button class="ub" type="button" data-nobet="${nb ? 0 : 1}"><b>${nb ? "Devriye gezsin" : "Nöbet tutsun"}</b><small>${nb ? "Boşta kalınca çevrede dolaşır, alarma koşar" : "Yerinden ayrılmaz, yalnız yakına saldırır"}</small></button></div>`; }
+    const terhislik = l.filter((u) => u.p === G.ben && askeriMi(u.tur) && !u.hukumdar);
+    if (v.p === G.ben && terhislik.length) h += `<div class="uretler"><button class="ub kirmizi" type="button" data-terhis="${terhislik.map((u) => u.id).join(",")}"><b>Terhis et (${terhislik.length})</b><small>Seçili askerleri ordudan çıkar</small></button></div>`;
     panelYaz(el, h);
   }
 }
@@ -4413,6 +4455,21 @@ $("#panel").addEventListener("click", (e) => {
   if (tk) komut({ t: "tek", b: v.id, id: tk.dataset.tek });
   if (e.target.closest("[data-tamir]")) komut({ t: "tamir", b: v.id });
   if (e.target.closest("[data-sev]")) komut({ t: "sev", b: v.id });
+  if (e.target.closest("[data-yik]")) {
+    const sonMerkez = v.tur === "cadir" && G.binalar.filter((x) => x.p === G.ben && x.tur === "cadir").length <= 1;
+    if (v.p === G.ben && !sonMerkez) modalAc(`<h2>Binayı yık</h2><p><b>${esc(binaAd(v))}</b> tamamen kaldırılacak. Bu işlem geri alınamaz ve kaynak iadesi yapılmaz.</p><div class="satir2"><button class="btn" type="button" data-yik-onay="${v.id}">Evet, binayı yık</button><button class="btn ikinci" type="button" data-a="kapat">Vazgeç</button></div>`, "yik-onay");
+    return;
+  }
+  const terhisBtn = e.target.closest("[data-terhis]");
+  if (terhisBtn) {
+    const ids = terhisBtn.dataset.terhis.split(",").map(Number).filter(Number.isFinite);
+    const secilen = ids.map((id) => G.E.get(id)).filter((u) => u && u.p === G.ben && askeriMi(u.tur) && !u.hukumdar);
+    if (secilen.length) {
+      const ozet = Object.entries(secilen.reduce((a, u) => (a[u.tur] = (a[u.tur] || 0) + 1, a), {})).map(([t, n]) => `${n} ${BIRIM[t].ad}`).join(", ");
+      modalAc(`<h2>Askerleri terhis et</h2><p><b>${secilen.length} asker</b> ordudan çıkarılacak: ${esc(ozet)}.</p><p>Terhis edilen birlikler haritadan ve ordu gücünden kaldırılır. Köylüler ve diğer sivil birimler etkilenmez.</p><div class="satir2"><button class="btn" type="button" data-terhis-onay="${secilen.map((u) => u.id).join(",")}">Evet, terhis et</button><button class="btn ikinci" type="button" data-a="kapat">Vazgeç</button></div>`, "terhis-onay");
+    }
+    return;
+  }
   if (e.target.closest("[data-ordtopla]")) komut({ t: "ordtopla", b: v.id });
   const by = e.target.closest("[data-birey]"); if (by) { const u = G.E.get(+by.dataset.birey); if (u) { SEC.clear(); SEC.add(u.id); kamH.x = u.x; kamH.z = u.z; panelCiz(); } return; }
   const nbb = e.target.closest("[data-nobet]"); if (nbb) { komut({ t: "nobet", l: [...SEC], v: +nbb.dataset.nobet }); setTimeout(panelCiz, 30); }
@@ -4606,6 +4663,22 @@ function ayarlarAc() {
 function modalTik(e) {
   const a = e.target.closest("[data-a]")?.dataset.a;
   if (e.target.id === "modal" && modalTur !== "teklif") { if (modalTur === "dur") G.durdu = false; modalKapat(); return; }
+  const yikOnay = e.target.closest("[data-yik-onay]");
+  if (yikOnay) {
+    const id = +yikOnay.dataset.yikOnay, b = G.E.get(id);
+    if (b && b.p === G.ben) {
+      const sonMerkez = b.tur === "cadir" && G.binalar.filter((x) => x.p === G.ben && x.tur === "cadir").length <= 1;
+      if (!sonMerkez) { komut({ t: "yik", b: id }); SEC.delete(id); }
+      else toast("Son çadırını yıkamazsın.");
+    }
+    modalKapat(); panelCiz(); return;
+  }
+  const terhisOnay = e.target.closest("[data-terhis-onay]");
+  if (terhisOnay) {
+    const ids = terhisOnay.dataset.terhisOnay.split(",").map(Number).filter(Number.isFinite);
+    if (ids.length) { komut({ t: "terhis", ids }); for (const id of ids) SEC.delete(id); }
+    modalKapat(); panelCiz(); return;
+  }
   if (a === "kapat") modalKapat();
   if (a === "devam") { G.durdu = false; modalKapat(); }
   const vb = e.target.closest("[data-vergi]"); if (vb) { komut({ t: "vergi", v: +vb.dataset.vergi }); setTimeout(() => { if (modalTur === "hazine") hazineAc(); }, 80); return; }
