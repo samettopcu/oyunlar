@@ -331,6 +331,7 @@ details p{padding-bottom:10px}
         <p>7 çağ var: Köy, Krallık, Barut, Sanayi, Modern, Bilgi ve Gelecek. Çağı çadırdan atlarsın; her çağ yeni binalar, birlikler ve geliştirmeler açar. Sağdaki "Gelişim" düğmesi bütün çağları ve araştırmaları gösterir.</p>
         <p><b>Mutluluk:</b> üstteki yüz simgesi halkının mutluluğu. Mutlu halk %20'ye kadar hızlı çalışır, mutsuz halk yavaşlar. Çeşme, park, hamam, tiyatro, hastane ve stadyum mutluluğu artırır; kalabalık ve her yeni çağ beklentiyi yükseltir.</p>
         <p><b>Gelir:</b> kervansaray, banka, tren istasyonu, maden, AVM, dikey çiftlik ve füzyon santrali her dakika kendiliğinden kaynak getirir. Yükseltildikçe gelir artar.</p>
+        <p><b>Yeni şehir yapıları:</b> Toplu konut sitesi 120 nüfus kapasitesi sağlar; kent meydanı mutluluğu artırır; güneş enerji parkı ve lojistik merkezi düzenli altın geliri üretir.</p>
         <p><b>Seviyeler:</b> binalar 5 seviyeye kadar yükselir: 2. seviye Krallık, 3. Barut, 4. Sanayi, 5. Modern çağda açılır.</p>
         <p><b>Vergi:</b> üstteki "Vergi" ya da altın simgesine dokun. Oranı %0 ile %50 arasında sen seçersin: yüksek vergi hazineyi doldurur ama halkı mutsuz eder. Hazine ekranı gelirini ve mutluluğun nereden geldiğini gösterir.</p>
         <p><b>Bayrak:</b> yeni oyun ekranında ülkenin bayrağını desen, renk ve amblemle tasarla. Bayrak binalarında dalgalanır, diplomasi ekranında görünür.</p>
@@ -543,8 +544,12 @@ const BINA = {
   fuzyon: { ad: "Füzyon santrali", cag: 6, w: 3, hp: 2400, bedel: { tas: 600, demir: 500, petrol: 300 }, gelir: { petrol: 50 }, alan: 5, sure: 75, ac: "Sınırsız enerji: bütün üretim ve toplama %25 hızlanır, dakikada 50 petrol." },
   uzay: { ad: "Uzay üssü", cag: 6, w: 3, hp: 4000, bedel: { tas: 1000, demir: 1500, altin: 1500, petrol: 800 }, mutlu: 10, alan: 6, sure: 180, ac: "Uzay yarışı: tamamlandıktan sonra 5 dakika ayakta kalırsa oyunu kazanırsın. Herkes görür ve saldırır!" },
   fabrika: { ad: "Fabrika", cag: 3, w: 2, hp: 1000, bedel: { tas: 200, demir: 160 }, alan: 3, uret: ["zirhli", "tank", "topcu", "fuzeAraci", "mlrs", "robot"], sure: 40, ac: "Zırhlı araç, tank, obüs, füze araçları ve savaş robotu üretir. Barıştaki ülkelere tırla sanayi malı satar: 40 demiri iki katı değerinde mala çevirip getirir." },
+  konutSitesi: { ad: "Toplu konut sitesi", cag: 4, w: 3, hp: 1850, bedel: { tas: 650, demir: 320, altin: 220 }, pop: 120, mutlu: 2, alan: 4, sure: 78, ac: "Dört bloklu modern yerleşke: +120 nüfus kapasitesi, küçük ortak bahçe ve yaya yolları." },
+  kentMeydani: { ad: "Kent meydanı", cag: 2, w: 3, hp: 1100, bedel: { tas: 320, odun: 180, altin: 100 }, mutlu: 10, alan: 3, sure: 52, gecer: true, ac: "Çeşme, banklar, aydınlatma ve yeşil alanlarıyla şehrin buluşma noktası: +10 mutluluk." },
+  gunes: { ad: "Güneş enerji parkı", cag: 5, w: 2, hp: 1250, bedel: { tas: 250, demir: 300, altin: 250 }, gelir: { altin: 35 }, alan: 3, sure: 58, ac: "Güneş panelleriyle çalışan enerji tesisi: dakikada 35 altın gelir." },
+  lojistik: { ad: "Lojistik merkezi", cag: 4, w: 3, hp: 1550, bedel: { tas: 340, demir: 270, altin: 190 }, gelir: { altin: 55 }, alan: 4, sure: 62, ac: "Depolar, yükleme alanı ve dağıtım merkezi: dakikada 55 altın gelir." },
 };
-const BINA_SIRA = ["ev", "ekmekci", "bakkal", "kasap", "terzi", "kahvehane", "ciftlik", "hayvan", "ambar", "agac", "firin", "altinArayici", "petrolKuyusu", "liman", "cesme", "kisla", "ordugah", "demirci", "kule", "karakol", "ahir", "pazar", "kutuphane", "sifahane", "park", "hamam", "kervansaray", "okul", "tiyatro", "universite", "banka", "hastane", "istasyon", "maden", "apartman", "belediye", "stadyum", "avm", "havalimani", "gokdelen", "teknopark", "dikey", "fuzyon", "uzay", "atolye", "kale", "fabrika", "cadir"];
+const BINA_SIRA = ["ev", "konutSitesi", "ekmekci", "bakkal", "kasap", "terzi", "kahvehane", "ciftlik", "hayvan", "ambar", "agac", "firin", "altinArayici", "petrolKuyusu", "gunes", "liman", "cesme", "kisla", "ordugah", "demirci", "kule", "karakol", "ahir", "pazar", "lojistik", "kutuphane", "sifahane", "park", "kentMeydani", "hamam", "kervansaray", "okul", "tiyatro", "universite", "banka", "hastane", "istasyon", "maden", "apartman", "belediye", "stadyum", "avm", "havalimani", "gokdelen", "teknopark", "dikey", "fuzyon", "uzay", "atolye", "kale", "fabrika", "cadir"];
 const BIRIM = {
   koylu: { ad: "Köylü", sinif: "koylu", hp: 40, hiz: 1.7, hasar: 3, men: 0.9, cd: 1.2, bedel: { yemek: 50 }, sure: 9, ac: "Kaynak toplar, bina kurar." },
   kilic: { ad: "Kılıçlı", sinif: "yaya", hp: 95, hiz: 1.55, hasar: 9, men: 0.95, cd: 1, zirh: 0.15, bedel: { yemek: 60, demir: 20 }, sure: 11, bina: 1.6, ac: "Sağlam yaya, binalara iyi vurur." },
@@ -2958,6 +2963,12 @@ function evGeoYeni(l, renk, sev, cag) {
     l.push(parca(new B.SphereGeometry(0.34, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), "#9cd8f0", 0, ust, 0)); l.push(parca(new B.CylinderGeometry(0.01, 0.01, 0.22, 4), "#dddddd", 0, ust + 0.42, 0)); l.push(parca(new B.SphereGeometry(0.03, 6, 4), "#7fe8ff", 0, ust + 0.54, 0));
     l.push(parca(new B.BoxGeometry(0.12, 0.2, 0.04), "#3d4f5f", 0, 0.15, 0.33)); for (const [x, z] of [[-0.36, 0.34], [0.36, 0.34], [0.36, -0.34]]) l.push(parca(new B.SphereGeometry(0.08, 6, 4), "#5fae46", x, 0.1, z));
   }
+  // Gelecek evlerinde ışıklı giriş taşları ve çatı kenarında peyzaj.
+  for (const z of [0.34, 0.46]) l.push(parca(new B.BoxGeometry(0.22, 0.025, 0.075), "#cfd7dd", 0, 0.045, z));
+  for (const x of [-0.34, 0.34]) {
+    l.push(parca(new B.CylinderGeometry(0.018, 0.022, 0.28, 6), "#aeb9c2", x, 0.14, 0.3));
+    l.push(parca(new B.SphereGeometry(0.045, 7, 5), "#7fe8ff", x, 0.3, 0.3));
+  }
 }
 function evGeo(l, renk, sev, cag) {
   if (cag >= 5) return evGeoYeni(l, renk, sev, cag);
@@ -2985,6 +2996,28 @@ function evGeo(l, renk, sev, cag) {
   if (cag === 2 || cag === 3) l.push(parca(new B.BoxGeometry(0.09, 0.32, 0.09), "#7b6a5a", dw / 2 - 0.12, ust + 0.2, -dd / 4));
   if (cag >= 4 && sev >= 2) for (let k = 1; k < kat; k++) l.push(parca(new B.BoxGeometry(dw * 0.55, 0.025, 0.1), renk, 0, 0.06 + k * kh, dd / 2 + 0.05));
   if (cag === 1 || cag === 2) { l.push(parca(new B.BoxGeometry(0.12, 0.06, 0.06), "#8a6239", -dw / 4, 0.06 + kh * 0.36, dd / 2 + 0.04)); l.push(parca(new B.SphereGeometry(0.05, 6, 4), "#6fae46", -dw / 4, 0.06 + kh * 0.36 + 0.05, dd / 2 + 0.04)); }
+  // Yaşanmış ev ayrıntıları: kapı eşiği, pencere pervazı ve küçük ön bahçe.
+  const kapiX = dw / 2 - 0.13, on = dd / 2;
+  l.push(parca(new B.BoxGeometry(0.24, 0.045, 0.13), cag >= 2 ? "#a9a59c" : "#8a6239", kapiX, 0.025, on + 0.045));
+  l.push(parca(new B.BoxGeometry(0.28, 0.035, 0.045), cag >= 2 ? "#d9d5cb" : "#6b4a2a", kapiX, 0.34, on + 0.012));
+  for (const x of [-dw * 0.27, dw * 0.25]) {
+    l.push(parca(new B.BoxGeometry(0.15, 0.035, 0.065), "#8a6239", x, 0.06 + kh * 0.36, on + 0.035));
+    l.push(parca(new B.BoxGeometry(0.012, 0.13, 0.022), "#efe6cf", x - 0.078, 0.06 + kh * 0.55, on + 0.02));
+    l.push(parca(new B.BoxGeometry(0.012, 0.13, 0.022), "#efe6cf", x + 0.078, 0.06 + kh * 0.55, on + 0.02));
+  }
+  if (cag <= 1) {
+    for (const x of [-0.34, 0.34]) {
+      l.push(parca(new B.CylinderGeometry(0.018, 0.022, 0.22, 5), "#6b4a2a", x, 0.11, on + 0.12));
+      l.push(parca(new B.SphereGeometry(0.075, 7, 5), x < 0 ? "#4f9a3c" : "#5fae46", x, 0.22, on + 0.12));
+    }
+  } else if (cag >= 4) {
+    for (const x of [-0.2, 0.12]) {
+      const panel = new B.BoxGeometry(0.22, 0.025, 0.18); panel.rotateX(-0.28);
+      l.push(parca(panel, "#274b70", x, ust + 0.07, -0.12));
+      l.push(parca(new B.BoxGeometry(0.22, 0.012, 0.012), "#dfe6ec", x, ust + 0.085, -0.12));
+    }
+    l.push(parca(new B.BoxGeometry(0.14, 0.08, 0.12), "#d7d9dc", -dw / 2 + 0.1, ust + 0.07, -dd / 2 + 0.1));
+  }
 }
 /** Merkez binası: çadır → han → taş belediye → tuğla belediye → cam kule */
 function cadirGeo(l, renk, cag, bayrak) {
@@ -3178,6 +3211,104 @@ function binaGeo(tur, renk, sev = 1, stil = 0) {
     l.push(parca(new B.BoxGeometry(0.4, 0.45, 0.02), "#4a4d50", 0.45, 0.22, 0.66));
     l.push(parca(new B.CylinderGeometry(0.13, 0.16, 1.4, 8), "#7a5245", 0.55, 1.1, -0.35)); l.push(parca(new B.CylinderGeometry(0.13, 0.16, 1.1, 8), "#7a5245", 0.2, 0.95, -0.35));
     l.push(parca(new B.CylinderGeometry(0.15, 0.15, 0.06, 8), "#ffffff", 0.55, 1.6, -0.35));
+  } else if (tur === "konutSitesi") {
+    // Dört blok, ortak avlu ve bloklar arasındaki yaya bağlantısı.
+    l.push(parca(new B.BoxGeometry(2.94, 0.06, 2.94), "#aaa99f", 0, 0.03, 0));
+    l.push(parca(new B.BoxGeometry(1.25, 0.035, 1.1), "#78a85a", 0, 0.08, 0.05));
+    l.push(parca(new B.BoxGeometry(0.28, 0.025, 2.65), "#d8d2c4", 0, 0.085, 0));
+    l.push(parca(new B.BoxGeometry(2.65, 0.025, 0.28), "#d8d2c4", 0, 0.086, 0));
+    const blok = (x, z, renkBlok, yuk) => {
+      l.push(parca(new B.BoxGeometry(0.72, 0.09, 0.72), "#9a9b98", x, 0.105, z));
+      l.push(parca(new B.BoxGeometry(0.66, yuk, 0.66), renkBlok, x, 0.15 + yuk / 2, z));
+      const kat = Math.max(3, Math.round(yuk / 0.23));
+      for (let k = 0; k < kat; k++) {
+        const yy = 0.22 + k * (yuk / kat);
+        for (const xx of [-0.2, 0, 0.2]) {
+          l.push(parca(new B.BoxGeometry(0.105, 0.105, 0.018), "#47799b", x + xx, yy, z + 0.34));
+          l.push(parca(new B.BoxGeometry(0.12, 0.018, 0.028), "#e8ecef", x + xx, yy - 0.065, z + 0.35));
+        }
+        for (const zz of [-0.2, 0.05]) l.push(parca(new B.BoxGeometry(0.018, 0.105, 0.105), "#47799b", x + 0.34, yy, z + zz));
+      }
+      l.push(parca(new B.BoxGeometry(0.72, 0.055, 0.72), renk, x, 0.15 + yuk + 0.025, z));
+      l.push(parca(new B.BoxGeometry(0.18, 0.12, 0.14), "#aeb7bf", x - 0.18, 0.15 + yuk + 0.1, z - 0.12));
+      l.push(parca(new B.BoxGeometry(0.2, 0.025, 0.12), "#2c4f70", x + 0.15, 0.15 + yuk + 0.09, z - 0.1));
+      l.push(parca(new B.BoxGeometry(0.16, 0.2, 0.025), "#3d4f5f", x, 0.25, z + 0.34));
+    };
+    blok(-0.78, -0.78, "#e7e1d4", 1.08); blok(0.78, -0.78, "#d9e0e4", 1.22);
+    blok(-0.78, 0.78, "#e0d7c8", 1.16); blok(0.78, 0.78, "#e8e4dc", 1.3);
+    // Avlu ağaçları, banklar ve giriş aydınlatması.
+    for (const [x, z] of [[-0.27, -0.22], [0.27, -0.22], [-0.27, 0.28], [0.27, 0.28]]) {
+      l.push(parca(new B.CylinderGeometry(0.025, 0.035, 0.22, 6), "#6b4a2a", x, 0.19, z));
+      l.push(parca(new B.SphereGeometry(0.14, 8, 6), "#4f9a3c", x, 0.37, z));
+    }
+    l.push(parca(new B.BoxGeometry(0.42, 0.035, 0.09), "#8a6239", 0, 0.16, 0.55));
+    for (const x of [-0.18, 0.18]) l.push(parca(new B.BoxGeometry(0.025, 0.13, 0.025), "#5a3d22", x, 0.1, 0.55));
+    for (const x of [-1.18, 1.18]) { l.push(parca(new B.CylinderGeometry(0.018, 0.025, 0.5, 6), "#454b50", x, 0.27, 1.12)); l.push(parca(new B.SphereGeometry(0.045, 7, 5), "#fff0b0", x, 0.54, 1.12)); }
+  } else if (tur === "kentMeydani") {
+    l.push(parca(new B.BoxGeometry(2.94, 0.07, 2.94), "#bcb9b1", 0, 0.035, 0));
+    // Taş döşeme ızgarası ve ana yaya aksları.
+    for (let q = -1.2; q <= 1.21; q += 0.4) {
+      l.push(parca(new B.BoxGeometry(2.82, 0.012, 0.018), "#d9d4c9", 0, 0.075, q));
+      l.push(parca(new B.BoxGeometry(0.018, 0.012, 2.82), "#d9d4c9", q, 0.076, 0));
+    }
+    l.push(parca(new B.BoxGeometry(0.38, 0.025, 2.75), "#dfd8c9", 0, 0.09, 0));
+    l.push(parca(new B.BoxGeometry(2.75, 0.025, 0.38), "#dfd8c9", 0, 0.091, 0));
+    // Merkez çeşmesi.
+    l.push(parca(new B.CylinderGeometry(0.55, 0.58, 0.16, 20), "#d8d4c8", 0, 0.16, 0));
+    l.push(parca(new B.CylinderGeometry(0.46, 0.46, 0.025, 20), "#5aa0d8", 0, 0.25, 0));
+    l.push(parca(new B.CylinderGeometry(0.13, 0.18, 0.38, 10), "#d8d4c8", 0, 0.43, 0));
+    l.push(parca(new B.SphereGeometry(0.12, 10, 6), "#8cc8f0", 0, 0.66, 0));
+    for (let a = 0; a < 4; a++) { const t = a * Math.PI / 2; l.push(parca(new B.CylinderGeometry(0.012, 0.012, 0.22, 5), "#a9d9f2", Math.sin(t) * 0.2, 0.52, Math.cos(t) * 0.2)); }
+    // Oturma alanları, çiçeklikler ve aydınlatma.
+    for (const [x, z] of [[-1.08, -1.08], [1.08, -1.08], [-1.08, 1.08], [1.08, 1.08]]) {
+      l.push(parca(new B.BoxGeometry(0.42, 0.12, 0.42), "#8a6239", x, 0.15, z));
+      l.push(parca(new B.SphereGeometry(0.18, 8, 6), "#4f9a3c", x, 0.31, z));
+      for (let a = 0; a < 3; a++) l.push(parca(new B.SphereGeometry(0.035, 5, 4), ["#f3d34a", "#e86a9a", "#ffffff"][a], x - 0.07 + a * 0.07, 0.39, z + 0.03));
+    }
+    for (const [x, z] of [[-0.95, 0.35], [0.95, -0.35]]) {
+      l.push(parca(new B.BoxGeometry(0.42, 0.045, 0.1), "#8a6239", x, 0.19, z));
+      for (const sx of [-1, 1]) l.push(parca(new B.BoxGeometry(0.035, 0.14, 0.035), "#5a3d22", x + sx * 0.16, 0.1, z));
+    }
+    for (const [x, z] of [[-1.25, 0.55], [1.25, 0.55], [-0.55, -1.25], [0.55, -1.25]]) {
+      l.push(parca(new B.CylinderGeometry(0.022, 0.03, 0.72, 6), "#454b50", x, 0.42, z));
+      l.push(parca(new B.BoxGeometry(0.14, 0.04, 0.14), "#454b50", x, 0.79, z));
+      l.push(parca(new B.SphereGeometry(0.055, 7, 5), "#fff0b0", x, 0.84, z));
+    }
+    bayrak(0, 1.15, 0.42, 0.26);
+  } else if (tur === "gunes") {
+    l.push(parca(new B.BoxGeometry(1.94, 0.05, 1.94), "#aaa99f", 0, 0.025, 0));
+    l.push(parca(new B.BoxGeometry(0.42, 0.22, 0.42), "#e5e8e8", 0.57, 0.15, 0.58));
+    l.push(parca(new B.BoxGeometry(0.44, 0.04, 0.44), renk, 0.57, 0.28, 0.58));
+    // Üç sıralı, açılı fotovoltaik paneller.
+    for (const [x, z] of [[-0.48, -0.48], [0.38, -0.48], [-0.48, 0.35], [0.38, 0.35]]) {
+      for (const sx of [-1, 1]) l.push(parca(new B.CylinderGeometry(0.018, 0.02, 0.28, 5), "#737d84", x + sx * 0.25, 0.16, z));
+      const panel = new B.BoxGeometry(0.62, 0.035, 0.46); panel.rotateX(-0.28);
+      l.push(parca(panel, "#274b70", x, 0.31, z));
+      for (const xx of [-0.16, 0, 0.16]) l.push(parca(new B.BoxGeometry(0.012, 0.012, 0.42), "#9dc6e2", x + xx, 0.34, z));
+      l.push(parca(new B.BoxGeometry(0.58, 0.012, 0.012), "#dfe6ec", x, 0.34, z));
+    }
+    for (const x of [-0.82, 0.82]) { l.push(parca(new B.CylinderGeometry(0.015, 0.02, 0.42, 5), "#565d64", x, 0.22, 0.86)); l.push(parca(new B.SphereGeometry(0.04, 6, 4), "#fff0b0", x, 0.45, 0.86)); }
+    l.push(parca(new B.BoxGeometry(0.22, 0.08, 0.16), "#e6e4de", -0.8, 0.08, -0.85));
+  } else if (tur === "lojistik") {
+    l.push(parca(new B.BoxGeometry(2.94, 0.06, 2.94), "#aaa99f", 0, 0.03, 0));
+    l.push(parca(new B.BoxGeometry(1.42, 0.88, 1.28), "#8e969b", -0.18, 0.5, -0.32));
+    l.push(parca(new B.BoxGeometry(1.48, 0.075, 1.34), renk, -0.18, 0.96, -0.32));
+    // Depo cephesi, yükleme kapıları ve saçak.
+    for (const x of [-0.55, 0.05]) {
+      l.push(parca(new B.BoxGeometry(0.42, 0.48, 0.025), "#3d4f5f", x, 0.38, 0.34));
+      for (let k = 0; k < 4; k++) l.push(parca(new B.BoxGeometry(0.38, 0.012, 0.018), "#9dc6e2", x, 0.2 + k * 0.11, 0.36));
+      l.push(parca(new B.BoxGeometry(0.48, 0.055, 0.14), "#d8d2c4", x, 0.65, 0.4));
+    }
+    l.push(parca(new B.BoxGeometry(1.15, 0.07, 0.24), "#626c72", -0.18, 0.72, 0.52));
+    // Renkli yük konteynerleri ve paletler.
+    for (const [x, z, c] of [[0.95, -0.72, "#d8452f"], [0.95, -0.08, "#2f7fe0"], [0.95, 0.56, "#e8b93a"]]) {
+      l.push(parca(new B.BoxGeometry(0.42, 0.42, 0.55), c, x, 0.26, z));
+      for (let k = -1; k <= 1; k++) l.push(parca(new B.BoxGeometry(0.012, 0.37, 0.012), "#e8e8e8", x + k * 0.12, 0.26, z + 0.28));
+      l.push(parca(new B.BoxGeometry(0.46, 0.035, 0.59), "#6d6a66", x, 0.045, z));
+    }
+    l.push(parca(new B.BoxGeometry(0.5, 0.24, 0.46), "#b8925c", -0.86, 0.16, 0.82));
+    l.push(parca(new B.BoxGeometry(0.52, 0.04, 0.48), "#7a5530", -0.86, 0.3, 0.82));
+    for (const x of [-1.18, 1.18]) { l.push(parca(new B.CylinderGeometry(0.018, 0.022, 0.55, 5), "#454b50", x, 0.29, 1.12)); l.push(parca(new B.SphereGeometry(0.045, 7, 5), "#fff0b0", x, 0.58, 1.12)); }
   } else if (BINA[tur].esnaf) {
     const yeni = stil >= 3, d = BINA[tur].esnaf, duvarR = { ekmek: "#efdcb8", gida: "#e8e4da", et: "#f2f0ea", giyim: "#e6d6ea", keyif: "#c99a6a" }[d], tabela = { ekmek: "#d9902e", gida: "#3fae5c", et: "#c23a2e", giyim: "#8a4fb0", keyif: "#6b3f1f" }[d];
     l.push(parca(new B.BoxGeometry(0.96, 0.05, 0.96), yeni ? "#b9b6ae" : "#a89a80", 0, 0.025, 0));
@@ -3401,6 +3532,36 @@ function binaGeo(tur, renk, sev = 1, stil = 0) {
     l.push(parca(new B.BoxGeometry(1.1, 0.42, 0.6), "#e6e4de", -0.5, 0.23, 0.95)); l.push(parca(new B.BoxGeometry(1.12, 0.12, 0.62), "#6f9cc0", -0.5, 0.3, 0.95));
     const canak = new B.SphereGeometry(0.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2.6); canak.rotateX(Math.PI * 0.8); l.push(parca(canak, "#f0f0f0", 0.85, 0.5, 0.95)); l.push(parca(new B.CylinderGeometry(0.03, 0.05, 0.3, 6), "#aaaaaa", 0.85, 0.15, 0.95));
     bayrak(-1.2, 1.6, 0.42, 0.26);
+  }
+  // Konut ve yüksek yapı cepheleri: balkon, korkuluk, klima, çatı ekipmanı ve helikopter pisti.
+  if (tur === "apartman") {
+    const kat = 4 + sev, kh = 0.26, ust = 0.06 + kat * kh;
+    for (let k = 1; k < kat; k += 2) {
+      const y = 0.06 + k * kh + 0.08, x = k % 4 === 1 ? -0.2 : 0.2;
+      l.push(parca(new B.BoxGeometry(0.27, 0.035, 0.13), "#c8c6c0", x, y, 0.405));
+      l.push(parca(new B.BoxGeometry(0.27, 0.018, 0.018), "#dfe6ec", x, y + 0.075, 0.46));
+      for (const sx of [-1, 1]) l.push(parca(new B.BoxGeometry(0.018, 0.09, 0.018), "#dfe6ec", x + sx * 0.12, y + 0.045, 0.46));
+      l.push(parca(new B.BoxGeometry(0.018, 0.09, 0.018), "#dfe6ec", x, y + 0.045, 0.46));
+    }
+    l.push(parca(new B.BoxGeometry(0.16, 0.12, 0.14), "#b4bdc3", -0.2, ust + 0.08, -0.12));
+    l.push(parca(new B.CylinderGeometry(0.07, 0.07, 0.12, 10), "#b8b8b2", 0.18, ust + 0.08, -0.12));
+    l.push(parca(new B.BoxGeometry(0.24, 0.035, 0.16), "#274b70", 0.18, ust + 0.05, 0.12));
+  }
+  if (tur === "gokdelen") {
+    // Cam cephe dikmeleri ve çatıda küçük helikopter iniş işareti.
+    for (const x of [-0.55, -0.18, 0.18, 0.55]) l.push(parca(new B.BoxGeometry(0.022, 2.62, 0.018), "#dfe6ec", x, 1.9, 0.77));
+    for (const z of [-0.55, -0.18, 0.18, 0.55]) l.push(parca(new B.BoxGeometry(0.018, 2.62, 0.022), "#dfe6ec", 0.77, 1.9, z));
+    l.push(parca(new B.BoxGeometry(0.52, 0.035, 0.48), "#3d4f5f", -0.38, 3.37, 0.38));
+    l.push(parca(new B.BoxGeometry(0.035, 0.012, 0.24), "#ffffff", -0.38, 3.395, 0.38));
+    l.push(parca(new B.BoxGeometry(0.19, 0.012, 0.035), "#ffffff", -0.38, 3.395, 0.38));
+    l.push(parca(new B.BoxGeometry(0.65, 0.09, 0.22), "#dfe6ec", 0, 0.42, 0.82));
+    for (const x of [-0.24, 0.24]) l.push(parca(new B.BoxGeometry(0.025, 0.22, 0.025), "#7d8790", x, 0.29, 0.82));
+  }
+  if (["okul", "hastane", "belediye", "universite", "banka"].includes(tur)) {
+    // Kamu binalarının girişine basamak ve çift aplik.
+    const z = Math.min(1.08, w / 2 - 0.12);
+    for (let k = 0; k < 2; k++) l.push(parca(new B.BoxGeometry(0.72 - k * 0.12, 0.045, 0.12), k ? "#d8d2c4" : "#a9a59c", 0, 0.045 + k * 0.045, z + 0.06 + k * 0.07));
+    for (const x of [-0.72, 0.72]) { l.push(parca(new B.CylinderGeometry(0.018, 0.022, 0.34, 5), "#454b50", x, 0.18, z - 0.02)); l.push(parca(new B.SphereGeometry(0.04, 7, 5), "#fff0b0", x, 0.37, z - 0.02)); }
   }
   // yükseltilmiş binalar: taş temel, köşe sancakları; 3. seviyede altın süs
   if (sev > 1 && tur !== "ev" && tur !== "apartman") {
@@ -4502,7 +4663,7 @@ let modalTur = null;
 const kapatBtn = (a = "kapat") => `<button class="mx" type="button" data-a="${a}" aria-label="Kapat">✕</button>`;
 function modalAc(html, tur = "") { modalTur = tur; $("#mk").innerHTML = (tur === "teklif" ? "" : kapatBtn(tur === "dur" ? "devam" : "kapat")) + html; $("#modal").hidden = false; ikonDoldur(); }
 function modalKapat() { if (modalTur === "dur") G.durdu = false; $("#modal").hidden = true; modalTur = null; teklifGoster(); }
-const INSA_GRUP = [["Konut ve tarım", ["ev", "ciftlik", "ambar", "apartman", "gokdelen"]], ["Dükkanlar", ["ekmekci", "bakkal", "kasap", "terzi", "kahvehane"]], ["Üretim makineleri", ["hayvan", "agac", "firin", "maden", "altinArayici", "petrolKuyusu", "dikey", "fuzyon"]], ["Ticaret ve gelir", ["pazar", "liman", "kervansaray", "banka", "istasyon", "avm"]], ["Toplum ve mutluluk", ["cesme", "park", "hamam", "tiyatro", "sifahane", "hastane", "stadyum"]], ["Bilim ve yönetim", ["kutuphane", "okul", "universite", "teknopark", "belediye", "cadir", "uzay"]], ["Ordu", ["kisla", "ordugah", "ahir", "demirci", "atolye", "fabrika", "havalimani"]], ["Savunma ve sınır", ["kule", "karakol", "kale"]]];
+const INSA_GRUP = [["Konut ve tarım", ["ev", "konutSitesi", "ciftlik", "ambar", "apartman", "gokdelen"]], ["Dükkanlar", ["ekmekci", "bakkal", "kasap", "terzi", "kahvehane"]], ["Üretim makineleri", ["hayvan", "agac", "firin", "maden", "altinArayici", "petrolKuyusu", "gunes", "dikey", "fuzyon"]], ["Ticaret ve gelir", ["pazar", "liman", "kervansaray", "banka", "istasyon", "avm", "lojistik"]], ["Toplum ve mutluluk", ["cesme", "park", "kentMeydani", "hamam", "tiyatro", "sifahane", "hastane", "stadyum"]], ["Bilim ve yönetim", ["kutuphane", "okul", "universite", "teknopark", "belediye", "cadir", "uzay"]], ["Ordu", ["kisla", "ordugah", "ahir", "demirci", "atolye", "fabrika", "havalimani"]], ["Savunma ve sınır", ["kule", "karakol", "kale"]]];
 function insaMenu() {
   const o = ben();
   let h = `<h2>İnşa et</h2><p>Bir bina seç, haritayı kaydırıp ortadaki hayaleti sınırının içine yerleştir.</p>`;
