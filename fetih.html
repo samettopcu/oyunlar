@@ -335,6 +335,7 @@ details p{padding-bottom:10px}
         <p><b>Birlikler:</b> mızraklı atlıyı, atlı okçuyu ve topu, okçu yayayı yener. Hekim yaralıları iyileştirir. Zırh hasarı azaltır. Helikopter ve dron uçar: dağ ve nehir dinlemez, onlara yalnız menzilli askerler ve kuleler vurabilir. Havacılık araştırması savaş uçağını, stratejik bombardıman bombardıman uçağını, füze teknolojisi füze rampasını ve muhribi, güdümlü füze çok namlulu roketatarı açar.</p>
         <p><b>Devriye ve alarm:</b> boşta kalan askerlerin durdukları yerin çevresinde devriye gezer. Düşmanı gören asker, kule ya da saldırıya uğrayan köylü yerini bildirir; yakındaki askerler oraya koşar. Savaş ilan edilince askerler ordugâhta ya da düşmana bakan sınırda toplanır. Bir yerden ayrılmasını istemediğin askerlere panelden "Nöbet tutsun" de.</p>
         <p><b>Üretim makineleri:</b> hayvan çiftliği (yemek), ağaç çiftliği (odun, Krallık Çağı'ndan), yüksek fırın (demir, Barut Çağı'ndan), altın arama cihazı ve petrol kuyusu (Sanayi'den) kaynak tüketmeden sürekli üretir. Seviye atlatınca ve fabrikadaki "Makineleşme" geliştirmesiyle artar.</p>
+        <p><b>Nüfus sınırı:</b> evlerin kadar nüfusun olur, ama her çağın bir tavanı var: Köy 200, Krallık 260, Barut 330, Sanayi 420, Modern 520, Bilgi 620, Gelecek 720. Çağ atlayınca tavan yükselir; apartman ve gökdelen daha çok kişi barındırır.</p>
         <p><b>Dükkanlar:</b> fırın, bakkal, kasap, terzi ve kahvehane nüfusun ihtiyacı kadar satış yapar. Her dükkan 15-20 kişiye hizmet eder, kişi başı altın kazandırır; fırın ve kasap biraz yemek harcar. Bir ihtiyacı halkın çoğuna karşılarsan mutluluk artar. Dükkan paneli kaç dükkan daha gerektiğini söyler. Çağ atladıkça dükkanlar modernleşir.</p>
         <p><b>Kervan seferleri:</b> kervansaray barıştaki ülkelere sürekli kervan yollar: Krallık'ta develer, Barut'ta at arabaları, Sanayi'den sonra tırlar. Fazla kaynağını götürüp satar, dönüşte senin az olanını %30 kârla getirir. Fabrika da demiri sanayi malına çevirip tırla satar. Kervanlar savaşta yağmalanabilir.</p>
         <p><b>Ticaret kervanları:</b> takas, anlaşma, haraç, yardım ve hediyeler artık yolla gider: Köy çağında hamallar, sonra atlı yük arabaları, Sanayi'den sonra kamyonlar; uzak bir ülkeye havalimanın varsa kargo uçağı. Yük kervan varınca gelir. Savaştaki düşman kervanı yolda yağmalayabilir.</p>
@@ -502,7 +503,7 @@ const BINA = {
   park: { ad: "Park", cag: 1, w: 2, hp: 300, bedel: { odun: 100, yemek: 60 }, pop: 5, mutlu: 6, alan: 2, sure: 20, gecer: true, ac: "Halkın dinlendiği yeşil alan: çeşme, ağaçlar, banklar. +5 nüfus, +6 mutluluk." },
   okul: { ad: "Okul", cag: 2, w: 2, hp: 650, bedel: { odun: 200, tas: 150, altin: 100 }, mutlu: 3, alan: 3, sure: 40, ac: "Eğitim: araştırmalar %25 hızlanır, köylüler %10 hızlı toplar." },
   hastane: { ad: "Hastane", cag: 3, w: 2, hp: 900, bedel: { tas: 300, demir: 100, altin: 150 }, mutlu: 5, alan: 4, sure: 45, ac: "Çevresindeki (8 kare) bütün yaralıları iyileştirir. +5 mutluluk." },
-  apartman: { ad: "Apartman", cag: 4, w: 1, hp: 700, bedel: { tas: 200, demir: 80 }, pop: 20, alan: 2, sure: 30, ac: "Modern konut: +20 nüfus. Modern Çağda nüfus sınırı 250 olur." },
+  apartman: { ad: "Apartman", cag: 4, w: 1, hp: 700, bedel: { tas: 200, demir: 80 }, pop: 20, alan: 2, sure: 30, ac: "Modern konut: +20 nüfus." },
   belediye: { ad: "Belediye", cag: 4, w: 2, hp: 1600, bedel: { tas: 400, altin: 300 }, mutlu: 5, alan: 8, sure: 60, ac: "Şehir yönetimi: bütün kaynak toplama %20 artar, sınır genişler." },
   hayvan: { ad: "Hayvan çiftliği", w: 2, hp: 380, bedel: { odun: 150, yemek: 50 }, gelir: { yemek: 35 }, alan: 3, sure: 22, makine: 1, ac: "İnek ve koyun besler, kesimhanesinde et çıkarır: bitmeyen yemek, dakikada 35." },
   agac: { ad: "Ağaç çiftliği", cag: 1, w: 2, hp: 360, bedel: { odun: 120, tas: 60 }, gelir: { odun: 40 }, alan: 3, sure: 24, makine: 1, ac: "Fidan diker, büyüyen ağacı keser: bitmeyen odun, dakikada 40." },
@@ -934,7 +935,9 @@ function rnd() { let x = G.rs >>> 0 || 1; x ^= x << 13; x >>>= 0; x ^= x >>> 17;
 /** Tohumlu karıştırma (Fisher–Yates). Rastgele karşılaştırıcılı sort motorlara/derleyici katmanlarına göre farklı sonuç verir, online'da senkron bozar */
 function karistir(a) { for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[k]; a[k] = t; } return a; }
 const dusman = (a, b) => a !== b && G.rel[a][b] === 0;
-const popMax = (p) => { const c = oyuncu(p).cag; return c >= 6 ? 330 : c >= 5 ? 290 : c >= 4 ? 250 : 200; };
+/** Çağın nüfus sınırı: her çağda şehirler büyür */
+const POP_CAG = [200, 260, 330, 420, 520, 620, 720];
+const popMax = (p) => POP_CAG[Math.min(6, oyuncu(p).cag)] || 200;
 const nufus = (p) => G.nufC && G.nufC[p] != null ? G.nufC[p] : G.birimler.reduce((n, u) => n + (u.p === p ? 1 : 0), 0);
 function nufusSiniri(p) { if (G.sinirC && G.sinirC[p] != null) return G.sinirC[p]; let s = 0; for (const b of G.binalar) if (b.p === p && b.insa >= 1 && BINA[b.tur].pop) s += BINA[b.tur].pop + ((b.sev || 1) - 1) * 5; return Math.min(popMax(p), s); }
 const yeterli = (p, bedel) => Object.entries(bedel).every(([k, v]) => oyuncu(p).k[k] >= v);
@@ -4220,7 +4223,7 @@ function kaynakCiz() {
     $("#menuBtn").onclick = durdurMenu;
     $("#ch-nuf").onclick = () => {
       let e = 0, k = 0, c = 0, evli = 0; for (const u of G.birimler) if (u.p === G.ben) { if (u.tur === "koylu") { if (cinsOf(u)) { k++; if (u.es) evli++; } else e++; } else if (u.tur === "cocuk") c++; }
-      const o = ben(), neden = nufus(G.ben) >= nufusSiniri(G.ben) ? " Doğum duruyor: ev yeri yok, ev kur." : o.k.yemek < 30 ? " Doğum duruyor: yemek yok." : !o.dogO ? " Doğum için evli çift gerekir." : "";
+      const o = ben(), tavan = nufusSiniri(G.ben) >= popMax(G.ben), neden = nufus(G.ben) >= nufusSiniri(G.ben) ? (tavan ? ` Bu çağın nüfus sınırı dolu (${popMax(G.ben)}).${o.cag < 6 ? ` Çağ atlayınca ${POP_CAG[o.cag + 1]} olur.` : ""}` : " Doğum duruyor: ev yeri yok, ev kur.") : o.k.yemek < 30 ? " Doğum duruyor: yemek yok." : !o.dogO ? " Doğum için evli çift gerekir." : "";
       toast(`Köylüler: ${e} erkek, ${k} kadın, ${c} çocuk; ${evli} evli çift. Doğum: dakikada ${(o.dogO || 0).toFixed(1)} bebek.${neden}`);
     };
     for (const k of KAY) $("#ch-" + k).onclick = () => (k === "altin" ? hazineAc() : toast(`${KAY_AD[k]}: ${Math.floor(ben().k[k])}`));
