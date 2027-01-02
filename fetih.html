@@ -942,15 +942,34 @@ function hPush(f, c) { let i = hn++; while (i > 0) { const q = (i - 1) >> 1; if 
 function hPop() { const c = HI[0]; hn--; if (hn > 0) { const lf = HF[hn], li = HI[hn]; let i = 0; for (;;) { let a = 2 * i + 1; if (a >= hn) break; if (a + 1 < hn && HF[a + 1] < HF[a]) a++; if (HF[a] >= lf) break; HF[i] = HF[a]; HI[i] = HI[a]; i = a; } HF[i] = lf; HI[i] = li; } return c; }
 /** A* yol bulma: tipli dizilerle (çöp üretmeden), en çok 2500 kare arar */
 const suGecer = (i, j) => icinde(i, j) && T[kIdx(i, j)] === 2;
+const amfiGecer = (i, j) => gecilir(i, j) || (icinde(i, j) && T[kIdx(i, j)] === 2);
+const sudaMi = (x, z) => icinde(Math.floor(x), Math.floor(z)) && T[kIdx(Math.floor(x), Math.floor(z))] === 2;
+/** Suya giren kara askerlerinin altına taşıyıcı tekne çizer */
+const TEKNELER = [];
+function tekneCiz() {
+  let n = 0;
+  for (const u of G.birimler) {
+    if (u.hp <= 0 || denizMi(u.tur) || havaMi(u.tur) || !sudaMi(u.x, u.z)) continue;
+    let t = TEKNELER[n];
+    if (!t) {
+      t = TEKNELER[n] = new THREE.Group();
+      const m = new THREE.MeshLambertMaterial({ color: 0x8a6239 }), govde = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.7), m), burun = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.28), m);
+      burun.position.z = 0.35; burun.rotation.y = Math.PI / 4; t.add(govde, burun);
+    }
+    if (t.parent !== sahne) sahne.add(t);
+    t.position.set(u.x, -0.08, u.z); t.rotation.y = u.yon || 0; t.visible = true; n++;
+  }
+  for (; n < TEKNELER.length; n++) TEKNELER[n].visible = false;
+}
 function yolBul(sx, sz, hedefMi, hi, hj, su = false) {
-  const gec = su ? suGecer : gecilir;
+  const gec = su === 2 ? amfiGecer : su ? suGecer : gecilir;
   if (!YG || YG.length < N * N) { YG = new Float32Array(N * N); YP = new Int32Array(N * N); YS = new Int32Array(N * N); HF = new Float32Array(N * N * 8); HI = new Int32Array(N * N * 8); }
   YST++; hn = 0;
   const si = Math.max(0, Math.min(N - 1, Math.floor(sx))), sj = Math.max(0, Math.min(N - 1, Math.floor(sz)));
   const s = kIdx(si, sj); YS[s] = YST; YG[s] = 0; YP[s] = -1; hPush(0, s);
   let best = s, bestH = 1e9, it = 0;
   const hmax = HF.length - 9;
-  while (hn && it++ < 2500) {
+  while (hn && it++ < (su === 2 ? 9000 : 2500)) {
     const f = HF[0], c = hPop(), ci = c % N, cj = (c / N) | 0, hh = hyp(ci - hi, cj - hj);
     if (f > YG[c] + hh + 0.01) continue;
     if (hedefMi(ci, cj)) { best = c; break; }
@@ -959,7 +978,7 @@ function yolBul(sx, sz, hedefMi, hi, hj, su = false) {
       const di = KOMSU[k][0], dj = KOMSU[k][1], ni = ci + di, nj = cj + dj;
       if (!gec(ni, nj)) continue;
       if (di && dj && (!gec(ci + di, cj) || !gec(ci, cj + dj))) continue;
-      const n = nj * N + ni, g = YG[c] + KOMSU[k][2];
+      const n = nj * N + ni, g = YG[c] + KOMSU[k][2] * (su === 2 && T[n] === 2 ? 1.8 : 1);
       if (YS[n] === YST && YG[n] <= g) continue;
       YS[n] = YST; YG[n] = g; YP[n] = c; if (hn < hmax) hPush(g + hyp(ni - hi, nj - hj), n);
     }
@@ -1134,8 +1153,13 @@ function yolaKoy(u, hedefMi, hi, hj, sonNokta, anahtar) {
     if (yolButce <= 0) { u.yolT = 0.05; return false; }
     yolButce--;
     u.yol = yolBul(u.x, u.z, hedefMi, hi, hj, su);
+    if (!su && askeriMi(u.tur)) { // karadan ulaşılamıyorsa (ada) tekneyle git
+      const [ux, uz] = u.yol.length ? u.yol[u.yol.length - 1] : [u.x, u.z];
+      if (sudaMi(u.x, u.z) || (!hedefMi(Math.floor(ux), Math.floor(uz)) && hyp(ux - hi, uz - hj) > 3)) u.yol = yolBul(u.x, u.z, hedefMi, hi, hj, 2);
+    }
     if (ak) { if (YOL_ON.size > 3000) YOL_ON.clear(); YOL_ON.set(ak, { t: G.zaman, yol: u.yol.map((x) => x.slice()) }); }
   }
+  u.tekne = !su && u.yol.some(([x, z]) => sudaMi(x, z));
   if (!su && askeriMi(u.tur) && u.yol.length > 1) {
     // ordu tek sıra değil, yan yana şeritler halinde yürür
     const serit = ((u.id % 5) - 2) * 0.24;
@@ -1176,7 +1200,7 @@ function yuru(u, dt) {
     const nx = d <= sp ? hx : u.x + (dx / d) * sp, nz = d <= sp ? hz : u.z + (dz / d) * sp;
     if (!suGecer(Math.floor(nx), Math.floor(nz))) { u.yol = []; return true; }
   }
-  else if (!denizMi(u.tur) && !havaMi(u.tur) && T[kk] !== 2) {
+  else if (!u.tekne && !denizMi(u.tur) && !havaMi(u.tur) && T[kk] !== 2) {
     // kara birliği karadan suya adım atmaz
     const nx = d <= sp ? hx : u.x + (dx / d) * sp, nz = d <= sp ? hz : u.z + (dz / d) * sp, ni = Math.floor(nx), nj = Math.floor(nz);
     if (icinde(ni, nj) && T[kIdx(ni, nj)] === 2) { u.yol = []; return true; }
@@ -4537,6 +4561,7 @@ function ciz(dt) {
   if (yolAgiKirli) yolAginiYenile();
   // Beklenmeyen kayıt/harita durumlarında yol ağı tamamen boş kalırsa otomatik kurtar.
   if (U_ZAMAN.value - yolKontrolZ > 6) { yolKontrolZ = U_ZAMAN.value; if (yolHucreSayisi() === 0 && G.binalar.some((b) => b.insa >= 1)) yolAginiYenile(true); }
+  tekneCiz();
   if (yolKirli && U_ZAMAN.value - yolT > 0.35) { yolT = U_ZAMAN.value; yolCiz(); }
   trafik(dt);
   psGuncelle(dt * (G.durdu ? 0 : 1));
