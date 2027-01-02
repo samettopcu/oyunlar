@@ -2230,25 +2230,60 @@ function gecisIste(p, x, z, hx, hz, haric = -1) {
   }
 }
 function kapiHesapla() {
-  G.kapilar = {}; G.kapiK = new Set();
-  const aday = G.oyuncular.map(() => []);
+  G.kapilar = {};
+  G.kapiK = new Set();
+
+  // Yalnızca gerçekten komşu olan iki ülkenin ortak kara sınırında kapı adayı ara.
+  // Her ülke çifti için tek kapı seçilir; aynı kapı iki yönde de kullanılır.
+  const adaylar = new Map();
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const p = SAH[kIdx(i, j)]; if (p < 0 || !aday[p] || !kara(i, j) || !gecilir(i, j)) continue;
+    const p = SAH[kIdx(i, j)];
+    if (p < 0 || !oyuncu(p) || oyuncu(p).elendi || !kara(i, j) || !gecilir(i, j)) continue;
+
     for (const [a, c] of KOMSU4) {
-      const x = i + a, z = j + c; if (!gecilir(x, z)) continue;
-      if (!kara(x, z)) { G.kapiK.add(kapiAnahtar(kIdx(i, j), kIdx(x, z))); continue; } // köprü başı açık, suya kapı yapılmaz
-      const ici = [-1, 1].every((n) => kara(i + c * n, j + a * n) && kara(x + c * n, z + a * n)); // iki yanı da kara mı
-      if (SAH[kIdx(x, z)] !== p) aday[p].push([i, j, a, c, ici ? 0 : 1000]);
+      const x = i + a, z = j + c;
+      if (!icinde(x, z) || !gecilir(x, z)) continue;
+      // Kıyı/nehir geçiş başlarını açık tut; bunlar kara sınır kapısı değildir.
+      if (!kara(x, z)) {
+        G.kapiK.add(kapiAnahtar(kIdx(i, j), kIdx(x, z)));
+        continue;
+      }
+      const q = SAH[kIdx(x, z)];
+      if (q < 0 || q === p || !oyuncu(q) || oyuncu(q).elendi) continue;
+
+      // Sınırı yalnızca bir yönden kaydet; çift kapı oluşmasını önle.
+      if (p > q) continue;
+
+      // Kapının iki yanında da kara devam ediyorsa bu, düzgün bir sınır kesitidir.
+      const duzHat = [-1, 1].every((n) =>
+        kara(i + c * n, j + a * n) && kara(x + c * n, z + a * n)
+      );
+      const m = otag(p), n = otag(q);
+      const uzaklik = (m && n)
+        ? hyp(i + 0.5 - n[0], j + 0.5 - n[1]) + hyp(i + 0.5 - m[0], j + 0.5 - m[1])
+        : 0;
+      const id = p + "-" + q;
+      if (!adaylar.has(id)) adaylar.set(id, []);
+      adaylar.get(id).push({ i, j, a, c, duzHat, uzaklik });
     }
   }
-  for (const o of G.oyuncular) for (const q of G.oyuncular) {
-    if (o === q || o.elendi || q.elendi) continue;
-    const m = otag(o.id), n = otag(q.id); if (!m || !n) continue;
-    let en = null, ed = 1e9;
-    for (const k of aday[o.id]) { const d = hyp(k[0] - n[0], k[1] - n[1]) + hyp(k[0] - m[0], k[1] - m[1]) + k[4]; if (d < ed) { ed = d; en = k; } }
+
+  for (const [id, aday] of adaylar) {
+    const [p, q] = id.split("-").map(Number);
+    // Önce düzgün ve kesintisiz sınır hattını, sonra başkentlere dengeli yakınlığı seç.
+    aday.sort((a, b) => Number(b.duzHat) - Number(a.duzHat) || a.uzaklik - b.uzaklik);
+    const en = aday[0];
     if (!en) continue;
-    const [i, j, a, c] = en;
-    G.kapilar[o.id + "-" + q.id] = { p: o.id, q: q.id, i, j, a, c, x: i + 0.5 + a * 0.47, z: j + 0.5 + c * 0.47 };
+
+    const { i, j, a, c } = en;
+    const k = {
+      p, q, i, j, a, c,
+      x: i + 0.5 + a * 0.47,
+      z: j + 0.5 + c * 0.47
+    };
+    // İki diplomatik yön aynı fiziksel kapıyı kullanır.
+    G.kapilar[p + "-" + q] = k;
+    G.kapilar[q + "-" + p] = { ...k, p: q, q: p, i: i + a, j: j + c, a: -a, c: -c };
     G.kapiK.add(kapiAnahtar(kIdx(i, j), kIdx(i + a, j + c)));
   }
 }
@@ -2825,11 +2860,13 @@ function sinirKur() {
     if (o === q || o.elendi || q.elendi) continue;
     const k = G.kapilar?.[o.id + "-" + q.id]; if (!k) continue;
     sinir.kapi[o.id + "-" + q.id] = k;
+    // Kapı iki yönde erişilebilir, ancak sahnede tek fiziksel kapı çizilir.
+    if (o.id > q.id) continue;
     const y = yer(k.x, k.z), tx = Math.abs(k.c), tz = Math.abs(k.a);
     for (const s of [-0.5, 0.5]) kutu(g, "#55504a", 0.2, 0.95, 0.2, k.x + tx * s, y + 0.47, k.z + tz * s);
     kutu(g, o.renk, tx || 0.16, 0.14, tz || 0.16, k.x, y + 0.95, k.z);
     kutu(g, "#d8452f", tx * 0.9 || 0.06, 0.06, tz * 0.9 || 0.06, k.x, y + 0.35, k.z);
-    for (const s of [-1, 1]) { const m = kutu(g, "#26344d", 0.14, 0.38, 0.14, k.x, y, k.z); sinir.nobet.push({ m, k, s, tx, tz }); }
+    // Eski devriye küpleri kaldırıldı: kapı çevresinde siyah blok/artık üretmiyordu.
   }
   const l = [];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -2889,11 +2926,7 @@ function sinirCiz() {
     const imza = h + Object.keys(G.kirik || {}).filter((k) => G.kirik[k] > G.zaman).join() + [...(G.kapiK || [])].join() + G.oyuncular.map((o) => [o.cag, o.elendi ? 1 : 0, otag(o.id)].join()).join();
     if (imza !== sinir.imza || sinir.g?.parent !== sahne) { sinir.imza = imza; sinirKur(); }
   }
-  for (const { m, k, s, tx, tz } of sinir.nobet) { // devriye
-    let d = s * (0.8 + Math.abs(Math.sin(t * 0.5)) * 1.4); if (!kara(Math.floor(k.x + tx * d - k.a * 0.25), Math.floor(k.z + tz * d - k.c * 0.25))) d = s * 0.35;
-    const x = k.x + tx * d - k.a * 0.25, z = k.z + tz * d - k.c * 0.25;
-    m.position.set(x, yer(x, z) + 0.19, z);
-  }
+  // Kapı devriye küpleri kaldırıldığı için burada hareket ettirilecek geçici nesne yok.
   const var_ = new Set();
   for (const [ev, q] of G.kara || []) {
     const id = ev + "-" + q, k = sinir.kapi[id], a = otag(q), b = otag(ev); if (!k || !a || !b) continue;
