@@ -979,7 +979,7 @@ function yolBul(sx, sz, hedefMi, hi, hj, su = false) {
       const di = KOMSU[k][0], dj = KOMSU[k][1], ni = ci + di, nj = cj + dj;
       if (!gec(ni, nj) || (GP >= 0 && !sinirGecer(GP, ci, cj, ni, nj))) continue;
       if (di && dj && (!gec(ci + di, cj) || !gec(ci, cj + dj))) continue;
-      const n = nj * N + ni, g = YG[c] + KOMSU[k][2] * (su === 2 && T[n] === 2 ? 1.8 : 1);
+      const n = nj * N + ni, g = YG[c] + KOMSU[k][2] * (su === 2 && T[n] === 2 ? 1.8 : 1) + (GP >= 0 && KIRICI && duvarSaglam(GP, c, n) ? 6 : 0);
       if (YS[n] === YST && YG[n] <= g) continue;
       YS[n] = YST; YG[n] = g; YP[n] = c; if (hn < hmax) hPush(g + hyp(ni - hi, nj - hj), n);
     }
@@ -1163,7 +1163,7 @@ function yolaKoy(u, hedefMi, hi, hj, sonNokta, anahtar) {
   else {
     if (yolButce <= 0) { u.yolT = 0.05; return false; }
     yolButce--;
-    GP = su ? -1 : u.p; GELCI = u.tur === "elci";
+    GP = su ? -1 : u.p; GELCI = u.tur === "elci"; KIRICI = askeriMi(u.tur);
     u.yol = yolBul(u.x, u.z, hedefMi, hi, hj, su);
     const son = u.yol[u.yol.length - 1] || [u.x, u.z];
     if (!su && hyp(son[0] - hi, son[1] - hj) > 3) gecisIste(u.p, u.x, u.z, hi, hj);
@@ -1177,7 +1177,7 @@ function yolaKoy(u, hedefMi, hi, hj, sonNokta, anahtar) {
     }
     if (ak) { if (YOL_ON.size > 3000) YOL_ON.clear(); YOL_ON.set(ak, { t: G.zaman, yol: u.yol.map((x) => x.slice()) }); }
   }
-  GP = -1; GELCI = false;
+  GP = -1; GELCI = false; KIRICI = false;
   u.tekne = !su && u.yol.some(([x, z]) => sudaMi(x, z));
   if (!su && askeriMi(u.tur) && u.yol.length > 1 && u.yol.every(([x, z]) => { const o = SAH[kIdx(Math.floor(x), Math.floor(z))]; return o < 0 || o === u.p; })) {
     // ordu tek sıra değil, yan yana şeritler halinde yürür
@@ -1227,7 +1227,7 @@ function yuru(u, dt) {
   if (!havaMi(u.tur) && !denizMi(u.tur) && d > 0) { // duvardan geçilmez
     const f = Math.min(1, sp / d), i = Math.floor(u.x), j = Math.floor(u.z), x = Math.floor(u.x + dx * f), z = Math.floor(u.z + dz * f);
     GELCI = u.tur === "elci"; const ok = (i === x && j === z) || adimGecer(u.p, i, j, x, z); GELCI = false;
-    if (!ok) { gecisIste(u.p, u.x, u.z, hx, hz); u.yol = []; return false; }
+    if (!ok) { if (duvarVur(u, i, j, x, z, dt)) return false; gecisIste(u.p, u.x, u.z, hx, hz); u.yol = []; return false; }
   }
   if (d <= sp) { u.x = hx; u.z = hz; u.yol.shift(); return !u.yol.length; }
   u.x += (dx / d) * sp; u.z += (dz / d) * sp; u.yon = Math.atan2(dx, dz);
@@ -2179,17 +2179,38 @@ const ordu = (p) => G.birimler.reduce((s, u) => s + (u.p === p && askeriMi(u.tur
 const sureYaz = (sn) => `${Math.floor(sn / 60)}:${String(Math.floor(sn % 60)).padStart(2, "0")}`;
 const deger = (o) => Object.entries(o).reduce((s, [k, v]) => s + (DEGER[k] || 1) * v, 0);
 /** Botun teklife cevabı: true kabul */
-let GP = -1, GELCI = false, GDAVET = -1;
+let GP = -1, GELCI = false, GDAVET = -1, KIRICI = false;
 const gecisIzni = (p, o) => GELCI || o < 0 || o === p || o === GDAVET || G.rel[p][o] !== 1 || G.gecis?.[o + "-" + p] > G.zaman; // yalnız barışta izin gerekir
 const kapiAnahtar = (a, b) => (a < b ? a * 1e6 + b : b * 1e6 + a);
 const kara = (i, j) => icinde(i, j) && T[kIdx(i, j)] !== 2 && T[kIdx(i, j)] !== 5;
 const sahip = (k) => (T[k] === 2 || T[k] === 5 ? -1 : SAH[k]); // su ve köprü kimsenin sınırı sayılmaz
+// savaşta olunan ülkenin duvarı kırılabilir
+function duvarSahibi(p, a, b) { const o = b >= 0 && b !== p ? b : a; return o >= 0 && o !== p && G.rel[p][o] === 0 ? o : -1; }
+const duvarSaglam = (p, m, n) => { const a = sahip(m), b = sahip(n), key = kapiAnahtar(m, n); return a !== b && duvarSahibi(p, a, b) >= 0 && !G.kapiK?.has(key) && !(G.kirik?.[key] > G.zaman); };
+function duvarVur(u, i, j, x, z, dt) {
+  if (!askeriMi(u.tur)) return false;
+  const adaylar = i === x || j === z ? [[i, j, x, z]] : [[i, j, x, j], [x, j, x, z], [i, j, i, z], [i, z, x, z]];
+  for (const [a, b, c, d] of adaylar) {
+    const m = kIdx(a, b), n = kIdx(c, d); if (!duvarSaglam(u.p, m, n)) continue;
+    const key = kapiAnahtar(m, n), o = duvarSahibi(u.p, sahip(m), sahip(n));
+    G.duvarCan ||= {}; G.kirik ||= {};
+    G.duvarCan[key] = (G.duvarCan[key] ?? 100) - dt * (["mekanize", "kusatma"].includes(sinif(u.tur)) ? 35 : 8);
+    if (G.duvarCan[key] <= 0) {
+      G.kirik[key] = G.zaman + 180; delete G.duvarCan[key]; YOL_ON.clear();
+      if (o === G.ben) uyari("Sınır duvarın yıkıldı!");
+    }
+    return true;
+  }
+  return false;
+}
 function sinirGecer(p, i, j, x, z) {
   const m = kIdx(i, j), n = kIdx(x, z), a = sahip(m), b = sahip(n);
   if (a === b || ((a < 0 || a === p) && (b < 0 || b === p))) return true;
   if (b >= 0 && !gecisIzni(p, b)) return false;
   if ((b < 0 || b === p) && !gecisIzni(p, a)) return true; // izinsiz kalan dışarı çıkabilir
-  return (i === x || j === z) && !!G.kapiK?.has(kapiAnahtar(m, n));
+  if (i !== x && j !== z) return false;
+  const key = kapiAnahtar(m, n);
+  return !!G.kapiK?.has(key) || G.kirik?.[key] > G.zaman || (KIRICI && duvarSahibi(p, a, b) >= 0);
 }
 const adimGecer = (p, i, j, x, z) => (i === x || j === z ? sinirGecer(p, i, j, x, z) : (sinirGecer(p, i, j, x, j) && sinirGecer(p, x, j, x, z)) || (sinirGecer(p, i, j, i, z) && sinirGecer(p, i, z, x, z)));
 function gecisIste(p, x, z, hx, hz, haric = -1) {
@@ -2808,7 +2829,7 @@ function sinirKur() {
     const p = SAH[kIdx(i, j)]; if (p < 0 || !kara(i, j)) continue;
     for (const [a, c] of KOMSU4) {
       const x = i + a, z = j + c;
-      if (!icinde(x, z) || SAH[kIdx(x, z)] === p || !kara(x, z) || G.kapiK?.has(kapiAnahtar(kIdx(i, j), kIdx(x, z)))) continue;
+      if (!icinde(x, z) || SAH[kIdx(x, z)] === p || !kara(x, z) || G.kapiK?.has(kapiAnahtar(kIdx(i, j), kIdx(x, z))) || G.kirik?.[kapiAnahtar(kIdx(i, j), kIdx(x, z))] > G.zaman) continue;
       l.push([i + 0.5 + a * 0.47, j + 0.5 + c * 0.47, a, p]);
     }
   }
@@ -2858,7 +2879,7 @@ function sinirCiz() {
   if (Math.abs(t - sinir.z) > 2 || sinir.g?.parent !== sahne) {
     sinir.z = t; let h = 0;
     for (let k = 0; k < N * N; k++) h = (h * 31 + SAH[k] + 2) | 0;
-    const imza = h + [...(G.kapiK || [])].join() + G.oyuncular.map((o) => [o.cag, o.elendi ? 1 : 0, otag(o.id)].join()).join();
+    const imza = h + Object.keys(G.kirik || {}).filter((k) => G.kirik[k] > G.zaman).join() + [...(G.kapiK || [])].join() + G.oyuncular.map((o) => [o.cag, o.elendi ? 1 : 0, otag(o.id)].join()).join();
     if (imza !== sinir.imza || sinir.g?.parent !== sahne) { sinir.imza = imza; sinirKur(); }
   }
   for (const { m, k, s, tx, tz } of sinir.nobet) { // devriye
