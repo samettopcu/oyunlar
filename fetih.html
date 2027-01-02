@@ -1049,7 +1049,7 @@ function binaYap(p, tur, i, j, hazir) {
   const mx0 = binaMax(p, tur);
   const b = { id: G.id++, tip: "B", p, ilk: p, tur, i, j, w: d.w, hp: hazir ? mx0 : mx0 * 0.1, max: mx0, insa: hazir ? 1 : 0, kuyruk: [], t: 0, cd: 0, mesh: null, top: null };
   G.binalar.push(b); G.E.set(b.id, b);
-  for (let a = 0; a < d.w; a++) for (let c = 0; c < d.w; c++) BLK[kIdx(i + a, j + c)] = b.id;
+  for (let a = 0; a < d.w; a++) for (let c = 0; c < d.w; c++) { BLK[kIdx(i + a, j + c)] = b.id; if (YOL) YOL[kIdx(i + a, j + c)] = 0; }
   bolgeHesapla(); R.binaEkle?.(b);
   return b;
 }
@@ -1115,14 +1115,22 @@ function suBos(b) { const l = []; for (let a = -2; a <= b.w + 1; a++) for (let c
 function suRastgele(x, z, r) { for (let d = 0; d < 6; d++) { const i = Math.floor(x + (rnd() - 0.5) * 2 * r), j = Math.floor(z + (rnd() - 0.5) * 2 * r); if (suGecer(i, j)) return [i + 0.5, j + 0.5]; } return null; }
 /** Botun limanı için kendi sınırında kıyı yeri */
 function kiyiYeri(p, mx, mz) { let en = null, ed = 1e9; for (let k = 0; k < N * N; k++) { if (SAH[k] !== p || T[k] > 1) continue; const i = k % N, j = (k / N) | 0, d = (i - mx) ** 2 + (j - mz) ** 2; if (d < ed && insaOlur(p, "liman", i, j)) { ed = d; en = [i, j]; } } return en; }
+function yolKomsu(b) {
+  for (let a = 0; a < b.w; a++) if ([[b.i + a, b.j - 1], [b.i + a, b.j + b.w], [b.i - 1, b.j + a], [b.i + b.w, b.j + a]].some(([x, z]) => icinde(x, z) && YOL[kIdx(x, z)])) return true;
+  return false;
+}
+/** Botlar yolunu kendi döşer; oyuncular yalnız yol kenarına bina kurabilir (merkez hariç) */
 function insaOlur(p, tur, i, j) {
+  return insaOlurZemin(p, tur, i, j) && (tur === "cadir" || !!oyuncu(p).bot || yolKomsu({ i, j, w: BINA[tur].w }));
+}
+function insaOlurZemin(p, tur, i, j) {
   const w = BINA[tur].w;
   for (let a = 0; a < w; a++) for (let c = 0; c < w; c++) {
     const x = i + a, z = j + c;
     if (!icinde(x, z)) return false;
     const k = kIdx(x, z);
     if (T[k] === 2 || T[k] === 3 || KT[k] >= 0 || BLK[k]) return false;
-    if (YOL[k] && !BINA[tur].gecer) return false; // sokağın üstüne bina kurulmaz
+    if (YOL[k]) return false; // sokağın üstüne bina kurulmaz
     if (tur === "cadir" ? SAH[k] !== -1 && SAH[k] !== p : SAH[k] !== p) return false;
   }
   if (BINA[tur].kiyi && !kiyiMi(i, j, w)) return false;
@@ -1576,7 +1584,7 @@ function adaYeri(p, tur, k) {
 function yolEkle(i, j, p) {
   if (!icinde(i, j)) return; const k = kIdx(i, j);
   if (YOL[k] || T[k] === 2 || T[k] === 3 || KT[k] >= 0 || SAH[k] !== p) return;
-  if (BLK[k]) { const x = G.E.get(BLK[k]); if (!x || !BINA[x.tur].gecer) return; }
+  if (BLK[k]) return;
   YOL[k] = 1; yolKirli = true;
 }
 /** Sokaklar: çadırın çevresi meydan olur; öteki binaların yalnız kapı tarafına sokak döşenir, sokak en kısa ve mevcut yollara bağlanan yoldan çadıra gider */
@@ -1585,7 +1593,7 @@ function yolKaresiUygun(i, j, p) {
   if (!icinde(i, j)) return false;
   const k = kIdx(i, j);
   if (SAH[k] !== p || T[k] === 2 || T[k] === 3 || KT[k] >= 0) return false;
-  if (BLK[k]) { const b = G.E.get(BLK[k]); if (!b || !BINA[b.tur]?.gecer) return false; }
+  if (BLK[k]) return false;
   return true;
 }
 /** Yeni bir sokak kolunu mevcut yola en kısa dört-yönlü bağlantıyla bağlar. */
@@ -1656,13 +1664,15 @@ function yolAginiYenile(zorla = false) {
   if (!zorla && !yolAgiKirli) return;
   if (!YOL || !G.binalar?.length) { yolAgiKirli = false; return; }
   // mevcut sokaklar korunur; yalnız geçersiz kalan kareler silinir
-  for (let k = 0; k < N * N; k++) if (YOL[k] && (SAH[k] < 0 || (BLK[k] && !BINA[G.E.get(BLK[k])?.tur]?.gecer))) YOL[k] = 0;
-  const komsu = (b) => { for (let a = 0; a < b.w; a++) if ([[b.i + a, b.j - 1], [b.i + a, b.j + b.w], [b.i - 1, b.j + a], [b.i + b.w, b.j + a]].some(([x, z]) => icinde(x, z) && YOL[kIdx(x, z)])) return true; return false; };
+  for (let k = 0; k < N * N; k++) if (YOL[k] && (SAH[k] < 0 || BLK[k])) YOL[k] = 0;
   const binalar = [...G.binalar]
     .filter((b) => b.insa >= 1 && G.oyuncular[b.p] && !G.oyuncular[b.p].elendi)
     .sort((a, b) => a.p - b.p || (a.tur === "cadir" ? -1 : 0) - (b.tur === "cadir" ? -1 : 0) || a.id - b.id);
   // Önce her hükümdarlığın merkez çadırını ekle, sonra yapıları mevcut ağa bağla.
-  for (const b of binalar) if (G.oyuncular[b.p].bot || !komsu(b)) binaYollari(b);
+  for (const b of binalar) {
+    if (G.oyuncular[b.p].bot) binaYollari(b);
+    else if (b.tur === "cadir" && !yolKomsu(b)) for (let a = -1; a <= b.w; a++) { yolEkle(b.i + a, b.j - 1, b.p); yolEkle(b.i + a, b.j + b.w, b.p); yolEkle(b.i - 1, b.j + a, b.p); yolEkle(b.i + b.w, b.j + a, b.p); }
+  }
   yolAgiKirli = false;
   yolKirli = true;
 }
@@ -4311,7 +4321,7 @@ function yolCiz() {
   let H = 0.095;
   const kon = (x, z) => yer(x, z) + H;
   const quad = (x1, z1, x2, z2) => { P.push(x1, kon(x1, z1), z1, x1, kon(x1, z2), z2, x2, kon(x2, z1), z1, x2, kon(x2, z1), z1, x1, kon(x1, z2), z2, x2, kon(x2, z2), z2); for (let k = 0; k < 6; k++) C.push(c.r, c.g, c.b); };
-  const acik = (i, j) => { if (!icinde(i, j)) return false; const k = kIdx(i, j); if (!YOL[k]) return false; if (BLK[k]) { const b = G.E.get(BLK[k]); return !!(b && BINA[b.tur].gecer); } return true; };
+  const acik = (i, j) => { if (!icinde(i, j)) return false; const k = kIdx(i, j); if (!YOL[k]) return false; if (BLK[k]) return false; return true; };
   // çağa göre: toprak yol (kenarı çimenle karışır), arnavut kaldırımı, kaldırımlı asfalt ve orta şerit
   const tipOf = (cg) => (cg >= 3 ? 2 : cg >= 1 ? 1 : 0);
   for (let kat = 0; kat < 3; kat++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -4319,9 +4329,9 @@ function yolCiz() {
     const s2 = SAH[kIdx(i, j)], cg = s2 >= 0 ? oyuncu(s2).cag : 0, t = tipOf(cg), cx = i + 0.5, cz = j + 0.5, h = hash(i, j);
     const R = acik(i + 1, j), Dn = acik(i, j + 1);
     if (kat < 2) {
-      const g = kat === 0 ? (t === 2 ? 0.27 : t === 1 ? 0.245 : 0.235) : t === 2 ? 0.215 : 0.195;
+      const g = kat === 0 ? (t === 2 ? 0.44 : t === 1 ? 0.41 : 0.39) : t === 2 ? 0.35 : 0.32;
       H = kat === 0 ? 0.09 : 0.098;
-      if (kat === 0) { c.set(t === 2 ? "#bdb9ae" : t === 1 ? "#878174" : YOL_RENK[cg]); if (t === 0) c.lerp(cim, 0.5); }
+      if (kat === 0) { c.set(t === 2 ? "#e4e0d4" : t === 1 ? "#55504a" : "#6a4c2a"); }
       else { c.set(YOL_RENK[cg]); c.offsetHSL(0, 0, (h - 0.5) * (t === 1 ? 0.09 : 0.04)); }
       quad(cx - g, cz - g, cx + g, cz + g);
       if (R) quad(cx + g, cz - g, i + 1.5 - g, cz + g);
@@ -4624,8 +4634,30 @@ function varlikBul(x, z) {
   }
   return en || bina || null;
 }
+const YOLMOD = { el: null, bas: null, sil: false };
+function yolModAc() {
+  yolModKapat(); SEC.clear(); panelCiz();
+  const el = YOLMOD.el = document.createElement("div");
+  el.className = "hud"; el.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);display:flex;gap:8px;z-index:30";
+  el.innerHTML = '<button class="btn" type="button">Yol: döşe</button><button class="btn ikinci" type="button">Bitti</button>';
+  const [mod, bitti] = el.children;
+  mod.onclick = () => { YOLMOD.sil = !YOLMOD.sil; YOLMOD.bas = null; mod.textContent = YOLMOD.sil ? "Yol: sil" : "Yol: döşe"; };
+  bitti.onclick = yolModKapat;
+  document.body.appendChild(el); toast("Başlangıca, sonra bitişe dokun. Kare başı 2 odun.");
+}
+function yolModKapat() { YOLMOD.el?.remove(); YOLMOD.el = null; YOLMOD.bas = null; YOLMOD.sil = false; }
+function yolDokun(i, j) {
+  if (YOLMOD.sil) { komut({ t: "yolsil", l: [[i, j]] }); return; }
+  if (!YOLMOD.bas) { YOLMOD.bas = [i, j]; komut({ t: "yol", l: [[i, j]] }); isaretKoy(i + 0.5, j + 0.5, "#ffd35a"); return; }
+  let [x, z] = YOLMOD.bas; const l = [];
+  while (x !== i) { x += Math.sign(i - x); l.push([x, z]); }
+  while (z !== j) { z += Math.sign(j - z); l.push([x, z]); }
+  komut({ t: "yol", l }); YOLMOD.bas = null;
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-yolmod]")) yolModAc(); });
 function dokun(cx, cy) {
   const p = zemineIsin(cx, cy); if (!p) return;
+  if (YOLMOD.el) { yolDokun(Math.floor(p[0]), Math.floor(p[1])); return; }
   const [x, z] = p, v = varlikBul(x, z), i = Math.floor(x), j = Math.floor(z), k = icinde(i, j) ? kIdx(i, j) : -1;
   const secili = [...SEC].map((id) => G.E.get(id)).filter(Boolean);
   const birimler = secili.filter((s) => !s.w && s.p === G.ben), bina = secili.find((s) => s.w && s.p === G.ben);
@@ -4665,6 +4697,8 @@ function komutUygula(p, c) {
   const b = c.b != null ? G.E.get(c.b) : null, sen = p === G.ben;
   const once = (u) => (u.emir && (u.emir.t === "topla" || u.emir.t === "ciftlik") ? { ...u.emir, don: 0 } : u.onceki || null);
   switch (c.t) {
+    case "yol": { const o = oyuncu(p); for (const [i, j] of c.l) { if (!yolKaresiUygun(i, j, p) || YOL[kIdx(i, j)]) continue; if (o.k.odun < 2) { if (sen) toast("Yol için odun yetmiyor."); break; } o.k.odun -= 2; YOL[kIdx(i, j)] = 1; } yolKirli = true; break; }
+    case "yolsil": for (const [i, j] of c.l) if (icinde(i, j) && SAH[kIdx(i, j)] === p) { YOL[kIdx(i, j)] = 0; yolKirli = true; } break;
     case "em": for (const [id, e, on] of c.l) { const u = G.E.get(id); if (!benimMi(p, u) || u.w || u.tur === "cocuk" || BIRIM[u.tur].sinif === "elci" || BIRIM[u.tur].sinif === "kervan") continue; const o2 = on ? once(u) : null; emirVer(u, e); u.post = null; if (on) u.onceki = o2; } break;
     case "nobet": for (const id of c.l) { const u = G.E.get(id); if (benimMi(p, u) && !u.w && (askeriMi(u.tur) || u.tur === "koylu")) { u.nobet = c.v ? 1 : 0; u.post = null; if (c.v && u.emir?.pt) u.emir = null; } } break;
     case "top": if (benimMi(p, b)) b.top = { x: c.x, z: c.z, k: c.k }; break;
@@ -4764,7 +4798,7 @@ function kontrolKur() {
     if (!yeterli(G.ben, BINA[tur].bedel)) { toast("Kaynağın yetmiyor."); return; }
     const mesgul = ins.length && ins.every((u) => u.emir?.t === "insa");
     const yerler = yerlesSira().filter(([x, z]) => insaOlur(G.ben, tur, x, z));
-    if (!yerler.length) { toast("Buraya kurulamaz."); return; }
+    if (!yerler.length) { toast("Buraya kurulamaz. Binanın yanında yol olmalı."); return; }
     let adet = 0; while (adet < yerler.length && yeterli(G.ben, Object.fromEntries(Object.entries(BINA[tur].bedel).map(([k, v]) => [k, v * (adet + 1)])))) adet++;
     for (let n = 0; n < adet; n++) komut({ t: "insa", tur, i: yerler[n][0], j: yerler[n][1], ids: adet === 1 ? ins.map((u) => u.id) : ins[n] ? [ins[n].id] : [] });
     if (!ins.length) toast("Köylün yok: bina yarım kaldı.");
@@ -5058,7 +5092,7 @@ function modalKapat() { if (modalTur === "dur") G.durdu = false; $("#modal").hid
 const INSA_GRUP = [["Konut ve tarım", ["ev", "konutSitesi", "ciftlik", "ambar", "apartman", "gokdelen", "tasEv", "konak", "villa"]], ["Dükkanlar", ["ekmekci", "bakkal", "kasap", "terzi", "kahvehane", "manav", "ayakkabici", "berber", "lokanta", "eczane"]], ["Üretim makineleri", ["gidaFab", "tekstilFab", "celikFab", "cimentoFab", "hayvan", "agac", "firin", "maden", "altinArayici", "petrolKuyusu", "gunes", "dikey", "fuzyon"]], ["Ticaret ve gelir", ["pazar", "liman", "kervansaray", "banka", "istasyon", "avm", "lojistik"]], ["Şehir hizmetleri", ["suIsleri", "itfaiye", "emniyet"]], ["Toplum ve mutluluk", ["cesme", "park", "kentMeydani", "hamam", "tiyatro", "sifahane", "hastane", "stadyum"]], ["Bilim ve yönetim", ["kutuphane", "okul", "universite", "teknopark", "belediye", "cadir", "uzay"]], ["Ordu", ["kisla", "ordugah", "ahir", "demirci", "atolye", "fabrika", "havalimani"]], ["Savunma ve sınır", ["kule", "karakol", "kale"]]];
 function insaMenu() {
   const o = ben();
-  let h = `<h2>İnşa et</h2><p>Bir bina seç, haritayı kaydırıp ortadaki hayaleti sınırının içine yerleştir.</p>`;
+  let h = `<h2>İnşa et</h2><p>Bir bina seç, haritayı kaydırıp hayaleti sınırının içinde bir yol kenarına yerleştir.</p><div class="satir2"><button class="btn" type="button" data-a="kapat" data-yolmod>Yol döşe (kare başı 2 odun)</button></div>`;
   for (const [ad, l] of INSA_GRUP) {
     h += `<div class="grup-baslik">${ad}</div><div class="insa-izgara">` + l.map((t) => { const d = BINA[t], kilit = (d.cag || 0) > o.cag; return `<button class="insa-kart ${kilit ? "kilit" : yeterli(G.ben, d.bedel) ? "" : "kirmizi"}" type="button" data-bina="${t}" ${kilit ? "disabled" : ""}>${imgTag(ikonL("B", t))}<b>${d.ad}</b>${kilit ? `<small>${CAGLAR[d.cag].ad}</small>` : bedelHTML(d.bedel)}</button>`; }).join("") + `</div>`;
   }
