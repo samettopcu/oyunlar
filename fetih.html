@@ -4543,11 +4543,18 @@ function zemineIsin(cx, cy) {
   return h ? [h.point.x, h.point.z] : null;
 }
 function varlikBul(x, z) {
-  let en = null, ed = 0.75;
-  for (const u of G.birimler) { const d = hyp(u.x - x, u.z - z) - (aracMi(u.tur) ? 0.2 : 0); if (d < ed) { ed = d; en = u; } }
-  if (en) return en;
-  for (const b of G.binalar) if (x >= b.i - 0.15 && x <= b.i + b.w + 0.15 && z >= b.j - 0.15 && z <= b.j + b.w + 0.15) return b;
-  return null;
+  // çatıya dokunulunca da bina bulunsun: ışını zeminden yarım kare yukarıda da kontrol et
+  const o = ray.ray.origin, d = ray.ray.direction, t = hyp(x - o.x, z - o.z) / (hyp(d.x, d.z) || 1) + 0.5 / (d.y || -1);
+  const icinde2 = (b, px, pz) => px >= b.i - 0.08 && px <= b.i + b.w + 0.08 && pz >= b.j - 0.08 && pz <= b.j + b.w + 0.08;
+  const bina = G.binalar.find((b) => icinde2(b, o.x + d.x * t, o.z + d.z * t)) || G.binalar.find((b) => icinde2(b, x, z));
+  // bina üstünde insan ancak tam üstüne dokunulursa seçilir; çocuk binayı hiç kapatmaz
+  let en = null, ed = 1e9;
+  for (const u of G.birimler) {
+    const cocuk = u.tur === "cocuk", sinir = bina ? (cocuk ? 0 : BINA[bina.tur].gecer ? 0.5 : 0.25) : (cocuk ? 0.4 : 0.75);
+    const m = hyp(u.x - x, u.z - z) - (aracMi(u.tur) ? 0.2 : 0);
+    if (m < sinir && m < ed) { ed = m; en = u; }
+  }
+  return en || bina || null;
 }
 function dokun(cx, cy) {
   const p = zemineIsin(cx, cy); if (!p) return;
