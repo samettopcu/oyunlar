@@ -1163,6 +1163,10 @@ function yolaKoy(u, hedefMi, hi, hj, sonNokta, anahtar) {
     if (yolButce <= 0) { u.yolT = 0.05; return false; }
     yolButce--;
     u.yol = yolBul(u.x, u.z, hedefMi, hi, hj, su);
+    if (!su && oyuncu(u.p)?.bot) { // bot hedefe su yüzünden varamıyorsa kıyıdan köprü kurar
+      const [sx, sz] = u.yol.length ? u.yol[u.yol.length - 1] : [u.x, u.z];
+      if (hyp(sx - hi, sz - hj) > 3 && botKopruAc(u.p, sx, sz, hi, hj)) u.yol = yolBul(u.x, u.z, hedefMi, hi, hj, su);
+    }
     if (!su && askeriMi(u.tur)) { // karadan ulaşılamıyorsa (ada) tekneyle git
       const [ux, uz] = u.yol.length ? u.yol[u.yol.length - 1] : [u.x, u.z];
       if (sudaMi(u.x, u.z) || (!hedefMi(Math.floor(ux), Math.floor(uz)) && hyp(ux - hi, uz - hj) > 3)) u.yol = yolBul(u.x, u.z, hedefMi, hi, hj, 2);
@@ -1666,7 +1670,7 @@ function yolAginiYenile(zorla = false) {
   if (!zorla && !yolAgiKirli) return;
   if (!YOL || !G.binalar?.length) { yolAgiKirli = false; return; }
   // mevcut sokaklar korunur; yalnız geçersiz kalan kareler silinir
-  for (let k = 0; k < N * N; k++) if (YOL[k] && (SAH[k] < 0 || BLK[k])) YOL[k] = 0;
+  for (let k = 0; k < N * N; k++) if (YOL[k] && BLK[k]) YOL[k] = 0;
   const binalar = [...G.binalar]
     .filter((b) => b.insa >= 1 && G.oyuncular[b.p] && !G.oyuncular[b.p].elendi)
     .sort((a, b) => a.p - b.p || (a.tur === "cadir" ? -1 : 0) - (b.tur === "cadir" ? -1 : 0) || a.id - b.id);
@@ -2626,6 +2630,29 @@ function kopruYolu(a, b) {
     }
   }
   return null;
+}
+function botKopruAc(p, sx, sz, hi, hj) {
+  const o = oyuncu(p); G.kopruBekle ||= [];
+  if (G.kopruBekle[p] > G.zaman) return false;
+  G.kopruBekle[p] = G.zaman + 3;
+  const once = new Int32Array(N * N).fill(-2), d = new Int32Array(N * N).fill(1e9);
+  const s = kIdx(Math.floor(sx), Math.floor(sz)); d[s] = 0; once[s] = -1;
+  let simdi = [s], sonra = [];
+  for (let c = 0; simdi.length; c++, simdi = sonra, sonra = []) for (let q = 0; q < simdi.length; q++) {
+    const k = simdi[q], i = k % N, j = (k / N) | 0; if (d[k] < c) continue;
+    if (T[k] !== 2 && hyp(i + 0.5 - hi, j + 0.5 - hj) <= 3) {
+      const l = []; for (let x = k; x >= 0; x = once[x]) if (T[x] === 2) l.push(x);
+      if (!l.length || l.length > 80 || o.k.odun < l.length * 3) return false;
+      o.k.odun -= l.length * 3; for (const m of l) T[m] = 5;
+      YOL_ON.clear(); return true;
+    }
+    for (const [di, dj] of KOMSU4) {
+      const x = i + di, z = j + dj; if (!icinde(x, z)) continue;
+      const m = kIdx(x, z), su = T[m] === 2; if (!su && !gecilir(x, z)) continue;
+      const y = c + (su ? 1 : 0); if (y < d[m]) { d[m] = y; once[m] = k; (su ? sonra : simdi).push(m); }
+    }
+  }
+  return false;
 }
 function botKopru() {
   const P = G.oyuncular.length; G.kopruSira = ((G.kopruSira || 0) + 1) % P;
@@ -5600,7 +5627,7 @@ function kaydet(slot = "oto") {
     const km = []; for (let k = 0; k < N * N; k++) if (KT[k] >= 0) km.push(k, Math.round(KM[k]));
     const v = {
       ayar: G.ayar, seed: G.seed, zaman: G.zaman, id: G.id, ateskes: G.ateskes, ateskesBildi: G.ateskesBildi, rel: G.rel, relZaman: G.relZaman, pakt: G.pakt, anlasma: G.anlasma,
-      kt: Array.from(KT, (x) => String.fromCharCode(66 + x)).join(""), km, yol: Array.from(YOL).join(""), yolS: 2,
+      kt: Array.from(KT, (x) => String.fromCharCode(66 + x)).join(""), km, yol: Array.from(YOL).join(""), yolS: 2, kopru: [...T.keys()].filter((k) => T[k] === 5),
       oy: G.oyuncular.map((o) => ({ ...o, tek: [...o.tek], oz: undefined })),
       bn: G.binalar.map((b) => { const r = {}; for (const k in b) if (k !== "mesh" && k !== "iskele") r[k] = b[k]; return r; }),
       br: G.birimler.map((u) => { const r = {}; for (const k in u) if (!KAYIT_ATLA.has(k)) r[k] = u[k]; return r; }),
@@ -5700,6 +5727,7 @@ async function oyunuBaslat(ayar, kayit = null, net = null) {
     G.id = kayit.id + 1;
     for (const v of kayit.bn) { const b = binaYap(v.p, v.tur, v.i, v.j, true); G.E.delete(b.id); Object.assign(b, v); G.E.set(b.id, b); for (let a = 0; a < b.w; a++) for (let c = 0; c < b.w; c++) BLK[kIdx(b.i + a, b.j + c)] = b.id; }
     for (const v of kayit.br) { const u = birimYap(v.p, v.tur, v.x, v.z); G.E.delete(u.id); Object.assign(u, v, { yol: [], yolT: 0 }); if (v.dogZ === undefined) u.dogZ = G.zaman - 1; G.E.set(u.id, u); }
+    for (const k of kayit.kopru || []) T[k] = 5;
     bolgeHesapla();
     for (const b of G.binalar) R.binaYenile(b);
     const yolKaydiVar = typeof kayit.yol === "string" && kayit.yolS === 2 && kayit.yol.length >= N * N && kayit.yol.includes("1");
