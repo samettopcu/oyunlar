@@ -1050,7 +1050,7 @@ function binaYap(p, tur, i, j, hazir) {
   const mx0 = binaMax(p, tur);
   const b = { id: G.id++, tip: "B", p, ilk: p, tur, i, j, w: d.w, hp: hazir ? mx0 : mx0 * 0.1, max: mx0, insa: hazir ? 1 : 0, kuyruk: [], t: 0, cd: 0, mesh: null, top: null };
   G.binalar.push(b); G.E.set(b.id, b);
-  for (let a = 0; a < d.w; a++) for (let c = 0; c < d.w; c++) { BLK[kIdx(i + a, j + c)] = b.id; if (YOL) YOL[kIdx(i + a, j + c)] = 0; }
+  for (let a = 0; a < d.w; a++) for (let c = 0; c < d.w; c++) { BLK[kIdx(i + a, j + c)] = b.id; }
   bolgeHesapla(); R.binaEkle?.(b);
   return b;
 }
@@ -1679,15 +1679,22 @@ function binaYollari(b) {
 function yolAginiYenile(zorla = false) {
   if (!zorla && !yolAgiKirli) return;
   if (!YOL || !G.binalar?.length) { yolAgiKirli = false; return; }
-  // mevcut sokaklar korunur; yalnız geçersiz kalan kareler silinir
-  for (let k = 0; k < N * N; k++) if (YOL[k] && BLK[k]) YOL[k] = 0;
+  // YOL, oyuncunun döşediği kalıcı yol verisidir. Ağ yenilemesi bu veriyi
+  // ASLA silmez; bina hücresine denk gelen yol yalnızca çizimde gizlenir.
+  // Böylece bölge hesabı / bina tamamlanması / yıkım yolları yok edemez.
   const binalar = [...G.binalar]
     .filter((b) => b.insa >= 1 && G.oyuncular[b.p] && !G.oyuncular[b.p].elendi)
     .sort((a, b) => a.p - b.p || (a.tur === "cadir" ? -1 : 0) - (b.tur === "cadir" ? -1 : 0) || a.id - b.id);
-  // Önce her hükümdarlığın merkez çadırını ekle, sonra yapıları mevcut ağa bağla.
+  // Önce başkent çevresinde bir ana bağlantı oluştur. Ardından yolu kalmamış
+  // oyuncu binalarını mevcut ağa bağla; normalde elle döşenen yollar korunur.
   for (const b of binalar) {
     if (G.oyuncular[b.p].bot) binaYollari(b);
-    else if (b.tur === "cadir" && !yolKomsu(b)) for (let a = -1; a <= b.w; a++) { yolEkle(b.i + a, b.j - 1, b.p); yolEkle(b.i + a, b.j + b.w, b.p); yolEkle(b.i - 1, b.j + a, b.p); yolEkle(b.i + b.w, b.j + a, b.p); }
+    else if (b.tur === "cadir" && !yolKomsu(b)) {
+      for (let a = -1; a <= b.w; a++) {
+        yolEkle(b.i + a, b.j - 1, b.p); yolEkle(b.i + a, b.j + b.w, b.p);
+        yolEkle(b.i - 1, b.j + a, b.p); yolEkle(b.i + b.w, b.j + a, b.p);
+      }
+    } else if (b.tur !== "cadir" && !yolKomsu(b)) binaYollari(b);
   }
   yolAgiKirli = false;
   yolKirli = true;
@@ -4876,7 +4883,13 @@ function ciz(dt) {
   } else hayalet.visible = false;
   if (yolAgiKirli) yolAginiYenile();
   // Beklenmeyen kayıt/harita durumlarında yol ağı tamamen boş kalırsa otomatik kurtar.
-  if (U_ZAMAN.value - yolKontrolZ > 6) { yolKontrolZ = U_ZAMAN.value; if (yolHucreSayisi() === 0 && G.binalar.some((b) => b.insa >= 1)) yolAginiYenile(true); }
+  // Geometri kontrolü de 6 saniyede bir yapılır; her karede N×N taraması yapılmaz.
+  if (U_ZAMAN.value - yolKontrolZ > 6) {
+    yolKontrolZ = U_ZAMAN.value;
+    const yolN = yolHucreSayisi(), geometriN = yolM?.geometry?.getAttribute("position")?.count || 0;
+    if (yolN === 0 && G.binalar.some((b) => b.insa >= 1)) yolAginiYenile(true);
+    else if (yolN > 0 && geometriN === 0) yolKirli = true;
+  }
   tekneCiz(); kopruCiz(); sinirCiz();
   if (yolKirli && U_ZAMAN.value - yolT > 0.35) { yolT = U_ZAMAN.value; yolCiz(); }
   trafik(dt);
